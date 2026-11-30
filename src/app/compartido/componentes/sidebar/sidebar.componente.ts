@@ -100,7 +100,7 @@ interface AccionUsuario extends MenuItem {
               <button
                 [id]="elemento.id"
                 type="button"
-                class="flex h-11 w-full items-center gap-3 rounded-md border-0 bg-transparent text-left text-sm font-medium text-ds-navy-muted transition-colors hover:bg-ds-navy-hover hover:text-ds-on-navy focus-visible:shadow-ds-focus focus-visible:outline-none data-[active=true]:bg-ds-primary data-[active=true]:text-ds-on-primary data-[active=true]:hover:bg-ds-primary-hover"
+                class="relative flex h-11 w-full items-center gap-3 rounded-md border-0 bg-transparent text-left text-sm font-medium text-ds-navy-muted transition-colors before:pointer-events-none before:absolute before:left-0 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-transparent before:transition-colors before:content-[''] hover:bg-ds-navy-hover hover:text-ds-on-navy focus-visible:shadow-ds-focus focus-visible:outline-none data-[active=true]:text-ds-on-navy data-[active=true]:before:bg-ds-primary"
                 [class.px-3]="!estaContraido()" [class.px-0]="estaContraido()"
                 [class.justify-center]="estaContraido()"
                 [attr.data-active]="estaElementoActivo(elemento) ? 'true' : null"
@@ -124,7 +124,7 @@ interface AccionUsuario extends MenuItem {
                     <button
                       [id]="hijo.id"
                       type="button"
-                      class="flex h-9 w-full items-center gap-2 rounded-md border-0 bg-transparent px-3 text-left text-xs font-medium text-ds-navy-muted transition-colors hover:bg-ds-navy-hover hover:text-ds-on-navy focus-visible:shadow-ds-focus focus-visible:outline-none data-[active=true]:bg-ds-primary data-[active=true]:text-ds-on-primary data-[active=true]:hover:bg-ds-primary-hover"
+                      class="relative flex h-9 w-full items-center gap-2 rounded-md border-0 bg-transparent px-3 text-left text-xs font-medium text-ds-navy-muted transition-colors before:pointer-events-none before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-transparent before:transition-colors before:content-[''] hover:bg-ds-navy-hover hover:text-ds-on-navy focus-visible:shadow-ds-focus focus-visible:outline-none data-[active=true]:bg-ds-on-navy-10 data-[active=true]:text-ds-on-navy data-[active=true]:before:bg-ds-primary data-[active=true]:hover:bg-ds-on-navy-soft"
                       [attr.data-active]="elementoActivo() === hijo.ruta ? 'true' : null"
                       [attr.aria-current]="elementoActivo() === hijo.ruta ? 'page' : null"
                       [attr.title]="hijo.etiqueta"
@@ -139,11 +139,11 @@ interface AccionUsuario extends MenuItem {
             } @else {
               <button
                 type="button"
-                class="flex h-11 w-full items-center gap-3 rounded-md border-0 bg-transparent text-left text-sm font-medium text-ds-navy-muted transition-colors hover:bg-ds-navy-hover hover:text-ds-on-navy focus-visible:shadow-ds-focus focus-visible:outline-none data-[active=true]:bg-ds-primary data-[active=true]:text-ds-on-primary data-[active=true]:hover:bg-ds-primary-hover"
+                class="relative flex h-11 w-full items-center gap-3 rounded-md border-0 bg-transparent text-left text-sm font-medium text-ds-navy-muted transition-colors before:pointer-events-none before:absolute before:left-0 before:top-1/2 before:h-6 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-transparent before:transition-colors before:content-[''] hover:bg-ds-navy-hover hover:text-ds-on-navy focus-visible:shadow-ds-focus focus-visible:outline-none data-[active=true]:bg-ds-on-navy-10 data-[active=true]:text-ds-on-navy data-[active=true]:before:bg-ds-primary data-[active=true]:hover:bg-ds-on-navy-soft"
                 [class.px-3]="!estaContraido()" [class.px-0]="estaContraido()"
                 [class.justify-center]="estaContraido()"
-                [attr.data-active]="elementoActivo() === elemento.etiqueta ? 'true' : null"
-                [attr.aria-current]="elementoActivo() === elemento.etiqueta ? 'page' : null"
+                [attr.data-active]="elementoActivo() === elemento.ruta ? 'true' : null"
+                [attr.aria-current]="elementoActivo() === elemento.ruta ? 'page' : null"
                 [attr.title]="elemento.etiqueta"
                 (click)="abrir(elemento)"
               >

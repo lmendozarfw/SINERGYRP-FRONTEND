@@ -1,146 +1,105 @@
 <div class="w-full min-w-[350px] max-w-[400px]">
   <div class="mb-8 flex flex-col items-center text-center">
-    <div class="mb-4 flex size-12 items-center justify-center rounded-xl bg-ds-primary text-ds-on-primary">
-      <svg pIcon="check-circle" [size]="24"></svg>
+    <div class="lg:hidden flex mb-4 size-10 items-center justify-center rounded-lg bg-ds-primary/10">
+      <img src="assets/imagenes/isotipo-sinergy.png" alt="Sinergy" class="size-8 shrink-0 object-contain" />
     </div>
     <h2 class="ds-title-section">Bienvenido de nuevo</h2>
     <p class="ds-meta mt-2">
       @if (mode() === 'qr') {
-        Escanea el QR de tu gafete para iniciar sesión
+      Escanea el QR de tu gafete para iniciar sesión
       } @else {
-        Ingresa tus credenciales para acceder al sistema
+      Ingresa tus credenciales para acceder al sistema
       }
     </p>
   </div>
 
   <div class="ds-field mb-6">
     <app-etiqueta-formulario para="login-empresa" obligatorio>Empresa</app-etiqueta-formulario>
-    <p-select
-      class="w-full"
-      inputId="login-empresa"
-      [formControl]="empresaControl"
-      [options]="empresas"
-      optionLabel="etiqueta"
-      optionValue="valor"
-      placeholder="Selecciona una empresa"
-      [fluid]="true"
-      [invalid]="!!empresaError"
-    />
-    <app-mensaje-ayuda-error
-      [condicion]="!!empresaError"
-      [mensajeError]="empresaError ?? ''"
+    <p-select class="w-full" inputId="login-empresa" [formControl]="empresaControl" [options]="empresas"
+      optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una empresa" [fluid]="true"
+      [invalid]="!!empresaError" />
+    <app-mensaje-ayuda-error [condicion]="!!empresaError" [mensajeError]="empresaError ?? ''"
       mensajeAyuda="Selecciona la organización con la que vas a trabajar."></app-mensaje-ayuda-error>
   </div>
 
   @if (mode() === 'qr') {
-    <div class="flex flex-col gap-4">
-      <app-qr-scanner
-        [size]="300"
-        [busy]="authStore.cargando()"
-        [busyText]="'Validando ' + (badgeCredentials()?.usuario ?? 'credenciales') + '…'"
-        hint="Apunta el QR de tu gafete"
-        (scanned)="onBadgeScanned($event)"
-      />
+  <div class="flex flex-col gap-4">
+    <app-qr-scanner [size]="300" [busy]="authStore.cargando()"
+      [busyText]="'Validando ' + (badgeCredentials()?.usuario ?? 'credenciales') + '…'" hint="Apunta el QR de tu gafete"
+      (scanned)="onBadgeScanned($event)" />
 
-      @if (badgeCredentials() && !authStore.cargando()) {
-        <div class="ds-alert ds-alert--success">
-          <svg pIcon="user" [size]="16" class="mt-0.5 shrink-0"></svg>
-          <span
-            >Sesión iniciada como <b>{{ badgeCredentials()?.usuario }}</b></span
-          >
-        </div>
-      } @else {
-        <div class="ds-alert ds-alert--info">
-          <svg pIcon="info-circle" [size]="16" class="mt-0.5 shrink-0"></svg>
-          <span> El gafete contiene tus credenciales, por lo que el acceso es automático. </span>
-        </div>
-      }
+    @if (badgeCredentials() && !authStore.cargando()) {
+    <div class="ds-alert ds-alert--success">
+      <svg pIcon="user" [size]="16" class="mt-0.5 shrink-0"></svg>
+      <span>Sesión iniciada como <b>{{ badgeCredentials()?.usuario }}</b></span>
     </div>
+    } @else {
+    <div class="ds-alert ds-alert--info">
+      <svg pIcon="info-circle" [size]="16" class="mt-0.5 shrink-0"></svg>
+      <span> El gafete contiene tus credenciales, por lo que el acceso es automático. </span>
+    </div>
+    }
+  </div>
   } @else {
-    <form [formGroup]="loginForm" class="flex flex-col gap-6 w-full" (ngSubmit)="onSubmit()">
-      <div class="ds-field">
-        <app-etiqueta-formulario para="login-user" obligatorio>Nombre de usuario</app-etiqueta-formulario>
-        <input
-          pInputText
-          id="login-user"
-          formControlName="user"
-          type="text"
-          placeholder="nombre.apellido"
-          [invalid]="!!userError"
-        />
-        <app-mensaje-ayuda-error [condicion]="!!userError" [mensajeError]="userError ?? ''"
-          mensajeAyuda="Usa tu usuario corporativo."></app-mensaje-ayuda-error>
-      </div>
+  <form [formGroup]="loginForm" class="flex flex-col gap-6 w-full" (ngSubmit)="onSubmit()">
+    <div class="ds-field">
+      <app-etiqueta-formulario para="login-user" obligatorio>Nombre de usuario</app-etiqueta-formulario>
+      <input pInputText id="login-user" formControlName="user" type="text" placeholder="nombre.apellido"
+        [invalid]="!!userError" />
+      <app-mensaje-ayuda-error [condicion]="!!userError" [mensajeError]="userError ?? ''"
+        mensajeAyuda="Usa tu usuario corporativo."></app-mensaje-ayuda-error>
+    </div>
 
-      <div class="ds-field">
-        <app-etiqueta-formulario para="login-password" obligatorio>Contraseña</app-etiqueta-formulario>
-        <p-iconfield>
-          <input
-            pInputPassword
-            id="login-password"
-            formControlName="password"
-            [mask]="passwordMask()"
-            [invalid]="!!passwordError"
-            placeholder="••••••••••"
-          />
-          <p-inputicon
-            class="cursor-pointer"
-            [attr.aria-label]="passwordMask() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
-            (click)="togglePasswordMask()"
-          >
-            @if (passwordMask()) {
-              <svg pIcon="eye" [size]="16"></svg>
-            } @else {
-              <svg pIcon="eye-slash" [size]="16"></svg>
-            }
-          </p-inputicon>
-        </p-iconfield>
-        <app-mensaje-ayuda-error [condicion]="!!passwordError" [mensajeError]="passwordError ?? ''"
-          mensajeAyuda="La contraseña distingue mayúsculas y minúsculas."></app-mensaje-ayuda-error>
-      </div>
-
-      <div class="flex items-center justify-between gap-4">
-        <div class="flex items-center gap-2">
-          <p-checkbox
-            class="ds-checkbox"
-            [(ngModel)]="remember"
-            [ngModelOptions]="{ standalone: true }"
-            [binary]="true"
-            inputId="login-remember"
-          />
-          <label class="ds-label" for="login-remember">Recordarme</label>
-        </div>
-        <button
-          type="button"
-          pButton
-          variant="text"
-          size="small"
-          (click)="recoverPassword()"
-        >
-          ¿Olvidaste tu contraseña?
-        </button>
-      </div>
-
-      <button pButton type="submit" fluid>
-        <span class="flex items-center justify-center gap-2">
-          @if (authStore.cargando()) {
-            <svg pIcon="spinner" [spin]="true" [size]="16"></svg>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="login-password" obligatorio>Contraseña</app-etiqueta-formulario>
+      <p-iconfield>
+        <input pInputPassword id="login-password" formControlName="password" [mask]="passwordMask()"
+          [invalid]="!!passwordError" placeholder="••••••••••" />
+        <p-inputicon class="cursor-pointer"
+          [attr.aria-label]="passwordMask() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+          (click)="togglePasswordMask()">
+          @if (passwordMask()) {
+          <svg pIcon="eye" [size]="16"></svg>
           } @else {
-            <svg pIcon="sign-in" [size]="16"></svg>
+          <svg pIcon="eye-slash" [size]="16"></svg>
           }
-          Iniciar sesión
-        </span>
+        </p-inputicon>
+      </p-iconfield>
+      <app-mensaje-ayuda-error [condicion]="!!passwordError" [mensajeError]="passwordError ?? ''"
+        mensajeAyuda="La contraseña distingue mayúsculas y minúsculas."></app-mensaje-ayuda-error>
+    </div>
+
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <p-checkbox class="ds-checkbox" [(ngModel)]="remember" [ngModelOptions]="{ standalone: true }" [binary]="true"
+          inputId="login-remember" />
+        <label class="ds-label" for="login-remember">Recordarme</label>
+      </div>
+      <button type="button" pButton variant="text" size="small" (click)="recoverPassword()">
+        ¿Olvidaste tu contraseña?
       </button>
-    </form>
+    </div>
+
+    <button pButton type="submit" fluid>
+      <span class="flex items-center justify-center gap-2">
+        @if (authStore.cargando()) {
+        <svg pIcon="spinner" [spin]="true" [size]="16"></svg>
+        } @else {
+        <svg pIcon="sign-in" [size]="16"></svg>
+        }
+        Iniciar sesión
+      </span>
+    </button>
+  </form>
   }
 
   <div class="ds-divider"></div>
 
   <button type="button" pButton variant="outlined" fluid (click)="toggleMode()">
     @if (mode() === 'qr') {
-      <svg pIcon="pencil" [size]="16"></svg>
+    <svg pIcon="pencil" [size]="16"></svg>
     } @else {
-      <svg pIcon="qrcode" [size]="16"></svg>
+    <svg pIcon="qrcode" [size]="16"></svg>
     }
     {{ mode() === 'qr' ? 'Ingresar manualmente' : 'Escanear QR del gafete' }}
   </button>
