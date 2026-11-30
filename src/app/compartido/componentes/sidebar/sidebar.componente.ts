@@ -26,7 +26,7 @@ interface ElementoEspacioTrabajo extends MenuItem {
 
 interface AccionUsuario extends MenuItem {
   etiqueta: string;
-  clave: 'perfil' | 'configuracion' | 'ayuda' | 'cerrar-sesion';
+  clave: string;
   peligro?: boolean;
 }
 
@@ -191,7 +191,7 @@ interface AccionUsuario extends MenuItem {
               (click)="manejarAccionUsuario($any(item), menuUsuario)"
             >
               <span class="ds-menu-item__icon">
-                <svg [pIcon]="$any(item).key" [size]="16"></svg>
+                <svg [pIcon]="$any(item).clave" [size]="16"></svg>
               </span>
               <span class="ds-menu-item__title">{{ item.etiqueta }}</span>
             </button>
@@ -369,10 +369,9 @@ export class SidebarComponente {
   ];
 
   readonly accionesUsuario: AccionUsuario[] = [
-    { etiqueta: 'Mi perfil', clave: 'perfil' },
-    { etiqueta: 'Configuración', clave: 'configuracion' },
-    { etiqueta: 'Ayuda', clave: 'ayuda' },
-    { etiqueta: 'Cerrar sesión', clave: 'cerrar-sesion', peligro: true },
+    { etiqueta: 'Mi perfil', clave: 'user' },
+    { etiqueta: 'Configuración', clave: 'cog' },
+    { etiqueta: 'Cerrar sesión', clave: 'sign-out', peligro: true },
   ];
 
   readonly secciones = computed<SeccionNavegacion[]>(() => [
