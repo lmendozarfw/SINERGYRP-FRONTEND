@@ -13,6 +13,6 @@ export class AutenticacionServicio {
     }
 
     miInformacion(): Observable<IMiInformacion> {
-        return this.api.obtener('auth/Me');
+        return this.api.get('auth/Me');
     }
 }
