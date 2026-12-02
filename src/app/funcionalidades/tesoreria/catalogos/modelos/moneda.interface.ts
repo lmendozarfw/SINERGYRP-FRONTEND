@@ -22,3 +22,9 @@ export interface IFilaMoneda extends IMoneda {
 export interface IFilaVistaMoneda extends IFilaMoneda {
     esNueva: boolean;
 }
+
+export interface ICrearMoneda {
+    codigo: string;
+    nombre: string;
+    decimales: number;
+}

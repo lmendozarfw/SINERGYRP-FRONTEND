@@ -1,4 +1,4 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, effect, inject, OnInit, signal } from "@angular/core";
 import { FieldTree, form, FormField, max, maxLength, min, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -10,6 +10,7 @@ import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 import { IFilaMoneda, IFilaVistaMoneda, IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MonedaStore } from "../../stores/moneda.store";
 
 @Component({
     selector: 'app-catalogo-monedas',
@@ -29,8 +30,11 @@ import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayud
         Tag
     ]
 })
-export class CatalogoMonedasComponente {
+export class CatalogoMonedasComponente implements OnInit {
     readonly titulo = 'Monedas';
+    // Servicios
+    protected readonly monedaStore = inject(MonedaStore);
+
     readonly estadosMoneda = [
         { label: 'Activa', value: true },
         { label: 'Inactiva', value: false }
@@ -48,6 +52,17 @@ export class CatalogoMonedasComponente {
     ]);
 
     private siguienteId = 4;
+
+    constructor() {
+        effect(() => {
+            const monedas = this.monedaStore.monedas();
+            console.log({monedas});
+        });
+    }
+
+    ngOnInit(): void {
+        this.monedaStore.obtenerTodos();
+    }
 
     guardarMoneda(): void {
         this.formulario().markAsTouched();
