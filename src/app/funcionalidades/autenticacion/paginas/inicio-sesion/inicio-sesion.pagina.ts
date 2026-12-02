@@ -1,11 +1,5 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
-import {
-  FormsModule,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FieldTree, FormField, form, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
@@ -14,9 +8,7 @@ import { InputIcon } from 'primeng/inputicon';
 import { InputPassword } from 'primeng/inputpassword';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
-import {
-  PIcon
-} from '@primeicons/angular';
+import { PIcon } from '@primeicons/angular';
 import { EtiquetaFormularioComponente } from '@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente';
 import { MensajeAyudaErrorComponente } from '@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente';
 import { QrScannerComponente } from '@compartido/componentes/qr-scanner/qr-scanner.componente';
@@ -26,6 +18,12 @@ import { InicioSesionComando } from '@funcionalidades/autenticacion/casos-uso/in
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
 
 export interface ICredencialQR {
+  usuario: string;
+  contrasena: string;
+}
+
+export interface IInicioSesionModelo {
+  empresa: string;
   usuario: string;
   contrasena: string;
 }
@@ -47,8 +45,7 @@ function convertirACredenciales(usuario: unknown, contrasena: unknown): ICredenc
   selector: 'app-login-page',
   templateUrl: './inicio-sesion.pagina.html',
   imports: [
-    FormsModule,
-    ReactiveFormsModule,
+    FormField,
     EtiquetaFormularioComponente,
     MensajeAyudaErrorComponente,
     QrScannerComponente,
@@ -63,8 +60,6 @@ function convertirACredenciales(usuario: unknown, contrasena: unknown): ICredenc
   ],
 })
 export class InicioSesionPagina {
-  loginForm: FormGroup;
-
   authStore = inject(AutenticacionStore);
   rutas = inject(Router);
   private readonly avisos = inject(AvisosServicio);
@@ -77,41 +72,22 @@ export class InicioSesionPagina {
     { etiqueta: 'Organización Vertice', valor: 'organizacion-vertice' },
   ];
 
-  readonly empresaControl = new FormControl('', [Validators.required]);
+  readonly formulario: FieldTree<IInicioSesionModelo> = form(
+    signal<IInicioSesionModelo>({
+      empresa: '',
+      usuario: '',
+      contrasena: ''
+    }),
+    (campo) => {
+      required(campo.empresa, { message: 'Selecciona una empresa' });
+      required(campo.usuario, { message: 'El usuario es obligatorio' });
+      required(campo.contrasena, { message: 'La contraseña es obligatoria' });
+    },
+  );
 
   readonly mode = signal<'qr' | 'manual'>('qr');
   readonly badgeCredentials = signal<ICredencialQR | null>(null);
   readonly passwordMask = signal(true);
-  remember = false;
-
-  constructor() {
-    this.loginForm = new FormGroup({
-      empresa: this.empresaControl,
-      user: new FormControl('', [Validators.required]),
-      password: new FormControl('', [Validators.required]),
-    });
-  }
-
-  get empresaError(): string | null {
-    const control = this.empresaControl;
-    if ((!control.touched && !control.dirty) || !control.errors) return null;
-    if (control.errors['required']) return 'Selecciona una empresa';
-    return null;
-  }
-
-  get userError(): string | null {
-    const control = this.loginForm.get('user');
-    if (!control || (!control.touched && !control.dirty) || !control.errors) return null;
-    if (control.errors['required']) return 'El usuario es obligatorio';
-    return null;
-  }
-
-  get passwordError(): string | null {
-    const control = this.loginForm.get('password');
-    if (!control || (!control.touched && !control.dirty) || !control.errors) return null;
-    if (control.errors['required']) return 'La contraseña es obligatoria';
-    return null;
-  }
 
   toggleMode(): void {
     this.badgeCredentials.set(null);
@@ -143,10 +119,13 @@ export class InicioSesionPagina {
 
   async onSubmit(): Promise<void> {
     if (this.authStore.cargando()) return;
-    if (!this.loginForm.valid) {
-      this.loginForm.markAllAsTouched();
+
+    this.formulario().markAsTouched();
+
+    if (this.formulario().invalid()) {
       return;
     }
+
     await this.entrar();
   }
 
@@ -155,8 +134,10 @@ export class InicioSesionPagina {
   }
 
   private comandoActual(): InicioSesionComando | null {
-    if (!this.empresaControl.value) {
-      this.empresaControl.markAsTouched();
+    const empresa = this.formulario.empresa().value();
+
+    if (!empresa) {
+      this.formulario.empresa().markAsTouched();
       this.avisos.advertencia('Selecciona una empresa');
       if (this.mode() === 'qr') this.resumeScanner();
       return null;
@@ -173,8 +154,8 @@ export class InicioSesionPagina {
     }
 
     return {
-      nombreUsuario: this.loginForm.value['user'] ?? '',
-      contrasena: this.loginForm.value['password'] ?? '',
+      nombreUsuario: this.formulario.usuario().value() ?? '',
+      contrasena: this.formulario.contrasena().value() ?? '',
     };
   }
 

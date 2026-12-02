@@ -15,10 +15,9 @@
 
   <div class="ds-field mb-6">
     <app-etiqueta-formulario para="login-empresa" obligatorio>Empresa</app-etiqueta-formulario>
-    <p-select class="w-full" inputId="login-empresa" [formControl]="empresaControl" [options]="empresas"
-      optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una empresa" [fluid]="true"
-      [invalid]="!!empresaError" />
-    <app-mensaje-ayuda-error [condicion]="!!empresaError" [mensajeError]="empresaError ?? ''"
+    <p-select class="w-full" inputId="login-empresa" [formField]="formulario.empresa" [options]="empresas"
+      optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una empresa" [fluid]="true" />
+    <app-mensaje-ayuda-error [campo]="formulario.empresa"
       mensajeAyuda="Selecciona la organización con la que vas a trabajar."></app-mensaje-ayuda-error>
   </div>
 
@@ -41,20 +40,19 @@
     }
   </div>
   } @else {
-  <form [formGroup]="loginForm" class="flex flex-col gap-6 w-full" (ngSubmit)="onSubmit()">
+  <form class="flex flex-col gap-6 w-full" (submit)="$event.preventDefault(); onSubmit()">
     <div class="ds-field">
       <app-etiqueta-formulario para="login-user" obligatorio>Nombre de usuario</app-etiqueta-formulario>
-      <input pInputText id="login-user" formControlName="user" type="text" placeholder="nombre.apellido"
-        [invalid]="!!userError" />
-      <app-mensaje-ayuda-error [condicion]="!!userError" [mensajeError]="userError ?? ''"
+      <input pInputText id="login-user" [formField]="formulario.usuario" type="text" placeholder="nombre.apellido" />
+      <app-mensaje-ayuda-error [campo]="formulario.usuario"
         mensajeAyuda="Usa tu usuario corporativo."></app-mensaje-ayuda-error>
     </div>
 
     <div class="ds-field">
       <app-etiqueta-formulario para="login-password" obligatorio>Contraseña</app-etiqueta-formulario>
       <p-iconfield>
-        <input pInputPassword id="login-password" formControlName="password" [mask]="passwordMask()"
-          [invalid]="!!passwordError" placeholder="••••••••••" />
+        <input pInputPassword id="login-password" [formField]="formulario.contrasena" [mask]="passwordMask()"
+          placeholder="••••••••••" />
         <p-inputicon class="cursor-pointer"
           [attr.aria-label]="passwordMask() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
           (click)="togglePasswordMask()">
@@ -65,16 +63,11 @@
           }
         </p-inputicon>
       </p-iconfield>
-      <app-mensaje-ayuda-error [condicion]="!!passwordError" [mensajeError]="passwordError ?? ''"
+      <app-mensaje-ayuda-error [campo]="formulario.contrasena"
         mensajeAyuda="La contraseña distingue mayúsculas y minúsculas."></app-mensaje-ayuda-error>
     </div>
 
     <div class="flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2">
-        <p-checkbox class="ds-checkbox" [(ngModel)]="remember" [ngModelOptions]="{ standalone: true }" [binary]="true"
-          inputId="login-remember" />
-        <label class="ds-label" for="login-remember">Recordarme</label>
-      </div>
       <button type="button" pButton variant="text" size="small" (click)="recoverPassword()">
         ¿Olvidaste tu contraseña?
       </button>
