@@ -1,0 +1,314 @@
+:host {
+  --isla-superficie: #0a0a0a;
+  --isla-corte: 20px;
+
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 1300;
+  display: flex;
+  justify-content: center;
+  width: min(440px, calc(100vw - 16px));
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* Techo: borde superior negro del que "sale" la isla. */
+:host::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: 4px;
+  background: var(--isla-superficie);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.isla-anclaje {
+  position: relative;
+  width: 100%;
+  pointer-events: auto;
+  transform-origin: top center;
+  filter:
+    drop-shadow(0 18px 30px rgb(5 9 16 / 0.34))
+    drop-shadow(0 4px 10px rgb(5 9 16 / 0.22));
+  animation: isla-entrar 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.isla-hombro {
+  position: absolute;
+  top: 0;
+  z-index: 0;
+  width: calc(var(--isla-corte) + 1px);
+  height: var(--isla-corte);
+  pointer-events: none;
+}
+
+.isla-hombro--izquierdo {
+  left: calc(var(--isla-corte) * -1);
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent calc(var(--isla-corte) - 0.5px),
+    var(--isla-superficie) var(--isla-corte)
+  );
+}
+
+.isla-hombro--derecho {
+  right: calc(var(--isla-corte) * -1);
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--isla-corte) - 0.5px),
+    var(--isla-superficie) var(--isla-corte)
+  );
+}
+
+.isla {
+  --isla-acento: #7aa2ff;
+
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 20px 16px 14px;
+  color: #f4f7fb;
+  border: 0;
+  border-radius: 0 0 24px 24px;
+  background: var(--isla-superficie);
+  transform-origin: top center;
+}
+
+.isla[data-tipo='exito'] {
+  --isla-acento: #4ade80;
+}
+
+.isla[data-tipo='advertencia'] {
+  --isla-acento: #fbbf24;
+}
+
+.isla[data-tipo='error'] {
+  --isla-acento: #f87171;
+}
+
+.isla[data-tipo='carga'] {
+  --isla-acento: #c084fc;
+}
+
+.isla::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 2;
+  width: 38px;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #fff 16%, transparent);
+  transform: translateX(-50%);
+}
+
+.isla-anclaje--saliendo {
+  pointer-events: none;
+  animation: isla-salir 220ms cubic-bezier(0.6, 0, 0.9, 0.3) both;
+}
+
+.isla-contenido {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.isla-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: var(--isla-acento);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--isla-acento) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--isla-acento) 22%, transparent);
+}
+
+.isla-icono svg {
+  width: 20px;
+  height: 20px;
+}
+
+.isla-icono--carga svg {
+  animation: isla-girar 900ms linear infinite;
+}
+
+.isla-texto {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.isla-titulo {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.1px;
+  color: #f6f8fc;
+}
+
+.isla-mensaje {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: rgb(255 255 255 / 0.62);
+  overflow-wrap: anywhere;
+}
+
+.isla-accion {
+  flex: none;
+  align-self: center;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--isla-acento) 18%, transparent);
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.isla-accion:hover {
+  background: color-mix(in srgb, var(--isla-acento) 28%, transparent);
+}
+
+.isla-accion:active {
+  transform: scale(0.96);
+}
+
+.isla-cerrar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: -2px -4px 0 0;
+  color: rgb(255 255 255 / 0.5);
+  cursor: pointer;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.isla-cerrar svg {
+  width: 14px;
+  height: 14px;
+}
+
+.isla-cerrar:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.isla-cerrar:active {
+  transform: scale(0.9);
+}
+
+.isla-progreso {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.isla-progreso-barra {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: var(--isla-acento);
+  opacity: 0.85;
+  animation-name: isla-progreso;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.isla--pausada .isla-progreso-barra {
+  animation-play-state: paused;
+}
+
+@keyframes isla-entrar {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes isla-salir {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-102%) scaleX(0.92);
+  }
+}
+
+@keyframes isla-progreso {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes isla-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    width: 100vw;
+  }
+
+  .isla-hombro {
+    display: none;
+  }
+
+  .isla {
+    border-radius: 0 0 20px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isla-anclaje,
+  .isla-anclaje--saliendo {
+    animation-duration: 1ms;
+  }
+
+  .isla-icono--carga svg {
+    animation: none;
+  }
+}

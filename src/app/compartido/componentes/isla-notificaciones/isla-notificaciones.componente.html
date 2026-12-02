@@ -1,0 +1,76 @@
+@if (notificacion(); as actual) {
+
+<div class="isla-anclaje" [class.isla-anclaje--saliendo]="saliendo()">
+
+    <span class="isla-hombro isla-hombro--izquierdo" aria-hidden="true"></span>
+    <span class="isla-hombro isla-hombro--derecho" aria-hidden="true"></span>
+
+    <article class="isla" [attr.data-tipo]="actual.tipo" [class.isla--pausada]="pausada()" role="status"
+        [attr.aria-live]="actual.tipo === 'error' ? 'assertive' : 'polite'" (mouseenter)="pausar()"
+        (mouseleave)="reanudar()">
+
+        <!-- Contenido principal -->
+        <div class="isla-contenido">
+
+            <!-- Icono -->
+            <div class="isla-icono" [class.isla-icono--carga]="actual.tipo === 'carga'">
+
+                <svg [pIcon]="obtenerIcono(actual.tipo)" size="20"></svg>
+
+            </div>
+
+            <!-- Textos -->
+            <div class="isla-texto">
+
+                @if (actual.titulo) {
+                <p class="isla-titulo">
+                    {{ actual.titulo }}
+                </p>
+                }
+
+                @if (actual.mensaje) {
+                <p class="isla-mensaje">
+                    {{ actual.mensaje }}
+                </p>
+                }
+
+            </div>
+
+            <!-- Acción -->
+            @if (actual.accion; as accion) {
+
+            <button type="button" class="isla-accion" (click)="ejecutarAccion(actual)">
+                {{ accion.etiqueta }}
+            </button>
+
+            }
+
+            <!-- Cerrar -->
+            @if (actual.cerrable) {
+
+            <button type="button" class="isla-cerrar" aria-label="Cerrar notificación" (click)="cerrar(actual.id)">
+
+                <svg [pIcon]="'times'" size="14"></svg>
+
+            </button>
+
+            }
+
+        </div>
+
+        <!-- Barra de duración -->
+        @if (actual.duracion > 0 && actual.tipo !== 'carga') {
+
+        <div class="isla-progreso" aria-hidden="true">
+
+            <span class="isla-progreso-barra" [style.animation-duration.ms]="actual.duracion"></span>
+
+        </div>
+
+        }
+
+    </article>
+
+</div>
+
+}

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnInit, signal } from "@angular/core";
+import { Component, computed, effect, inject, OnInit, signal, untracked } from "@angular/core";
 import { FieldTree, form, FormField, max, maxLength, min, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -11,6 +11,7 @@ import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.compon
 import { IFilaMoneda, IFilaVistaMoneda, IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
 import { MonedaStore } from "../../stores/moneda.store";
+import { IslaNotificacionesServicio } from "@compartido/componentes/isla-notificaciones/isla-notificaciones.servicio";
 
 @Component({
     selector: 'app-catalogo-monedas',
@@ -34,6 +35,7 @@ export class CatalogoMonedasComponente implements OnInit {
     readonly titulo = 'Monedas';
     // Servicios
     protected readonly monedaStore = inject(MonedaStore);
+    private readonly isla = inject(IslaNotificacionesServicio);
 
     readonly estadosMoneda = [
         { label: 'Activa', value: true },
@@ -57,6 +59,17 @@ export class CatalogoMonedasComponente implements OnInit {
         effect(() => {
             const monedas = this.monedaStore.monedas();
             console.log({monedas});
+        });
+        effect(() => {
+            const error = this.monedaStore.error();
+            if (error) {
+                console.log({error});
+                untracked(() => {
+                    setTimeout(() => {
+                        this.isla.error('Error al obtener monedas', error);
+                    }, 500);
+                });
+            }
         });
     }
 
