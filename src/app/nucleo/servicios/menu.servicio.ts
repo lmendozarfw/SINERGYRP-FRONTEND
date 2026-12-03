@@ -1,89 +1,241 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 export interface ElementoMenu {
-  clave: string;
+  id?: string;
   etiqueta: string;
-  icono?: string;
+  icono: string;
   ruta?: string;
-  visible?: boolean;
-  deshabilitado?: boolean;
-  rolesPermitidos?: string | string[] | null | undefined;
+  distintivo?: string;
+  hijos?: ElementoMenu[];
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+export interface SeccionMenu {
+  titulo: string;
+  elementos: ElementoMenu[];
+}
+
+export interface AccionUsuarioMenu {
+  clave: string;
+  etiqueta: string;
+  icono: string;
+  peligro?: boolean;
+}
+
+const SECCIONES_MENU: SeccionMenu[] = [
+  {
+    titulo: 'Principal',
+    elementos: [
+      { id: 'inicio', etiqueta: 'Inicio', icono: 'home', ruta: '/app/inicio' },
+      {
+        etiqueta: 'Producción',
+        icono: 'hammer',
+        hijos: [
+          { etiqueta: 'Órdenes de producción', icono: 'clipboard', ruta: '/app/configuration' },
+          { etiqueta: 'Programación', icono: 'calendar', ruta: '/app/configuration' },
+          { etiqueta: 'Control de calidad', icono: 'shield', ruta: '/app/configuration' },
+          { etiqueta: 'Registro de mermas', icono: 'box', ruta: '/app/configuration' },
+          { etiqueta: 'Tiempos y operarios', icono: 'clock', ruta: '/app/configuration' },
+        ],
+      },
+      {
+        etiqueta: 'Ingeniería de producto',
+        icono: 'wrench',
+        hijos: [
+          { etiqueta: 'Nuevo producto', icono: 'file-plus', ruta: '/app/ingenieria-producto/nuevo-producto' },
+          { etiqueta: 'Modelos y colecciones', icono: 'palette', ruta: '/app/configuration' },
+          { etiqueta: 'Materiales y combinaciones', icono: 'box', ruta: '/app/configuration' },
+          { etiqueta: 'Corridas y tallajes', icono: 'list-ol', ruta: '/app/configuration' },
+          { etiqueta: 'Fichas técnicas', icono: 'file', ruta: '/app/configuration' },
+        ],
+      },
+      { etiqueta: 'Diseño y desarrollo', icono: 'inbox', ruta: '/app/configuration', distintivo: '3' },
+      {
+        etiqueta: 'Inventarios y almacenes',
+        icono: 'warehouse',
+        hijos: [
+          { etiqueta: 'Stock por almacén', icono: 'box', ruta: '/app/configuration' },
+          { etiqueta: 'Movimientos', icono: 'sync', ruta: '/app/configuration' },
+          { etiqueta: 'Recepciones', icono: 'truck', ruta: '/app/configuration' },
+          { etiqueta: 'Transferencias', icono: 'truck', ruta: '/app/configuration' },
+          { etiqueta: 'Conteos físicos', icono: 'clipboard', ruta: '/app/configuration' },
+        ],
+      },
+      {
+        etiqueta: 'Tesorería',
+        icono: 'wallet',
+        hijos: [
+          { etiqueta: 'Catálogos', icono: 'list', ruta: '/app/tesoreria/catalogos' },
+        ],
+      },
+      {
+        etiqueta: 'Cuentas por cobrar',
+        icono: 'credit-card',
+        hijos: [
+          { etiqueta: 'Configuración', icono: 'cog', ruta: '/app/tesoreria/cuentas-por-cobrar/configuracion' },
+          { etiqueta: 'Documentos', icono: 'file', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos' },
+          { etiqueta: 'Clientes', icono: 'users', ruta: '/app/clientes' },
+          { etiqueta: 'Cobros', icono: 'money-bill', ruta: '' },
+          { etiqueta: 'Nueva factura', icono: 'receipt', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-factura' },
+          { etiqueta: 'Aplicaciones de cobros', icono: 'credit-card', ruta: '' },
+        ],
+      },
+      {
+        etiqueta: 'Cuentas por pagar',
+        icono: 'credit-card',
+        hijos: [
+          { etiqueta: 'Configuración', icono: 'cog', ruta: '/app/tesoreria/cuentas-por-pagar/configuracion' },
+          { etiqueta: 'Proveedores', icono: 'users', ruta: '/app/proveedores' },
+          { etiqueta: 'Pagos', icono: 'money-bill', ruta: '' },
+          { etiqueta: 'Aplicaciones de pagos', icono: 'credit-card', ruta: '' },
+        ],
+      },
+      {
+        etiqueta: 'Reportes',
+        icono: 'chart-bar',
+        hijos: [
+          { etiqueta: 'Ventas', icono: 'chart-line', ruta: '/app/configuration' },
+          { etiqueta: 'Producción', icono: 'chart-bar', ruta: '/app/configuration' },
+          { etiqueta: 'Inventarios', icono: 'warehouse', ruta: '/app/configuration' },
+          { etiqueta: 'Financieros', icono: 'dollar', ruta: '/app/configuration' },
+          { etiqueta: 'Dashboard ejecutivo', icono: 'th-large', ruta: '/app/configuration' },
+        ],
+      },
+      { etiqueta: 'Búsquedas', icono: 'search', ruta: '/app/configuration' },
+    ],
+  },
+  {
+    titulo: 'Administración',
+    elementos: [
+      {
+        etiqueta: 'Recursos humanos',
+        icono: 'users',
+        hijos: [
+          { etiqueta: 'Empleados', icono: 'user', ruta: '/app/configuration' },
+          { etiqueta: 'Asistencias', icono: 'calendar', ruta: '/app/configuration' },
+          { etiqueta: 'Nóminas', icono: 'money-bill', ruta: '/app/configuration' },
+          { etiqueta: 'Vacaciones', icono: 'calendar', ruta: '/app/configuration' },
+          { etiqueta: 'Capacitación', icono: 'book', ruta: '/app/configuration' },
+        ],
+      },
+      {
+        etiqueta: 'Administración',
+        icono: 'briefcase',
+        hijos: [
+          { etiqueta: 'Usuarios y roles', icono: 'user', ruta: '/app/configuration' },
+          { etiqueta: 'Permisos', icono: 'key', ruta: '/app/configuration' },
+          { etiqueta: 'Parámetros', icono: 'sliders-h', ruta: '/app/configuration' },
+          { etiqueta: 'Sucursales', icono: 'building', ruta: '/app/configuration' },
+          { etiqueta: 'Calendario laboral', icono: 'calendar', ruta: '/app/configuration' },
+        ],
+      },
+      {
+        etiqueta: 'Seguridad',
+        icono: 'shield',
+        hijos: [
+          { etiqueta: 'Auditoría', icono: 'eye', ruta: '/app/configuration' },
+          { etiqueta: 'Respaldos', icono: 'sync', ruta: '/app/configuration' },
+          { etiqueta: 'Políticas de acceso', icono: 'lock', ruta: '/app/configuration' },
+        ],
+      },
+      {
+        etiqueta: 'Documentos',
+        icono: 'file',
+        hijos: [
+          { etiqueta: 'Expedientes', icono: 'file', ruta: '/app/configuration' },
+          { etiqueta: 'Contratos', icono: 'file', ruta: '/app/configuration' },
+          { etiqueta: 'Manuales', icono: 'book', ruta: '/app/configuration' },
+        ],
+      },
+    ],
+  },
+  {
+    titulo: 'Sistema',
+    elementos: [
+      {
+        etiqueta: 'Configuración',
+        ruta: '/app/configuracion',
+        icono: 'cog',
+        hijos: [
+          { etiqueta: 'Unidades de negocio', icono: 'building', ruta: '/app/configuracion/unidades-negocio' },
+          { etiqueta: 'Emisores fiscales', icono: 'bell', ruta: '/app/configuracion/emisores-fiscales' },
+          { etiqueta: 'Series y folios', icono: 'asterisk', ruta: '/app/configuracion/series-folios' },
+        ],
+      },
+      { etiqueta: 'Componentes', icono: 'question-circle', ruta: '/design-system' },
+      { etiqueta: 'Ayuda', icono: 'question-circle', ruta: '/design-system' },
+    ],
+  },
+];
+
+const ACCIONES_USUARIO: AccionUsuarioMenu[] = [
+  { clave: 'perfil', etiqueta: 'Mi perfil', icono: 'user' },
+  { clave: 'configuracion', etiqueta: 'Configuración', icono: 'cog' },
+  { clave: 'cerrar-sesion', etiqueta: 'Cerrar sesión', icono: 'sign-out', peligro: true },
+];
+
+const RUTA_INICIAL = '/app/inicio';
+
+@Injectable({ providedIn: 'root' })
 export class MenuServicio {
-  private readonly todosLosElementos = signal<ElementoMenu[]>([
-    {
-      clave: 'dashboard',
-      etiqueta: 'Panel',
-      icono: 'dashboard',
-      ruta: '/o/dashboard',
-      rolesPermitidos: [],
-    },
-    {
-      clave: 'authorization-codes',
-      etiqueta: 'Códigos de autorización',
-      icono: 'safety',
-      ruta: '/o/authorization-codes',
-      rolesPermitidos: [],
-    },
-    {
-      clave: 'registers',
-      etiqueta: 'Bitácora de defectos',
-      icono: 'solution',
-      ruta: '/o/inspection-logs',
-      rolesPermitidos: [],
-    },
-    {
-      clave: 'report',
-      etiqueta: 'Reportes',
-      icono: 'bar-chart',
-      ruta: '/o/reports',
-      rolesPermitidos: [],
-    },
-    {
-      clave: 'settings',
-      etiqueta: 'Configuración',
-      icono: 'setting',
-      ruta: '/o/settings',
-      rolesPermitidos: [],
-    },
-    {
-      clave: 'users',
-      etiqueta: 'Usuarios',
-      icono: 'user',
-      ruta: '/o/users',
-      rolesPermitidos: [],
-    },
-  ]);
+  private readonly rutas = inject(Router);
 
-  readonly elementos = computed<ElementoMenu[]>(() => this.todosLosElementos());
+  private readonly estadoElementoActivo = signal(RUTA_INICIAL);
+  private readonly estadoElementosExpandidos = signal<ReadonlySet<string>>(new Set());
 
-  establecerElementos(elementos: ElementoMenu[]): void {
-    this.todosLosElementos.set(elementos);
+  readonly secciones = SECCIONES_MENU;
+  readonly accionesUsuario = ACCIONES_USUARIO;
+  readonly elementoActivo = this.estadoElementoActivo.asReadonly();
+
+  estaSubmenuAbierto(titulo: string): boolean {
+    return this.estadoElementosExpandidos().has(titulo);
   }
 
-  agregarElemento(elemento: ElementoMenu): void {
-    this.todosLosElementos.update((elementos) => [...elementos, elemento]);
+  estaElementoActivo(elemento: ElementoMenu): boolean {
+    const activo = this.estadoElementoActivo();
+    return activo === elemento.ruta || !!elemento.hijos?.some((hijo) => hijo.ruta === activo);
   }
 
-  eliminarElemento(clave: string): void {
-    this.todosLosElementos.update((elementos) => elementos.filter((elemento) => elemento.clave !== clave));
+  alternarSubmenu(elemento: ElementoMenu): boolean {
+    const navega = !!elemento.ruta;
+
+    if (navega) {
+      this.abrir(elemento);
+    }
+
+    this.estadoElementosExpandidos.update((expandidos) => {
+      const siguientes = new Set(expandidos);
+      if (siguientes.has(elemento.etiqueta)) {
+        siguientes.delete(elemento.etiqueta);
+      } else {
+        siguientes.add(elemento.etiqueta);
+      }
+      return siguientes;
+    });
+
+    return navega;
   }
 
-  actualizarElemento(clave: string, cambios: Partial<ElementoMenu>): void {
-    this.todosLosElementos.update((elementos) =>
-      elementos.map((elemento) => (elemento.clave === clave ? { ...elemento, ...cambios } : elemento))
-    );
+  abrir(elemento: ElementoMenu): void {
+    this.estadoElementoActivo.set(elemento.ruta ?? '');
+
+    if (elemento.ruta) {
+      void this.rutas.navigateByUrl(elemento.ruta);
+    }
   }
 
-  establecerVisible(clave: string, visible: boolean): void {
-    this.actualizarElemento(clave, { visible });
-  }
-
-  establecerDeshabilitado(clave: string, deshabilitado: boolean): void {
-    this.actualizarElemento(clave, { deshabilitado });
+  ejecutarAccionUsuario(accion: AccionUsuarioMenu): void {
+    switch (accion.clave) {
+      case 'perfil':
+      case 'configuracion':
+        void this.rutas.navigateByUrl('/app/configuracion');
+        break;
+      case 'ayuda':
+        void this.rutas.navigateByUrl('/design-system');
+        break;
+      case 'cerrar-sesion':
+        void this.rutas.navigateByUrl('/auth/inicio-sesion');
+        break;
+    }
   }
 }

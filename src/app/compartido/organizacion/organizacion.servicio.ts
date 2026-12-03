@@ -32,4 +32,8 @@ export class OrganizacionServicio implements IServicioApi<IOrganizacion> {
     async obtenerParaSelector(): Promise<IOrganizacionSelector[]> {
         return await firstValueFrom(this.api.get<IOrganizacionSelector[]>(`${this.urlBase}/selector`));
     }
+
+    async obtenerPorUsuario(): Promise<IOrganizacionSelector[]> {
+        return await firstValueFrom(this.api.get<IOrganizacionSelector[]>(`${this.urlBase}/por-usuario`));
+    }
 }

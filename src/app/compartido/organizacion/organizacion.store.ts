@@ -4,15 +4,17 @@ import { inject } from "@angular/core";
 import { OrganizacionServicio } from "./organizacion.servicio";
 
 type OrganizacionState = {
-    organizaciones: IOrganizacion[],
-    organizacionesSelector: IOrganizacionSelector[],
-    cargando: boolean,
-    error: string | null
+    organizaciones: IOrganizacion[];
+    organizacionesSelector: IOrganizacionSelector[];
+    organizacionesPorUsuario: IOrganizacionSelector[];
+    cargando: boolean;
+    error: string | null;
 }
 
 const estadoInicial: OrganizacionState = {
     organizaciones: [],
     organizacionesSelector: [],
+    organizacionesPorUsuario: [],
     cargando: false,
     error: null
 };
@@ -26,7 +28,15 @@ export const OrganizacionStore = signalStore(
                 const respuesta = await organizacionServicio.obtenerParaSelector();
                 patchState(store, (estado) => ({...estado, organizacionesSelector: respuesta}));
             } catch (e) {
-                patchState(store, (estado) => ({...estado, error: "Error al cargar el seelctor de organizaciones."}))
+                patchState(store, (estado) => ({...estado, error: "Error al cargar el selector de organizaciones."}));
+            }
+        },
+        async obtenerPorUsuario(): Promise<void> {
+            try {
+                const respeusta = await organizacionServicio.obtenerPorUsuario();
+                patchState(store, (estado) => ({...estado, organizacionesPorUsuario: respeusta}));
+            } catch (e) {
+                patchState(store, (estado) => ({...estado, error: "Error al cargar las organizaciones del usuario."}));
             }
         }
     }))
