@@ -13,8 +13,7 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { PIcon } from '@primeicons/angular';
-import { EtiquetaFormularioComponente } from '@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente';
-import { MensajeAyudaErrorComponente } from '@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente';
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
 import { AvisosServicio } from '@nucleo/servicios/aviso.servicio';
 
 type ModoConsumo = 'general' | 'porTalla';

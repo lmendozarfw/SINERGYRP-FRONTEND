@@ -1,8 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Toast } from 'primeng/toast';
-import { ConfirmacionComponente } from './compartido/componentes/confirmacion/confirmacion.componente';
-import { IslaNotificacionesComponente } from './compartido/componentes/isla-notificaciones/isla-notificaciones.componente';
+import { ConfirmacionComponente, IslaNotificacionesComponente } from '@compartido/componentes';
 
 @Component({
   imports: [RouterOutlet, Toast, ConfirmacionComponente, IslaNotificacionesComponente],

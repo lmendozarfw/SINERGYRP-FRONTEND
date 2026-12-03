@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DialogoConfirmacionServicio } from '@compartido/componentes/confirmacion/confirmacion.servicio';
-import { EncabezadoPaginaComponente } from '@compartido/componentes/encabezado-pagina/encabezado-pagina.componente';
+import { DialogoConfirmacionServicio, EncabezadoPaginaComponente } from '@compartido/componentes';
 import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
 import {
   CLIENTES_FACTURA,

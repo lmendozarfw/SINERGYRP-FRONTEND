@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { EtiquetaFormularioComponente } from '@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente';
+import { EtiquetaFormularioComponente } from '@compartido/componentes';
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
 import { IPartidaFacturaFormulario } from '@funcionalidades/tesoreria/cxc/modelos/factura-formulario.interface';
 import { IImpuestoValorChange } from '@funcionalidades/tesoreria/cxc/modelos/factura-vista.interface';

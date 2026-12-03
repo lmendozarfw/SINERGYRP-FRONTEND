@@ -3,7 +3,7 @@ import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.compon
 import { ESTADO_VACIO, IEstado, IFilaEstado, IFilaVistaEstado } from "../../modelos/estado.interface";
 import { FieldTree, form, minLength, pattern, required, FormField } from "@angular/forms/signals";
 import { Table, EditableColumn, CellEditor } from "primeng/table";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";

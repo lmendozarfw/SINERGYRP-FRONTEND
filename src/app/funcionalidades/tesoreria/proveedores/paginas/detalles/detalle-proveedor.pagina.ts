@@ -1,6 +1,6 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { EncabezadoPaginaComponente } from '@compartido/componentes/encabezado-pagina/encabezado-pagina.componente';
+import { EncabezadoPaginaComponente } from '@compartido/componentes';
 import { IPestanaComponente } from '@compartido/interfaces/pestana-componente.interface';
 import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';

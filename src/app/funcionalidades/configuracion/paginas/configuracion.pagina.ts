@@ -1,5 +1,5 @@
 import { Component, inject } from "@angular/core";
-import { EncabezadoPaginaComponente } from "@compartido/componentes/encabezado-pagina/encabezado-pagina.componente";
+import { EncabezadoPaginaComponente } from "@compartido/componentes";
 import { BreadcrumbServicio } from "@nucleo/servicios/breadcrumb.servicio";
 import { PIcon } from "@primeicons/angular";
 import { RouterLink } from "@angular/router";

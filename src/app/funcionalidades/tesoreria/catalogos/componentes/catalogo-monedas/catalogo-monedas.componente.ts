@@ -9,9 +9,8 @@ import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 import { IFilaMoneda, IFilaVistaMoneda, IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente, IslaNotificacionesServicio } from "@compartido/componentes";
 import { MonedaStore } from "../../stores/moneda.store";
-import { IslaNotificacionesServicio } from "@compartido/componentes/isla-notificaciones/isla-notificaciones.servicio";
 
 @Component({
     selector: 'app-catalogo-monedas',
@@ -74,7 +73,7 @@ export class CatalogoMonedasComponente implements OnInit {
     }
 
     ngOnInit(): void {
-        this.monedaStore.obtenerTodos();
+        this.monedaStore.listar();
     }
 
     guardarMoneda(): void {

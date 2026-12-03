@@ -7,7 +7,7 @@ import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/componentes/catalogo-vacio/catalogo-vacio.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { EMISOR_FISCAL_VACIO, IEmisorFiscal, IFilaEmisorFiscal, IFilaVistaEmisorFiscal } from "@funcionalidades/configuracion/modelos/emisor-fiscal.interface";
 import { EXPRESION_REGULAR_RFC } from "@compartido/constantes/expresion-regular-rfc";
 

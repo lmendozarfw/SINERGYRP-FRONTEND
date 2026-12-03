@@ -1,11 +1,10 @@
-﻿import { Component, computed, signal } from "@angular/core";
+import { Component, computed, signal } from "@angular/core";
 import { FieldTree, FormField, form, min } from "@angular/forms/signals";
 import { ButtonDirective } from "primeng/button";
 import { InputNumber } from "primeng/inputnumber";
 import { Select } from "primeng/select";
 import { Textarea } from "primeng/textarea";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { IOpcionSelector } from "@compartido/interfaces/selector.interface";
 
 interface IConfiguracionCreditoClienteForm {

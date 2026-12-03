@@ -5,9 +5,7 @@ import { ButtonDirective } from "primeng/button";
 import { Drawer } from "primeng/drawer";
 import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
-import { TarjetaCreditoComponente } from "@compartido/componentes/tarjeta-credito/tarjeta-credito.componente";
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, TarjetaCreditoComponente } from "@compartido/componentes";
 import { CUENTA_BANCARIA_CXC_VACIA, ICuentaBancariaCxc, ICuentaBancariaCxcItem } from "../../../../modelos/cuenta-bancaria-cxc.interface";
 
 @Component({

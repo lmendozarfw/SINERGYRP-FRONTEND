@@ -5,7 +5,7 @@ import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { IFilaPais, IFilaVistaPais, IPais, PAIS_VACIO } from "../../modelos/pais.interface";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 
 @Component({

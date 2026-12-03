@@ -2,8 +2,7 @@ import { Component, input } from "@angular/core";
 import { FieldTree, FormField } from "@angular/forms/signals";
 import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
 
 export interface IContactoClienteForm { nombre: string; puesto: string; tipoContacto: string; telefono: string; email: string; esPrincipal: boolean; activo: boolean; }
 export const CONTACTO_FORM_VACIO: IContactoClienteForm = { nombre: '', puesto: '', tipoContacto: '', telefono: '', email: '', esPrincipal: false, activo: true };

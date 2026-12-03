@@ -15,7 +15,7 @@
 
   <div class="ds-field mb-6">
     <app-etiqueta-formulario para="login-empresa" obligatorio>Empresa</app-etiqueta-formulario>
-    <p-select class="w-full" inputId="login-empresa" [formField]="formulario.empresa" [options]="empresas"
+    <p-select class="w-full" inputId="login-empresa" [formField]="formulario.empresa" [options]="organizacionesSelector()"
       optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una empresa" [fluid]="true" />
     <app-mensaje-ayuda-error [campo]="formulario.empresa"
       mensajeAyuda="Selecciona la organización con la que vas a trabajar."></app-mensaje-ayuda-error>
@@ -43,8 +43,8 @@
   <form class="flex flex-col gap-6 w-full" (submit)="$event.preventDefault(); onSubmit()">
     <div class="ds-field">
       <app-etiqueta-formulario para="login-user" obligatorio>Nombre de usuario</app-etiqueta-formulario>
-      <input pInputText id="login-user" [formField]="formulario.usuario" type="text" placeholder="nombre.apellido" />
-      <app-mensaje-ayuda-error [campo]="formulario.usuario"
+      <input pInputText id="login-user" [formField]="formulario.usuario" type="text" placeholder="nombre.apellido" [class.p-invalid]="usuarioError.errorVisible()" />
+      <app-mensaje-ayuda-error #usuarioError [campo]="formulario.usuario"
         mensajeAyuda="Usa tu usuario corporativo."></app-mensaje-ayuda-error>
     </div>
 
@@ -52,7 +52,7 @@
       <app-etiqueta-formulario para="login-password" obligatorio>Contraseña</app-etiqueta-formulario>
       <p-iconfield>
         <input pInputPassword id="login-password" [formField]="formulario.contrasena" [mask]="passwordMask()"
-          placeholder="••••••••••" />
+          placeholder="••••••••••" [class.p-invalid]="contrasenaError.errorVisible()" />
         <p-inputicon class="cursor-pointer"
           [attr.aria-label]="passwordMask() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
           (click)="togglePasswordMask()">
@@ -63,7 +63,7 @@
           }
         </p-inputicon>
       </p-iconfield>
-      <app-mensaje-ayuda-error [campo]="formulario.contrasena"
+      <app-mensaje-ayuda-error #contrasenaError [campo]="formulario.contrasena"
         mensajeAyuda="La contraseña distingue mayúsculas y minúsculas."></app-mensaje-ayuda-error>
     </div>
 

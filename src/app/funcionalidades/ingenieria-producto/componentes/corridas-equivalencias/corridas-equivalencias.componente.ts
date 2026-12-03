@@ -7,9 +7,7 @@ import {
   TablaEquivalenciasComponente,
   TallaEquivalencia,
 } from '../tabla-equivalencias/tabla-equivalencias.componente';
-import { EtiquetaFormularioComponente } from '@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente';
-import { MensajeAyudaErrorComponente } from '@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente';
-import { TarjetaComponente } from '@compartido/componentes/tarjeta/tarjeta.componente';
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, TarjetaComponente } from '@compartido/componentes';
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
 
 interface CorridaOpcion {

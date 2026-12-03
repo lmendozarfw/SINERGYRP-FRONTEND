@@ -1,7 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { AsistentePasosAccionesComponente } from '@compartido/componentes/asistente-pasos-acciones/asistente-pasos-acciones.componente';
-import { AsistentePasosComponente, IPasoAsistente } from '@compartido/componentes/asistente-pasos/asistente-pasos.componente';
-import { EncabezadoPaginaComponente } from '@compartido/componentes/encabezado-pagina/encabezado-pagina.componente';
+import { AsistentePasosAccionesComponente, AsistentePasosComponente, IPasoAsistente, EncabezadoPaginaComponente } from '@compartido/componentes';
 import { CombinacionesComponente } from '@funcionalidades/ingenieria-producto/componentes/combinaciones/combinaciones.componente';
 import { CorridasEquivalenciasComponente } from '@funcionalidades/ingenieria-producto/componentes/corridas-equivalencias/corridas-equivalencias.componente';
 import { DatosGeneralesComponente } from '@funcionalidades/ingenieria-producto/componentes/datos-generales/datos-generales.componente';

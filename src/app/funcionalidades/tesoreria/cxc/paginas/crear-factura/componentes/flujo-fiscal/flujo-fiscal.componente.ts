@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { EtiquetaFormularioComponente } from '@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente';
+import { EtiquetaFormularioComponente } from '@compartido/componentes';
 import {
   IAvisoFiscalFactura,
   IParcialidadFactura,

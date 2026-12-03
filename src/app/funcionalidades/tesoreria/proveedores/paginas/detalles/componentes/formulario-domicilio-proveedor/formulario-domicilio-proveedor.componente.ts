@@ -2,8 +2,7 @@ import { Component, input } from "@angular/core";
 import { FieldTree, FormField } from "@angular/forms/signals";
 import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
 
 export interface IDomicilioProveedorForm { tipoDomicilio: string; alias: string; nombreReceptor: string; calle: string; numeroExterior: string; numeroInterior: string; colonia: string; codigoPostal: string; localidad: string; telefono: string; referencias: string; esPrincipal: boolean; activo: boolean; }
 export const DOM_FORM_VACIO: IDomicilioProveedorForm = { tipoDomicilio: '', alias: '', nombreReceptor: '', calle: '', numeroExterior: '', numeroInterior: '', colonia: '', codigoPostal: '', localidad: '', telefono: '', referencias: '', esPrincipal: false, activo: true };

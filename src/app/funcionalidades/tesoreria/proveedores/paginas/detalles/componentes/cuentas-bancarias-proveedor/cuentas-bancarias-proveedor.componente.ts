@@ -5,7 +5,7 @@ import { Drawer } from "primeng/drawer";
 import { PIcon } from "@primeicons/angular";
 import { CUENTA_BANCARIA_PROVEEDOR_VACIA, ICuentaBancariaProveedor, IFilaCuentaBancariaProveedor } from "../../../../modelos/cuenta-bancaria-proveedor.interface";
 import { TarjetaCreditoComponente } from "@compartido/componentes/tarjeta-credito/tarjeta-credito.componente";
-import { EXPRESION_REGULAR_SWIFT } from "@compartido/constantes/expresion-rgular-swift";
+import { EXPRESION_REGULAR_SWIFT } from "@compartido/constantes/expresion-regular-swift";
 import { CopiarTextoComponente } from "@compartido/componentes/copiar-texto/copiar-texto.componente";
 import { FormularioCuentaBancariaProveedorComponente } from "../formulario-cuenta-bancaria-proveedor/formulario-cuenta-bancaria-proveedor.componente";
 

@@ -14,7 +14,7 @@ import {
     SERIE_FOLIO_DOCUMENTO_VACIA
 } from "@funcionalidades/tesoreria/cxc/modelos/serie-folio-documento.interface";
 import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/componentes/catalogo-vacio/catalogo-vacio.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 
 @Component({
     selector: 'app-configuracion-folios-cxc',

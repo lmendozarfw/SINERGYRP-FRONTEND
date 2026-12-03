@@ -1,5 +1,5 @@
 export interface IInicioSesionRespuesta {
-    token: string;
+    tokenAcceso: string;
 }
 
 export interface IMiInformacion {

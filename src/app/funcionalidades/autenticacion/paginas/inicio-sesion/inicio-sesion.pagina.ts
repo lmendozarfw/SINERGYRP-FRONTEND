@@ -1,21 +1,18 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { FieldTree, FormField, form, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
-import { Checkbox } from 'primeng/checkbox';
 import { IconField } from 'primeng/iconfield';
 import { InputIcon } from 'primeng/inputicon';
 import { InputPassword } from 'primeng/inputpassword';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { PIcon } from '@primeicons/angular';
-import { EtiquetaFormularioComponente } from '@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente';
-import { MensajeAyudaErrorComponente } from '@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente';
-import { QrScannerComponente } from '@compartido/componentes/qr-scanner/qr-scanner.componente';
+import { EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente, QrScannerComponente } from '@compartido/componentes';
 import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
-import { AvisosServicio } from '@nucleo/servicios/aviso.servicio';
 import { InicioSesionComando } from '@funcionalidades/autenticacion/casos-uso/inicio-sesion.caso-uso';
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
+import { IOrganizacionSelector, OrganizacionStore } from '@compartido/organizacion';
 
 export interface ICredencialQR {
   usuario: string;
@@ -54,23 +51,16 @@ function convertirACredenciales(usuario: unknown, contrasena: unknown): ICredenc
     IconField,
     InputIcon,
     Select,
-    Checkbox,
     ButtonDirective,
     PIcon
   ],
 })
-export class InicioSesionPagina {
+export class InicioSesionPagina implements OnInit {
   authStore = inject(AutenticacionStore);
+  organizacionStore = inject(OrganizacionStore);
   rutas = inject(Router);
-  private readonly avisos = inject(AvisosServicio);
+  private readonly notificaciones = inject(IslaNotificacionesServicio);
   private readonly qrScanner = viewChild(QrScannerComponente);
-
-  readonly empresas: IOpcionSelector[] = [
-    { etiqueta: 'Grupo Raudal', valor: 'grupo-raudal' },
-    { etiqueta: 'Industrias del Norte', valor: 'industrias-norte' },
-    { etiqueta: 'Comercial Delta', valor: 'comercial-delta' },
-    { etiqueta: 'Organización Vertice', valor: 'organizacion-vertice' },
-  ];
 
   readonly formulario: FieldTree<IInicioSesionModelo> = form(
     signal<IInicioSesionModelo>({
@@ -89,6 +79,30 @@ export class InicioSesionPagina {
   readonly badgeCredentials = signal<ICredencialQR | null>(null);
   readonly passwordMask = signal(true);
 
+  readonly organizacionesSelector = computed<IOpcionSelector[]>(() =>
+    this.organizacionStore.organizacionesSelector().map(organizacion => ({
+      etiqueta: `${organizacion.nombre}`,
+      valor: String(organizacion.codigo),
+    })),
+  );
+
+  constructor() {
+    effect(() => {
+      const organizaciones: IOrganizacionSelector[] = this.organizacionStore.organizacionesSelector();
+      if (organizaciones.length === 0 || organizaciones.length > 1) return;
+
+      untracked(() => {
+        if (!this.formulario.empresa().value()) {
+          this.formulario.empresa().value.set(String(organizaciones[0].codigo));
+        }
+      });
+    });
+  }
+
+  ngOnInit(): void {
+    this.organizacionStore.obtenerParaSelector();
+  }
+
   toggleMode(): void {
     this.badgeCredentials.set(null);
     this.mode.update((mode) => (mode === 'qr' ? 'manual' : 'qr'));
@@ -99,7 +113,7 @@ export class InicioSesionPagina {
   }
 
   recoverPassword(): void {
-    this.avisos.informacion(
+    this.notificaciones.informacion(
       'Recuperación de contraseña',
       'Contacta al administrador de tu espacio corporativo.',
     );
@@ -109,7 +123,7 @@ export class InicioSesionPagina {
     if (this.authStore.cargando()) return;
     const credentials = interpretarQR(decodedText);
     if (!credentials) {
-      this.avisos.advertencia('El QR escaneado no contiene credenciales válidas');
+      this.notificaciones.advertencia('El QR escaneado no contiene credenciales válidas');
       this.resumeScanner();
       return;
     }
@@ -121,7 +135,6 @@ export class InicioSesionPagina {
     if (this.authStore.cargando()) return;
 
     this.formulario().markAsTouched();
-
     if (this.formulario().invalid()) {
       return;
     }
@@ -138,7 +151,7 @@ export class InicioSesionPagina {
 
     if (!empresa) {
       this.formulario.empresa().markAsTouched();
-      this.avisos.advertencia('Selecciona una empresa');
+      this.notificaciones.advertencia('Selecciona una empresa');
       if (this.mode() === 'qr') this.resumeScanner();
       return null;
     }
@@ -146,16 +159,17 @@ export class InicioSesionPagina {
     if (this.mode() === 'qr') {
       const credenciales = this.badgeCredentials();
       if (!credenciales) {
-        this.avisos.advertencia('Escanea el QR de tu gafete');
+        this.notificaciones.advertencia('Escanea el QR de tu gafete');
         this.resumeScanner();
         return null;
       }
-      return { nombreUsuario: credenciales.usuario, contrasena: credenciales.contrasena };
+      return { codigo: credenciales.usuario, contrasena: credenciales.contrasena, organizacionCodigo: empresa };
     }
 
     return {
-      nombreUsuario: this.formulario.usuario().value() ?? '',
+      codigo: this.formulario.usuario().value() ?? '',
       contrasena: this.formulario.contrasena().value() ?? '',
+      organizacionCodigo: empresa
     };
   }
 
@@ -163,17 +177,18 @@ export class InicioSesionPagina {
     const comando = this.comandoActual();
     if (!comando) return;
 
-    // await this.authStore.inicioSesion(comando);
+    await this.authStore.inicioSesion(comando);
 
-    // const error = this.authStore.error();
-    // if (error) {
-    //   if (this.mode() === 'qr') {
-    //     this.badgeCredentials.set(null);
-    //     this.resumeScanner();
-    //   }
-    //   this.avisos.error('No se pudo iniciar sesión', error);
-    //   return;
-    // }
+    const error = this.authStore.error();
+    console.log({error});
+    if (error) {
+      if (this.mode() === 'qr') {
+        this.badgeCredentials.set(null);
+        this.resumeScanner();
+      }
+      this.notificaciones.error('No se pudo iniciar sesión', error);
+      return;
+    }
 
     await this.rutas.navigate(['/app/inicio']);
   }

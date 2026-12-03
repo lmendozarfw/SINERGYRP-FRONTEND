@@ -1,10 +1,10 @@
-﻿import { Component, computed, inject, Injector, signal } from "@angular/core";
+import { Component, computed, inject, Injector, signal } from "@angular/core";
 import { FieldTree, form, pattern, required } from "@angular/forms/signals";
 import { ButtonDirective } from "primeng/button";
 import { Drawer } from "primeng/drawer";
 import { PIcon } from "@primeicons/angular";
 import { CUENTA_BANCARIA_CLIENTE_VACIA, ICuentaBancariaCliente, IFilaCuentaBancariaCliente } from "../../../../modelos/cuenta-bancaria-cliente.interface";
-import { TarjetaCreditoComponente } from "@compartido/componentes/tarjeta-credito/tarjeta-credito.componente";
+import { TarjetaCreditoComponente } from "@compartido/componentes";
 import { FormularioCuentaBancariaClienteComponente } from "../formulario-cuenta-bancaria-cliente/formulario-cuenta-bancaria-cliente.componente";
 
 @Component({

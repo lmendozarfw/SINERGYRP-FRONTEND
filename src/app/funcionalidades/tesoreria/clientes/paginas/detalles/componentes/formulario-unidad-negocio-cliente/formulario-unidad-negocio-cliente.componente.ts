@@ -1,6 +1,5 @@
 import { Component, input } from "@angular/core";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
+import { MensajeAyudaErrorComponente, EtiquetaFormularioComponente } from "@compartido/componentes";
 import { Select } from "primeng/select";
 import { DatePicker } from "primeng/datepicker";
 import { FieldTree, FormField } from "@angular/forms/signals";

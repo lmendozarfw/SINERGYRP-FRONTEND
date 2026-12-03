@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { PIcon } from '@primeicons/angular';
 import { AsistenteNuevoProductoStore } from '../../stores/asistente-nuevo-producto.store';
-import { TarjetaComponente } from '@compartido/componentes/tarjeta/tarjeta.componente';
+import { TarjetaComponente } from '@compartido/componentes';
 
 type EstadoValidacion = 'aprobada' | 'pendiente';
 

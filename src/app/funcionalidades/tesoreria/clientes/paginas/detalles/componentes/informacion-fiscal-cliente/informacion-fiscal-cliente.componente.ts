@@ -1,9 +1,9 @@
-﻿import { Component, computed, signal } from "@angular/core";
+import { Component, computed, signal } from "@angular/core";
 import { FieldTree, FormField, form } from "@angular/forms/signals";
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
+import { EtiquetaFormularioComponente } from "@compartido/componentes";
 import { IOpcionSelector } from "@compartido/interfaces/selector.interface";
 
 interface IInformacionFiscalClienteForm {

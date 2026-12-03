@@ -2,8 +2,7 @@ import { Component, input } from "@angular/core";
 import { FieldTree, FormField } from "@angular/forms/signals";
 import { DatePicker } from "primeng/datepicker";
 import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { IUnidadNegocioProveedor } from "../../../../modelos/unidad-negocio-proveedor.interface";
 
 @Component({

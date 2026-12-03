@@ -7,7 +7,7 @@ import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { IFilaUsoCfdiSat, IFilaVistaUsoCfdiSat, IUsoCfdiSat, USO_CFDI_SAT_VACIO } from "../../modelos/uso-cfdi-sat.interface";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 
 @Component({

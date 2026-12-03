@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from "@angular/core";
-import { EncabezadoPaginaComponente } from "@compartido/componentes/encabezado-pagina/encabezado-pagina.componente";
+import { EncabezadoPaginaComponente } from "@compartido/componentes";
 import { BreadcrumbServicio } from "@nucleo/servicios/breadcrumb.servicio";
 import { TabsModule } from 'primeng/tabs';
 import { IPestanaComponente } from "@compartido/interfaces/pestana-componente.interface";

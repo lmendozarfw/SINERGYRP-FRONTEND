@@ -6,7 +6,7 @@ import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { IFilaMunicipio, IFilaVistaMunicipio, IMunicipio, MUNICIPIO_VACIO } from "../../modelos/municipio.interface";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 
 @Component({

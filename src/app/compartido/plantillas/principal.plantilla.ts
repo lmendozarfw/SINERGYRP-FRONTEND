@@ -1,10 +1,11 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarModule } from 'primeng/sidebar';
 import { ButtonModule } from 'primeng/button';
 import { PIcon } from '@primeicons/angular';
-import { SidebarComponente } from '../componentes/sidebar/sidebar.componente';
-import { BreadcrumbComponente } from '../componentes/breadcrumb/breadcrumb.componente';
+import { BreadcrumbComponente, SidebarComponente } from '@compartido/componentes';
+import { AutenticacionServicio } from '@funcionalidades/autenticacion/servicios/autenticacion.servicio';
+import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 
 @Component({
   selector: 'principal-plantilla',
@@ -84,7 +85,8 @@ import { BreadcrumbComponente } from '../componentes/breadcrumb/breadcrumb.compo
     </div>
   `,
 })
-export class PrincipalPlantilla {
+export class PrincipalPlantilla implements OnInit {
+  private readonly autenticacionStore = inject(AutenticacionStore);
   readonly isMobile = signal(false);
   readonly sidebarOpen = signal(true);
   readonly expandedWidth = '21rem';
@@ -101,6 +103,10 @@ export class PrincipalPlantilla {
     };
     update(mql);
     mql.addEventListener('change', update);
+  }
+
+  ngOnInit(): void {
+    this.autenticacionStore.yo();
   }
 
   onSidebarNavigate(): void {

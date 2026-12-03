@@ -1,5 +1,5 @@
 import { Component, inject } from "@angular/core";
-import { EncabezadoPaginaComponente } from "@compartido/componentes/encabezado-pagina/encabezado-pagina.componente";
+import { EncabezadoPaginaComponente } from "@compartido/componentes";
 import { CatalogoUnidadesNegocioComponente } from "@funcionalidades/configuracion/componentes/catalogo-unidades-negocio/catalogo-unidades-negocio.componente";
 import { BreadcrumbServicio } from "@nucleo/servicios/breadcrumb.servicio";
 

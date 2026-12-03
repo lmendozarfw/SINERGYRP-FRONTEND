@@ -1,9 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { BarraAccionesMasivasComponente } from '@compartido/componentes/barra-acciones-masivas/barra-acciones-masivas.componente';
-import { CopiarTextoComponente } from '@compartido/componentes/copiar-texto/copiar-texto.componente';
-import { DialogoConfirmacionServicio } from '@compartido/componentes/confirmacion/confirmacion.servicio';
-import { EncabezadoPaginaComponente } from '@compartido/componentes/encabezado-pagina/encabezado-pagina.componente';
+import { BarraAccionesMasivasComponente, CopiarTextoComponente, DialogoConfirmacionServicio, EncabezadoPaginaComponente } from '@compartido/componentes';
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
 import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
 import { PIcon } from '@primeicons/angular';

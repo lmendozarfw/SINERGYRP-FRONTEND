@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { PIcon } from '@primeicons/angular';
 import { Carousel, CarouselContent, CarouselItem, CarouselIndicators, CarouselNext, CarouselPrev } from 'primeng/carousel';
 import { ICuentaBancariaEstadoCuenta } from '../../modelos/estado-cuenta.interface';
-import { TarjetaCreditoComponente } from '@compartido/componentes/tarjeta-credito/tarjeta-credito.componente';
+import { TarjetaCreditoComponente } from '@compartido/componentes';
 
 @Component({
   selector: 'app-cuentas-bancarias-estado-cuenta',

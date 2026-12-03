@@ -4,8 +4,7 @@ import { ButtonDirective } from "primeng/button";
 import { DatePicker } from "primeng/datepicker";
 import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { IOpcionSelector } from "@compartido/interfaces/selector.interface";
 
 interface IDatosGeneralesProveedorForm {

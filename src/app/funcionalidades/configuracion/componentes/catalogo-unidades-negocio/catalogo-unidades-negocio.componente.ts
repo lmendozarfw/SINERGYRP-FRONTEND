@@ -7,7 +7,7 @@ import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/componentes/catalogo-vacio/catalogo-vacio.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { IFilaUnidadNegocio, IFilaVistaUnidadNegocio, IUnidadNegocio, UNIDAD_NEGOCIO_VACIA } from "../../modelos/unidad-negocio.interface";
 
 @Component({

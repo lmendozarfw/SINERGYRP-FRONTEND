@@ -7,7 +7,7 @@ import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { FORMA_PAGO_SAT_VACIO, IFilaFormaPagoSat, IFilaVistaFormaPagoSat, IFormaPagoSat } from "../../modelos/forma-pago-sat.interface";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 
 @Component({

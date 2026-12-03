@@ -4,6 +4,7 @@ import { InicioSesionCasoUso, InicioSesionComando } from "../casos-uso/inicio-se
 import { IMiInformacion } from "../modelos/auth";
 import { AlmacenamientoLocalServicio } from "@nucleo/servicios/almacenamiento.servicio";
 import { ManejadorErroresServicio } from "@nucleo/servicios/manejador-errores.servicio";
+import { AutenticacionServicio } from "../servicios/autenticacion.servicio";
 
 type AutenticacionEstado = {
   usuario: IMiInformacion | null;
@@ -43,7 +44,8 @@ export const AutenticacionStore = signalStore(
       store,
       almacenamientoServicio = inject(AlmacenamientoLocalServicio),
       iniciarSesionCasoUso = inject(InicioSesionCasoUso),
-      manejadorErroresServicio = inject(ManejadorErroresServicio)
+      manejadorErroresServicio = inject(ManejadorErroresServicio),
+      autenticacionServicio = inject(AutenticacionServicio)
     ) => ({
 
       almacenarToken(token: string) {
@@ -80,15 +82,15 @@ export const AutenticacionStore = signalStore(
         }
       },
 
-      async me() {
+      async yo() {
         patchState(store, {
           cargando: true,
           error: null,
         });
 
         try {
-          // const response = await firstValueFrom(authService.me());
-          // console.log({response});
+          const response = await autenticacionServicio.yo();
+          console.log({response});
           // const user: IUserAuth = response.user;
 
           // this.setUser(user);

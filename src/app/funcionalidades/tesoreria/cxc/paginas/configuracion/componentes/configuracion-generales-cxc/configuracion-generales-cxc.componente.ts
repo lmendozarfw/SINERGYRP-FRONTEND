@@ -1,9 +1,7 @@
 import { Component, signal } from "@angular/core";
 import { FieldTree, FormField, form, required } from "@angular/forms/signals";
 import { CONFIGURACION_GENERAL_CXC_VACIA, IConfiguracionCxp } from "@funcionalidades/tesoreria/cxc/modelos/configuracion-cxc.interface";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
-import { TarjetaComponente } from "@compartido/componentes/tarjeta/tarjeta.componente";
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, TarjetaComponente } from "@compartido/componentes";
 import { ButtonDirective } from "primeng/button";
 import { Checkbox } from "primeng/checkbox";
 import { InputNumber } from "primeng/inputnumber";

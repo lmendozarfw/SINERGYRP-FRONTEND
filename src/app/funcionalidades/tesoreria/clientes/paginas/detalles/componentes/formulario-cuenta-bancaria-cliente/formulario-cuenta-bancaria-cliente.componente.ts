@@ -2,9 +2,7 @@ import { Component, input } from "@angular/core";
 import { FieldTree, FormField } from "@angular/forms/signals";
 import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
-import { TarjetaCreditoComponente } from "@compartido/componentes/tarjeta-credito/tarjeta-credito.componente";
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, TarjetaCreditoComponente } from "@compartido/componentes";
 import { ICuentaBancariaCliente } from "../../../../modelos/cuenta-bancaria-cliente.interface";
 
 @Component({

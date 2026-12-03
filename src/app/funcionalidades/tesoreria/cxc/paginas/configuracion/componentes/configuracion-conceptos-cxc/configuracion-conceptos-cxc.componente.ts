@@ -2,11 +2,7 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { FieldTree, FormField, form, maxLength, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
-import { BarraAccionesMasivasComponente } from "@compartido/componentes/barra-acciones-masivas/barra-acciones-masivas.componente";
-import { CopiarTextoComponente } from "@compartido/componentes/copiar-texto/copiar-texto.componente";
-import { DialogoConfirmacionServicio } from "@compartido/componentes/confirmacion/confirmacion.servicio";
-import { EtiquetaFormularioComponente } from "@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { BarraAccionesMasivasComponente, CopiarTextoComponente, DialogoConfirmacionServicio, EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
 import {
     CONCEPTO_MOVIMIENTO_CXC_FORMULARIO_VACIO,
     IConceptoMovimientoCxcFormulario,

@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { FormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
-import { EtiquetaFormularioComponente } from '@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente';
-import { MensajeAyudaErrorComponente } from '@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente';
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
 import { IAtributoCombinacion, IAtributoOpcion } from '@funcionalidades/ingenieria-producto/modelos/combinacion';
 
 @Component({

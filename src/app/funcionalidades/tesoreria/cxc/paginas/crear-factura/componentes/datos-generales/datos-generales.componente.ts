@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CopiarTextoComponente } from '@compartido/componentes/copiar-texto/copiar-texto.componente';
-import { EtiquetaFormularioComponente } from '@compartido/componentes/etiqueta-formulario/etiqueta-formulario.componente';
+import { CopiarTextoComponente, EtiquetaFormularioComponente } from '@compartido/componentes';
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
 import { IFacturaFormulario } from '@funcionalidades/tesoreria/cxc/modelos/factura-formulario.interface';
 import { IClienteFacturaOption } from '@funcionalidades/tesoreria/cxc/modelos/factura-catalogos';

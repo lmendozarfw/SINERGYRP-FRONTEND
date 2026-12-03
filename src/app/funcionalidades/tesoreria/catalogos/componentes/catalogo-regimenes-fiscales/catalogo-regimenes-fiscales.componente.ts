@@ -7,7 +7,7 @@ import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { IFilaRegimentFiscalSat, IFilaVistaRegimenFiscalSat, IRegimenFiscalSat, REGIMEN_FISCAL_SAT_VACIO } from "../../modelos/regimen-fiscal-sat.interface";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes/mesaje-ayuda-error/mensaje-ayuda-error.componente";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 
 @Component({

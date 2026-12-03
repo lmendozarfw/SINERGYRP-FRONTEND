@@ -11,7 +11,7 @@ type MonedaState = {
     filter?: Record<string, string | number | boolean>;
 }
 
-const EstadoInicial: MonedaState = {
+const estadoInicial: MonedaState = {
     monedas: [],
     cargando: false,
     error: null
@@ -19,7 +19,7 @@ const EstadoInicial: MonedaState = {
 
 export const MonedaStore = signalStore(
     { providedIn: 'root' },
-    withState(EstadoInicial),
+    withState(estadoInicial),
     withMethods((store, monedaServicio = inject(MonedaServicio)) => ({
         async crear(datos: ICrearMoneda): Promise<void> {
             const id = await monedaServicio.crear(datos);
@@ -28,9 +28,9 @@ export const MonedaStore = signalStore(
             // es mejor solicitar los datos en la pagina x de acuerdo al tipo de
             // ordenación, si cada elemento nuevo se muestra al incio se obitne la pagina 1
             // si cada elemento nuevo se muestra al fina, se obtiene la última página
-            await this.obtenerTodos();
+            await this.listar();
         },
-        async obtenerTodos(): Promise<void> {
+        async listar(): Promise<void> {
             patchState(store, (estado) => ({cargando: true, error: null}));
             try {
                 const resultado = await monedaServicio.obtenerTodo();
