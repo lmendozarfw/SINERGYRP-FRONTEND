@@ -4,6 +4,7 @@ import { Menu } from 'primeng/menu';
 import { PIcon } from '@primeicons/angular';
 import { IOrganizacionSelector, OrganizacionStore } from '@compartido/organizacion';
 import { AccionUsuarioMenu, ElementoMenu, MenuServicio } from '@nucleo/servicios';
+import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 
 interface OpcionEspacioTrabajo extends MenuItem {
   id: string;
@@ -21,6 +22,7 @@ interface OpcionEspacioTrabajo extends MenuItem {
 })
 export class SidebarComponente implements OnInit {
   private readonly organizacionStore = inject(OrganizacionStore);
+  private readonly autenticacionStore = inject(AutenticacionStore);
 
   readonly menu = inject(MenuServicio);
 
@@ -46,6 +48,11 @@ export class SidebarComponente implements OnInit {
     const organizaciones = this.organizacionStore.organizacionesPorUsuario();
     const seleccionada = this.organizacionSeleccionada();
     return organizaciones.find((organizacion) => organizacion.nombre === seleccionada) ?? organizaciones[0] ?? null;
+  });
+
+  nombreUsuario = computed(() => {
+    const usuario = this.autenticacionStore.usuario();
+    return `${usuario?.nombre}`;
   });
 
   ngOnInit(): void {

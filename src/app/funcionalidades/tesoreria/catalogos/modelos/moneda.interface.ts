@@ -1,17 +1,18 @@
 import { FieldTree } from "@angular/forms/signals";
 
 export interface IMoneda {
+    id?: number;
     codigo: string;
     nombre: string;
     decimales: number | null;
-    activa: boolean;
+    activo: boolean;
 }
 
 export const MONEDA_VACIA: IMoneda = {
     codigo: '',
     nombre: '',
     decimales: null,
-    activa: true
+    activo: true
 };
 
 export interface IFilaMoneda extends IMoneda {
@@ -27,4 +28,11 @@ export interface ICrearMoneda {
     codigo: string;
     nombre: string;
     decimales: number;
+}
+
+export interface IActualizarMoneda {
+    codigo: string;
+    nombre: string;
+    decimales: number;
+    activo: boolean;
 }

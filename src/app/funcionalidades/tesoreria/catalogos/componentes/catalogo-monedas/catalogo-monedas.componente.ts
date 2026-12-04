@@ -1,5 +1,5 @@
-import { Component, computed, effect, inject, OnInit, signal, untracked } from "@angular/core";
-import { FieldTree, form, FormField, max, maxLength, min, minLength, pattern, required } from "@angular/forms/signals";
+import { Component, computed, effect, inject, Injector, OnInit, signal } from "@angular/core";
+import { disabled, FieldTree, form, FormField, max, maxLength, min, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputNumber } from "primeng/inputnumber";
@@ -9,7 +9,7 @@ import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 import { IFilaMoneda, IFilaVistaMoneda, IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
-import { MensajeAyudaErrorComponente, IslaNotificacionesServicio } from "@compartido/componentes";
+import { MensajeAyudaErrorComponente, IslaNotificacionesServicio, DialogoConfirmacionServicio } from "@compartido/componentes";
 import { MonedaStore } from "../../stores/moneda.store";
 
 @Component({
@@ -35,6 +35,8 @@ export class CatalogoMonedasComponente implements OnInit {
     // Servicios
     protected readonly monedaStore = inject(MonedaStore);
     private readonly isla = inject(IslaNotificacionesServicio);
+    private readonly confirmacion = inject(DialogoConfirmacionServicio);
+    private readonly injector = inject(Injector);
 
     readonly estadosMoneda = [
         { label: 'Activa', value: true },
@@ -42,61 +44,60 @@ export class CatalogoMonedasComponente implements OnInit {
     ];
 
     protected readonly formulario: FieldTree<IMoneda> = this.crearFormulario();
-    protected readonly monedas = signal<IFilaMoneda[]>([
-        this.crearFila(1, { codigo: 'MXN', nombre: 'Peso mexicano', decimales: 2, activa: true }),
-        this.crearFila(2, { codigo: 'USD', nombre: 'Dólar estadounidense', decimales: 2, activa: true }),
-        this.crearFila(3, { codigo: 'EUR', nombre: 'Euro', decimales: 2, activa: false })
-    ]);
+
+    protected readonly monedas = signal<IFilaMoneda[]>([]);
+
     protected readonly filas = computed<IFilaVistaMoneda[]>(() => [
         { id: 0, ...MONEDA_VACIA, formulario: this.formulario, esNueva: true },
         ...this.monedas().map(moneda => ({ ...moneda, esNueva: false }))
     ]);
 
-    private siguienteId = 4;
-
     constructor() {
-        effect(() => {
-            const monedas = this.monedaStore.monedas();
-            console.log({monedas});
-        });
         effect(() => {
             const error = this.monedaStore.error();
             if (error) {
-                console.log({error});
-                untracked(() => {
-                    setTimeout(() => {
-                        this.isla.error('Error al obtener monedas', error);
-                    }, 500);
-                });
+                this.isla.error('Error al obtener monedas', error);
             }
         });
     }
 
-    ngOnInit(): void {
-        this.monedaStore.listar();
+    async ngOnInit(): Promise<void> {
+        await this.monedaStore.listar();
+        this.sincronizarFilas();
     }
 
-    guardarMoneda(): void {
+    async guardarMoneda(): Promise<void> {
         this.formulario().markAsTouched();
         if (this.formulario().invalid()) return;
 
-        const valores = this.obtenerValores(this.formulario);
-        this.monedas.update(monedas => [this.crearFila(this.siguienteId++, valores), ...monedas]);
+        const {codigo, nombre, decimales} = this.obtenerValores(this.formulario);
+        await this.monedaStore.crear({codigo, nombre, decimales: decimales ?? 0});
         this.reiniciarFormulario(this.formulario);
+        this.sincronizarFilas();
+        this.isla.exito("Operación existosa", "Moneda registrada correctamente.");
     }
 
-    guardarCambios(moneda: IFilaMoneda): void {
+    async guardarCambios(moneda: IFilaMoneda): Promise<void> {
         moneda.formulario().markAsTouched();
         if (moneda.formulario().invalid()) return;
-
-        this.monedas.update(monedas => monedas.map(item =>
-            item.id === moneda.id ? { ...item, ...this.obtenerValores(moneda.formulario) } : item
-        ));
-        moneda.formulario().reset();
+        const {codigo, nombre, decimales, activo: activo} = this.obtenerValores(moneda.formulario);
+        await this.monedaStore.actualizar(moneda.id, {codigo, nombre, decimales: decimales ?? 0, activo});
+        this.isla.exito("Operación existosa", "Moneda actualizada correctamente.");
     }
 
-    eliminarMoneda(moneda: IFilaMoneda): void {
-        this.monedas.update(monedas => monedas.filter(item => item.id !== moneda.id));
+    async eliminarMoneda(moneda: IFilaMoneda): Promise<void> {
+        this.confirmacion.mostrar({
+            titulo: '¿Eliminar moneda?',
+            mensaje: 'Esta acción no se podra deshacer. ¿Desea continuar?',
+            tipo: 'peligro',
+            textoAceptar: 'Eliminar',
+            textoCancelar: 'Cancelar',
+            alConfirmar: async () => {
+                await this.monedaStore.eliminar(moneda.id);
+                this.sincronizarFilas();
+                this.isla.exito("Operación existosa", "Moneda eliminada correctamente.");
+            }
+        });
     }
 
     private crearFormulario(moneda?: IMoneda): FieldTree<IMoneda> {
@@ -111,11 +112,20 @@ export class CatalogoMonedasComponente implements OnInit {
             required(campo.decimales, { message: 'Indica el número de decimales.' });
             min(campo.decimales, 0, { message: 'El mínimo es 0.' });
             max(campo.decimales, 6, { message: 'El máximo es 6.' });
-        });
+        }, { injector: this.injector });
     }
 
     private crearFila(id: number, moneda: IMoneda): IFilaMoneda {
         return { id, ...moneda, formulario: this.crearFormulario(moneda) };
+    }
+
+    private sincronizarFilas(): void {
+        const existentes = new Map(this.monedas().map(fila => [fila.id, fila]));
+        this.monedas.set(
+            (this.monedaStore.monedas() ?? [])
+                .filter((moneda): moneda is IMoneda & { id: number } => moneda.id != null)
+                .map(moneda => existentes.get(moneda.id) ?? this.crearFila(moneda.id, moneda))
+        );
     }
 
     private obtenerValores(formulario: FieldTree<IMoneda>): IMoneda {
@@ -123,7 +133,7 @@ export class CatalogoMonedasComponente implements OnInit {
             codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
             nombre: String(formulario.nombre().value() ?? '').trim(),
             decimales: Number(formulario.decimales().value() ?? 0),
-            activa: formulario.activa().value() === true
+            activo: formulario.activo().value() === true
         };
     }
 

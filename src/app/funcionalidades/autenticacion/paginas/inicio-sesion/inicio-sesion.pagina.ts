@@ -82,7 +82,7 @@ export class InicioSesionPagina implements OnInit {
   readonly organizacionesSelector = computed<IOpcionSelector[]>(() =>
     this.organizacionStore.organizacionesSelector().map(organizacion => ({
       etiqueta: `${organizacion.nombre}`,
-      valor: String(organizacion.codigo),
+      valor: String(organizacion.id),
     })),
   );
 
@@ -93,7 +93,7 @@ export class InicioSesionPagina implements OnInit {
 
       untracked(() => {
         if (!this.formulario.empresa().value()) {
-          this.formulario.empresa().value.set(String(organizaciones[0].codigo));
+          this.formulario.empresa().value.set(String(organizaciones[0].id));
         }
       });
     });
@@ -163,13 +163,13 @@ export class InicioSesionPagina implements OnInit {
         this.resumeScanner();
         return null;
       }
-      return { codigo: credenciales.usuario, contrasena: credenciales.contrasena, organizacionCodigo: empresa };
+      return { codigo: credenciales.usuario, contrasena: credenciales.contrasena, idOrganizacion: empresa };
     }
 
     return {
       codigo: this.formulario.usuario().value() ?? '',
       contrasena: this.formulario.contrasena().value() ?? '',
-      organizacionCodigo: empresa
+      idOrganizacion: empresa
     };
   }
 

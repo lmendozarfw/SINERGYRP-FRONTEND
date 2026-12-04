@@ -1,7 +1,8 @@
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
-import { ICrearMoneda, IMoneda } from "../modelos/moneda.interface";
+import { IActualizarMoneda, ICrearMoneda, IMoneda } from "../modelos/moneda.interface";
 import { inject } from "@angular/core";
 import { MonedaServicio } from "../servicios/moneda.servicio";
+import { IDatosPaginacion, IPaginacion } from "@nucleo/interfaces";
 
 type MonedaState = {
     monedas: IMoneda[];
@@ -9,12 +10,14 @@ type MonedaState = {
     cargando: boolean;
     error: string | null;
     filter?: Record<string, string | number | boolean>;
+    paginacion: IDatosPaginacion | null;
 }
 
 const estadoInicial: MonedaState = {
     monedas: [],
     cargando: false,
-    error: null
+    error: null,
+    paginacion: null
 };
 
 export const MonedaStore = signalStore(
@@ -22,6 +25,7 @@ export const MonedaStore = signalStore(
     withState(estadoInicial),
     withMethods((store, monedaServicio = inject(MonedaServicio)) => ({
         async crear(datos: ICrearMoneda): Promise<void> {
+            patchState(store, {cargando: true});
             const id = await monedaServicio.crear(datos);
             patchState(store, (estado => ({...estado, ultimoIdCreado: id})));
             // Para facilitar la inserción de datos, considerando la paginación
@@ -30,14 +34,44 @@ export const MonedaStore = signalStore(
             // si cada elemento nuevo se muestra al fina, se obtiene la última página
             await this.listar();
         },
+        async actualizar(idMoneda: number, datos: IActualizarMoneda): Promise<void> {
+            patchState(store, {cargando: true});
+            await monedaServicio.actualizar(idMoneda, datos);
+            const indiceMoneda = store.monedas().findIndex(m => m.id === idMoneda);
+            if (indiceMoneda !== -1) {
+                const monedas = store.monedas();
+                monedas[indiceMoneda] = datos;
+                patchState(store, {monedas});    
+            }
+            patchState(store, {cargando: false});
+        },
         async listar(): Promise<void> {
             patchState(store, (estado) => ({cargando: true, error: null}));
             try {
-                const resultado = await monedaServicio.obtenerTodo();
-                patchState(store, (estado) => ({...estado, monedas: resultado, cargando: false, error: null}));
+                const { 
+                    elementos, numeroRegistros, paginaActual,
+                    tienePaginaAnterior, tienePaginaSiguiente,
+                    totalPaginas, totalRegistros
+                 } = await monedaServicio.obtenerTodo();
+                patchState(store, {
+                    paginacion: {
+                        numeroRegistros,
+                        paginaActual,
+                        tienePaginaAnterior,
+                        tienePaginaSiguiente,
+                        totalPaginas,
+                        totalRegistros
+                    },
+                    monedas: elementos
+                });
             } catch (error: any) {
                 patchState(store, (estado) => ({...estado, cargando: false, error: "Error al cargar las monedas."}));
             }
+        },
+        async eliminar(idMoneda: number): Promise<void> {
+            patchState(store, {cargando: true});
+            await monedaServicio.eliminar(idMoneda);
+            await this.listar();
         }
     }))
 )

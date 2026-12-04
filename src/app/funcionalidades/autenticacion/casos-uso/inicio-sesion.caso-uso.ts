@@ -6,7 +6,7 @@ import { AlmacenamientoLocalServicio } from "@nucleo/servicios/almacenamiento.se
 export interface InicioSesionComando {
     codigo: string;
     contrasena: string;
-    organizacionCodigo: string;
+    idOrganizacion: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -15,13 +15,12 @@ export class InicioSesionCasoUso implements Comando<InicioSesionComando, string>
     private readonly almacenamiento = inject(AlmacenamientoLocalServicio);
 
     async ejecutar(comando: InicioSesionComando): Promise<string> {
-        if (!comando.organizacionCodigo) {
+        if (!comando.idOrganizacion) {
             throw new Error('La empresa es obligatoria.');
         }
         if (!comando.codigo || !comando.contrasena) {
             throw new Error('El nombre de usuario y la contraseña son obligatorios.');
         }
-
         const respuesta = await this.authService.iniciarSesion(comando);
         this.almacenamiento.establecer('token_acceso', respuesta.tokenAcceso);
         return respuesta.tokenAcceso;

@@ -133,8 +133,8 @@
       <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ds-primary-strong text-xs font-semibold text-ds-on-navy">LM</span>
       @if (!estaContraido()) {
         <span class="min-w-0">
-          <span class="block truncate text-ds-on-navy">Luis Mendoza</span>
-          <span class="block truncate text-ds-navy-muted group-hover:text-ds-on-navy">Empleado · #5366</span>
+          <span class="block truncate text-ds-on-navy">{{ nombreUsuario() }}</span>
+          <span class="block truncate text-ds-navy-muted group-hover:text-ds-on-navy">Sesión activa</span>
         </span>
         <svg pIcon="ellipsis-v" [size]="16" class="ml-auto shrink-0"></svg>
       }

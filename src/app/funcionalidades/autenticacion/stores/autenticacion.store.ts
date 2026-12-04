@@ -1,14 +1,15 @@
 import { patchState, signalStore, withComputed, withMethods, withState } from "@ngrx/signals";
 import { computed, inject } from "@angular/core";
 import { InicioSesionCasoUso, InicioSesionComando } from "../casos-uso/inicio-sesion.caso-uso";
-import { IMiInformacion } from "../modelos/auth";
+import { IYo } from "../modelos/auth";
 import { AlmacenamientoLocalServicio } from "@nucleo/servicios/almacenamiento.servicio";
 import { ManejadorErroresServicio } from "@nucleo/servicios/manejador-errores.servicio";
 import { AutenticacionServicio } from "../servicios/autenticacion.servicio";
 
 type AutenticacionEstado = {
-  usuario: IMiInformacion | null;
-  permisos: string[] | null;
+  usuario: IYo | null;
+  permisos: string[];
+  roles: string[];
   token: string | null;
   cargando: boolean;
   error: string | null;
@@ -16,7 +17,8 @@ type AutenticacionEstado = {
 
 const AutenticacionEstadoInicial: AutenticacionEstado = {
   usuario: null,
-  permisos: null,
+  permisos: [],
+  roles: [],
   token: null,
   cargando: false,
   error: null,
@@ -29,8 +31,9 @@ export const AutenticacionStore = signalStore(
   withState<AutenticacionEstado>(() => {
     const almacenamientoServicio = inject(AlmacenamientoLocalServicio);
     return {
-      usuario: almacenamientoServicio.obtener<IMiInformacion>('usuario'),
-      permisos: almacenamientoServicio.obtener<string[]>('permisos') ?? null,
+      usuario: almacenamientoServicio.obtener<IYo>('usuario'),
+      permisos: almacenamientoServicio.obtener<string[]>('permisos') ?? [],
+      roles: almacenamientoServicio.obtener<string[]>('roles') ?? [],
       token: almacenamientoServicio.obtener<string>('token_acceso') ?? null,
       cargando: false,
       error: null,
@@ -61,6 +64,14 @@ export const AutenticacionStore = signalStore(
         almacenamientoServicio.limpiar();
       },
 
+      almacenarUsuario(usuario: IYo) {
+        patchState(store, {usuario});
+      },
+
+      almacenarRoles(roles: string[]) {
+        patchState(store, { roles });
+      }
+      ,
       async inicioSesion(comando: InicioSesionComando) {
         patchState(store, {
           cargando: true,
@@ -89,15 +100,17 @@ export const AutenticacionStore = signalStore(
         });
 
         try {
-          const response = await autenticacionServicio.yo();
-          console.log({response});
+          const respuesta = await autenticacionServicio.yo();
+          console.log({respuesta});
           // const user: IUserAuth = response.user;
 
-          // this.setUser(user);
-          // this.setPermissions(response.permissions);
+          this.almacenarUsuario(respuesta);
+          this.almacenarPermisos(respuesta.permisos);
+          this.almacenarRoles(respuesta.roles);
 
-          // almacenamiento.establecer('user', user);
-          // almacenamiento.establecer('permissions', response.permissions);
+          almacenamientoServicio.establecer('usuario', respuesta);
+          almacenamientoServicio.establecer('permisos', respuesta.permisos);
+          almacenamientoServicio.establecer('roles', respuesta.roles);
 
           patchState(store, {
             cargando: false,
