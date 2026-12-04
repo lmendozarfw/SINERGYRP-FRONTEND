@@ -1,0 +1,380 @@
+<div class="flex flex-col gap-6">
+    <app-encabezado-pagina [titulo]="titulo" [descripcion]="descripcion">
+        <button type="button" pButton (click)="abrirNuevo()">
+            <svg pIcon="plus" [size]="16"></svg>
+            Nueva restricción
+        </button>
+    </app-encabezado-pagina>
+
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        @for (item of resumen(); track item.etiqueta) {
+            <article class="ds-card flex items-center gap-4 p-4!">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-lg" [class]="item.claseIcono">
+                    <svg [pIcon]="item.icono" [size]="20"></svg>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-2xl leading-8 font-semibold text-ds-ink">{{ item.valor }}</p>
+                    <p class="text-xs leading-[18px] text-ds-muted">{{ item.etiqueta }}</p>
+                </div>
+            </article>
+        }
+    </section>
+
+    <section class="ds-card overflow-hidden p-0!">
+        <div class="flex flex-wrap items-center gap-2 border-b border-ds-line p-4">
+            <p-iconfield iconPosition="left" class="w-auto min-w-[220px] grow basis-[280px]">
+                <p-inputicon>
+                    <svg pIcon="search" [size]="16"></svg>
+                </p-inputicon>
+                <input
+                    pInputText
+                    type="text"
+                    class="ds-input"
+                    placeholder="Buscar por nombre o mensaje"
+                    aria-label="Buscar restricciones de acceso"
+                    (input)="busqueda.set($any($event.target).value)"
+                />
+            </p-iconfield>
+
+            <p-select
+                appendTo="body"
+                class="w-[170px]! shrink-0"
+                [options]="opcionesEstado"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Estado"
+                aria-label="Filtrar por estado"
+                [ngModel]="filtroEstado()"
+                [showClear]="true"
+                (ngModelChange)="filtroEstado.set($event)"
+            />
+
+            <p-select
+                appendTo="body"
+                class="w-[200px]! shrink-0"
+                [options]="opcionesAlcance"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Alcance"
+                aria-label="Filtrar por alcance"
+                [ngModel]="filtroAlcance()"
+                [showClear]="true"
+                (ngModelChange)="filtroAlcance.set($event)"
+            />
+
+            @if (busqueda() || filtroEstado() || filtroAlcance()) {
+                <button type="button" pButton variant="text" size="small" (click)="limpiarFiltros()">
+                    Limpiar filtros
+                </button>
+            }
+        </div>
+
+        <p-table
+            styleClass="ds-table"
+            [value]="restriccionesFiltradas()"
+            dataKey="id"
+            [paginator]="true"
+            [rows]="6"
+            [rowsPerPageOptions]="[6, 12, 24]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="Mostrando {first} - {last} de {totalRecords} restricciones"
+            [scrollable]="true"
+            tableStyleClass="min-w-[1040px]"
+        >
+            <ng-template #header>
+                <tr>
+                    <th class="w-[320px] min-w-[320px]">Restricción</th>
+                    <th class="w-[220px] min-w-[220px]">Alcance</th>
+                    <th class="w-[190px] min-w-[190px]">Usuarios</th>
+                    <th class="w-[250px] min-w-[250px]">Vigencia</th>
+                    <th class="w-[130px] min-w-[130px]">Estado</th>
+                    <th class="w-[110px] min-w-[110px] text-right!">Acciones</th>
+                </tr>
+            </ng-template>
+
+            <ng-template #body let-restriccion>
+                <tr>
+                    <td>
+                        <div class="flex min-w-[280px] items-center gap-3">
+                            <span
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg"
+                                [class]="claseIconoEstado(restriccion.estado)"
+                            >
+                                <svg pIcon="lock" [size]="16"></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-ds-ink">{{ restriccion.nombre }}</p>
+                                <p class="mt-0.5 line-clamp-1 text-xs leading-[18px] text-ds-muted">
+                                    {{ restriccion.mensaje }}
+                                </p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span
+                            class="inline-flex items-center gap-1.5 rounded-full bg-ds-canvas-strong px-2.5 py-1 text-[11px] font-medium text-ds-ink"
+                        >
+                            <svg [pIcon]="iconoAlcance(restriccion.alcance)" [size]="12"></svg>
+                            {{ etiquetaAlcance(restriccion.alcance) }}
+                        </span>
+                    </td>
+                    <td>
+                        @if (restriccion.alcance === alcanceTodos) {
+                            <span class="inline-flex items-center gap-1.5 text-xs text-ds-muted">
+                                <svg pIcon="users" [size]="14"></svg>
+                                Todos los usuarios
+                            </span>
+                        } @else {
+                            <div class="flex items-center gap-2">
+                                <div class="flex -space-x-2">
+                                    @for (usuario of usuariosVisibles(restriccion); track usuario.id) {
+                                        <span
+                                            class="inline-flex size-7 items-center justify-center rounded-full border-2 border-ds-surface bg-ds-navy text-[10px] font-semibold text-ds-on-primary"
+                                            [attr.title]="usuario.nombre"
+                                        >
+                                            {{ iniciales(usuario.nombre) }}
+                                        </span>
+                                    }
+                                </div>
+                                <span class="text-xs text-ds-muted">{{ textoUsuarios(restriccion) }}</span>
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        <div class="text-xs leading-[18px] text-ds-ink">
+                            <p>{{ restriccion.inicio | date: 'dd/MM/yyyy, HH:mm' }}</p>
+                            <p class="text-ds-muted">al {{ restriccion.fin | date: 'dd/MM/yyyy, HH:mm' }}</p>
+                        </div>
+                    </td>
+                    <td>
+                        <p-tag
+                            [value]="etiquetaEstado(restriccion.estado)"
+                            [severity]="severidadEstado(restriccion.estado)"
+                        />
+                    </td>
+                    <td class="text-right!">
+                        <div class="flex justify-end gap-1">
+                            <button
+                                type="button"
+                                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-primary-soft hover:bg-ds-primary-soft hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none"
+                                aria-label="Editar restricción"
+                                (click)="editar(restriccion)"
+                            >
+                                <svg pIcon="pencil" [size]="15"></svg>
+                            </button>
+                            <button
+                                type="button"
+                                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
+                                aria-label="Eliminar restricción"
+                                (click)="eliminar(restriccion)"
+                            >
+                                <svg pIcon="trash" [size]="15"></svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="6" class="p-10 text-center">
+                        <div class="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-ds-canvas-strong text-ds-muted">
+                            <svg pIcon="lock" [size]="20"></svg>
+                        </div>
+                        <p class="text-sm font-medium text-ds-ink">No hay restricciones que coincidan con los filtros</p>
+                        <p class="mt-1 text-xs text-ds-muted">
+                            Ajusta la búsqueda o crea una nueva restricción de acceso.
+                        </p>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </section>
+</div>
+
+<p-drawer
+    [visible]="drawerVisible()"
+    (visibleChange)="drawerVisible.set($event)"
+    position="right"
+    styleClass="ds-client-drawer"
+    [header]="tituloDrawer()"
+    [modal]="true"
+    [dismissible]="true"
+    [closeOnEscape]="true"
+    [blockScroll]="true"
+>
+    <form class="ds-client-form flex flex-col gap-7 p-6" (submit)="$event.preventDefault(); guardar()">
+        <section class="rounded-lg border border-ds-line bg-ds-canvas p-4">
+            <div class="flex items-start gap-3">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-ds-primary-soft text-ds-primary">
+                    <svg pIcon="lock" [size]="16"></svg>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-ds-ink">Vista previa del alcance</p>
+                    <p class="mt-0.5 text-xs leading-5 text-ds-muted">{{ resumenAlcance() }}</p>
+                    @if (alcanceSeleccionado() && !esAlcanceTodos()) {
+                        <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-ds-primary">
+                            <svg pIcon="users" [size]="13"></svg>
+                            {{ cantidadUsuariosSeleccionados() }} usuarios seleccionados
+                        </p>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h3 class="mb-4 text-sm font-semibold leading-5 text-ds-ink">Datos generales</h3>
+            <div class="grid grid-cols-1 gap-4">
+                <div class="ds-field">
+                    <app-etiqueta-formulario para="restriccion-nombre" [obligatorio]="true">
+                        Nombre de la restricción
+                    </app-etiqueta-formulario>
+                    <input
+                        id="restriccion-nombre"
+                        pInputText
+                        type="text"
+                        [formField]="formulario.nombre"
+                        [class.p-invalid]="nombreError.errorVisible()"
+                        placeholder="Ej. Inventario físico anual"
+                        fluid
+                    />
+                    <app-mensaje-ayuda-error #nombreError [campo]="formulario.nombre"></app-mensaje-ayuda-error>
+                </div>
+
+                <div class="ds-field">
+                    <app-etiqueta-formulario para="restriccion-mensaje" [obligatorio]="true">
+                        Mensaje para el usuario
+                    </app-etiqueta-formulario>
+                    <textarea
+                        id="restriccion-mensaje"
+                        pTextarea
+                        [formField]="formulario.mensaje"
+                        [class.p-invalid]="mensajeError.errorVisible()"
+                        rows="3"
+                        class="w-full"
+                        placeholder="Explica brevemente por qué no se puede acceder durante este periodo…"
+                    ></textarea>
+                    <app-mensaje-ayuda-error
+                        #mensajeError
+                        [campo]="formulario.mensaje"
+                        mensajeAyuda="Este mensaje se mostrará cuando un usuario intente acceder durante la restricción."
+                    ></app-mensaje-ayuda-error>
+                </div>
+            </div>
+        </section>
+
+        <section class="border-t border-ds-line pt-6">
+            <h3 class="mb-4 text-sm font-semibold leading-5 text-ds-ink">Vigencia</h3>
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div class="ds-field">
+                    <app-etiqueta-formulario para="restriccion-inicio" [obligatorio]="true">
+                        Inicio
+                    </app-etiqueta-formulario>
+                    <p-datepicker
+                        inputId="restriccion-inicio"
+                        appendTo="body"
+                        [formField]="formulario.inicio"
+                        [invalid]="inicioError.errorVisible()"
+                        [showTime]="true"
+                        hourFormat="24"
+                        dateFormat="dd/mm/yy"
+                        [showIcon]="true"
+                        fluid
+                    />
+                    <app-mensaje-ayuda-error #inicioError [campo]="formulario.inicio"></app-mensaje-ayuda-error>
+                </div>
+
+                <div class="ds-field">
+                    <app-etiqueta-formulario para="restriccion-fin" [obligatorio]="true">
+                        Fin
+                    </app-etiqueta-formulario>
+                    <p-datepicker
+                        inputId="restriccion-fin"
+                        appendTo="body"
+                        [formField]="formulario.fin"
+                        [invalid]="finError.errorVisible()"
+                        [showTime]="true"
+                        hourFormat="24"
+                        dateFormat="dd/mm/yy"
+                        [showIcon]="true"
+                        fluid
+                    />
+                    <app-mensaje-ayuda-error #finError [campo]="formulario.fin"></app-mensaje-ayuda-error>
+                </div>
+            </div>
+
+            <div class="ds-alert ds-alert--info mt-4">
+                <svg pIcon="info-circle" [size]="16" class="mt-0.5 shrink-0"></svg>
+                <span>
+                    Las restricciones de acceso no pueden traslaparse. No puede existir más de una restricción
+                    activa o programada en el mismo periodo.
+                </span>
+            </div>
+        </section>
+
+        <section class="border-t border-ds-line pt-6">
+            <h3 class="mb-4 text-sm font-semibold leading-5 text-ds-ink">Alcance</h3>
+            <div class="grid grid-cols-1 gap-4">
+                <div class="ds-field">
+                    <app-etiqueta-formulario para="restriccion-alcance" [obligatorio]="true">
+                        ¿A quién aplica?
+                    </app-etiqueta-formulario>
+                    <p-select
+                        inputId="restriccion-alcance"
+                        appendTo="body"
+                        [formField]="formulario.alcance"
+                        [invalid]="alcanceError.errorVisible()"
+                        [options]="opcionesAlcance"
+                        optionLabel="label"
+                        optionValue="value"
+                        placeholder="Selecciona un alcance"
+                        fluid
+                    />
+                    <app-mensaje-ayuda-error #alcanceError [campo]="formulario.alcance"></app-mensaje-ayuda-error>
+                </div>
+
+                @if (alcanceSeleccionado() && !esAlcanceTodos()) {
+                    <div class="ds-field">
+                        <app-etiqueta-formulario para="restriccion-usuarios" [obligatorio]="true">
+                            {{ etiquetaUsuarios() }}
+                        </app-etiqueta-formulario>
+                        <p-multiselect
+                            inputId="restriccion-usuarios"
+                            appendTo="body"
+                            [formField]="formulario.usuariosSeleccionados"
+                            [invalid]="usuariosError.errorVisible()"
+                            [options]="usuarios"
+                            optionLabel="nombre"
+                            optionValue="id"
+                            [filter]="true"
+                            filterBy="nombre,correo"
+                            display="chip"
+                            placeholder="Busca y selecciona usuarios"
+                            fluid
+                        />
+                        <app-mensaje-ayuda-error
+                            #usuariosError
+                            [campo]="formulario.usuariosSeleccionados"
+                            [mensajeAyuda]="ayudaUsuarios()"
+                        ></app-mensaje-ayuda-error>
+                    </div>
+                } @else if (alcanceSeleccionado()) {
+                    <div class="flex items-start gap-2 rounded-lg border border-ds-success-line bg-ds-success-soft px-3 py-2.5">
+                        <svg pIcon="info-circle" [size]="16" class="mt-0.5 shrink-0 text-ds-success"></svg>
+                        <p class="text-xs leading-5 text-ds-success">
+                            No necesitas seleccionar usuarios. La restricción se aplicará a todos los usuarios de la
+                            organización.
+                        </p>
+                    </div>
+                }
+            </div>
+        </section>
+    </form>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-2">
+            <button type="button" pButton variant="outlined" (click)="cerrarDrawer()">Cancelar</button>
+            <button type="button" pButton (click)="guardar()">Guardar restricción</button>
+        </div>
+    </ng-template>
+</p-drawer>

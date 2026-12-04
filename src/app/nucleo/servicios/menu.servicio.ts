@@ -160,6 +160,11 @@ const SECCIONES_MENU: SeccionMenu[] = [
           { etiqueta: 'Unidades de negocio', icono: 'building', ruta: '/app/configuracion/unidades-negocio' },
           { etiqueta: 'Emisores fiscales', icono: 'bell', ruta: '/app/configuracion/emisores-fiscales' },
           { etiqueta: 'Series y folios', icono: 'asterisk', ruta: '/app/configuracion/series-folios' },
+          {
+            etiqueta: 'Restricciones de acceso',
+            icono: 'lock',
+            ruta: '/app/configuracion/restricciones-acceso'
+          },
         ],
       },
       { etiqueta: 'Componentes', icono: 'question-circle', ruta: '/design-system' },

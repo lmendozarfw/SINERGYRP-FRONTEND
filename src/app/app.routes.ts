@@ -79,6 +79,13 @@ export const routes: Routes = [
           {
             path: 'series-folios',
             loadComponent: () => import('./funcionalidades/configuracion/paginas/series-folios/series-folios.pagina').then(p => p.SeriesFoliosPagina)
+          },
+          {
+            path: 'restricciones-acceso',
+            loadComponent: () =>
+              import('./funcionalidades/configuracion/paginas/restricciones-acceso/restricciones-acceso.pagina').then(
+                (p) => p.RestriccionesAccesoPagina,
+              ),
           }
         ],
       },

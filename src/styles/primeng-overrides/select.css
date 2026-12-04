@@ -24,3 +24,26 @@
   font-size: var(--ds-control-font-size);
   line-height: var(--ds-control-line-height);
 }
+
+.ds-client-form .p-multiselect {
+  width: 100%;
+  min-height: var(--ds-control-height);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-input);
+  background: var(--ds-bg-raised);
+}
+
+.ds-client-form .p-multiselect:hover {
+  border-color: var(--ds-ink-soft);
+}
+
+.ds-client-form .p-multiselect.p-focus {
+  border-color: var(--ds-primary);
+  box-shadow: var(--ds-focus-shadow);
+}
+
+.ds-client-form .p-multiselect .p-multiselect-label {
+  padding: var(--ds-control-padding-block) var(--ds-control-padding-inline);
+  font-size: var(--ds-control-font-size);
+  line-height: var(--ds-control-line-height);
+}
