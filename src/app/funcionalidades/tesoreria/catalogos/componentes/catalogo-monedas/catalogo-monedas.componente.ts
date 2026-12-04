@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, Injector, OnInit, signal } from "@angular/core";
-import { disabled, FieldTree, form, FormField, max, maxLength, min, minLength, pattern, required } from "@angular/forms/signals";
+import { FieldTree, form, FormField, max, maxLength, min, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputNumber } from "primeng/inputnumber";
@@ -39,17 +39,17 @@ export class CatalogoMonedasComponente implements OnInit {
     private readonly injector = inject(Injector);
 
     readonly estadosMoneda = [
-        { label: 'Activa', value: true },
-        { label: 'Inactiva', value: false }
+        { label: 'Activo', value: true },
+        { label: 'Inactivo', value: false }
     ];
 
     protected readonly formulario: FieldTree<IMoneda> = this.crearFormulario();
 
-    protected readonly monedas = signal<IFilaMoneda[]>([]);
+    protected readonly filasMonedas = signal<IFilaMoneda[]>([]);
 
     protected readonly filas = computed<IFilaVistaMoneda[]>(() => [
-        { id: 0, ...MONEDA_VACIA, formulario: this.formulario, esNueva: true },
-        ...this.monedas().map(moneda => ({ ...moneda, esNueva: false }))
+        { id: 0, formulario: this.formulario, esNueva: true },
+        ...this.filasMonedas().map(fila => ({ ...fila, esNueva: false }))
     ]);
 
     constructor() {
@@ -70,32 +70,46 @@ export class CatalogoMonedasComponente implements OnInit {
         this.formulario().markAsTouched();
         if (this.formulario().invalid()) return;
 
-        const {codigo, nombre, decimales} = this.obtenerValores(this.formulario);
-        await this.monedaStore.crear({codigo, nombre, decimales: decimales ?? 0});
-        this.reiniciarFormulario(this.formulario);
-        this.sincronizarFilas();
-        this.isla.exito("Operación existosa", "Moneda registrada correctamente.");
+        const { codigo, nombre, decimales } = this.obtenerValores(this.formulario);
+        try {
+            await this.monedaStore.crear({ codigo, nombre, decimales: decimales ?? 0 });
+            this.reiniciarFormulario(this.formulario);
+            this.sincronizarFilas();
+            this.isla.exito("Operación exitosa", "Moneda registrada correctamente.");
+        } catch {
+            this.isla.error("Error", "No se pudo registrar la moneda.");
+        }
     }
 
     async guardarCambios(moneda: IFilaMoneda): Promise<void> {
         moneda.formulario().markAsTouched();
         if (moneda.formulario().invalid()) return;
-        const {codigo, nombre, decimales, activo: activo} = this.obtenerValores(moneda.formulario);
-        await this.monedaStore.actualizar(moneda.id, {codigo, nombre, decimales: decimales ?? 0, activo});
-        this.isla.exito("Operación existosa", "Moneda actualizada correctamente.");
+
+        const { codigo, nombre, decimales, activo } = this.obtenerValores(moneda.formulario);
+        try {
+            await this.monedaStore.actualizar(moneda.id, { codigo, nombre, decimales: decimales ?? 0, activo });
+            this.sincronizarFilas();
+            this.isla.exito("Operación exitosa", "Moneda actualizada correctamente.");
+        } catch {
+            this.isla.error("Error", "No se pudo actualizar la moneda.");
+        }
     }
 
     async eliminarMoneda(moneda: IFilaMoneda): Promise<void> {
         this.confirmacion.mostrar({
             titulo: '¿Eliminar moneda?',
-            mensaje: 'Esta acción no se podra deshacer. ¿Desea continuar?',
+            mensaje: 'Esta acción no se podrá deshacer. ¿Desea continuar?',
             tipo: 'peligro',
             textoAceptar: 'Eliminar',
             textoCancelar: 'Cancelar',
             alConfirmar: async () => {
-                await this.monedaStore.eliminar(moneda.id);
-                this.sincronizarFilas();
-                this.isla.exito("Operación existosa", "Moneda eliminada correctamente.");
+                try {
+                    await this.monedaStore.eliminar(moneda.id);
+                    this.sincronizarFilas();
+                    this.isla.exito("Operación exitosa", "Moneda eliminada correctamente.");
+                } catch {
+                    this.isla.error("Error", "No se pudo eliminar la moneda.");
+                }
             }
         });
     }
@@ -116,15 +130,20 @@ export class CatalogoMonedasComponente implements OnInit {
     }
 
     private crearFila(id: number, moneda: IMoneda): IFilaMoneda {
-        return { id, ...moneda, formulario: this.crearFormulario(moneda) };
+        return { id, formulario: this.crearFormulario(moneda) };
     }
 
     private sincronizarFilas(): void {
-        const existentes = new Map(this.monedas().map(fila => [fila.id, fila]));
-        this.monedas.set(
+        const existentes = new Map(this.filasMonedas().map(fila => [fila.id, fila]));
+        this.filasMonedas.set(
             (this.monedaStore.monedas() ?? [])
                 .filter((moneda): moneda is IMoneda & { id: number } => moneda.id != null)
-                .map(moneda => existentes.get(moneda.id) ?? this.crearFila(moneda.id, moneda))
+                .map(moneda => {
+                    const fila = existentes.get(moneda.id);
+                    if (!fila) return this.crearFila(moneda.id, moneda);
+                    fila.formulario().reset(moneda);
+                    return fila;
+                })
         );
     }
 

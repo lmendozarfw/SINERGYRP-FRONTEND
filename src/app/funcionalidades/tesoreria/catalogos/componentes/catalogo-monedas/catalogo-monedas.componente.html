@@ -1,4 +1,3 @@
-<p>{{ monedaStore.error() }}</p>
 <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
     <p-table [value]="filas()" dataKey="id" [unstyled]="true"
         tableStyleClass="w-full min-w-[760px] border-collapse text-sm">
@@ -50,7 +49,7 @@
                     </td>
                     <td class="h-[60px] px-4 py-3 align-middle">
                         <p-select appendTo="body" [formField]="fila.formulario.activo"
-                            [invalid]="activoError.errorVisible()" fluid 
+                            [invalid]="activoError.errorVisible()" fluid [disabled]="true"
                             [options]="estadosMoneda" optionLabel="label" optionValue="value"
                             placeholder="Selecciona un estado" />
                         <app-mensaje-ayuda-error #activoError [campo]="fila.formulario.activo"></app-mensaje-ayuda-error>
@@ -123,12 +122,12 @@
                         <div class="flex justify-end gap-1">
                             <button type="button"
                                 class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-primary-soft hover:bg-ds-primary-soft hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none"
-                                [attr.aria-label]="'Guardar cambios de ' + fila.codigo" (click)="guardarCambios(fila)">
+                                [attr.aria-label]="'Guardar cambios de ' + fila.formulario.codigo().value()" (click)="guardarCambios(fila)">
                                 <svg pIcon="check" [size]="15"></svg>
                             </button>
                             <button type="button"
                                 class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
-                                [attr.aria-label]="'Eliminar ' + fila.codigo" (click)="eliminarMoneda(fila)">
+                                [attr.aria-label]="'Eliminar ' + fila.formulario.codigo().value()" (click)="eliminarMoneda(fila)">
                                 <svg pIcon="trash" [size]="15"></svg>
                             </button>
                         </div>
@@ -138,7 +137,7 @@
         </ng-template>
     </p-table>
 
-    @if (!monedas().length) {
+    @if (!filasMonedas().length) {
         <div class="border-t border-ds-line p-4">
             <app-catalogo-vacio titulo="monedas" descripcion="Usa la primera fila para agregar un registro." />
         </div>

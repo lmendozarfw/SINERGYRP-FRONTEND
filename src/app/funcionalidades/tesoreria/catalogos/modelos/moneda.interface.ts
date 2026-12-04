@@ -15,7 +15,7 @@ export const MONEDA_VACIA: IMoneda = {
     activo: true
 };
 
-export interface IFilaMoneda extends IMoneda {
+export interface IFilaMoneda {
     id: number;
     formulario: FieldTree<IMoneda>;
 }
