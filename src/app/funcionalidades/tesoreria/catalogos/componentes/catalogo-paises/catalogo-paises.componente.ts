@@ -1,12 +1,13 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, inject, Injector, signal } from "@angular/core";
 import { FieldTree, form, FormField, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { IFilaPais, IFilaVistaPais, IPais, PAIS_VACIO } from "../../modelos/pais.interface";
-import { MensajeAyudaErrorComponente } from "@compartido/componentes";
+import { DialogoConfirmacionServicio, IslaNotificacionesServicio, MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
+import { MensajeCargaServicio } from "@compartido/componentes/mensaje-carga/mensaje-carga.servicio";
 
 @Component({
     selector: 'app-catalogo-paises',
@@ -26,6 +27,11 @@ import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.compon
 export class CatalogoPaisesComponente {
     readonly titulo = 'Países';
     readonly descripcion = 'Mantén el catálogo de países utilizado en direcciones, proveedores y datos fiscales.';
+    // Servicios
+    private readonly isla = inject(IslaNotificacionesServicio);
+    private readonly confirmacion = inject(DialogoConfirmacionServicio);
+    private readonly mensajeCarga = inject(MensajeCargaServicio);
+    private readonly injector = inject(Injector);
 
     protected readonly formulario: FieldTree<IPais> = this.crearFormulario();
 

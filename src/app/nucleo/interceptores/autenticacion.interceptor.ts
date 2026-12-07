@@ -37,6 +37,10 @@ function tokenConBearer(request: HttpRequest<unknown>, token: string): HttpReque
   return request.clone({ setHeaders: { Authorization: `Bearer ${token}` }, withCredentials: true });
 }
 
+function conCredenciales(request: HttpRequest<unknown>): HttpRequest<unknown> {
+  return request.clone({ withCredentials: true });
+}
+
 type InstanciaAutenticacion = InstanceType<typeof AutenticacionStore>;
 
 let solicitudRenovacion$: Observable<string> | undefined;
@@ -44,21 +48,24 @@ let solicitudRenovacion$: Observable<string> | undefined;
 export const interceptorAutenticacion: HttpInterceptorFn = (request, next) => {
   const autenticacionServicio = inject(AutenticacionServicio);
   const autenticacionStore = inject(AutenticacionStore);
+  const almacenamientoServicio = inject(AlmacenamientoLocalServicio);
   const rutas = inject(Router);
 
+  const tokenAcceso = autenticacionStore.token();
+  const solicitudBase = tokenAcceso
+    ? tokenConBearer(request, tokenAcceso)
+    : conCredenciales(request);
+
   if (esEndpointDeAutenticacion(request.url)) {
-    return next(request);
+    return next(solicitudBase);
   }
 
-  const tokenAcceso = autenticacionStore.token();
-  const tokeDeSolicitud = tokenAcceso ? tokenConBearer(request, tokenAcceso) : request;
-
-  return next(tokeDeSolicitud).pipe(
+  return next(solicitudBase).pipe(
     catchError((error: unknown) => {
       if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
         return throwError(() => error);
       }
-      return manejarSinAutorizacion(request, next, autenticacionServicio, autenticacionStore, rutas);
+      return manejarSinAutorizacion(request, next, autenticacionServicio, autenticacionStore, almacenamientoServicio, rutas);
     }),
   );
 };
@@ -68,11 +75,11 @@ function manejarSinAutorizacion(
   next: HttpHandlerFn,
   autenticacionServicio: AutenticacionServicio,
   autenticacionStore: InstanciaAutenticacion,
+  almacenamientoServicio: AlmacenamientoLocalServicio,
   rutas: Router,
 ): Observable<HttpEvent<unknown>> {
   // El refrsh tokens e envái automaticamente en la cookie
-
-  return obtenerSolicitudRenovacion(autenticacionServicio, autenticacionStore, rutas).pipe(
+  return obtenerSolicitudRenovacion(autenticacionServicio, autenticacionStore, almacenamientoServicio, rutas).pipe(
     switchMap((tokenAcceso) => next(tokenConBearer(solicitud, tokenAcceso))),
   );
 }
@@ -80,10 +87,10 @@ function manejarSinAutorizacion(
 function obtenerSolicitudRenovacion(
   autenticacionServicio: AutenticacionServicio,
   autenticacionStore: InstanciaAutenticacion,
+  almacenamientoServicio: AlmacenamientoLocalServicio,
   rutas: Router,
 ): Observable<string> {
   if (!solicitudRenovacion$) {
-    const almacenamientoServicio = inject(AlmacenamientoLocalServicio);
     solicitudRenovacion$ = autenticacionServicio.renovarTokenAcceso().pipe(
       tap((respeusta: ITokenAccesoRespuesta) => {
         autenticacionStore.almacenarToken(respeusta.tokenAcceso);

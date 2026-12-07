@@ -79,6 +79,8 @@ export class MensajeCargaServicio {
             return;
         }
 
-        this._visible.set(false);
+        setTimeout(() => {
+            this._visible.set(false);
+        }, 500);
     }
 }

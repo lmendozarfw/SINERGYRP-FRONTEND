@@ -52,15 +52,12 @@ export class CuentasBancariasClienteComponente {
             return;
         }
         const valores = this.obtenerValores(this.formulario);
-        console.log({ valores });
         const id = this.editandoId();
-        console.log({ id });
         if (id) {
             this.cuentas.update(items => items.map(i => i.id === id ? { ...i, ...valores } : i));
         }
         else {
             const fila = this.crearFila(this.siguienteId++, valores);
-            console.log({ fila });
             this.cuentas.update(items => [fila, ...items]);
         }
         this.cerrarDrawer();

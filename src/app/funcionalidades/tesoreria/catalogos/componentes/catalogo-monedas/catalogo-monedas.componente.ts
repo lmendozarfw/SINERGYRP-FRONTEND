@@ -12,6 +12,7 @@ import { IFilaMoneda, IFilaVistaMoneda, IMoneda, MONEDA_VACIA } from "../../mode
 import { MensajeAyudaErrorComponente, IslaNotificacionesServicio, DialogoConfirmacionServicio } from "@compartido/componentes";
 import { MonedaStore } from "../../stores/moneda.store";
 import { MensajeCargaServicio } from "@compartido/componentes/mensaje-carga/mensaje-carga.servicio";
+import { CatalogoBase } from "@compartido/componentes/catalogo/catalogo-base";
 
 @Component({
     selector: 'app-catalogo-monedas',
@@ -31,14 +32,10 @@ import { MensajeCargaServicio } from "@compartido/componentes/mensaje-carga/mens
         Tag
     ]
 })
-export class CatalogoMonedasComponente implements OnInit {
+export class CatalogoMonedasComponente extends CatalogoBase implements OnInit {
     readonly titulo = 'Monedas';
     // Servicios
     protected readonly monedaStore = inject(MonedaStore);
-    private readonly isla = inject(IslaNotificacionesServicio);
-    private readonly confirmacion = inject(DialogoConfirmacionServicio);
-    private readonly mensajeCarga = inject(MensajeCargaServicio);
-    private readonly injector = inject(Injector);
 
     readonly estadosMoneda = [
         { label: 'Activo', value: true },
@@ -55,6 +52,7 @@ export class CatalogoMonedasComponente implements OnInit {
     ]);
 
     constructor() {
+        super()
         effect(() => {
             const error = this.monedaStore.error();
             if (error) {
@@ -67,9 +65,7 @@ export class CatalogoMonedasComponente implements OnInit {
         this.mensajeCarga.mostrar();
         await this.monedaStore.listar();
         this.sincronizarFilas();
-        setTimeout(() => {
-            this.mensajeCarga.cerrar();
-        }, 1300);
+        this.mensajeCarga.cerrar();
     }
 
     async guardarMoneda(): Promise<void> {

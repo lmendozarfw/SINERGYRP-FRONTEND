@@ -60,6 +60,7 @@ export const AutenticacionStore = signalStore(
       },
 
       async cerrarSesion() {
+
         patchState(store, {cargando: true});
         await autenticacionServicio.cerrarSesion();
         patchState(store, AutenticacionEstadoInicial);
@@ -103,8 +104,6 @@ export const AutenticacionStore = signalStore(
 
         try {
           const respuesta = await autenticacionServicio.yo();
-          console.log({respuesta});
-          // const user: IUserAuth = response.user;
 
           this.almacenarUsuario(respuesta);
           this.almacenarPermisos(respuesta.permisos);
