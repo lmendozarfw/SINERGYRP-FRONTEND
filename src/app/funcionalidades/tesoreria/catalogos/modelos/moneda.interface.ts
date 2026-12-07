@@ -1,6 +1,4 @@
-import { FieldTree } from "@angular/forms/signals";
-
-export interface IMoneda {
+﻿export interface IMoneda {
     id?: number;
     codigo: string;
     nombre: string;
@@ -15,14 +13,6 @@ export const MONEDA_VACIA: IMoneda = {
     activo: true
 };
 
-export interface IFilaMoneda {
-    id: number;
-    formulario: FieldTree<IMoneda>;
-}
-
-export interface IFilaVistaMoneda extends IFilaMoneda {
-    esNueva: boolean;
-}
 
 export interface ICrearMoneda {
     codigo: string;

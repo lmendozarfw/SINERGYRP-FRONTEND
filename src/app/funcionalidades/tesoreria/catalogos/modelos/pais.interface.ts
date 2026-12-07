@@ -1,4 +1,4 @@
-import { FieldTree } from "@angular/forms/signals";
+﻿import { FieldTree } from "@angular/forms/signals";
 
 export interface IPais {
     id?: number;
@@ -11,14 +11,6 @@ export const PAIS_VACIO: IPais = {
     nombre: '',
 };
 
-export interface IFilaPais {
-    id: number;
-    formulario: FieldTree<IPais>;
-}
-
-export interface IFilaVistaPais extends IFilaPais {
-    esNueva: boolean;
-}
 
 export interface ICrearPais {
     codigo: string;

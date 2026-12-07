@@ -1,4 +1,4 @@
-<div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+﻿<div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
     <p-table [value]="filas()" dataKey="id" [unstyled]="true"
         tableStyleClass="w-full min-w-[760px] border-collapse text-sm">
         <ng-template #header>
@@ -30,8 +30,7 @@
                 <tr class="border-b border-ds-line bg-ds-canvas-strong">
                     <td class="h-[60px] px-4 py-3 align-middle">
                         <input pInputText [formField]="fila.formulario.codigo"
-                            [class.p-invalid]="codigoError.errorVisible()" type="text" placeholder="Ej. MXN" fluid
-                             />
+                            [class.p-invalid]="codigoError.errorVisible()" type="text" placeholder="Ej. MXN" fluid />
                         <app-mensaje-ayuda-error #codigoError [campo]="fila.formulario.codigo"></app-mensaje-ayuda-error>
                     </td>
                     <td class="h-[60px] px-4 py-3 align-middle">
@@ -56,7 +55,7 @@
                     </td>
                     <td class="h-[60px] px-4 py-3 align-middle text-right">
                         <div class="flex items-center justify-end gap-2">
-                            <button pButton type="button" fluid (click)="guardarMoneda()">Guardar moneda</button>
+                            <button pButton type="button" fluid (click)="guardarNuevo()">Guardar moneda</button>
                         </div>
                     </td>
                 </tr>
@@ -127,7 +126,7 @@
                             </button>
                             <button type="button"
                                 class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
-                                [attr.aria-label]="'Eliminar ' + fila.formulario.codigo().value()" (click)="eliminarMoneda(fila)">
+                                [attr.aria-label]="'Eliminar ' + fila.formulario.codigo().value()" (click)="confirmarEliminar(fila)">
                                 <svg pIcon="trash" [size]="15"></svg>
                             </button>
                         </div>
@@ -137,9 +136,11 @@
         </ng-template>
     </p-table>
 
-    @if (!filasMonedas().length) {
+    @if (!monedaStore.monedas().length) {
         <div class="border-t border-ds-line p-4">
             <app-catalogo-vacio titulo="monedas" descripcion="Usa la primera fila para agregar un registro." />
         </div>
     }
 </div>
+
+

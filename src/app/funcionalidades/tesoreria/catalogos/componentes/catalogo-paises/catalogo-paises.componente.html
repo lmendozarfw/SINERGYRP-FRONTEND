@@ -44,7 +44,7 @@
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle text-right">
                     <div class="flex items-center justify-end gap-2">
-                        <button pButton type="button" fluid (click)="guardarPais()">Guardar país</button>
+                        <button pButton type="button" fluid (click)="guardarNuevo()">Guardar país</button>
                     </div>
                 </td>
             </tr>
@@ -91,7 +91,7 @@
                         </button>
                         <button type="button"
                             class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
-                            [attr.aria-label]="'Eliminar ' + fila.formulario.nombre().value()" (click)="eliminarPais(fila)">
+                            [attr.aria-label]="'Eliminar ' + fila.formulario.nombre().value()" (click)="confirmarEliminar(fila)">
                             <svg pIcon="trash" [size]="15"></svg>
                         </button>
                     </div>
@@ -107,3 +107,4 @@
         </div>
     }
 </div>
+

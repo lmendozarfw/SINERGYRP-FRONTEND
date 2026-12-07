@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, Injector, OnInit, signal } from "@angular/core";
+﻿import { Component, inject, signal } from "@angular/core";
 import { FieldTree, form, FormField, max, maxLength, min, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -8,10 +8,10 @@ import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
-import { IFilaMoneda, IFilaVistaMoneda, IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
-import { MensajeAyudaErrorComponente, } from "@compartido/componentes";
+import { IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { MonedaStore } from "../../stores/moneda.store";
-import { CatalogoBase } from "@compartido/componentes/catalogo/catalogo-base";
+import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
 
 @Component({
     selector: 'app-catalogo-monedas',
@@ -31,91 +31,45 @@ import { CatalogoBase } from "@compartido/componentes/catalogo/catalogo-base";
         Tag
     ]
 })
-export class CatalogoMonedasComponente extends CatalogoBase implements OnInit {
-    readonly titulo = 'Monedas';
-    // Servicios
+export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda> {
+    protected readonly nombreSingular = 'Moneda';
+    protected readonly nombrePlural = 'monedas';
+    protected readonly valorVacio = MONEDA_VACIA;
+    protected readonly articulo = 'la';
+
     protected readonly monedaStore = inject(MonedaStore);
+    protected override readonly formulario: FieldTree<IMoneda> = this.construirFormulario();
 
     readonly estadosMoneda = [
         { label: 'Activo', value: true },
         { label: 'Inactivo', value: false }
     ];
 
-    protected readonly formulario: FieldTree<IMoneda> = this.crearFormulario();
-
-    protected readonly filasMonedas = signal<IFilaMoneda[]>([]);
-
-    protected readonly filas = computed<IFilaVistaMoneda[]>(() => [
-        { id: 0, formulario: this.formulario, esNueva: true },
-        ...this.filasMonedas().map(fila => ({ ...fila, esNueva: false }))
-    ]);
-
-    constructor() {
-        super()
-        effect(() => {
-            const error = this.monedaStore.error();
-            if (error) {
-                this.isla.error('Error al obtener monedas', error);
-            }
-        });
+    protected obtenerItems(): IMoneda[] {
+        return this.monedaStore.monedas() ?? [];
     }
 
-    async ngOnInit(): Promise<void> {
-        this.mensajeCarga.mostrar();
+    protected obtenerError(): string | null {
+        return this.monedaStore.error();
+    }
+
+    protected async listar(): Promise<void> {
         await this.monedaStore.listar();
-        this.sincronizarFilas();
-        this.mensajeCarga.cerrar();
     }
 
-    async guardarMoneda(): Promise<void> {
-        this.formulario().markAsTouched();
-        if (this.formulario().invalid()) return;
-
-        const { codigo, nombre, decimales } = this.obtenerValores(this.formulario);
-        try {
-            await this.monedaStore.crear({ codigo, nombre, decimales: decimales ?? 0 });
-            this.reiniciarFormulario(this.formulario);
-            this.sincronizarFilas();
-            this.isla.exito("Operación exitosa", "Moneda registrada correctamente.");
-        } catch {
-            this.isla.error("Error", "No se pudo registrar la moneda.");
-        }
+    protected async crear(datos: unknown): Promise<void> {
+        await this.monedaStore.crear(datos as any);
     }
 
-    async guardarCambios(moneda: IFilaMoneda): Promise<void> {
-        moneda.formulario().markAsTouched();
-        if (moneda.formulario().invalid()) return;
-
-        const { codigo, nombre, decimales, activo } = this.obtenerValores(moneda.formulario);
-        try {
-            await this.monedaStore.actualizar(moneda.id, { codigo, nombre, decimales: decimales ?? 0, activo });
-            this.sincronizarFilas();
-            this.isla.exito("Operación exitosa", "Moneda actualizada correctamente.");
-        } catch {
-            this.isla.error("Error", "No se pudo actualizar la moneda.");
-        }
+    protected async actualizar(id: number, datos: unknown): Promise<void> {
+        await this.monedaStore.actualizar(id, datos as any);
     }
 
-    async eliminarMoneda(moneda: IFilaMoneda): Promise<void> {
-        this.confirmacion.mostrar({
-            titulo: '¿Eliminar moneda?',
-            mensaje: 'Esta acción no se podrá deshacer. ¿Desea continuar?',
-            tipo: 'peligro',
-            textoAceptar: 'Eliminar',
-            textoCancelar: 'Cancelar',
-            alConfirmar: async () => {
-                try {
-                    await this.monedaStore.eliminar(moneda.id);
-                    this.sincronizarFilas();
-                    this.isla.exito("Operación exitosa", "Moneda eliminada correctamente.");
-                } catch {
-                    this.isla.error("Error", "No se pudo eliminar la moneda.");
-                }
-            }
-        });
+    protected async eliminar(id: number): Promise<void> {
+        await this.monedaStore.eliminar(id);
     }
 
-    private crearFormulario(moneda?: IMoneda): FieldTree<IMoneda> {
+    protected construirFormulario(moneda?: IMoneda): FieldTree<IMoneda> {
         const modelo = signal<IMoneda>({ ...MONEDA_VACIA, ...moneda });
         return form(modelo, (campo) => {
             required(campo.codigo, { message: 'El código es obligatorio.' });
@@ -130,25 +84,7 @@ export class CatalogoMonedasComponente extends CatalogoBase implements OnInit {
         }, { injector: this.injector });
     }
 
-    private crearFila(id: number, moneda: IMoneda): IFilaMoneda {
-        return { id, formulario: this.crearFormulario(moneda) };
-    }
-
-    private sincronizarFilas(): void {
-        const existentes = new Map(this.filasMonedas().map(fila => [fila.id, fila]));
-        this.filasMonedas.set(
-            (this.monedaStore.monedas() ?? [])
-                .filter((moneda): moneda is IMoneda & { id: number } => moneda.id != null)
-                .map(moneda => {
-                    const fila = existentes.get(moneda.id);
-                    if (!fila) return this.crearFila(moneda.id, moneda);
-                    fila.formulario().reset(moneda);
-                    return fila;
-                })
-        );
-    }
-
-    private obtenerValores(formulario: FieldTree<IMoneda>): IMoneda {
+    protected obtenerValores(formulario: FieldTree<IMoneda>): IMoneda {
         return {
             codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
             nombre: String(formulario.nombre().value() ?? '').trim(),
@@ -157,7 +93,11 @@ export class CatalogoMonedasComponente extends CatalogoBase implements OnInit {
         };
     }
 
-    private reiniciarFormulario(formulario: FieldTree<IMoneda>): void {
-        formulario().reset({ ...MONEDA_VACIA });
+    protected valoresCrear(valores: IMoneda) {
+        return { codigo: valores.codigo, nombre: valores.nombre, decimales: valores.decimales ?? 0 };
+    }
+
+    protected valoresActualizar(valores: IMoneda) {
+        return { codigo: valores.codigo, nombre: valores.nombre, decimales: valores.decimales ?? 0, activo: valores.activo };
     }
 }
