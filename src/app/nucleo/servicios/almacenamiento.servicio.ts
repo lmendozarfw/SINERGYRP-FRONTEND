@@ -1,5 +1,12 @@
 import { Injectable } from '@angular/core';
 
+export enum TipoAlmacenamientoLocalEnum {
+  TOKEN_ACCESO = 'token_acceso',
+  USUARIO = 'usuario',
+  PERMISOS = 'permisos',
+  ROLES = 'roles'
+}
+
 @Injectable({
   providedIn: 'root'
 })

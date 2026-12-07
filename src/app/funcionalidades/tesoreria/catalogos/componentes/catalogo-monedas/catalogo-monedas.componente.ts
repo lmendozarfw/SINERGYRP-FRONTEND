@@ -11,6 +11,7 @@ import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.compon
 import { IFilaMoneda, IFilaVistaMoneda, IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
 import { MensajeAyudaErrorComponente, IslaNotificacionesServicio, DialogoConfirmacionServicio } from "@compartido/componentes";
 import { MonedaStore } from "../../stores/moneda.store";
+import { MensajeCargaServicio } from "@compartido/componentes/mensaje-carga/mensaje-carga.servicio";
 
 @Component({
     selector: 'app-catalogo-monedas',
@@ -36,6 +37,7 @@ export class CatalogoMonedasComponente implements OnInit {
     protected readonly monedaStore = inject(MonedaStore);
     private readonly isla = inject(IslaNotificacionesServicio);
     private readonly confirmacion = inject(DialogoConfirmacionServicio);
+    private readonly mensajeCarga = inject(MensajeCargaServicio);
     private readonly injector = inject(Injector);
 
     readonly estadosMoneda = [
@@ -62,8 +64,12 @@ export class CatalogoMonedasComponente implements OnInit {
     }
 
     async ngOnInit(): Promise<void> {
+        this.mensajeCarga.mostrar();
         await this.monedaStore.listar();
         this.sincronizarFilas();
+        setTimeout(() => {
+            this.mensajeCarga.cerrar();
+        }, 1300);
     }
 
     async guardarMoneda(): Promise<void> {

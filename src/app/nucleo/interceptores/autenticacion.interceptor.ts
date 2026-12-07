@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { ITokenAccesoRespuesta } from '@funcionalidades/autenticacion/modelos/auth';
 import { AutenticacionServicio } from '@funcionalidades/autenticacion/servicios/autenticacion.servicio';
 import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
+import { AlmacenamientoLocalServicio, TipoAlmacenamientoLocalEnum } from '@nucleo/servicios';
 import {
   Observable,
   catchError,
@@ -21,11 +22,15 @@ import {
   throwError,
 } from 'rxjs';
 
-const AUTENCICACION_ENDPOINTS = ['auth/login', 'auth/refresh-token'];
+const ENDPOINTS_AUTENTICACION = [
+  'autenticacion/inicio-sesion',
+  'autenticacion/renovar-acceso',
+  'autenticacion/cerrar-sesion',
+];
 
 function esEndpointDeAutenticacion(url: string): boolean {
   const normalized = url.toLowerCase();
-  return AUTENCICACION_ENDPOINTS.some((endpoint) => normalized.includes(endpoint));
+  return ENDPOINTS_AUTENTICACION.some((endpoint) => normalized.includes(endpoint));
 }
 
 function tokenConBearer(request: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
@@ -34,7 +39,7 @@ function tokenConBearer(request: HttpRequest<unknown>, token: string): HttpReque
 
 type InstanciaAutenticacion = InstanceType<typeof AutenticacionStore>;
 
-let solicitudRenovacion$: Observable<string>;
+let solicitudRenovacion$: Observable<string> | undefined;
 
 export const interceptorAutenticacion: HttpInterceptorFn = (request, next) => {
   const autenticacionServicio = inject(AutenticacionServicio);
@@ -78,9 +83,11 @@ function obtenerSolicitudRenovacion(
   rutas: Router,
 ): Observable<string> {
   if (!solicitudRenovacion$) {
+    const almacenamientoServicio = inject(AlmacenamientoLocalServicio);
     solicitudRenovacion$ = autenticacionServicio.renovarTokenAcceso().pipe(
       tap((respeusta: ITokenAccesoRespuesta) => {
         autenticacionStore.almacenarToken(respeusta.tokenAcceso);
+        almacenamientoServicio.establecer(TipoAlmacenamientoLocalEnum.TOKEN_ACCESO, respeusta.tokenAcceso);
       }),
       map((respuesta: ITokenAccesoRespuesta) => {
         if (!respuesta.tokenAcceso) {
@@ -90,7 +97,7 @@ function obtenerSolicitudRenovacion(
       }),
       catchError((error: unknown) => expirarSesion(autenticacionStore, rutas, error)),
       finalize(() => {
-        return solicitudRenovacion$;
+        solicitudRenovacion$ = undefined;
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );

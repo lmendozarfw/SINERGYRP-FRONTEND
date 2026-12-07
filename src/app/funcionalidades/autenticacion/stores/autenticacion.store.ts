@@ -2,7 +2,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from "@
 import { computed, inject } from "@angular/core";
 import { InicioSesionCasoUso, InicioSesionComando } from "../casos-uso/inicio-sesion.caso-uso";
 import { IYo } from "../modelos/auth";
-import { AlmacenamientoLocalServicio } from "@nucleo/servicios/almacenamiento.servicio";
+import { AlmacenamientoLocalServicio, TipoAlmacenamientoLocalEnum } from "@nucleo/servicios/almacenamiento.servicio";
 import { ManejadorErroresServicio } from "@nucleo/servicios/manejador-errores.servicio";
 import { AutenticacionServicio } from "../servicios/autenticacion.servicio";
 
@@ -31,10 +31,10 @@ export const AutenticacionStore = signalStore(
   withState<AutenticacionEstado>(() => {
     const almacenamientoServicio = inject(AlmacenamientoLocalServicio);
     return {
-      usuario: almacenamientoServicio.obtener<IYo>('usuario'),
-      permisos: almacenamientoServicio.obtener<string[]>('permisos') ?? [],
-      roles: almacenamientoServicio.obtener<string[]>('roles') ?? [],
-      token: almacenamientoServicio.obtener<string>('token_acceso') ?? null,
+      usuario: almacenamientoServicio.obtener<IYo>(TipoAlmacenamientoLocalEnum.USUARIO),
+      permisos: almacenamientoServicio.obtener<string[]>(TipoAlmacenamientoLocalEnum.PERMISOS) ?? [],
+      roles: almacenamientoServicio.obtener<string[]>(TipoAlmacenamientoLocalEnum.ROLES) ?? [],
+      token: almacenamientoServicio.obtener<string>(TipoAlmacenamientoLocalEnum.TOKEN_ACCESO) ?? null,
       cargando: false,
       error: null,
     };
@@ -110,9 +110,9 @@ export const AutenticacionStore = signalStore(
           this.almacenarPermisos(respuesta.permisos);
           this.almacenarRoles(respuesta.roles);
 
-          almacenamientoServicio.establecer('usuario', respuesta);
-          almacenamientoServicio.establecer('permisos', respuesta.permisos);
-          almacenamientoServicio.establecer('roles', respuesta.roles);
+          almacenamientoServicio.establecer(TipoAlmacenamientoLocalEnum.USUARIO, respuesta);
+          almacenamientoServicio.establecer(TipoAlmacenamientoLocalEnum.PERMISOS, respuesta.permisos);
+          almacenamientoServicio.establecer(TipoAlmacenamientoLocalEnum.ROLES, respuesta.roles);
 
           patchState(store, {
             cargando: false,
