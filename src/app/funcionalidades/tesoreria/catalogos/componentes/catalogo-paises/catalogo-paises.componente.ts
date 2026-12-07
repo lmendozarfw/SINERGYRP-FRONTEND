@@ -1,98 +1,143 @@
-import { Component, computed, inject, Injector, signal } from "@angular/core";
-import { FieldTree, form, FormField, minLength, pattern, required } from "@angular/forms/signals";
+import { Component, computed, effect, inject, OnInit, signal } from "@angular/core";
+import { FieldTree, form, FormField, maxLength, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { IFilaPais, IFilaVistaPais, IPais, PAIS_VACIO } from "../../modelos/pais.interface";
-import { DialogoConfirmacionServicio, IslaNotificacionesServicio, MensajeAyudaErrorComponente } from "@compartido/componentes";
+import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
-import { MensajeCargaServicio } from "@compartido/componentes/mensaje-carga/mensaje-carga.servicio";
+import { CatalogoBase } from "@compartido/componentes/catalogo/catalogo-base";
+import { PaisStore } from "../../stores/pais.store";
 
 @Component({
     selector: 'app-catalogo-paises',
     imports: [
-    ButtonDirective,
-    CellEditor,
-    EditableColumn,
-    FormField,
-    InputText,
-    PIcon,
-    Table,
-    MensajeAyudaErrorComponente,
-    CatalogoVacioComponente
-],
+        ButtonDirective,
+        CellEditor,
+        EditableColumn,
+        FormField,
+        InputText,
+        PIcon,
+        Table,
+        MensajeAyudaErrorComponente,
+        CatalogoVacioComponente
+    ],
     templateUrl: './catalogo-paises.componente.html'
 })
-export class CatalogoPaisesComponente {
+export class CatalogoPaisesComponente extends CatalogoBase implements OnInit {
     readonly titulo = 'Países';
     readonly descripcion = 'Mantén el catálogo de países utilizado en direcciones, proveedores y datos fiscales.';
     // Servicios
-    private readonly isla = inject(IslaNotificacionesServicio);
-    private readonly confirmacion = inject(DialogoConfirmacionServicio);
-    private readonly mensajeCarga = inject(MensajeCargaServicio);
-    private readonly injector = inject(Injector);
-
+    protected readonly paisStore = inject(PaisStore);
     protected readonly formulario: FieldTree<IPais> = this.crearFormulario();
 
-    protected readonly paises = signal<IFilaPais[]>([
-        this.crearFila(1, { codigoPais: 'MX', nombre: 'México', codigoMoneda: 'MXN' }),
-        this.crearFila(2, { codigoPais: 'EEUU', nombre: 'Estados unidos de Ámerica', codigoMoneda: 'USD' })
-    ]);
+    protected readonly filasPaises = signal<IFilaPais[]>([]);
 
     protected readonly filas = computed<IFilaVistaPais[]>(() => [
-        { id: 0, ...PAIS_VACIO, formulario: this.formulario, esNueva: true },
-        ...this.paises().map(pais => ({ ...pais, esNueva: false }))
+        { id: 0, formulario: this.formulario, esNueva: true },
+        ...this.filasPaises().map(fila => ({ ...fila, esNueva: false }))
     ]);
 
-    private siguienteId = 3;
+    constructor() {
+        super()
+        effect(() => {
+            const error = this.paisStore.error();
+            if (error) {
+                this.isla.error('Error al obtener países', error);
+            }
+        });
+    }
 
-    guardarPais(): void {
+    async ngOnInit(): Promise<void> {
+        this.mensajeCarga.mostrar();
+        await this.paisStore.listar();
+        this.sincronizarFilas();
+        this.mensajeCarga.cerrar();
+    }
+
+    async guardarPais(): Promise<void> {
         this.formulario().markAsTouched();
         if (this.formulario().invalid()) return;
 
-        const valores = this.obtenerValores(this.formulario);
-        this.paises.update(paises => [this.crearFila(this.siguienteId++, valores), ...paises]);
-        this.reiniciarFormulario(this.formulario);
+        const { codigo, nombre } = this.obtenerValores(this.formulario);
+        try {
+            await this.paisStore.crear({ codigo, nombre });
+            this.reiniciarFormulario(this.formulario);
+            this.sincronizarFilas();
+            this.isla.exito("Operación exitosa", "País registrado correctamente.");
+        } catch {
+            this.isla.error("Error", "No se pudo registrar el país.");
+        }
     }
 
-    guardarCambios(pais: IFilaPais): void {
+    async guardarCambios(pais: IFilaPais): Promise<void> {
         pais.formulario().markAsTouched();
         if (pais.formulario().invalid()) return;
 
-        this.paises.update(paises => paises.map(item =>
-            item.id === pais.id ? { ...item, ...this.obtenerValores(pais.formulario) } : item
-        ));
-        pais.formulario().reset();
+        const { codigo, nombre } = this.obtenerValores(pais.formulario);
+        try {
+            await this.paisStore.actualizar(pais.id, { codigo, nombre });
+            this.sincronizarFilas();
+            this.isla.exito("Operación exitosa", "País actualizado correctamente.");
+        } catch {
+            this.isla.error("Error", "No se pudo actualizar el país.");
+        }
     }
 
-    eliminarPais(pais: IFilaPais): void {
-        this.paises.update(paises => paises.filter(item => item.id !== pais.id));
+    async eliminarPais(pais: IFilaPais): Promise<void> {
+        this.confirmacion.mostrar({
+            titulo: '¿Eliminar país?',
+            mensaje: 'Esta acción no se podrá deshacer. ¿Desea continuar?',
+            tipo: 'peligro',
+            textoAceptar: 'Eliminar',
+            textoCancelar: 'Cancelar',
+            alConfirmar: async () => {
+                try {
+                    await this.paisStore.eliminar(pais.id);
+                    this.sincronizarFilas();
+                    this.isla.exito("Operación exitosa", "País eliminado correctamente.");
+                } catch {
+                    this.isla.error("Error", "No se pudo eliminar el país.");
+                }
+            }
+        });
     }
 
     private crearFormulario(pais?: IPais): FieldTree<IPais> {
         const modelo = signal<IPais>({ ...PAIS_VACIO, ...pais });
         return form(modelo, (campo) => {
-            required(campo.codigoPais, { message: 'El código de país es obligatorio.' });
-            pattern(campo.codigoPais, /^[A-Za-z]{2,5}$/, { message: 'Usa de 2 a 5 letras.' });
+            required(campo.codigo, { message: 'El código es obligatorio.' });
+            minLength(campo.codigo, 2, { message: 'Usa al menos 2 letras.' });
+            maxLength(campo.codigo, 5, { message: 'Usa máximo 5 letras.' });
+            pattern(campo.codigo, /^[A-Za-z]{2,5}$/, { message: 'Solo letras, de 2 a 5 caracteres.' });
             required(campo.nombre, { message: 'El nombre es obligatorio.' });
             minLength(campo.nombre, 2, { message: 'Escribe al menos 2 caracteres.' });
-            pattern(campo.codigoMoneda, /^[A-Za-z]{3}$/, {
-                when: ({ value }) => !!value().trim(),
-                message: 'Usa 3 letras, por ejemplo MXN.'
-            });
-        });
+        }, { injector: this.injector });
     }
 
     private crearFila(id: number, pais: IPais): IFilaPais {
-        return { id, ...pais, formulario: this.crearFormulario(pais) };
+        return { id, formulario: this.crearFormulario(pais) };
+    }
+
+    private sincronizarFilas(): void {
+        const existentes = new Map(this.filasPaises().map(fila => [fila.id, fila]));
+        this.filasPaises.set(
+            (this.paisStore.paises() ?? [])
+                .filter((pais): pais is IPais & { id: number } => pais.id != null)
+                .map(pais => {
+                    const fila = existentes.get(pais.id);
+                    if (!fila) return this.crearFila(pais.id, pais);
+                    fila.formulario().reset(pais);
+                    return fila;
+                })
+        );
     }
 
     private obtenerValores(formulario: FieldTree<IPais>): IPais {
         return {
-            codigoPais: String(formulario.codigoPais().value() ?? '').trim().toUpperCase(),
+            codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
             nombre: String(formulario.nombre().value() ?? '').trim(),
-            codigoMoneda: String(formulario.codigoMoneda().value() ?? '').trim().toUpperCase()
         };
     }
 

@@ -9,9 +9,8 @@ import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 import { IFilaMoneda, IFilaVistaMoneda, IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
-import { MensajeAyudaErrorComponente, IslaNotificacionesServicio, DialogoConfirmacionServicio } from "@compartido/componentes";
+import { MensajeAyudaErrorComponente, } from "@compartido/componentes";
 import { MonedaStore } from "../../stores/moneda.store";
-import { MensajeCargaServicio } from "@compartido/componentes/mensaje-carga/mensaje-carga.servicio";
 import { CatalogoBase } from "@compartido/componentes/catalogo/catalogo-base";
 
 @Component({

@@ -180,7 +180,6 @@ export class InicioSesionPagina implements OnInit {
     await this.authStore.inicioSesion(comando);
 
     const error = this.authStore.error();
-    console.log({error});
     if (error) {
       if (this.mode() === 'qr') {
         this.badgeCredentials.set(null);

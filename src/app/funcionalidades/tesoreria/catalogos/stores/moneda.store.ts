@@ -3,6 +3,7 @@ import { IActualizarMoneda, ICrearMoneda, IMoneda } from "../modelos/moneda.inte
 import { inject } from "@angular/core";
 import { MonedaServicio } from "../servicios/moneda.servicio";
 import { IDatosPaginacion } from "@nucleo/interfaces";
+import { ManejadorErroresServicio } from "@nucleo/servicios/manejador-errores.servicio";
 
 type MonedaState = {
     monedas: IMoneda[];
@@ -23,17 +24,22 @@ const estadoInicial: MonedaState = {
 export const MonedaStore = signalStore(
     { providedIn: 'root' },
     withState(estadoInicial),
-    withMethods((store, monedaServicio = inject(MonedaServicio)) => ({
+    withMethods((store, monedaServicio = inject(MonedaServicio), manejadorErrores = inject(ManejadorErroresServicio)) => ({
         async crear(datos: ICrearMoneda): Promise<void> {
             patchState(store, { cargando: true, error: null });
             try {
                 const id = await monedaServicio.crear(datos);
+                console.log({id});
                 patchState(store, { ultimoIdCreado: id });
                 // Para facilitar la inserción de datos, considerando la paginación
                 // es mejor solicitar los datos en la pagina x de acuerdo al tipo de
                 // ordenación, si cada elemento nuevo se muestra al incio se obitne la pagina 1
                 // si cada elemento nuevo se muestra al fina, se obtiene la última página
                 await this.listar();
+            } catch (error: unknown) {
+                const errorRespuesta = manejadorErrores.interpretar(error);
+                patchState(store, { error: errorRespuesta.mensaje });
+                throw errorRespuesta;
             } finally {
                 patchState(store, { cargando: false });
             }

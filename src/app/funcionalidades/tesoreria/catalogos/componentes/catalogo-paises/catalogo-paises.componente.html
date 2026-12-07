@@ -1,4 +1,4 @@
-<div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+﻿<div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
     <p-table [value]="filas()" dataKey="id" [unstyled]="true"
         tableStyleClass="w-full min-w-[760px] border-collapse text-sm">
         <ng-template #header>
@@ -12,11 +12,6 @@
                     <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Nombre</span>
                     <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Ej. México</span>
                 </th>
-                <th class="w-[190px] px-4 py-3 align-middle text-left w-[200px] min-w-[200px]">
-                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Código de
-                        moneda</span>
-                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Ej. MXN</span>
-                </th>
                 <th class="w-[190px] px-4 py-3 align-middle text-right w-[200px] min-w-[200px]">
                     <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Acciones</span>
                     <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Guarda o
@@ -29,31 +24,22 @@
             <tr class="border-b border-ds-line bg-ds-canvas-strong">
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <input
-                        pInputText 
-                        [formField]="fila.formulario.codigoPais"
-                        [class.p-invalid]="codigoPaisError.errorVisible()"
-                        type="text" 
-                        placeholder="Ej. MX" 
+                        pInputText
+                        [formField]="fila.formulario.codigo"
+                        [class.p-invalid]="codigoError.errorVisible()"
+                        type="text"
+                        placeholder="Ej. MX"
                         fluid />
-                    <app-mensaje-ayuda-error 
-                        #codigoPaisError 
-                        [campo]="fila.formulario.codigoPais"
+                    <app-mensaje-ayuda-error
+                        #codigoError
+                        [campo]="fila.formulario.codigo"
                     ></app-mensaje-ayuda-error>
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <input pInputText [formField]="fila.formulario.nombre" [class.p-invalid]="nombreError.errorVisible()" type="text" placeholder="Ej. México" fluid />
-                    <app-mensaje-ayuda-error 
-                        #nombreError 
+                    <app-mensaje-ayuda-error
+                        #nombreError
                         [campo]="fila.formulario.nombre"
-                    ></app-mensaje-ayuda-error>
-                </td>
-                <td class="h-[60px] px-4 py-3 align-middle">
-                    <input pInputText [formField]="fila.formulario.codigoMoneda"
-                        [class.p-invalid]="codigoMonedaError.errorVisible()" type="text" placeholder="Ej. MXN"
-                        fluid />
-                    <app-mensaje-ayuda-error 
-                        #codigoMonedaError 
-                        [campo]="fila.formulario.codigoMoneda"
                     ></app-mensaje-ayuda-error>
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle text-right">
@@ -64,19 +50,19 @@
             </tr>
             } @else {
             <tr class="border-b border-ds-line transition-colors last:border-b-0 hover:bg-ds-canvas">
-                <td [pEditableColumn]="fila" pEditableColumnField="codigoPais"
+                <td [pEditableColumn]="fila" pEditableColumnField="codigo"
                     class="h-[60px] cursor-text px-4 py-3 align-middle">
                     <p-cell-editor>
                         <ng-template #input>
-                            <input pInputText [formField]="fila.formulario.codigoPais"
-                                [class.p-invalid]="codigoPaisEdicionError.errorVisible()" type="text" fluid />
-                            <app-mensaje-ayuda-error 
-                                #codigoPaisEdicionError 
-                                [campo]="fila.formulario.codigoPais"
+                            <input pInputText [formField]="fila.formulario.codigo"
+                                [class.p-invalid]="codigoEdicionError.errorVisible()" type="text" fluid />
+                            <app-mensaje-ayuda-error
+                                #codigoEdicionError
+                                [campo]="fila.formulario.codigo"
                             ></app-mensaje-ayuda-error>
                         </ng-template>
                         <ng-template #output>
-                            <span class="font-medium text-ds-ink">{{ fila.formulario.codigoPais().value() }}</span>
+                            <span class="font-medium text-ds-ink">{{ fila.formulario.codigo().value() }}</span>
                         </ng-template>
                     </p-cell-editor>
                 </td>
@@ -86,8 +72,8 @@
                         <ng-template #input>
                             <input pInputText [formField]="fila.formulario.nombre"
                                 [class.p-invalid]="nombreEdicionError.errorVisible()" type="text" fluid />
-                            <app-mensaje-ayuda-error 
-                                #nombreEdicionError 
+                            <app-mensaje-ayuda-error
+                                #nombreEdicionError
                                 [campo]="fila.formulario.nombre"
                             ></app-mensaje-ayuda-error>
                         </ng-template>
@@ -96,32 +82,16 @@
                         </ng-template>
                     </p-cell-editor>
                 </td>
-                <td [pEditableColumn]="fila" pEditableColumnField="codigoMoneda"
-                    class="h-[60px] cursor-text px-4 py-3 align-middle">
-                    <p-cell-editor>
-                        <ng-template #input>
-                            <input pInputText [formField]="fila.formulario.codigoMoneda"
-                                [class.p-invalid]="codigoMonedaEdicionError.errorVisible()" type="text" fluid />
-                            <app-mensaje-ayuda-error 
-                                #codigoMonedaEdicionError 
-                                [campo]="fila.formulario.codigoMoneda"
-                            ></app-mensaje-ayuda-error>
-                        </ng-template>
-                        <ng-template #output>
-                            <span class="text-ds-ink-soft">{{ fila.formulario.codigoMoneda().value() }}</span>
-                        </ng-template>
-                    </p-cell-editor>
-                </td>
                 <td class="h-[60px] px-4 py-3 align-middle text-right">
                     <div class="flex justify-end gap-1">
                         <button type="button"
                             class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-primary-soft hover:bg-ds-primary-soft hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none"
-                            [attr.aria-label]="'Guardar cambios de ' + fila.codigoPais" (click)="guardarCambios(fila)">
+                            [attr.aria-label]="'Guardar cambios de ' + fila.formulario.nombre().value()" (click)="guardarCambios(fila)">
                             <svg pIcon="check" [size]="15"></svg>
                         </button>
                         <button type="button"
                             class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
-                            [attr.aria-label]="'Eliminar ' + fila.codigoPais" (click)="eliminarPais(fila)">
+                            [attr.aria-label]="'Eliminar ' + fila.formulario.nombre().value()" (click)="eliminarPais(fila)">
                             <svg pIcon="trash" [size]="15"></svg>
                         </button>
                     </div>
@@ -131,9 +101,9 @@
         </ng-template>
     </p-table>
 
-    @if (!paises().length) {
+    @if (!paisStore.paises().length) {
         <div class="border-t border-ds-line p-4">
-            <app-catalogo-vacio titulo="paises" descripcion="Usa la primera fila para agregar un registro." />
+            <app-catalogo-vacio titulo="países" descripcion="Usa la primera fila para agregar un registro." />
         </div>
     }
 </div>

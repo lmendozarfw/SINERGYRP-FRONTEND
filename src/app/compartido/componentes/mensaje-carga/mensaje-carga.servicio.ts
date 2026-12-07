@@ -1,49 +1,51 @@
 
-import { Injectable, signal, WritableSignal } from "@angular/core";
+import { Injectable, signal } from "@angular/core";
+
+interface IMarcaTiempo {
+    mes: number;
+    dia: number;
+    hora: number;
+    minuto: number;
+    segundo: number;
+}
 
 interface ITemporada {
     icono: string;
     nombre: string;
-    inicia: Date;
-    termina: Date;
+    inicia: IMarcaTiempo;
+    termina: IMarcaTiempo;
 }
 
 const TEMPORADAS: Record<string, ITemporada> = {
     primavera: {
         icono: 'florecita-primavera-loading.svg',
         nombre: 'Primavera',
-        inicia: new Date('2026-03-20T00:00:00'),
-        termina: new Date('2026-06-20T23:59:59')
+        inicia: { mes: 3, dia: 20, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 6, dia: 20, hora: 23, minuto: 59, segundo: 59 }
     },
     verano: {
         icono: 'sol-verano-loading.svg',
         nombre: 'Verano',
-        inicia: new Date('2026-06-21T00:00:00'),
-        termina: new Date('2026-09-22T23:59:59')
-    },
-    septiembre: {
-        icono: 'fantasmita-loading.svg',
-        nombre: 'Otoño',
-        inicia: new Date('2026-09-23T00:00:00'),
-        termina: new Date('2026-12-20T23:59:59')
+        inicia: { mes: 6, dia: 21, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 9, dia: 22, hora: 23, minuto: 59, segundo: 59 }
     },
     otono: {
         icono: 'fantasmita-loading.svg',
         nombre: 'Otoño',
-        inicia: new Date('2026-09-23T00:00:00'),
-        termina: new Date('2026-12-20T23:59:59')
+        inicia: { mes: 9, dia: 23, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 12, dia: 20, hora: 23, minuto: 59, segundo: 59 }
     },
     invierno: {
         icono: 'muneco-nieve-loading.svg',
         nombre: 'Invierno',
-        inicia: new Date('2026-12-21T00:00:00'),
-        termina: new Date('2027-03-19T23:59:59')
+        inicia: { mes: 12, dia: 21, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 3, dia: 19, hora: 23, minuto: 59, segundo: 59 }
     },
     defecto: {
         icono: 'muneco-nieve-loading.svg',
         nombre: 'Invierno',
-        inicia: new Date('2026-12-21T00:00:00'),
-        termina: new Date('2027-03-19T23:59:59')
+        inicia: { mes: 12, dia: 21, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 3, dia: 19, hora: 23, minuto: 59, segundo: 59 }
     }
 };
 
@@ -66,12 +68,29 @@ export class MensajeCargaServicio {
     }
 
     private obtenerTemporadaActual(): ITemporada {
-        const fechaActual = new Date().getTime();
+        const ahora = new Date();
+        const actual = this.clave({
+            mes: ahora.getMonth() + 1,
+            dia: ahora.getDate(),
+            hora: ahora.getHours(),
+            minuto: ahora.getMinutes(),
+            segundo: ahora.getSeconds()
+        });
 
-        return Object.values(TEMPORADAS).find(temporada =>
-            fechaActual >= temporada.inicia.getTime() &&
-            fechaActual <= temporada.termina.getTime()
-        ) ?? TEMPORADAS['defecto'];
+        return Object.values(TEMPORADAS).find((temporada) => this.estaEnRango(actual, temporada)) ?? TEMPORADAS['defecto'];
+    }
+
+    private estaEnRango(actual: number, temporada: ITemporada): boolean {
+        const inicio = this.clave(temporada.inicia);
+        const fin = this.clave(temporada.termina);
+        if (inicio <= fin) {
+            return actual >= inicio && actual <= fin;
+        }
+        return actual >= inicio || actual <= fin;
+    }
+
+    private clave(marca: IMarcaTiempo): number {
+        return (((((marca.mes * 100 + marca.dia) * 100) + marca.hora) * 100 + marca.minuto) * 100 + marca.segundo);
     }
 
     cerrar(): void {
