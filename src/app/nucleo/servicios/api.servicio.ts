@@ -15,7 +15,7 @@ export class ApiServicio {
     return this.http.get<T>(`${environment.apiUrl}/${url}`, { params: parametrosHttp });
   }
 
-  post<T>(url: string, body: any, parametros?: Record<string, string | number | boolean>): Observable<T> {
+  post<T>(url: string, body?: any, parametros?: Record<string, string | number | boolean>): Observable<T> {
     const parametrosHttp = this.hacerParametrosHttp(parametros);
     return this.http.post<T>(`${environment.apiUrl}/${url}`, body, { params: parametrosHttp });
   }

@@ -7,6 +7,7 @@ import {
 } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { ITokenAccesoRespuesta } from '@funcionalidades/autenticacion/modelos/auth';
 import { AutenticacionServicio } from '@funcionalidades/autenticacion/servicios/autenticacion.servicio';
 import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 import {
@@ -20,106 +21,89 @@ import {
   throwError,
 } from 'rxjs';
 
-const AUTH_ENDPOINTS = ['auth/login', 'auth/refresh-token'];
+const AUTENCICACION_ENDPOINTS = ['auth/login', 'auth/refresh-token'];
 
-function isAuthEndpoint(url: string): boolean {
+function esEndpointDeAutenticacion(url: string): boolean {
   const normalized = url.toLowerCase();
-  return AUTH_ENDPOINTS.some((endpoint) => normalized.includes(endpoint));
+  return AUTENCICACION_ENDPOINTS.some((endpoint) => normalized.includes(endpoint));
 }
 
-function withBearerToken(request: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
-  return request.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
+function tokenConBearer(request: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
+  return request.clone({ setHeaders: { Authorization: `Bearer ${token}` }, withCredentials: true });
 }
 
-type AuthStoreInstance = InstanceType<typeof AutenticacionStore>;
+type InstanciaAutenticacion = InstanceType<typeof AutenticacionStore>;
 
-let refreshRequest$: Observable<string> | null = null;
+let solicitudRenovacion$: Observable<string>;
 
-export const authInterceptor: HttpInterceptorFn = (request, next) => {
+export const interceptorAutenticacion: HttpInterceptorFn = (request, next) => {
   const autenticacionServicio = inject(AutenticacionServicio);
   const autenticacionStore = inject(AutenticacionStore);
   const rutas = inject(Router);
 
-  if (isAuthEndpoint(request.url)) {
+  if (esEndpointDeAutenticacion(request.url)) {
     return next(request);
   }
 
-  const accessToken = autenticacionStore.token();
-  const authorizedRequest = accessToken ? withBearerToken(request, accessToken) : request;
+  const tokenAcceso = autenticacionStore.token();
+  const tokeDeSolicitud = tokenAcceso ? tokenConBearer(request, tokenAcceso) : request;
 
-  return next(authorizedRequest).pipe(
+  return next(tokeDeSolicitud).pipe(
     catchError((error: unknown) => {
       if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
         return throwError(() => error);
       }
-      return handleUnauthorized(request, next, autenticacionServicio, autenticacionStore, rutas);
+      return manejarSinAutorizacion(request, next, autenticacionServicio, autenticacionStore, rutas);
     }),
   );
 };
 
-function handleUnauthorized(
-  request: HttpRequest<unknown>,
+function manejarSinAutorizacion(
+  solicitud: HttpRequest<unknown>,
   next: HttpHandlerFn,
-  authService: AutenticacionServicio,
-  authStore: AuthStoreInstance,
-  router: Router,
+  autenticacionServicio: AutenticacionServicio,
+  autenticacionStore: InstanciaAutenticacion,
+  rutas: Router,
 ): Observable<HttpEvent<unknown>> {
-  // const refreshToken = authService.getRefreshToken();
-  const refreshToken = "Se vendra en una cookie";
-  if (!refreshToken) {
-    return expireSession(authStore, router);
-  }
+  // El refrsh tokens e envái automaticamente en la cookie
 
-  // return getRefreshRequest(authService, authStore, router, refreshToken).pipe(
-  //   switchMap((accessToken) => next(withBearerToken(request, accessToken))),
-  // );
-  return new Observable;
+  return obtenerSolicitudRenovacion(autenticacionServicio, autenticacionStore, rutas).pipe(
+    switchMap((tokenAcceso) => next(tokenConBearer(solicitud, tokenAcceso))),
+  );
 }
 
-// function getRefreshRequest(
-//   authService: AutenticacionServicio,
-//   authStore: AuthStoreInstance,
-//   router: Router,
-//   refreshToken: string,
-// ): Observable<string> {
-//   if (!refreshRequest$) {
-//     refreshRequest$ = authService.refreshToken(refreshToken).pipe(
-//       tap((session) => {
-//         authStore.setTokens({
-//           accessToken: session.accessToken ?? '',
-//           refreshToken: session.refreshToken ?? '',
-//         });
+function obtenerSolicitudRenovacion(
+  autenticacionServicio: AutenticacionServicio,
+  autenticacionStore: InstanciaAutenticacion,
+  rutas: Router,
+): Observable<string> {
+  if (!solicitudRenovacion$) {
+    solicitudRenovacion$ = autenticacionServicio.renovarTokenAcceso().pipe(
+      tap((respeusta: ITokenAccesoRespuesta) => {
+        autenticacionStore.almacenarToken(respeusta.tokenAcceso);
+      }),
+      map((respuesta: ITokenAccesoRespuesta) => {
+        if (!respuesta.tokenAcceso) {
+          throw new Error('La respuesta de refresh no contiene el token de acceso');
+        }
+        return respuesta.tokenAcceso;
+      }),
+      catchError((error: unknown) => expirarSesion(autenticacionStore, rutas, error)),
+      finalize(() => {
+        return solicitudRenovacion$;
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+  }
+  return solicitudRenovacion$;
+}
 
-//         if (Array.isArray(session.permissions)) {
-//           authStore.setPermissions(session.permissions);
-//         }
-//       }),
-//       map((session) => {
-//         if (!session.accessToken) {
-//           throw new Error('La respuesta de refresh no contiene access token');
-//         }
-//         return session.accessToken;
-//       }),
-//       catchError((error: unknown) => expireSession(authStore, router, error)),
-//       finalize(() => {
-//         refreshRequest$ = null;
-//       }),
-//       shareReplay({ bufferSize: 1, refCount: false }),
-//     );
-//   }
-
-//   return refreshRequest$;
-// }
-
-function expireSession(
-  authStore: AuthStoreInstance,
-  router: Router,
+function expirarSesion(
+  autenticacionStore: InstanciaAutenticacion,
+  rutas: Router,
   error: unknown = new Error('Sesión expirada'),
 ): Observable<never> {
-  const returnUrl = router.url;
-  // authStore.logout();
-  void router.navigate(['/'], {
-    queryParams: returnUrl === '/' ? undefined : { returnUrl },
-  });
+  autenticacionStore.cerrarSesion();
+  void rutas.navigate(['/']);
   return throwError(() => error);
 }

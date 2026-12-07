@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-labelledby="title desc">
+  <title id="title">Florecita animada de primavera</title>
+  <desc id="desc">Una pequeña flor sonriente de pétalos rosados que se mece suavemente, con hojas, una mariposa y destellos de primavera.</desc>
+  <defs>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+
+  <!-- Destellos y polen -->
+  <g fill="#F6C85F">
+    <circle cx="27" cy="54" r="2.2">
+      <animate attributeName="cy" values="51;58;51" dur="2.7s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".25;1;.25" dur="2.7s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="132" cy="83" r="2">
+      <animate attributeName="cy" values="87;78;87" dur="3.1s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;.2;1" dur="3.1s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M125 35v8m-4-4h8" stroke="#F6C85F" stroke-width="1.8" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="rotate" values="0 125 39;45 125 39;0 125 39" dur="3s" repeatCount="indefinite"/>
+    </path>
+  </g>
+
+  <!-- Mariposa -->
+  <g transform="translate(119 53)">
+    <g fill="#A9DCCB">
+      <path d="M0 0 C-13 -16 -19 -4 -10 5 C-5 10 -2 5 0 0Z">
+        <animateTransform attributeName="transform" type="scale" values="1 1;1 .72;1 1" dur=".55s" repeatCount="indefinite"/>
+      </path>
+      <path d="M0 0 C13 -16 19 -4 10 5 C5 10 2 5 0 0Z">
+        <animateTransform attributeName="transform" type="scale" values="1 1;1 .72;1 1" dur=".55s" repeatCount="indefinite"/>
+      </path>
+    </g>
+    <path d="M0 -2v11" stroke="#668F7F" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M0 -2q-4 -6 -5 -4 M0 -2q4 -6 5 -4" fill="none" stroke="#668F7F" stroke-width="1" stroke-linecap="round"/>
+    <animateTransform attributeName="transform" type="translate" values="119 53;114 48;119 53" dur="3.4s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- Sombra -->
+  <ellipse cx="80" cy="145" rx="25" ry="4" fill="#9DB9A5" opacity=".18" filter="url(#shadow)">
+    <animate attributeName="rx" values="25;20;25" dur="3s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Personaje -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="-2 80 139;2 80 139;-2 80 139" dur="3.8s" repeatCount="indefinite"/>
+
+    <!-- Tallo -->
+    <path d="M80 82 C78 103 82 119 80 139" fill="none" stroke="#65A879" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- Hojas -->
+    <path d="M78 116 C57 98 48 111 57 121 C64 128 73 122 78 116Z" fill="#79BD83"/>
+    <path d="M81 126 C99 106 113 116 104 128 C97 136 87 132 81 126Z" fill="#8CCB8D"/>
+    <path d="M59 119 Q68 118 77 117 M103 125 Q93 125 83 127" fill="none" stroke="#5D9E70" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Pétalos, con giro sutil -->
+    <g transform="translate(80 56)">
+      <animateTransform attributeName="transform" additive="sum" type="rotate" values="-3;3;-3" dur="3.8s" repeatCount="indefinite"/>
+      <g fill="#F5A9C4" stroke="#EA91B2" stroke-width="1">
+        <ellipse cx="0" cy="-22" rx="10" ry="17"/>
+        <ellipse cx="0" cy="-22" rx="10" ry="17" transform="rotate(60)"/>
+        <ellipse cx="0" cy="-22" rx="10" ry="17" transform="rotate(120)"/>
+        <ellipse cx="0" cy="-22" rx="10" ry="17" transform="rotate(180)"/>
+        <ellipse cx="0" cy="-22" rx="10" ry="17" transform="rotate(240)"/>
+        <ellipse cx="0" cy="-22" rx="10" ry="17" transform="rotate(300)"/>
+      </g>
+
+      <!-- Centro de la flor -->
+      <circle r="17" fill="#FFD36E" stroke="#F0BB4F" stroke-width="1.5"/>
+      <ellipse cx="-6" cy="-5" rx="2.1" ry="2.8" fill="#37434A">
+        <animate attributeName="ry" values="2.8;2.8;.3;2.8;2.8" keyTimes="0;.88;.91;.94;1" dur="4.2s" repeatCount="indefinite"/>
+      </ellipse>
+      <ellipse cx="6" cy="-5" rx="2.1" ry="2.8" fill="#37434A">
+        <animate attributeName="ry" values="2.8;2.8;.3;2.8;2.8" keyTimes="0;.88;.91;.94;1" dur="4.2s" repeatCount="indefinite"/>
+      </ellipse>
+      <ellipse cx="-10" cy="1" rx="3" ry="2" fill="#F29BAA" opacity=".65"/>
+      <ellipse cx="10" cy="1" rx="3" ry="2" fill="#F29BAA" opacity=".65"/>
+      <path d="M-4 4 Q0 8 4 4" fill="none" stroke="#8A5B42" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

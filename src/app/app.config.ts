@@ -11,7 +11,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 // Configuración de Sentry
 import * as Sentry from "@sentry/angular";
 import { DialogoConfirmacionServicio } from '@compartido/componentes';
-import { authInterceptor } from '@nucleo/interceptores/autenticacion.interceptor';
+import { interceptorAutenticacion } from '@nucleo/interceptores/autenticacion.interceptor';
 Sentry.init({
   dsn: "https://d0956fc4ac9892486ec676fcbb763719@o4512465429069824.ingest.us.sentry.io/4512465437261824",
   integrations: [
@@ -118,7 +118,7 @@ const AppTheme = definePreset(Aura, {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([interceptorAutenticacion])),
     provideRouter(routes),
     provideSignalFormsConfig({ classes: NG_STATUS_CLASSES }),
     providePrimeNG({

@@ -81,6 +81,7 @@
   color-scheme: light;
 
   --ds-navy: #101d30;
+  --ds-loading-canvas: #3c4552;
   --ds-action: #2563eb;
   --ds-ink: #18283e;
   --ds-ink-muted: #536479;
@@ -226,6 +227,7 @@
   --color-ds-accent: var(--ds-accent);
   --color-ds-accent-soft: var(--ds-accent-soft);
   --color-ds-accent-line: var(--ds-accent-line);
+  --color-ds-loading-canvas: var(--ds-loading-canvas);
 
   --shadow-ds-focus: var(--ds-focus-shadow);
   --shadow-ds-floating: var(--ds-shadow-floating);

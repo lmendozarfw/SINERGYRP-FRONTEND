@@ -1,4 +1,4 @@
-export interface IInicioSesionRespuesta {
+export interface ITokenAccesoRespuesta {
     tokenAcceso: string;
 }
 
