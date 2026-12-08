@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, computed, inject, OnInit, signal } from "@angular/core";
 import { FieldTree, form, FormField, maxLength, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -41,6 +41,13 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
     protected readonly estadoStore = inject(EstadoStore);
     protected override readonly formulario: FieldTree<IMunicipio> = this.construirFormulario();
 
+    estadosPorId = computed(() => {
+        const estados = this.estadoStore.estadosSelector();
+        return new Map(
+            estados.map(estado => [estado.id, estado.nombre])
+        );
+    });
+
     override async ngOnInit(): Promise<void> {
         await super.ngOnInit();
     }
@@ -62,7 +69,7 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
     }
 
     protected async listar(pagina?: number, registros?: number): Promise<void> {
-        // await this.estadoStore.obtenerParaSelector();
+        await this.estadoStore.obtenerParaSelector();
         await this.municipioStore.listar(pagina, registros);
     }
 
@@ -82,9 +89,9 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
         const modelo = signal<IMunicipio>({ ...MUNICIPIO_VACIO, ...municipio });
         return form(modelo, (campo) => {
             required(campo.idEstado, { message: 'Selecciona un estado.' });
-            required(campo.codigoMunicipio, { message: 'El código de municipio es obligatorio.' });
-            maxLength(campo.codigoMunicipio, 3, { message: 'Usa máximo 3 dígitos.' });
-            pattern(campo.codigoMunicipio, /^\d{1,3}$/, { message: 'Usa de 1 a 3 dígitos, por ejemplo 001.' });
+            required(campo.codigo, { message: 'El código de municipio es obligatorio.' });
+            maxLength(campo.codigo, 3, { message: 'Usa máximo 3 dígitos.' });
+            pattern(campo.codigo, /^\d{1,3}$/, { message: 'Usa de 1 a 3 dígitos, por ejemplo 001.' });
             required(campo.nombre, { message: 'El nombre es obligatorio.' });
             minLength(campo.nombre, 2, { message: 'Escribe al menos 2 caracteres.' });
         }, { injector: this.injector });
@@ -94,21 +101,21 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
         const idEstado = formulario.idEstado().value();
         return {
             idEstado: typeof idEstado === 'number' ? idEstado : (idEstado == null ? null : Number(idEstado)),
-            codigoMunicipio: String(formulario.codigoMunicipio().value() ?? '').trim(),
+            codigo: String(formulario.codigo().value() ?? '').trim(),
             nombre: String(formulario.nombre().value() ?? '').trim()
         };
     }
 
     protected valoresCrear(valores: IMunicipio) {
-        return { idEstado: valores.idEstado, codigoMunicipio: valores.codigoMunicipio, nombre: valores.nombre };
+        return { idEstado: valores.idEstado, codigo: valores.codigo, nombre: valores.nombre };
     }
 
     protected valoresActualizar(valores: IMunicipio) {
-        return { idEstado: valores.idEstado, codigoMunicipio: valores.codigoMunicipio, nombre: valores.nombre };
+        return { idEstado: valores.idEstado, codigo: valores.codigo, nombre: valores.nombre };
     }
 
     obtenerNombreEstado(idEstado: number | null): string {
-        const lista = this.estadoStore.estadosSelector() ?? [];
-        return lista.find((estado: any) => estado.value === idEstado)?.label ?? 'Sin estado';
+        if (idEstado === null) return 'Sin estado';
+        return this.estadosPorId().get(idEstado) ?? 'Sin estado';
     }
 }

@@ -29,16 +29,16 @@
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <p-select appendTo="body" [formField]="fila.formulario.idEstado"
                         [invalid]="idEstadoError.errorVisible()" fluid [options]="estadoStore.estadosSelector()"
-                        optionLabel="label" optionValue="value" placeholder="Selecciona un estado" />
+                        optionLabel="nombre" optionValue="id" placeholder="Selecciona un estado" />
                     <app-mensaje-ayuda-error #idEstadoError
                         [campo]="fila.formulario.idEstado"></app-mensaje-ayuda-error>
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle">
-                    <input pInputText [formField]="fila.formulario.codigoMunicipio"
-                        [class.p-invalid]="codigoMunicipioError.errorVisible()" type="text" placeholder="Ej. 023"
+                    <input pInputText [formField]="fila.formulario.codigo"
+                        [class.p-invalid]="codigoError.errorVisible()" type="text" placeholder="Ej. 023"
                         fluid />
-                    <app-mensaje-ayuda-error #codigoMunicipioError
-                        [campo]="fila.formulario.codigoMunicipio"></app-mensaje-ayuda-error>
+                    <app-mensaje-ayuda-error #codigoError
+                        [campo]="fila.formulario.codigo"></app-mensaje-ayuda-error>
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <input pInputText [formField]="fila.formulario.nombre"
@@ -59,7 +59,7 @@
                         <ng-template #input>
                             <p-select appendTo="body" [formField]="fila.formulario.idEstado"
                                 [invalid]="idEstadoEdicionError.errorVisible()" fluid
-                                [options]="estadoStore.estadosSelector()" optionLabel="label" optionValue="value"
+                                [options]="estadoStore.estadosSelector()" optionLabel="nombre" optionValue="id"
                                 placeholder="Selecciona un estado" />
                             <app-mensaje-ayuda-error #idEstadoEdicionError
                                 [campo]="fila.formulario.idEstado"></app-mensaje-ayuda-error>
@@ -71,17 +71,17 @@
                         </ng-template>
                     </p-cell-editor>
                 </td>
-                <td [pEditableColumn]="fila" pEditableColumnField="codigoMunicipio"
+                <td [pEditableColumn]="fila" pEditableColumnField="codigo"
                     class="h-[60px] cursor-text px-4 py-3 align-middle">
                     <p-cell-editor>
                         <ng-template #input>
-                            <input pInputText [formField]="fila.formulario.codigoMunicipio"
-                                [class.p-invalid]="codigoMunicipioEdicionError.errorVisible()" type="text" fluid />
-                            <app-mensaje-ayuda-error #codigoMunicipioEdicionError
-                                [campo]="fila.formulario.codigoMunicipio"></app-mensaje-ayuda-error>
+                            <input pInputText [formField]="fila.formulario.codigo"
+                                [class.p-invalid]="codigoEdicionError.errorVisible()" type="text" fluid />
+                            <app-mensaje-ayuda-error #codigoEdicionError
+                                [campo]="fila.formulario.codigo"></app-mensaje-ayuda-error>
                         </ng-template>
                         <ng-template #output>
-                            <span class="text-ds-ink-soft">{{ fila.formulario.codigoMunicipio().value() }}</span>
+                            <span class="text-ds-ink-soft">{{ fila.formulario.codigo().value() }}</span>
                         </ng-template>
                     </p-cell-editor>
                 </td>

@@ -2,8 +2,8 @@ import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { ManejadorErroresServicio } from "@nucleo/servicios/manejador-errores.servicio";
-import { IActualizarEstado, ICrearEstado, IEstadoRegistro } from "../modelos/estado.interface";
-import { EstadoServicio, IEstadoSelector } from "../servicios/estado.servicio";
+import { IActualizarEstado, ICrearEstado, IEstadoRegistro, IEstadoSelector } from "../modelos/estado.interface";
+import { EstadoServicio } from "../servicios/estado.servicio";
 
 type EstadoState = {
     estados: IEstadoRegistro[];

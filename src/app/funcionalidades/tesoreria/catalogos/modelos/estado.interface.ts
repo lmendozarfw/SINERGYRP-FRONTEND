@@ -17,6 +17,11 @@ export interface IEstadoRegistro extends IEstado {
     id: number;
 }
 
+export interface IEstadoSelector {
+    id: number;
+    nombre: string;
+}
+
 export interface ICrearEstado {
     idPais: number | null;
     codigo: string;

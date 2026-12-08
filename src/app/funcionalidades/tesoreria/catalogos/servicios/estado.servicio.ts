@@ -2,12 +2,7 @@ import { inject, Injectable } from "@angular/core";
 import { ApiServicio } from "@nucleo/servicios/api.servicio";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
-import { IActualizarEstado, ICrearEstado, IEstadoRegistro } from "../modelos/estado.interface";
-
-export interface IEstadoSelector {
-    value: number;
-    label: string;
-}
+import { IActualizarEstado, ICrearEstado, IEstadoRegistro, IEstadoSelector } from "../modelos/estado.interface";
 
 @Injectable({ providedIn: 'root' })
 export class EstadoServicio {
