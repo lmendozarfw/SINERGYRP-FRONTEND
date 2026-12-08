@@ -1,0 +1,98 @@
+import { IDatosPaginacion } from "@nucleo/interfaces";
+import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
+import { inject } from "@angular/core";
+import { ManejadorErroresServicio } from "@nucleo/servicios";
+import { IActualizarEmisorFiscal, ICrearEmisorFiscal, IEmisorFiscalRegistro } from "../modelos/emisor-fiscal.interface";
+import { EmisorFiscalServicio } from "../servicios/emisor-fiscal.servicio";
+
+type EmisorFiscalState = {
+    emisores: IEmisorFiscalRegistro[];
+    ultimoIdCreado?: number;
+    cargando: boolean;
+    error: string | null;
+    filter?: Record<string, string | number | boolean>;
+    paginacion: IDatosPaginacion | null;
+};
+
+const estadoInicial: EmisorFiscalState = {
+    emisores: [],
+    cargando: false,
+    error: null,
+    paginacion: null
+};
+
+export const EmisorFiscalStore = signalStore(
+    { providedIn: 'root' },
+    withState(estadoInicial),
+    withMethods((
+        store,
+        servicio = inject(EmisorFiscalServicio),
+        manejadorErrores = inject(ManejadorErroresServicio)
+    ) => ({
+        async crear(datos: ICrearEmisorFiscal): Promise<void> {
+            patchState(store, { cargando: true, error: null });
+            try {
+                const id = await servicio.crear(datos);
+                patchState(store, { ultimoIdCreado: id });
+                await this.listar();
+            } catch (error: unknown) {
+                const errorRespuesta = manejadorErrores.interpretar(error);
+                patchState(store, { error: errorRespuesta.mensaje });
+                throw errorRespuesta;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async actualizar(id: number, datos: IActualizarEmisorFiscal): Promise<void> {
+            patchState(store, { cargando: true, error: null });
+            try {
+                await servicio.actualizar(id, datos);
+                await this.listar();
+            } catch (error: unknown) {
+                const errorRespuesta = manejadorErrores.interpretar(error);
+                patchState(store, { error: errorRespuesta.mensaje });
+                throw errorRespuesta;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async listar(): Promise<void> {
+            patchState(store, { cargando: true, error: null });
+            try {
+                const {
+                    elementos, numeroRegistros, paginaActual,
+                    tienePaginaAnterior, tienePaginaSiguiente,
+                    totalPaginas, totalRegistros
+                } = await servicio.obtenerTodo();
+                patchState(store, {
+                    paginacion: {
+                        numeroRegistros,
+                        paginaActual,
+                        tienePaginaAnterior,
+                        tienePaginaSiguiente,
+                        totalPaginas,
+                        totalRegistros
+                    },
+                    emisores: elementos ?? [],
+                    cargando: false
+                });
+            } catch (error: unknown) {
+                const errorRespuesta = manejadorErrores.interpretar(error);
+                patchState(store, { cargando: false, error: errorRespuesta.mensaje });
+            }
+        },
+        async eliminar(id: number): Promise<void> {
+            patchState(store, { cargando: true, error: null });
+            try {
+                await servicio.eliminar(id);
+                await this.listar();
+            } catch (error: unknown) {
+                const errorRespuesta = manejadorErrores.interpretar(error);
+                patchState(store, { error: errorRespuesta.mensaje });
+                throw errorRespuesta;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        }
+    }))
+);

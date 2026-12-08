@@ -301,6 +301,15 @@
   }
 }
 
+@media (max-width: 500px) {
+  .isla-anclaje {
+    width: 80%;
+    right: 0;
+    left: 45%;
+    transform: translateX(-50%) !important;
+  }
+}
+
 @media (max-width: 600px) {
   :host {
     width: 100vw;

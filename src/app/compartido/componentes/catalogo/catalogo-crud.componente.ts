@@ -61,7 +61,10 @@ export abstract class CatalogoCrudComponente<T extends { id?: number }> extends 
 
     async guardarCambios(fila: IFilaCatalogo<T>): Promise<void> {
         fila.formulario().markAsTouched();
-        if (fila.formulario().invalid()) return;
+        if (fila.formulario().invalid()) {
+            this.isla.advertencia('Revisa los campos', `Corrige los datos de ${this.nombreSingular.toLowerCase()} antes de guardar.`);
+            return;
+        }
 
         const valores = this.obtenerValores(fila.formulario);
         try {

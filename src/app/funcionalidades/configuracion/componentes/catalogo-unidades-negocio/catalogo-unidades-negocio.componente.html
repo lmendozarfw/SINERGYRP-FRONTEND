@@ -12,7 +12,7 @@
                     <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Ej. Matriz</span>
                 </th>
                 <th class="w-[170px] px-4 py-3 align-middle text-left w-[200px] min-w-[200px]">
-                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Activa</span>
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Activo</span>
                     <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Selecciona un estado</span>
                 </th>
                 <th class="w-[190px] px-4 py-3 align-middle text-right w-[200px] min-w-[200px]">
@@ -35,14 +35,14 @@
                         <app-mensaje-ayuda-error #nombreError [campo]="fila.formulario.nombre"></app-mensaje-ayuda-error>
                     </td>
                     <td class="h-[60px] px-4 py-3 align-middle">
-                        <p-select appendTo="body" [formField]="fila.formulario.activa"
-                            [invalid]="activaError.errorVisible()" fluid [options]="estadosUnidad"
+                        <p-select appendTo="body" [formField]="fila.formulario.activo"
+                            [invalid]="activoError.errorVisible()" fluid [options]="estadosUnidad"
                             optionLabel="label" optionValue="value" placeholder="Selecciona un estado" />
-                        <app-mensaje-ayuda-error #activaError [campo]="fila.formulario.activa"></app-mensaje-ayuda-error>
+                        <app-mensaje-ayuda-error #activoError [campo]="fila.formulario.activo"></app-mensaje-ayuda-error>
                     </td>
                     <td class="h-[60px] px-4 py-3 align-middle text-right">
                         <div class="flex items-center justify-end gap-2">
-                            <button pButton type="button" fluid (click)="guardarUnidadNegocio()">Guardar unidad</button>
+                            <button pButton type="button" fluid (click)="guardarNuevo()">Guardar unidad</button>
                         </div>
                     </td>
                 </tr>
@@ -74,19 +74,19 @@
                             </ng-template>
                         </p-cell-editor>
                     </td>
-                    <td [pEditableColumn]="fila" pEditableColumnField="activa" class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <td [pEditableColumn]="fila" pEditableColumnField="activo" class="h-[60px] cursor-text px-4 py-3 align-middle">
                         <p-cell-editor>
                             <ng-template #input>
-                                <p-select appendTo="body" [formField]="fila.formulario.activa"
-                                    [invalid]="activaEdicionError.errorVisible()" fluid
+                                <p-select appendTo="body" [formField]="fila.formulario.activo"
+                                    [invalid]="activoEdicionError.errorVisible()" fluid
                                     [options]="estadosUnidad" optionLabel="label" optionValue="value"
                                     placeholder="Selecciona un estado" />
-                                <app-mensaje-ayuda-error #activaEdicionError
-                                    [campo]="fila.formulario.activa"></app-mensaje-ayuda-error>
+                                <app-mensaje-ayuda-error #activoEdicionError
+                                    [campo]="fila.formulario.activo"></app-mensaje-ayuda-error>
                             </ng-template>
                             <ng-template #output>
-                                <p-tag class="min-w-16" [value]="fila.formulario.activa().value() ? 'Sí' : 'No'"
-                                    [severity]="fila.formulario.activa().value() ? 'success' : 'danger'" />
+                                <p-tag class="min-w-16" [value]="fila.formulario.activo().value() ? 'Sí' : 'No'"
+                                    [severity]="fila.formulario.activo().value() ? 'success' : 'danger'" />
                             </ng-template>
                         </p-cell-editor>
                     </td>
@@ -99,7 +99,7 @@
                             </button>
                             <button type="button"
                                 class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
-                                [attr.aria-label]="'Eliminar ' + fila.codigo" (click)="eliminarUnidadNegocio(fila)">
+                                [attr.aria-label]="'Eliminar ' + fila.codigo" (click)="confirmarEliminar(fila)">
                                 <svg pIcon="trash" [size]="15"></svg>
                             </button>
                         </div>
@@ -109,7 +109,7 @@
         </ng-template>
     </p-table>
 
-    @if (!unidadesNegocio().length) {
+    @if (!store.unidades().length) {
         <div class="border-t border-ds-line p-4">
             <app-catalogo-vacio titulo="unidades de negocio" descripcion="Usa la primera fila para agregar un registro." />
         </div>

@@ -20,8 +20,29 @@ export const EMISOR_FISCAL_VACIO: IEmisorFiscal = {
     activo: true
 };
 
-export interface IFilaEmisorFiscal extends IEmisorFiscal {
+export interface IEmisorFiscalRegistro extends IEmisorFiscal {
     id: number;
+}
+
+export interface ICrearEmisorFiscal {
+    idUnidadNegocio: number | null;
+    idRegimenFiscal: number | null;
+    rfc: string;
+    razonSocial: string;
+    codigoPostalExpedicion: string;
+    activo: boolean;
+}
+
+export interface IActualizarEmisorFiscal {
+    idUnidadNegocio: number | null;
+    idRegimenFiscal: number | null;
+    rfc: string;
+    razonSocial: string;
+    codigoPostalExpedicion: string;
+    activo: boolean;
+}
+
+export interface IFilaEmisorFiscal extends IEmisorFiscalRegistro {
     formulario: FieldTree<IEmisorFiscal>;
 }
 

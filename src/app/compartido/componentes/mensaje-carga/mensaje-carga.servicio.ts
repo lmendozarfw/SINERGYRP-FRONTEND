@@ -100,6 +100,6 @@ export class MensajeCargaServicio {
 
         setTimeout(() => {
             this._visible.set(false);
-        }, 500);
+        }, 1000);
     }
 }
