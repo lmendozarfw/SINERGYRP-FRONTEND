@@ -42,7 +42,6 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
     protected override readonly formulario: FieldTree<IMunicipio> = this.construirFormulario();
 
     override async ngOnInit(): Promise<void> {
-        await this.estadoStore.obtenerParaSelector();
         await super.ngOnInit();
     }
 
@@ -63,6 +62,7 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
     }
 
     protected async listar(pagina?: number, registros?: number): Promise<void> {
+        // await this.estadoStore.obtenerParaSelector();
         await this.municipioStore.listar(pagina, registros);
     }
 

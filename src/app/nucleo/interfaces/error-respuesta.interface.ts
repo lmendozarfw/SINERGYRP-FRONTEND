@@ -1,7 +1,7 @@
 export interface IErrorRespuesta {
     exitoso: boolean;
     mensaje: string;
-    codigoEstado: number;
+    codigo: number;
     errores: string[] | null;
     idSeguimiento: string | null;
 }

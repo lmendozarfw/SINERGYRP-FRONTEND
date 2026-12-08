@@ -3,13 +3,13 @@ import { FieldTree } from "@angular/forms/signals";
 export interface IEstado {
     id?: number;
     idPais: number | null;
-    codigoEstado: string;
+    codigo: string;
     nombre: string;
 }
 
 export const ESTADO_VACIO: IEstado = {
     idPais: null,
-    codigoEstado: '',
+    codigo: '',
     nombre: ''
 };
 
@@ -19,13 +19,13 @@ export interface IEstadoRegistro extends IEstado {
 
 export interface ICrearEstado {
     idPais: number | null;
-    codigoEstado: string;
+    codigo: string;
     nombre: string;
 }
 
 export interface IActualizarEstado {
     idPais: number | null;
-    codigoEstado: string;
+    codigo: string;
     nombre: string;
 }
 

@@ -11,42 +11,39 @@
     <p-tabs lazy [value]="pestanaActiva()" (valueChange)="cambiarPestana($event)">
         <p-tablist>
             @for (catalogo of catalogos; track catalogo.valor) {
-                <p-tab [value]="catalogo.valor">{{ catalogo.titulo }}</p-tab>
+            <p-tab [value]="catalogo.valor">
+                {{ catalogo.titulo }}
+            </p-tab>
             }
         </p-tablist>
+
         <p-tabpanels>
             @for (catalogo of catalogos; track catalogo.valor) {
-                <p-tabpanel [value]="catalogo.valor">
-                    @switch (catalogo.valor) {
-                        @case ('0') {
-                            <app-catalogo-monedas />
-                        }
-                        @case ('1') {
-                            <app-catalogo-metodos-pago />
-                        }
-                        @case ('2') {
-                            <app-catalogo-formas-pago />
-                        }
-                        @case ('3') {
-                            <app-catalogo-paises />
-                        }
-                        @case ('4') {
-                            <app-catalogo-estados />
-                        }
-                        @case ('5') {
-                            <app-catalogo-municipios />
-                        }
-                        @case ('6') {
-                            <app-catalogo-regimenes-fiscales />
-                        }
-                        @case ('7') {
-                            <app-catalogo-productos-servicios />
-                        }
-                        @case ('8') {
-                            <app-catalogo-usos-cfdi />
-                        }
+            <p-tabpanel [value]="catalogo.valor">
+
+                <ng-template #content>
+                    @if (catalogo.valor === '0') {
+                    <app-catalogo-monedas />
+                    } @else if (catalogo.valor === '1') {
+                    <app-catalogo-metodos-pago />
+                    } @else if (catalogo.valor === '2') {
+                    <app-catalogo-formas-pago />
+                    } @else if (catalogo.valor === '3') {
+                    <app-catalogo-paises />
+                    } @else if (catalogo.valor === '4') {
+                    <app-catalogo-estados />
+                    } @else if (catalogo.valor === '5') {
+                    <app-catalogo-municipios />
+                    } @else if (catalogo.valor === '6') {
+                    <app-catalogo-regimenes-fiscales />
+                    } @else if (catalogo.valor === '7') {
+                    <app-catalogo-productos-servicios />
+                    } @else if (catalogo.valor === '8') {
+                    <app-catalogo-usos-cfdi />
                     }
-                </p-tabpanel>
+                </ng-template>
+
+            </p-tabpanel>
             }
         </p-tabpanels>
     </p-tabs>

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, computed, inject, OnInit, signal } from "@angular/core";
 import { FieldTree, form, minLength, pattern, required, FormField } from "@angular/forms/signals";
 import { Table, EditableColumn, CellEditor } from "primeng/table";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
@@ -13,6 +13,7 @@ import { IEstado, IEstadoRegistro, ESTADO_VACIO } from "../../modelos/estado.int
 import { EstadoStore } from "../../stores/estado.store";
 import { PaisStore } from "../../stores/pais.store";
 import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
+import { IPaisSelector } from "../../modelos/pais.interface";
 
 @Component({
     selector: 'app-catalogo-estados',
@@ -40,6 +41,14 @@ export class CatalogoEstadosComponente extends CatalogoCrudComponente<IEstado, I
     protected readonly estadoStore = inject(EstadoStore);
     protected readonly paisStore = inject(PaisStore);
     protected override readonly formulario: FieldTree<IEstado> = this.construirFormulario();
+
+    readonly paisesPorId = computed(() => {
+        const paises = this.paisStore.paisesSelector() ?? [];
+
+        return new Map(
+            paises.map(pais => [pais.id, pais.nombre])
+        );
+    });
 
     override async ngOnInit(): Promise<void> {
         await this.paisStore.obtenerParaSelector();
@@ -81,8 +90,8 @@ export class CatalogoEstadosComponente extends CatalogoCrudComponente<IEstado, I
     protected construirFormulario(estado?: IEstado): FieldTree<IEstado> {
         const modelo = signal<IEstado>({ ...ESTADO_VACIO, ...estado });
         return form(modelo, (campo) => {
-            required(campo.codigoEstado, { message: 'El código de estado es obligatorio.' });
-            pattern(campo.codigoEstado, /^[A-Za-z]{2,5}$/, { message: 'Usa de 2 a 5 letras.' });
+            required(campo.codigo, { message: 'El código de estado es obligatorio.' });
+            pattern(campo.codigo, /^[A-Za-z]{2,5}$/, { message: 'Usa de 2 a 5 letras.' });
             required(campo.nombre, { message: 'El nombre es obligatorio.' });
             minLength(campo.nombre, 2, { message: 'Escribe al menos 2 caracteres.' });
             required(campo.idPais, { message: 'El id de país es obligatorio.' });
@@ -93,21 +102,21 @@ export class CatalogoEstadosComponente extends CatalogoCrudComponente<IEstado, I
         const idPais = formulario.idPais().value();
         return {
             idPais: typeof idPais === 'number' ? idPais : (idPais == null ? null : Number(idPais)),
-            codigoEstado: String(formulario.codigoEstado().value() ?? '').trim().toUpperCase(),
+            codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
             nombre: String(formulario.nombre().value() ?? '').trim()
         };
     }
 
     protected valoresCrear(valores: IEstado) {
-        return { idPais: valores.idPais, codigoEstado: valores.codigoEstado, nombre: valores.nombre };
+        return { idPais: valores.idPais, codigo: valores.codigo, nombre: valores.nombre };
     }
 
     protected valoresActualizar(valores: IEstado) {
-        return { idPais: valores.idPais, codigoEstado: valores.codigoEstado, nombre: valores.nombre };
+        return { idPais: valores.idPais, codigo: valores.codigo, nombre: valores.nombre };
     }
 
     obtenerNombrePais(idPais: number | null): string {
-        const lista = this.paisStore.paisesSelector() ?? [];
-        return lista.find((pais: any) => pais.value === idPais)?.nombre ?? 'Sin país';
+        if (idPais === null) return 'Sin país';
+        return this.paisesPorId().get(idPais) ?? 'Sin país';
     }
 }

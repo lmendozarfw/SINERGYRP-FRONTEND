@@ -16,7 +16,7 @@ export class ManejadorErroresServicio {
             return {
                 exitoso: false,
                 mensaje: error.status === 0 ? 'No fue posible conectar con el servidor.' : 'Ocurrio un error al procesar la solicitud.',
-                codigoEstado: error.status,
+                codigo: error.status,
                 errores: null,
                 idSeguimiento: null
             }
@@ -24,7 +24,7 @@ export class ManejadorErroresServicio {
         return {
             exitoso: false,
             mensaje: 'Ocurrio un error inesperado.',
-            codigoEstado: 0,
+            codigo: 0,
             errores: null,
             idSeguimiento: null
         }
@@ -40,7 +40,7 @@ export class ManejadorErroresServicio {
         return (
             respuesta['exitoso'] === false &&
             typeof respuesta['mensaje'] === 'string' &&
-            typeof respuesta['codigoEstado'] === 'number'
+            typeof respuesta['codigo'] === 'number'
         );
     }
 
@@ -66,7 +66,7 @@ export class ManejadorErroresServicio {
         return {
             exitoso: false,
             mensaje: title ?? detail ?? (status === 0 ? 'No fue posible conectar con el servidor.' : 'Ocurrio un error al procesar la solicitud.'),
-            codigoEstado: status,
+            codigo: status,
             errores: this.extraerErrores(valor['errors']),
             idSeguimiento: traceId
         };
