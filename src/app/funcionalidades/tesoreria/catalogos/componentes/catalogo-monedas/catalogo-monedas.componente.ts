@@ -4,9 +4,11 @@ import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputNumber } from "primeng/inputnumber";
 import { InputText } from "primeng/inputtext";
+import { Paginator } from "primeng/paginator";
 import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
+import { IDatosPaginacion } from "@nucleo/interfaces";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 import { IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
@@ -25,13 +27,14 @@ import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalog
         InputNumber,
         InputText,
         MensajeAyudaErrorComponente,
+        Paginator,
         PIcon,
         Select,
         Table,
         Tag
     ]
 })
-export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda> {
+export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda, IMoneda> {
     protected readonly nombreSingular = 'Moneda';
     protected readonly nombrePlural = 'monedas';
     protected readonly valorVacio = MONEDA_VACIA;
@@ -53,8 +56,16 @@ export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda> {
         return this.monedaStore.error();
     }
 
-    protected async listar(): Promise<void> {
-        await this.monedaStore.listar();
+    protected obtenerPaginacion(): IDatosPaginacion | null {
+        return this.monedaStore.paginacion();
+    }
+
+    protected reiniciarStore(): void {
+        this.monedaStore.reiniciar();
+    }
+
+    protected async listar(pagina?: number, registros?: number): Promise<void> {
+        await this.monedaStore.listar(pagina, registros);
     }
 
     protected async crear(datos: unknown): Promise<void> {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, OnDestroy, signal } from "@angular/core";
 import { EncabezadoPaginaComponente } from "@compartido/componentes";
 import { BreadcrumbServicio } from "@nucleo/servicios/breadcrumb.servicio";
 import { TabsModule } from 'primeng/tabs';
@@ -12,6 +12,15 @@ import { CatalogoRegimenesFiscalesComponente } from "../componentes/catalogo-reg
 import { CatalogoProductosServiciosComponente } from "../componentes/catalogo-productos-servicios/catalogo-productos-servicios.componente";
 import { CatalogoUsosCfdiComponente } from "../componentes/catalogo-usos-cfdi/catalogo-usos-cfdi.componente";
 import { IPestanaComponente } from "@compartido/interfaces/pestana-componente.interface";
+import { MonedaStore } from "../stores/moneda.store";
+import { MetodoPagoSatStore } from "../stores/metodo-pago-sat.store";
+import { FormaPagoSatStore } from "../stores/forma-pago-sat.store";
+import { PaisStore } from "../stores/pais.store";
+import { EstadoStore } from "../stores/estado.store";
+import { MunicipioStore } from "../stores/municipio.store";
+import { RegimenFiscalSatStore } from "../stores/regimen-fiscal-sat.store";
+import { ProductoServicioSatStore } from "../stores/producto-servicio-sat.store";
+import { UsoCfdiSatStore } from "../stores/uso-cfdi-sat.store";
 
 @Component({
     selector: 'app-catalogo-pagina',
@@ -30,8 +39,18 @@ import { IPestanaComponente } from "@compartido/interfaces/pestana-componente.in
         CatalogoUsosCfdiComponente
     ]
 })
-export class CatalogoPagina {
+export class CatalogoPagina implements OnDestroy {
     private readonly breadcrumbServicio = inject(BreadcrumbServicio);
+
+    private readonly monedaStore = inject(MonedaStore);
+    private readonly metodoPagoSatStore = inject(MetodoPagoSatStore);
+    private readonly formaPagoSatStore = inject(FormaPagoSatStore);
+    private readonly paisStore = inject(PaisStore);
+    private readonly estadoStore = inject(EstadoStore);
+    private readonly municipioStore = inject(MunicipioStore);
+    private readonly regimenFiscalSatStore = inject(RegimenFiscalSatStore);
+    private readonly productoServicioSatStore = inject(ProductoServicioSatStore);
+    private readonly usoCfdiSatStore = inject(UsoCfdiSatStore);
 
     readonly catalogos: IPestanaComponente[] = [
         { valor: '0', titulo: 'Monedas', descripcion: 'Administra las divisas disponibles para operaciones de tesorería, su número de decimales y su vigencia.' },
@@ -60,6 +79,18 @@ export class CatalogoPagina {
                 deshabilitado: true
             }
         ]);
+    }
+
+    ngOnDestroy(): void {
+        this.monedaStore.reiniciar();
+        this.metodoPagoSatStore.reiniciar();
+        this.formaPagoSatStore.reiniciar();
+        this.paisStore.reiniciar();
+        this.estadoStore.reiniciar();
+        this.municipioStore.reiniciar();
+        this.regimenFiscalSatStore.reiniciar();
+        this.productoServicioSatStore.reiniciar();
+        this.usoCfdiSatStore.reiniciar();
     }
 
     cambiarPestana(valor: string | number | undefined): void {

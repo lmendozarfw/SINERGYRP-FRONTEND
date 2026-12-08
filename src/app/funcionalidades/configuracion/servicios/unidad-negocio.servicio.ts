@@ -17,8 +17,8 @@ export class UnidadNegocioServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${id}`, datos));
     }
 
-    async obtenerTodo(): Promise<IPaginacion<IUnidadNegocioRegistro>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IUnidadNegocioRegistro>>(`${this.urlBase}`));
+    async obtenerTodo(pagina = 1, registros = 10): Promise<IPaginacion<IUnidadNegocioRegistro>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IUnidadNegocioRegistro>>(`${this.urlBase}`, { pagina, registros }));
     }
 
     async eliminar(id: number): Promise<number> {

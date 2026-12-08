@@ -18,8 +18,8 @@ export class MonedaServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${idMoneda}`, datos));
     }
 
-    async obtenerTodo(): Promise<IPaginacion<IMoneda>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IMoneda>>(`${this.urlBase}`));
+    async obtenerTodo(pagina = 1, registros = 10): Promise<IPaginacion<IMoneda>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IMoneda>>(`${this.urlBase}`, { pagina, registros }));
     }
 
     async eliminar(idMoneda: number): Promise<number> {

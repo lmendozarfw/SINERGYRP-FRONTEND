@@ -1,66 +1,84 @@
-import { Component, computed, signal } from "@angular/core";
-import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
-import { ESTADO_VACIO, IEstado, IFilaEstado, IFilaVistaEstado } from "../../modelos/estado.interface";
+import { Component, inject, OnInit, signal } from "@angular/core";
 import { FieldTree, form, minLength, pattern, required, FormField } from "@angular/forms/signals";
 import { Table, EditableColumn, CellEditor } from "primeng/table";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
+import { Paginator } from "primeng/paginator";
 import { Select } from "primeng/select";
+import { IDatosPaginacion } from "@nucleo/interfaces";
+import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
+import { IEstado, IEstadoRegistro, ESTADO_VACIO } from "../../modelos/estado.interface";
+import { EstadoStore } from "../../stores/estado.store";
+import { PaisStore } from "../../stores/pais.store";
+import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
 
 @Component({
     selector: 'app-catalogo-estados',
-    imports: [CatalogoVacioComponente, Table, MensajeAyudaErrorComponente, EditableColumn, CellEditor, FormField, PIcon, ButtonDirective, InputText, Select],
+    imports: [
+        CatalogoVacioComponente,
+        Table,
+        MensajeAyudaErrorComponente,
+        EditableColumn,
+        CellEditor,
+        FormField,
+        Paginator,
+        PIcon,
+        ButtonDirective,
+        InputText,
+        Select
+    ],
     templateUrl: './catalogo-estados.componente.html'
 })
-export class CatalogoEstadosComponente {
-    readonly titulo = 'Estados';
-    readonly descripcion = 'Administra los estados o entidades federativas relacionados a cada país.';
+export class CatalogoEstadosComponente extends CatalogoCrudComponente<IEstado, IEstadoRegistro> implements OnInit {
+    protected readonly nombreSingular = 'Estado';
+    protected readonly nombrePlural = 'estados';
+    protected readonly valorVacio = ESTADO_VACIO;
+    protected readonly articulo = 'el';
 
-    protected readonly formulario: FieldTree<IEstado> = this.crearFormulario();
-    protected readonly estados = signal<IFilaEstado[]>([
-        this.crearFila(1, { idPais: 1, codigoEstado: 'GTO', nombre: 'Guanajuato' })
-    ]);
-    protected readonly filas = computed<IFilaVistaEstado[]>(() => [
-        { id: 0, ...ESTADO_VACIO, formulario: this.formulario, esNueva: true },
-        ... this.estados().map(fila => ({ ...fila, esNueva: false }))
-    ]);
-    readonly paises = [
-        { label: 'México', value: 1 },
-        { label: 'Estados unidos de Ámerica', value: 2 }
-    ];
+    protected readonly estadoStore = inject(EstadoStore);
+    protected readonly paisStore = inject(PaisStore);
+    protected override readonly formulario: FieldTree<IEstado> = this.construirFormulario();
 
-    private siguienteId = 2;
-
-    guardarEstado(): void {
-        this.formulario().markAsTouched();
-        if (this.formulario().invalid()) return;
-
-        const valores = this.obtenerValores(this.formulario);
-        this.estados.update(estados => [this.crearFila(this.siguienteId++, valores), ...estados]);
-        this.reiniciarFormulario(this.formulario);
+    override async ngOnInit(): Promise<void> {
+        await this.paisStore.obtenerParaSelector();
+        await super.ngOnInit();
     }
 
-    guardarCambios(estado: IFilaEstado): void {
-        estado.formulario().markAsTouched();
-        if (estado.formulario().invalid()) return;
-
-        this.estados.update(estados => estados.map(item =>
-            item.id === estado.id ? { ...item, ...this.obtenerValores(estado.formulario) } : item
-        ));
-        estado.formulario().reset();
+    protected obtenerItems(): IEstadoRegistro[] {
+        return this.estadoStore.estados() ?? [];
     }
 
-    eliminarEstado(estado: IFilaEstado): void {
-        this.estados.update(estados => estados.filter(item => item.id !== estado.id));
+    protected obtenerError(): string | null {
+        return this.estadoStore.error();
     }
 
-    obtenerNombrePais(idPais: number | null): string {
-        return this.paises.find(pais => pais.value === idPais)?.label ?? 'Sin país';
+    protected obtenerPaginacion(): IDatosPaginacion | null {
+        return this.estadoStore.paginacion();
     }
 
-    private crearFormulario(estado?: IEstado): FieldTree<IEstado> {
+    protected reiniciarStore(): void {
+        this.estadoStore.reiniciar();
+    }
+
+    protected async listar(pagina?: number, registros?: number): Promise<void> {
+        await this.estadoStore.listar(pagina, registros);
+    }
+
+    protected async crear(datos: unknown): Promise<void> {
+        await this.estadoStore.crear(datos as any);
+    }
+
+    protected async actualizar(id: number, datos: unknown): Promise<void> {
+        await this.estadoStore.actualizar(id, datos as any);
+    }
+
+    protected async eliminar(id: number): Promise<void> {
+        await this.estadoStore.eliminar(id);
+    }
+
+    protected construirFormulario(estado?: IEstado): FieldTree<IEstado> {
         const modelo = signal<IEstado>({ ...ESTADO_VACIO, ...estado });
         return form(modelo, (campo) => {
             required(campo.codigoEstado, { message: 'El código de estado es obligatorio.' });
@@ -68,23 +86,28 @@ export class CatalogoEstadosComponente {
             required(campo.nombre, { message: 'El nombre es obligatorio.' });
             minLength(campo.nombre, 2, { message: 'Escribe al menos 2 caracteres.' });
             required(campo.idPais, { message: 'El id de país es obligatorio.' });
-        });
+        }, { injector: this.injector });
     }
 
-    private crearFila(id: number, estado: IEstado): IFilaEstado {
-        return { id, ...estado, formulario: this.crearFormulario(estado) };
-    }
-
-    private obtenerValores(formulario: FieldTree<IEstado>): IEstado {
+    protected obtenerValores(formulario: FieldTree<IEstado>): IEstado {
         const idPais = formulario.idPais().value();
         return {
-            idPais: typeof idPais === 'number' ? idPais : null,
+            idPais: typeof idPais === 'number' ? idPais : (idPais == null ? null : Number(idPais)),
             codigoEstado: String(formulario.codigoEstado().value() ?? '').trim().toUpperCase(),
             nombre: String(formulario.nombre().value() ?? '').trim()
         };
     }
 
-    private reiniciarFormulario(formulario: FieldTree<IEstado>): void {
-        formulario().reset({ ...ESTADO_VACIO });
+    protected valoresCrear(valores: IEstado) {
+        return { idPais: valores.idPais, codigoEstado: valores.codigoEstado, nombre: valores.nombre };
+    }
+
+    protected valoresActualizar(valores: IEstado) {
+        return { idPais: valores.idPais, codigoEstado: valores.codigoEstado, nombre: valores.nombre };
+    }
+
+    obtenerNombrePais(idPais: number | null): string {
+        const lista = this.paisStore.paisesSelector() ?? [];
+        return lista.find((pais: any) => pais.value === idPais)?.nombre ?? 'Sin país';
     }
 }

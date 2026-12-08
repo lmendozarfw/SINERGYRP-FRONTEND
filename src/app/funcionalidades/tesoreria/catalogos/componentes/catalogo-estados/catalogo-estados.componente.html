@@ -26,8 +26,8 @@
             <tr class="border-b border-ds-line bg-ds-canvas-strong">
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <p-select appendTo="body" [formField]="fila.formulario.idPais"
-                            [invalid]="idPaisError.errorVisible()" fluid 
-                            [options]="paises" optionLabel="label" optionValue="value"
+                            [invalid]="idPaisError.errorVisible()" fluid
+                            [options]="paisStore.paisesSelector()" optionLabel="label" optionValue="value"
                             placeholder="Selecciona un país" />
                     <app-mensaje-ayuda-error #idPaisError
                         [campo]="fila.formulario.idPais"></app-mensaje-ayuda-error>
@@ -45,7 +45,7 @@
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle text-right">
                     <div class="flex items-center justify-end gap-2">
-                        <button pButton type="button" fluid (click)="guardarEstado()">Guardar estado</button>
+                        <button pButton type="button" fluid (click)="guardarNuevo()">Guardar estado</button>
                     </div>
                 </td>
             </tr>
@@ -56,8 +56,8 @@
                     <p-cell-editor>
                         <ng-template #input>
                             <p-select appendTo="body" [formField]="fila.formulario.idPais"
-                            [invalid]="idPaisEdicionError.errorVisible()" fluid 
-                            [options]="paises" optionLabel="label" optionValue="value"
+                            [invalid]="idPaisEdicionError.errorVisible()" fluid
+                            [options]="paisStore.paisesSelector()" optionLabel="label" optionValue="value"
                             placeholder="Selecciona un país" />
                             <app-mensaje-ayuda-error #idPaisEdicionError
                                 [campo]="fila.formulario.idPais"></app-mensaje-ayuda-error>
@@ -104,7 +104,7 @@
                         </button>
                         <button type="button"
                             class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
-                            [attr.aria-label]="'Eliminar ' + fila.nombre" (click)="eliminarEstado(fila)">
+                            [attr.aria-label]="'Eliminar ' + fila.nombre" (click)="confirmarEliminar(fila)">
                             <svg pIcon="trash" [size]="15"></svg>
                         </button>
                     </div>
@@ -114,7 +114,12 @@
         </ng-template>
     </p-table>
 
-    @if (!estados().length) {
+    @if (estadoStore.estados().length) {
+        <p-paginator [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
+        [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
+    }
+
+    @if (!estadoStore.estados().length) {
     <div class="border-t border-ds-line p-4">
         <app-catalogo-vacio titulo="estados" descripcion="Usa la primera fila para agregar un registro." />
     </div>

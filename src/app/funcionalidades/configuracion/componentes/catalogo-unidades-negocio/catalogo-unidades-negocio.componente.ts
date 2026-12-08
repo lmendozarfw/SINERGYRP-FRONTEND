@@ -11,6 +11,7 @@ import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
 import { IUnidadNegocio, IUnidadNegocioRegistro, UNIDAD_NEGOCIO_VACIA } from "../../modelos/unidad-negocio.interface";
 import { UnidadNegocioStore } from "../../stores/unidad-negocio.store";
+import { IDatosPaginacion } from "@nucleo/interfaces";
 
 @Component({
     selector: 'app-catalogo-unidades-negocio',
@@ -29,10 +30,10 @@ import { UnidadNegocioStore } from "../../stores/unidad-negocio.store";
         Tag
     ]
 })
-export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IUnidadNegocioRegistro> {
+export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IUnidadNegocio, IUnidadNegocioRegistro> {
     protected readonly nombreSingular = 'Unidad de negocio';
     protected readonly nombrePlural = 'unidades de negocio';
-    protected readonly valorVacio = { ...UNIDAD_NEGOCIO_VACIA } as IUnidadNegocioRegistro;
+    protected readonly valorVacio = { ...UNIDAD_NEGOCIO_VACIA };
     protected readonly articulo = 'la';
 
     readonly estadosUnidad = [
@@ -41,7 +42,7 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
     ];
 
     protected readonly store = inject(UnidadNegocioStore);
-    protected override readonly formulario: FieldTree<IUnidadNegocioRegistro> = this.construirFormulario();
+    protected override readonly formulario: FieldTree<IUnidadNegocio> = this.construirFormulario();
 
     protected obtenerItems(): IUnidadNegocioRegistro[] {
         return this.store.unidades() ?? [];
@@ -49,6 +50,13 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
 
     protected obtenerError(): string | null {
         return this.store.error();
+    }
+
+    protected override obtenerPaginacion(): IDatosPaginacion | null {
+        return this.store.paginacion();
+    }
+    protected override reiniciarStore(): void {
+        this.store.reiniciar();
     }
 
     protected async listar(): Promise<void> {
@@ -67,14 +75,12 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
         await this.store.eliminar(id);
     }
 
-    protected construirFormulario(valor?: IUnidadNegocioRegistro): FieldTree<IUnidadNegocioRegistro> {
-        const base: IUnidadNegocioRegistro = {
-            id: 0,
-            idOrganizacion: 0,
+    protected construirFormulario(valor?: IUnidadNegocio): FieldTree<IUnidadNegocio> {
+        const base: IUnidadNegocio = {
             ...UNIDAD_NEGOCIO_VACIA,
             ...valor
         };
-        const modelo = signal<IUnidadNegocioRegistro>(base);
+        const modelo = signal<IUnidadNegocio>(base);
         return form(modelo, (campo) => {
             required(campo.codigo, { message: 'El código es obligatorio.' });
             minLength(campo.codigo, 2, { message: 'Escribe al menos 2 caracteres.' });
@@ -86,24 +92,22 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
         }, { injector: this.injector });
     }
 
-    protected obtenerValores(formulario: FieldTree<IUnidadNegocioRegistro>): IUnidadNegocioRegistro {
+    protected obtenerValores(formulario: FieldTree<IUnidadNegocio>): IUnidadNegocio {
         return {
-            id: Number((formulario as any).id?.().value?.() ?? 0),
-            idOrganizacion: Number((formulario as any).idOrganizacion?.().value?.() ?? 0),
             codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
             nombre: String(formulario.nombre().value() ?? '').trim(),
             activo: formulario.activo().value() === true
         };
     }
 
-    protected valoresCrear(valores: IUnidadNegocioRegistro) {
+    protected valoresCrear(valores: IUnidadNegocio) {
         return {
             codigo: valores.codigo,
             nombre: valores.nombre,
         };
     }
 
-    protected valoresActualizar(valores: IUnidadNegocioRegistro) {
+    protected valoresActualizar(valores: IUnidadNegocio) {
         return {
             codigo: valores.codigo,
             nombre: valores.nombre,

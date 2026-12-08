@@ -6,6 +6,11 @@ export interface IPais {
     nombre: string;
 }
 
+export interface IPaisSelector {
+    id: number;
+    nombre: string;
+}
+
 export const PAIS_VACIO: IPais = {
     codigo: '',
     nombre: '',

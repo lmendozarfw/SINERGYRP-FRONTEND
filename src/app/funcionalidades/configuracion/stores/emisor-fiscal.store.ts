@@ -12,18 +12,22 @@ type EmisorFiscalState = {
     error: string | null;
     filter?: Record<string, string | number | boolean>;
     paginacion: IDatosPaginacion | null;
+    pagina: number;
+    registros: number;
 };
 
-const estadoInicial: EmisorFiscalState = {
+const estadoInicial = (): EmisorFiscalState => ({
     emisores: [],
     cargando: false,
     error: null,
-    paginacion: null
-};
+    paginacion: null,
+    pagina: 1,
+    registros: 10
+});
 
 export const EmisorFiscalStore = signalStore(
     { providedIn: 'root' },
-    withState(estadoInicial),
+    withState(estadoInicial()),
     withMethods((
         store,
         servicio = inject(EmisorFiscalServicio),
@@ -56,14 +60,14 @@ export const EmisorFiscalStore = signalStore(
                 patchState(store, { cargando: false });
             }
         },
-        async listar(): Promise<void> {
+        async listar(pagina = store.pagina(), registros = store.registros()): Promise<void> {
             patchState(store, { cargando: true, error: null });
             try {
                 const {
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await servicio.obtenerTodo();
+                } = await servicio.obtenerTodo(pagina, registros);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,
@@ -74,12 +78,17 @@ export const EmisorFiscalStore = signalStore(
                         totalRegistros
                     },
                     emisores: elementos ?? [],
+                    pagina,
+                    registros,
                     cargando: false
                 });
             } catch (error: unknown) {
                 const errorRespuesta = manejadorErrores.interpretar(error);
                 patchState(store, { cargando: false, error: errorRespuesta.mensaje });
             }
+        },
+        reiniciar(): void {
+            patchState(store, estadoInicial());
         },
         async eliminar(id: number): Promise<void> {
             patchState(store, { cargando: true, error: null });

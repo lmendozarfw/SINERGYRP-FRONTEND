@@ -17,8 +17,8 @@ export class EmisorFiscalServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${id}`, datos));
     }
 
-    async obtenerTodo(): Promise<IPaginacion<IEmisorFiscalRegistro>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IEmisorFiscalRegistro>>(`${this.urlBase}`));
+    async obtenerTodo(pagina = 1, registros = 10): Promise<IPaginacion<IEmisorFiscalRegistro>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IEmisorFiscalRegistro>>(`${this.urlBase}`, { pagina, registros }));
     }
 
     async eliminar(id: number): Promise<number> {

@@ -3,12 +3,14 @@ import { FieldTree, form, FormField, required, pattern } from "@angular/forms/si
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
+import { Paginator } from "primeng/paginator";
 import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/componentes/catalogo-vacio/catalogo-vacio.componente";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
+import { IDatosPaginacion } from "@nucleo/interfaces";
 import { EMISOR_FISCAL_VACIO, IEmisorFiscal, IEmisorFiscalRegistro } from "@funcionalidades/configuracion/modelos/emisor-fiscal.interface";
 import { EmisorFiscalStore } from "@funcionalidades/configuracion/stores/emisor-fiscal.store";
 import { EXPRESION_REGULAR_RFC } from "@compartido/constantes/expresion-regular-rfc";
@@ -24,13 +26,14 @@ import { EXPRESION_REGULAR_RFC } from "@compartido/constantes/expresion-regular-
         FormField,
         InputText,
         MensajeAyudaErrorComponente,
+        Paginator,
         PIcon,
         Select,
         Table,
         Tag
     ]
 })
-export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<IEmisorFiscalRegistro> {
+export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<IEmisorFiscalRegistro, IEmisorFiscalRegistro> {
     protected readonly nombreSingular = 'Emisor fiscal';
     protected readonly nombrePlural = 'emisores fiscales';
     protected readonly valorVacio = { ...EMISOR_FISCAL_VACIO, idOrganizacion: 0 } as IEmisorFiscalRegistro;
@@ -62,8 +65,16 @@ export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<I
         return this.store.error();
     }
 
-    protected async listar(): Promise<void> {
-        await this.store.listar();
+    protected obtenerPaginacion(): IDatosPaginacion | null {
+        return this.store.paginacion();
+    }
+
+    protected reiniciarStore(): void {
+        this.store.reiniciar();
+    }
+
+    protected async listar(pagina?: number, registros?: number): Promise<void> {
+        await this.store.listar(pagina, registros);
     }
 
     protected async crear(datos: unknown): Promise<void> {

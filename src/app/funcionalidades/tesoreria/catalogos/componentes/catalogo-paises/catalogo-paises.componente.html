@@ -101,6 +101,11 @@
         </ng-template>
     </p-table>
 
+    @if (paisStore.paises().length) {
+        <p-paginator [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
+        [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
+    }
+
     @if (!paisStore.paises().length) {
         <div class="border-t border-ds-line p-4">
             <app-catalogo-vacio titulo="países" descripcion="Usa la primera fila para agregar un registro." />

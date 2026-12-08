@@ -12,29 +12,28 @@ type MonedaState = {
     error: string | null;
     filter?: Record<string, string | number | boolean>;
     paginacion: IDatosPaginacion | null;
+    pagina: number;
+    registros: number;
 }
 
-const estadoInicial: MonedaState = {
+const estadoInicial = (): MonedaState => ({
     monedas: [],
     cargando: false,
     error: null,
-    paginacion: null
-};
+    paginacion: null,
+    pagina: 1,
+    registros: 10
+});
 
 export const MonedaStore = signalStore(
     { providedIn: 'root' },
-    withState(estadoInicial),
+    withState(estadoInicial()),
     withMethods((store, monedaServicio = inject(MonedaServicio), manejadorErrores = inject(ManejadorErroresServicio)) => ({
         async crear(datos: ICrearMoneda): Promise<void> {
             patchState(store, { cargando: true, error: null });
             try {
                 const id = await monedaServicio.crear(datos);
-                console.log({id});
                 patchState(store, { ultimoIdCreado: id });
-                // Para facilitar la inserción de datos, considerando la paginación
-                // es mejor solicitar los datos en la pagina x de acuerdo al tipo de
-                // ordenación, si cada elemento nuevo se muestra al incio se obitne la pagina 1
-                // si cada elemento nuevo se muestra al fina, se obtiene la última página
                 await this.listar();
             } catch (error: unknown) {
                 const errorRespuesta = manejadorErrores.interpretar(error);
@@ -49,18 +48,22 @@ export const MonedaStore = signalStore(
             try {
                 await monedaServicio.actualizar(idMoneda, datos);
                 await this.listar();
+            } catch (error: unknown) {
+                const errorRespuesta = manejadorErrores.interpretar(error);
+                patchState(store, { error: errorRespuesta.mensaje });
+                throw errorRespuesta;
             } finally {
                 patchState(store, { cargando: false });
             }
         },
-        async listar(): Promise<void> {
-            patchState(store, { cargando: true, error: null });
+        async listar(pagina = store.pagina(), registros = store.registros()): Promise<void> {
+            patchState(store, { cargando: true, error: null, pagina, registros });
             try {
                 const {
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await monedaServicio.obtenerTodo();
+                } = await monedaServicio.obtenerTodo(pagina, registros);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,
@@ -73,8 +76,9 @@ export const MonedaStore = signalStore(
                     monedas: elementos ?? [],
                     cargando: false
                 });
-            } catch {
-                patchState(store, { cargando: false, error: "Error al cargar las monedas." });
+            } catch (error: unknown) {
+                const errorRespuesta = manejadorErrores.interpretar(error);
+                patchState(store, { cargando: false, error: errorRespuesta.mensaje });
             }
         },
         async eliminar(idMoneda: number): Promise<void> {
@@ -82,9 +86,16 @@ export const MonedaStore = signalStore(
             try {
                 await monedaServicio.eliminar(idMoneda);
                 await this.listar();
+            } catch (error: unknown) {
+                const errorRespuesta = manejadorErrores.interpretar(error);
+                patchState(store, { error: errorRespuesta.mensaje });
+                throw errorRespuesta;
             } finally {
                 patchState(store, { cargando: false });
             }
+        },
+        reiniciar(): void {
+            patchState(store, estadoInicial());
         }
     }))
 )

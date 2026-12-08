@@ -46,12 +46,12 @@ export class ApiServicio {
   }
 
   private hacerParametrosHttp(parametros?: Record<string, string | number | boolean>): HttpParams {
-    let parametrosHttp = new HttpParams();
-    if (parametros) {
-      Object.entries(parametros).forEach(([key, value]) => {
-        parametrosHttp.append(key, String(value));
-      })
-    }
-    return parametrosHttp;
+        let parametrosHttp = new HttpParams();
+        if (parametros) {
+            Object.entries(parametros).forEach(([key, value]) => {
+                parametrosHttp = parametrosHttp.append(key, String(value));
+            })
+        }
+        return parametrosHttp;
   }
 }

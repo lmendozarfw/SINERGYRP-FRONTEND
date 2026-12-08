@@ -3,7 +3,9 @@ import { FieldTree, form, FormField, maxLength, minLength, pattern, required } f
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
+import { Paginator } from "primeng/paginator";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
+import { IDatosPaginacion } from "@nucleo/interfaces";
 import { IPais, PAIS_VACIO } from "../../modelos/pais.interface";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
@@ -18,6 +20,7 @@ import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalog
         EditableColumn,
         FormField,
         InputText,
+        Paginator,
         PIcon,
         Table,
         MensajeAyudaErrorComponente,
@@ -25,7 +28,7 @@ import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalog
     ],
     templateUrl: './catalogo-paises.componente.html'
 })
-export class CatalogoPaisesComponente extends CatalogoCrudComponente<IPais> {
+export class CatalogoPaisesComponente extends CatalogoCrudComponente<IPais, IPais> {
     protected readonly nombreSingular = 'País';
     protected readonly nombrePlural = 'países';
     protected readonly valorVacio = PAIS_VACIO;
@@ -42,8 +45,16 @@ export class CatalogoPaisesComponente extends CatalogoCrudComponente<IPais> {
         return this.paisStore.error();
     }
 
-    protected async listar(): Promise<void> {
-        await this.paisStore.listar();
+    protected obtenerPaginacion(): IDatosPaginacion | null {
+        return this.paisStore.paginacion();
+    }
+
+    protected reiniciarStore(): void {
+        this.paisStore.reiniciar();
+    }
+
+    protected async listar(pagina?: number, registros?: number): Promise<void> {
+        await this.paisStore.listar(pagina, registros);
     }
 
     protected async crear(datos: unknown): Promise<void> {

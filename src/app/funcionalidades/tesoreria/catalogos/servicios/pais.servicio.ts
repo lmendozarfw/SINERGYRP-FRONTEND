@@ -1,6 +1,6 @@
 import { inject, Injectable } from "@angular/core";
 import { ApiServicio } from "@nucleo/servicios";
-import { IActualizarPais, ICrearPais, IPais } from "../modelos/pais.interface";
+import { IActualizarPais, ICrearPais, IPais, IPaisSelector } from "../modelos/pais.interface";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
 
@@ -18,8 +18,12 @@ export class PaisServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${idPais}`, datos));
     }
 
-    async obtenerTodo(): Promise<IPaginacion<IPais>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IPais>>(`${this.urlBase}`));
+    async obtenerTodo(pagina = 1, registros = 10): Promise<IPaginacion<IPais>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IPais>>(`${this.urlBase}`, { pagina, registros }));
+    }
+
+    async obtenerParaSelector(): Promise<IPaisSelector[]> {
+        return await firstValueFrom(this.api.get<IPaisSelector[]>(`${this.urlBase}/selector`));
     }
 
     async eliminar(idPais: number): Promise<number> {
