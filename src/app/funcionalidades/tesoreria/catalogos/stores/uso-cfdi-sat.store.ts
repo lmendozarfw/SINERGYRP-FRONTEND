@@ -3,6 +3,7 @@ import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { IUsoCfdiSat } from "../modelos/uso-cfdi-sat.interface";
 import { UsoCfdiSatServicio } from "../servicios/uso-cfdi-sat.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type Estado = {
     items: IUsoCfdiSat[];
@@ -31,7 +32,7 @@ export const UsoCfdiSatStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await servicio.obtenerTodo(pagina, registros);
+                } = await servicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,

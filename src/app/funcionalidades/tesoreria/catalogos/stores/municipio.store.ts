@@ -3,6 +3,7 @@ import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { IActualizarMunicipio, ICrearMunicipio, IMunicipioRegistro } from "../modelos/municipio.interface";
 import { MunicipioServicio } from "../servicios/municipio.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type MunicipioState = {
     municipios: IMunicipioRegistro[];
@@ -58,7 +59,7 @@ export const MunicipioStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await servicio.obtenerTodo(pagina, registros);
+                } = await servicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,

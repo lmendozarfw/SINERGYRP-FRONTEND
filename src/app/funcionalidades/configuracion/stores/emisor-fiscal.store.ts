@@ -3,6 +3,7 @@ import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
 import { IActualizarEmisorFiscal, ICrearEmisorFiscal, IEmisorFiscalRegistro } from "../modelos/emisor-fiscal.interface";
 import { EmisorFiscalServicio } from "../servicios/emisor-fiscal.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type EmisorFiscalState = {
     emisores: IEmisorFiscalRegistro[];
@@ -58,7 +59,7 @@ export const EmisorFiscalStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await servicio.obtenerTodo(pagina, registros);
+                } = await servicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,

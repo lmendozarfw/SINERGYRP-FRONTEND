@@ -2,6 +2,7 @@ import { inject, Injectable } from "@angular/core";
 import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios/api.servicio";
 import { SILENCIAR_ERRORES } from "@nucleo/interceptores/errores.contexto";
+import { SILENCIAR_CARGA } from "@nucleo/interceptores/cargando.contexto";
 import { firstValueFrom, Observable } from "rxjs";
 import { InicioSesionComando } from "../casos-uso/inicio-sesion.caso-uso";
 import { ITokenAccesoRespuesta, IYo } from "../modelos/auth";
@@ -16,7 +17,7 @@ export class AutenticacionServicio {
     }
 
     async yo(): Promise<IYo> {
-        const contexto = new HttpContext().set(SILENCIAR_ERRORES, true);
+        const contexto = new HttpContext().set(SILENCIAR_ERRORES, true).set(SILENCIAR_CARGA, true);
         return await firstValueFrom(this.api.get(`${this.urlBase}/yo`, undefined, contexto));
     }
 

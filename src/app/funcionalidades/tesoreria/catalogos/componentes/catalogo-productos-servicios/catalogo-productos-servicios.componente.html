@@ -1,10 +1,10 @@
-@if (!store.items().length) {
+@if (!store.cargando() && !store.items().length) {
 <div class="border-t border-ds-line p-4">
     <app-catalogo-vacio titulo="productos y servicios" descripcion="No hay registros para mostrar." />
 </div>
 } @else {
 <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
-    <p-table [value]="store.items()" dataKey="codigo" [unstyled]="true"
+    <p-table [value]="store.items()" dataKey="codigo" [unstyled]="true" [loading]="store.cargando()"
         tableStyleClass="w-full min-w-[1200px] border-collapse text-sm">
         <ng-template #header>
             <tr class="border-b border-ds-line bg-ds-canvas-strong">

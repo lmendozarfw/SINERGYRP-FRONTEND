@@ -3,6 +3,7 @@ import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
 import { IActualizarUnidadNegocio, ICrearUnidadNegocio, IUnidadNegocioRegistro } from "../modelos/unidad-negocio.interface";
 import { UnidadNegocioServicio } from "../servicios/unidad-negocio.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type UnidadNegocioState = {
     unidades: IUnidadNegocioRegistro[];
@@ -58,7 +59,7 @@ export const UnidadNegocioStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await servicio.obtenerTodo(pagina, registros);
+                } = await servicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,

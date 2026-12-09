@@ -49,22 +49,45 @@ const TEMPORADAS: Record<string, ITemporada> = {
     }
 };
 
+const RETARDO_MOSTRAR_MS = 150;
+const TIEMPO_MINIMO_MS = 400;
+
 @Injectable({ providedIn: 'root' })
 export class MensajeCargaServicio {
 
     private readonly _visible = signal(false);
     private readonly _temporadaActual = signal<ITemporada | null>(null);
 
+    private _pendientes = 0;
+    private _timerMostrar?: ReturnType<typeof setTimeout>;
+    private _timerOcultar?: ReturnType<typeof setTimeout>;
+    private _mostradoEn = 0;
+
     readonly visible = this._visible.asReadonly();
     readonly temporadaActual = this._temporadaActual.asReadonly();
 
     mostrar(): void {
-        if (this.visible()) {
+        this._pendientes++;
+
+        if (this._timerOcultar) {
+            clearTimeout(this._timerOcultar);
+            this._timerOcultar = undefined;
+        }
+
+        if (this._visible() || this._timerMostrar) {
             return;
         }
 
-        this._temporadaActual.set(this.obtenerTemporadaActual());
-        this._visible.set(true);
+        this._timerMostrar = setTimeout(() => {
+            this._timerMostrar = undefined;
+            if (this._pendientes <= 0) {
+                return;
+            }
+
+            this._temporadaActual.set(this.obtenerTemporadaActual());
+            this._mostradoEn = Date.now();
+            this._visible.set(true);
+        }, RETARDO_MOSTRAR_MS);
     }
 
     private obtenerTemporadaActual(): ITemporada {
@@ -94,12 +117,33 @@ export class MensajeCargaServicio {
     }
 
     cerrar(): void {
-        if (!this.visible()) {
+        this._pendientes = Math.max(0, this._pendientes - 1);
+
+        if (this._pendientes > 0) {
             return;
         }
 
-        setTimeout(() => {
-            this._visible.set(false);
-        }, 1000);
+        if (this._timerMostrar) {
+            clearTimeout(this._timerMostrar);
+            this._timerMostrar = undefined;
+        }
+
+        if (!this._visible()) {
+            return;
+        }
+
+        const transcurrido = Date.now() - this._mostradoEn;
+        const restante = Math.max(0, TIEMPO_MINIMO_MS - transcurrido);
+
+        if (this._timerOcultar) {
+            clearTimeout(this._timerOcultar);
+        }
+
+        this._timerOcultar = setTimeout(() => {
+            this._timerOcultar = undefined;
+            if (this._pendientes <= 0) {
+                this._visible.set(false);
+            }
+        }, restante);
     }
 }

@@ -13,6 +13,7 @@ import * as Sentry from "@sentry/angular";
 import { DialogoConfirmacionServicio } from '@compartido/componentes';
 import { interceptorAutenticacion } from '@nucleo/interceptores/autenticacion.interceptor';
 import { interceptorErrores } from '@nucleo/interceptores/errores.interceptor';
+import { interceptorCargando } from '@nucleo/interceptores/cargando.interceptor';
 Sentry.init({
   dsn: "https://d0956fc4ac9892486ec676fcbb763719@o4512465429069824.ingest.us.sentry.io/4512465437261824",
   integrations: [
@@ -119,7 +120,7 @@ const AppTheme = definePreset(Aura, {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([interceptorAutenticacion, interceptorErrores])),
+    provideHttpClient(withInterceptors([interceptorCargando, interceptorAutenticacion, interceptorErrores])),
     provideRouter(routes),
     provideSignalFormsConfig({ classes: NG_STATUS_CLASSES }),
     providePrimeNG({

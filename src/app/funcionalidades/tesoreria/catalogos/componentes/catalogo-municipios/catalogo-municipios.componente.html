@@ -1,5 +1,5 @@
 <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
-    <p-table [value]="filas()" dataKey="id" [unstyled]="true"
+    <p-table [value]="filas()" dataKey="id" [unstyled]="true" [loading]="municipioStore.cargando()"
         tableStyleClass="w-full min-w-[760px] border-collapse text-sm">
         <ng-template #header>
             <tr class="border-b border-ds-line bg-ds-canvas-strong">

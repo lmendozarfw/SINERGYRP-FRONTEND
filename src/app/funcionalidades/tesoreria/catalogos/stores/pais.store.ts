@@ -3,6 +3,7 @@ import { IActualizarPais, ICrearPais, IPais, IPaisSelector } from "../modelos/pa
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
 import { PaisServicio } from "../servicios/pais.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type PaisState = {
     paises: IPais[];
@@ -60,7 +61,7 @@ export const PaisStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await paisServicio.obtenerTodo(pagina, registros);
+                } = await paisServicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,
@@ -79,7 +80,7 @@ export const PaisStore = signalStore(
         },
         async obtenerParaSelector(): Promise<void> {
             try {
-                const respuesta = await paisServicio.obtenerParaSelector();
+                const respuesta = await paisServicio.obtenerParaSelector(CONTEXTO_SIN_CARGA);
                 patchState(store, { paisesSelector: respuesta });
             } catch {
             }

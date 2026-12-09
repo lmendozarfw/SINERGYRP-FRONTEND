@@ -2,6 +2,7 @@ import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { IActualizarMoneda, ICrearMoneda, IMoneda } from "../modelos/moneda.interface";
 import { inject } from "@angular/core";
 import { MonedaServicio } from "../servicios/moneda.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 
 type MonedaState = {
@@ -58,7 +59,7 @@ export const MonedaStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await monedaServicio.obtenerTodo(pagina, registros);
+                } = await monedaServicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,

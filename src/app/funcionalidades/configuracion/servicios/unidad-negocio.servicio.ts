@@ -1,4 +1,5 @@
 import { inject, Injectable } from "@angular/core";
+import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
@@ -17,8 +18,8 @@ export class UnidadNegocioServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${id}`, datos));
     }
 
-    async obtenerTodo(pagina = 1, registros = 10): Promise<IPaginacion<IUnidadNegocioRegistro>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IUnidadNegocioRegistro>>(`${this.urlBase}`, { pagina, registros }));
+    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IUnidadNegocioRegistro>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IUnidadNegocioRegistro>>(`${this.urlBase}`, { pagina, registros }, contexto));
     }
 
     async eliminar(id: number): Promise<number> {

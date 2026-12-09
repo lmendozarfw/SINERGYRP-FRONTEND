@@ -1,4 +1,5 @@
 import { inject, Injectable } from "@angular/core";
+import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios/api.servicio";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
@@ -9,7 +10,7 @@ export class UsoCfdiSatServicio {
     private readonly api = inject(ApiServicio);
     private readonly urlBase = 'usos-cfdi-sat';
 
-    async obtenerTodo(pagina = 1, registros = 10): Promise<IPaginacion<IUsoCfdiSat>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IUsoCfdiSat>>(`${this.urlBase}`, { pagina, registros }));
+    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IUsoCfdiSat>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IUsoCfdiSat>>(`${this.urlBase}`, { pagina, registros }, contexto));
     }
 }

@@ -1,4 +1,5 @@
 import { inject, Injectable } from "@angular/core";
+import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios/api.servicio";
 import { IActualizarMoneda, ICrearMoneda, IMoneda } from "../modelos/moneda.interface";
 import { firstValueFrom } from "rxjs";
@@ -18,8 +19,8 @@ export class MonedaServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${idMoneda}`, datos));
     }
 
-    async obtenerTodo(pagina = 1, registros = 10): Promise<IPaginacion<IMoneda>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IMoneda>>(`${this.urlBase}`, { pagina, registros }));
+    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IMoneda>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IMoneda>>(`${this.urlBase}`, { pagina, registros }, contexto));
     }
 
     async eliminar(idMoneda: number): Promise<number> {

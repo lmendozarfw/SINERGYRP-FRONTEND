@@ -3,6 +3,7 @@ import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { IProductoServicioSat } from "../modelos/producto-servicio-sat.interface";
 import { ProductoServicioSatServicio } from "../servicios/producto-servicio-sat.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type Estado = {
     items: IProductoServicioSat[];
@@ -31,7 +32,7 @@ export const ProductoServicioSatStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await servicio.obtenerTodo(pagina, registros);
+                } = await servicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,

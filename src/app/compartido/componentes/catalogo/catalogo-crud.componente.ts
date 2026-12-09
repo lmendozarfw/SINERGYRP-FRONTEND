@@ -4,13 +4,11 @@ import { IDatosPaginacion } from "@nucleo/interfaces";
 import { IFilaCatalogo, IFilaVistaCatalogo } from "./catalogo-fila.interface";
 import { IslaNotificacionesServicio } from "../isla-notificaciones/isla-notificaciones.servicio";
 import { DialogoConfirmacionServicio } from "../confirmacion/confirmacion.servicio";
-import { MensajeCargaServicio } from "../mensaje-carga/mensaje-carga.servicio";
 
 @Directive()
 export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: number }> implements OnInit, OnDestroy {
     protected readonly isla = inject(IslaNotificacionesServicio);
     protected readonly confirmacion = inject(DialogoConfirmacionServicio);
-    protected readonly mensajeCarga = inject(MensajeCargaServicio);
     protected readonly injector = inject(Injector);
     protected abstract readonly nombreSingular: string;
     protected abstract readonly nombrePlural: string;
@@ -49,13 +47,8 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
     });
 
     async ngOnInit(): Promise<void> {
-        this.mensajeCarga.mostrar();
-        try {
-            await this.listar();
-            this.sincronizarFilas();
-        } finally {
-            this.mensajeCarga.cerrar();
-        }
+        await this.listar();
+        this.sincronizarFilas();
     }
 
     ngOnDestroy(): void {
@@ -65,13 +58,8 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
     async cambiarPagina(evento: { page?: number; rows?: number }): Promise<void> {
         const registros = evento.rows ?? this.registrosPorPagina();
         this.registrosPorPagina.set(registros);
-        this.mensajeCarga.mostrar();
-        try {
-            await this.listar((evento.page ?? 0) + 1, registros);
-            this.sincronizarFilas();
-        } finally {
-            this.mensajeCarga.cerrar();
-        }
+        await this.listar((evento.page ?? 0) + 1, registros);
+        this.sincronizarFilas();
     }
 
     async guardarNuevo(): Promise<void> {

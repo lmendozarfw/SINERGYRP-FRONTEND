@@ -3,6 +3,7 @@ import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { IFormaPagoSat } from "../modelos/forma-pago-sat.interface";
 import { FormaPagoSatServicio } from "../servicios/forma-pago-sat.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type Estado = {
     items: IFormaPagoSat[];
@@ -31,7 +32,7 @@ export const FormaPagoSatStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await servicio.obtenerTodo(pagina, registros);
+                } = await servicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,

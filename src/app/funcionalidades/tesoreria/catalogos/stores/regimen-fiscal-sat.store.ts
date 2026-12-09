@@ -3,6 +3,7 @@ import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { IRegimenFiscalSat } from "../modelos/regimen-fiscal-sat.interface";
 import { RegimenFiscalSatServicio } from "../servicios/regimen-fiscal-sat.servicio";
+import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type Estado = {
     items: IRegimenFiscalSat[];
@@ -31,7 +32,7 @@ export const RegimenFiscalSatStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await servicio.obtenerTodo(pagina, registros);
+                } = await servicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,
