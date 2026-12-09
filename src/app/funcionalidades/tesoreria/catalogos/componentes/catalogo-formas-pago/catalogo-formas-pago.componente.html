@@ -31,7 +31,7 @@
         </ng-template>
     </p-table>
 
-    <p-paginator [first]="(store.pagina() - 1) * store.registros()" [rows]="store.registros()"
+    <p-paginator appendTo="body" [first]="(store.pagina() - 1) * store.registros()" [rows]="store.registros()"
         [totalRecords]="store.paginacion()?.totalRegistros ?? 0" [rowsPerPageOptions]="[10, 20, 50]"
         (onPageChange)="cambiarPagina($event)" />
 </div>

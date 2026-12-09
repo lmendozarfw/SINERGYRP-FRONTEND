@@ -1,5 +1,5 @@
 ﻿<div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
-    <p-table [value]="filas()" dataKey="id" [unstyled]="true" [loading]="monedaStore.cargando()"
+    <p-table [value]="filas()" dataKey="id" [unstyled]="true" [loading]="true"
         tableStyleClass="w-full min-w-[760px] border-collapse text-sm">
         <ng-template #header>
             <tr class="border-b border-ds-line bg-ds-canvas-strong">
@@ -142,8 +142,8 @@
     </p-table>
 
     @if (monedaStore.monedas().length) {
-    <p-paginator [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
-        [rowsPerPageOptions]="[10, 20, 50]" appendTo="body" (onPageChange)="cambiarPagina($event)" />
+    <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
+        [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
     }
 
     @if (!monedaStore.monedas().length) {

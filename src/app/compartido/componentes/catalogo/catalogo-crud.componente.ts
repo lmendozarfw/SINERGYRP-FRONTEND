@@ -56,9 +56,10 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
     }
 
     async cambiarPagina(evento: { page?: number; rows?: number }): Promise<void> {
+        const paginaNueva = (evento.page ?? 0) + 1;
         const registros = evento.rows ?? this.registrosPorPagina();
         this.registrosPorPagina.set(registros);
-        await this.listar((evento.page ?? 0) + 1, registros);
+        await this.listar(paginaNueva, registros);
         this.sincronizarFilas();
     }
 

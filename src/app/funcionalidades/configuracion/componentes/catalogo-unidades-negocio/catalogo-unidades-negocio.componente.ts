@@ -12,23 +12,25 @@ import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalog
 import { IUnidadNegocio, IUnidadNegocioRegistro, UNIDAD_NEGOCIO_VACIA } from "../../modelos/unidad-negocio.interface";
 import { UnidadNegocioStore } from "../../stores/unidad-negocio.store";
 import { IDatosPaginacion } from "@nucleo/interfaces";
+import { Paginator } from "primeng/paginator";
 
 @Component({
     selector: 'app-catalogo-unidades-negocio',
     templateUrl: './catalogo-unidades-negocio.componente.html',
     imports: [
-        ButtonDirective,
-        CatalogoVacioComponente,
-        CellEditor,
-        EditableColumn,
-        FormField,
-        InputText,
-        MensajeAyudaErrorComponente,
-        PIcon,
-        Select,
-        Table,
-        Tag
-    ]
+    ButtonDirective,
+    CatalogoVacioComponente,
+    CellEditor,
+    EditableColumn,
+    FormField,
+    InputText,
+    MensajeAyudaErrorComponente,
+    PIcon,
+    Select,
+    Table,
+    Tag,
+    Paginator
+]
 })
 export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IUnidadNegocio, IUnidadNegocioRegistro> {
     protected readonly nombreSingular = 'Unidad de negocio';
@@ -55,8 +57,8 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
         this.store.reiniciar();
     }
 
-    protected async listar(): Promise<void> {
-        await this.store.listar();
+    protected async listar(pagina?: number, registros?: number): Promise<void> {
+        await this.store.listar(pagina, registros);
     }
 
     protected async crear(datos: unknown): Promise<boolean> {

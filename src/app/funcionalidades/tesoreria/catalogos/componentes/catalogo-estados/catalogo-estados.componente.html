@@ -115,7 +115,7 @@
     </p-table>
 
     @if (estadoStore.estados().length) {
-        <p-paginator [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
+        <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
         [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
     }
 
