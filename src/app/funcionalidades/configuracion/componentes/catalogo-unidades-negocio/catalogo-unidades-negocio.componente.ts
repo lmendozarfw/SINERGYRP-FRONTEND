@@ -9,7 +9,7 @@ import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/componentes/catalogo-vacio/catalogo-vacio.componente";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
-import { IUnidadNegocio, IUnidadNegocioRegistro, UNIDAD_NEGOCIO_VACIA } from "../../modelos/unidad-negocio.interface";
+import { IActualizarUnidadNegocio, ICrearUnidadNegocio, IUnidadNegocio, IUnidadNegocioRegistro, UNIDAD_NEGOCIO_VACIA } from "../../modelos/unidad-negocio.interface";
 import { UnidadNegocioStore } from "../../stores/unidad-negocio.store";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { Paginator } from "primeng/paginator";
@@ -61,11 +61,11 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
         await this.store.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<boolean> {
+    protected async crear(datos: ICrearUnidadNegocio): Promise<boolean> {
         return this.store.crear(datos as any);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
+    protected async actualizar(id: number, datos: IActualizarUnidadNegocio): Promise<boolean> {
         return this.store.actualizar(id, datos as any);
     }
 

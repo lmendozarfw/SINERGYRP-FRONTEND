@@ -126,7 +126,7 @@
                     class="h-[60px] cursor-text px-4 py-3 align-middle">
                     <p-cell-editor>
                         <ng-template #input>
-                            <input pInputText [formField]="fila.formulario.rfc"
+                            <input pInputText [formField]="fila.formulario.rfc" mayusculas
                                 [class.p-invalid]="rfcEdicionError.errorVisible()" type="text" fluid />
                             <app-mensaje-ayuda-error #rfcEdicionError
                                 [campo]="fila.formulario.rfc"></app-mensaje-ayuda-error>

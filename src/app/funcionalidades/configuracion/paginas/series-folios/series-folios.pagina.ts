@@ -1,20 +1,28 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { FieldTree, FormField, form, max, maxLength, min, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputNumber } from "primeng/inputnumber";
 import { InputText } from "primeng/inputtext";
+import { Paginator } from "primeng/paginator";
 import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import {
-    IFilaSerieFolioDocumento,
-    IFilaVistaSerieFolioDocumento,
-    ISerieFolioDocumento,
-    SERIE_FOLIO_DOCUMENTO_VACIA
+    IActualizarSerieFolio,
+    ICrearSerieFolio,
+    ISerieFolio,
+    ISerieFolioRegistro,
+    SERIE_FOLIO_VACIO
 } from "@funcionalidades/tesoreria/cxc/modelos/serie-folio-documento.interface";
 import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/componentes/catalogo-vacio/catalogo-vacio.componente";
 import { MensajeAyudaErrorComponente, EncabezadoPaginaComponente } from "@compartido/componentes";
+import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
+import { TIPOS_DOCUMENTO_SERIE_FOLIO } from "@funcionalidades/tesoreria/cxc/enums";
+import { SerieFolioStore } from "@funcionalidades/configuracion/stores/serie-folio.store";
+import { UnidadNegocioStore } from "@funcionalidades/configuracion/stores/unidad-negocio.store";
+import { IDatosPaginacion } from "@nucleo/interfaces";
+import { InputHacerMayusculas } from "@compartido/directivas";
 
 @Component({
     selector: 'app-series-folios-pagina',
@@ -29,118 +37,107 @@ import { MensajeAyudaErrorComponente, EncabezadoPaginaComponente } from "@compar
     InputText,
     MensajeAyudaErrorComponente,
     PIcon,
+    Paginator,
     Select,
     Table,
     Tag,
-    EncabezadoPaginaComponente
+    EncabezadoPaginaComponente,
+    InputHacerMayusculas
 ]
 })
-export class SeriesFoliosPagina {
-    readonly titulo = 'Folios de documentos';
-    readonly descripcion = 'Define las series y el folio inicial de cada documento por unidad de negocio.';
+export class SeriesFoliosPagina extends CatalogoCrudComponente<ISerieFolio, ISerieFolioRegistro> {
+    protected override readonly nombreSingular = 'Serie';
+    protected override readonly nombrePlural = 'series';
+    protected override readonly valorVacio = { ...SERIE_FOLIO_VACIO };
+    protected override readonly articulo = 'la';
+
     readonly estatus = [
         { label: 'Activo', value: true },
         { label: 'Inactivo', value: false }
     ];
-    readonly unidadesNegocioOpciones = [
-        { label: 'Matriz', value: 1 },
-        { label: 'Planta norte', value: 2 },
-        { label: 'Sucursal sur', value: 3 }
-    ];
-    readonly tiposDocumento = [
-        { label: 'FAC · Factura', value: 'FAC' },
-        { label: 'COT · Cotización', value: 'COT' },
-        { label: 'REM · Remisión', value: 'REM' },
-        { label: 'NCR · Nota de crédito', value: 'NCR' },
-        { label: 'REC · Recibo', value: 'REC' }
-    ];
 
-    private readonly idOrganizacionActual = 1;
+    readonly tiposDocumento = TIPOS_DOCUMENTO_SERIE_FOLIO.map((tipo) => ({ label: tipo.etiqueta, value: tipo.valor }));
+    protected readonly store = inject(SerieFolioStore);
+    protected readonly unidadNegocioStore = inject(UnidadNegocioStore);
+    protected readonly unidadesNegocioOpciones = computed(() =>
+        (this.unidadNegocioStore.unidadesNegocioSelector() ?? []).map((unidad) => ({ label: unidad.nombre, value: unidad.id }))
+    );
+    protected readonly seriesFolios = computed(() => this.store.series() ?? []);
+    protected override formulario: FieldTree<ISerieFolio> = this.construirFormulario();
 
-    protected readonly formulario: FieldTree<ISerieFolioDocumento> = this.crearFormulario();
-    protected readonly seriesFolios = signal<IFilaSerieFolioDocumento[]>([
-        this.crearFila(1, { idOrganizacion: 1, idUnidadNegocio: 1, tipoDocumento: 'FAC', serie: 'A', siguienteFolio: 105, activo: true }),
-        this.crearFila(2, { idOrganizacion: 1, idUnidadNegocio: 1, tipoDocumento: 'COT', serie: 'A', siguienteFolio: 42, activo: true }),
-        this.crearFila(3, { idOrganizacion: 1, idUnidadNegocio: 2, tipoDocumento: 'FAC', serie: 'PN', siguienteFolio: 12, activo: false })
-    ]);
-    protected readonly filas = computed<IFilaVistaSerieFolioDocumento[]>(() => [
-        {
-            ...SERIE_FOLIO_DOCUMENTO_VACIA,
-            id: 0,
-            idOrganizacion: this.idOrganizacionActual,
-            formulario: this.formulario,
-            esNueva: true
-        },
-        ...this.seriesFolios().map(serieFolio => ({ ...serieFolio, esNueva: false }))
-    ]);
-
-    private siguienteId = 4;
-
-    guardarSerieFolio(): void {
-        this.formulario().markAsTouched();
-        if (this.formulario().invalid()) return;
-
-        const valores = this.obtenerValores(this.formulario);
-        this.seriesFolios.update(series => [this.crearFila(this.siguienteId++, valores), ...series]);
-        this.reiniciarFormulario(this.formulario);
-    }
-
-    guardarCambios(serieFolio: IFilaSerieFolioDocumento): void {
-        serieFolio.formulario().markAsTouched();
-        if (serieFolio.formulario().invalid()) return;
-
-        this.seriesFolios.update(series => series.map(item =>
-            item.id === serieFolio.id ? { ...item, ...this.obtenerValores(serieFolio.formulario), id: item.id } : item
-        ));
-        serieFolio.formulario().reset();
-    }
-
-    eliminarSerieFolio(serieFolio: IFilaSerieFolioDocumento): void {
-        this.seriesFolios.update(series => series.filter(item => item.id !== serieFolio.id));
+    override async ngOnInit(): Promise<void> {
+        await Promise.all([super.ngOnInit(), this.unidadNegocioStore.obtenerParaSelector()]);
     }
 
     obtenerNombreUnidadNegocio(idUnidadNegocio: number | null): string {
-        return this.unidadesNegocioOpciones.find(opcion => opcion.value === idUnidadNegocio)?.label ?? 'Sin unidad';
+        return this.unidadesNegocioOpciones().find((opcion) => opcion.value === idUnidadNegocio)?.label ?? 'Sin unidad';
     }
 
-    obtenerNombreTipoDocumento(tipoDocumento: string | null): string {
-        return this.tiposDocumento.find(opcion => opcion.value === tipoDocumento)?.label ?? 'Sin tipo';
+    obtenerNombreTipoDocumento(tipoDocumento: unknown): string {
+        return this.tiposDocumento.find((opcion) => opcion.value === tipoDocumento)?.label ?? 'Sin tipo';
     }
 
-    private crearFormulario(serieFolio?: ISerieFolioDocumento): FieldTree<ISerieFolioDocumento> {
-        const modelo = signal<ISerieFolioDocumento>({ ...SERIE_FOLIO_DOCUMENTO_VACIA, ...serieFolio });
+    protected override construirFormulario(serieFolio?: ISerieFolio): FieldTree<ISerieFolio> {
+        const base: ISerieFolio = {
+            ...SERIE_FOLIO_VACIO,
+            ...serieFolio
+        };
+        const modelo = signal<ISerieFolio>(base);
         return form(modelo, (campo) => {
             required(campo.idUnidadNegocio, { message: 'La unidad de negocio es obligatoria.' });
             required(campo.tipoDocumento, { message: 'El tipo de documento es obligatorio.' });
-            maxLength(campo.tipoDocumento, 30, { message: 'Usa máximo 30 caracteres.' });
             maxLength(campo.serie, 25, { message: 'Usa máximo 25 caracteres.' });
             required(campo.siguienteFolio, { message: 'El siguiente folio es obligatorio.' });
             min(campo.siguienteFolio, 1, { message: 'El folio debe ser mayor a 0.' });
             max(campo.siguienteFolio, 999999999999, { message: 'El folio es demasiado grande.' });
-        });
+        }, { injector: this.injector });
     }
 
-    private crearFila(id: number, serieFolio: ISerieFolioDocumento): IFilaSerieFolioDocumento {
-        return {
-            ...serieFolio,
-            id,
-            idOrganizacion: this.idOrganizacionActual,
-            formulario: this.crearFormulario(serieFolio)
-        };
+    protected override obtenerItems(): ISerieFolioRegistro[] {
+        return this.store.series() ?? [];
     }
-
-    private obtenerValores(formulario: FieldTree<ISerieFolioDocumento>): ISerieFolioDocumento {
+    protected override async listar(pagina?: number, registros?: number): Promise<void> {
+        await this.store.listar(pagina, registros);
+    }
+    protected override async crear(datos: ICrearSerieFolio): Promise<boolean> {
+        return await this.store.crear(datos);
+    }
+    protected override async actualizar(id: number, datos: IActualizarSerieFolio): Promise<boolean> {
+        return await this.store.actualizar(id, datos);
+    }
+    protected override async eliminar(id: number): Promise<boolean> {
+        return await this.store.eliminar(id);
+    }
+    protected override obtenerValores(formulario: FieldTree<ISerieFolio>): ISerieFolio {
         return {
-            idOrganizacion: this.idOrganizacionActual,
-            idUnidadNegocio: formulario.idUnidadNegocio().value(),
-            tipoDocumento: String(formulario.tipoDocumento().value() ?? '').trim().toUpperCase(),
+            idUnidadNegocio: Number(formulario.idUnidadNegocio().value()),
             serie: String(formulario.serie().value() ?? '').trim().toUpperCase(),
-            siguienteFolio: Number(formulario.siguienteFolio().value() ?? 1),
+            tipoDocumento: formulario.tipoDocumento().value(),
+            siguienteFolio: Number(formulario.siguienteFolio().value()),
             activo: formulario.activo().value() === true
         };
     }
-
-    private reiniciarFormulario(formulario: FieldTree<ISerieFolioDocumento>): void {
-        formulario().reset({ ...SERIE_FOLIO_DOCUMENTO_VACIA });
+    protected override valoresCrear(valores: ISerieFolio): ICrearSerieFolio {
+        return {
+            idUnidadNegocio: Number(valores.idUnidadNegocio),
+            serie: valores.serie,
+            siguienteFolio: Number(valores.siguienteFolio),
+            tipoDocumento: valores.tipoDocumento!
+        };
+    }
+    protected override valoresActualizar(valores: ISerieFolio): IActualizarSerieFolio {
+        return {
+            idUnidadNegocio: Number(valores.idUnidadNegocio),
+            serie: valores.serie,
+            siguienteFolio: Number(valores.siguienteFolio),
+            tipoDocumento: valores.tipoDocumento!
+        };
+    }
+    protected override obtenerPaginacion(): IDatosPaginacion | null {
+        return this.store.paginacion();
+    }
+    protected override reiniciarStore(): void {
+        this.store.reiniciar();
+        this.unidadNegocioStore.reiniciar();
     }
 }
