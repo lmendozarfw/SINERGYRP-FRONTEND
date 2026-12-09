@@ -3,13 +3,11 @@ import { IActualizarMoneda, ICrearMoneda, IMoneda } from "../modelos/moneda.inte
 import { inject } from "@angular/core";
 import { MonedaServicio } from "../servicios/moneda.servicio";
 import { IDatosPaginacion } from "@nucleo/interfaces";
-import { ManejadorErroresServicio } from "@nucleo/servicios/manejador-errores.servicio";
 
 type MonedaState = {
     monedas: IMoneda[];
     ultimoIdCreado?: number;
     cargando: boolean;
-    error: string | null;
     filter?: Record<string, string | number | boolean>;
     paginacion: IDatosPaginacion | null;
     pagina: number;
@@ -19,7 +17,6 @@ type MonedaState = {
 const estadoInicial = (): MonedaState => ({
     monedas: [],
     cargando: false,
-    error: null,
     paginacion: null,
     pagina: 1,
     registros: 10
@@ -28,36 +25,34 @@ const estadoInicial = (): MonedaState => ({
 export const MonedaStore = signalStore(
     { providedIn: 'root' },
     withState(estadoInicial()),
-    withMethods((store, monedaServicio = inject(MonedaServicio), manejadorErrores = inject(ManejadorErroresServicio)) => ({
-        async crear(datos: ICrearMoneda): Promise<void> {
-            patchState(store, { cargando: true, error: null });
+    withMethods((store, monedaServicio = inject(MonedaServicio)) => ({
+        async crear(datos: ICrearMoneda): Promise<boolean> {
+            patchState(store, { cargando: true });
             try {
                 const id = await monedaServicio.crear(datos);
                 patchState(store, { ultimoIdCreado: id });
                 await this.listar();
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { error: errorRespuesta.mensaje });
-                throw errorRespuesta;
+                return true;
+            } catch {
+                return false;
             } finally {
                 patchState(store, { cargando: false });
             }
         },
-        async actualizar(idMoneda: number, datos: IActualizarMoneda): Promise<void> {
-            patchState(store, { cargando: true, error: null });
+        async actualizar(idMoneda: number, datos: IActualizarMoneda): Promise<boolean> {
+            patchState(store, { cargando: true });
             try {
                 await monedaServicio.actualizar(idMoneda, datos);
                 await this.listar();
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { error: errorRespuesta.mensaje });
-                throw errorRespuesta;
+                return true;
+            } catch {
+                return false;
             } finally {
                 patchState(store, { cargando: false });
             }
         },
         async listar(pagina = store.pagina(), registros = store.registros()): Promise<void> {
-            patchState(store, { cargando: true, error: null, pagina, registros });
+            patchState(store, { cargando: true, pagina, registros });
             try {
                 const {
                     elementos, numeroRegistros, paginaActual,
@@ -76,20 +71,18 @@ export const MonedaStore = signalStore(
                     monedas: elementos ?? [],
                     cargando: false
                 });
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { cargando: false, error: errorRespuesta.mensaje });
+            } catch {
+                patchState(store, { cargando: false });
             }
         },
-        async eliminar(idMoneda: number): Promise<void> {
-            patchState(store, { cargando: true, error: null });
+        async eliminar(idMoneda: number): Promise<boolean> {
+            patchState(store, { cargando: true });
             try {
                 await monedaServicio.eliminar(idMoneda);
                 await this.listar();
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { error: errorRespuesta.mensaje });
-                throw errorRespuesta;
+                return true;
+            } catch {
+                return false;
             } finally {
                 patchState(store, { cargando: false });
             }

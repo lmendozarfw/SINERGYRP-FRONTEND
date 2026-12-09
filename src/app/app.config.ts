@@ -12,6 +12,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import * as Sentry from "@sentry/angular";
 import { DialogoConfirmacionServicio } from '@compartido/componentes';
 import { interceptorAutenticacion } from '@nucleo/interceptores/autenticacion.interceptor';
+import { interceptorErrores } from '@nucleo/interceptores/errores.interceptor';
 Sentry.init({
   dsn: "https://d0956fc4ac9892486ec676fcbb763719@o4512465429069824.ingest.us.sentry.io/4512465437261824",
   integrations: [
@@ -118,7 +119,7 @@ const AppTheme = definePreset(Aura, {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([interceptorAutenticacion])),
+    provideHttpClient(withInterceptors([interceptorAutenticacion, interceptorErrores])),
     provideRouter(routes),
     provideSignalFormsConfig({ classes: NG_STATUS_CLASSES }),
     providePrimeNG({
@@ -132,7 +133,6 @@ export const appConfig: ApplicationConfig = {
         'eyJpZCI6IjhjY2MwMWZjLTAxMzgtNGYxZC1iMDlkLTQ2MGYyN2Q0ZTk0NSIsInByb2R1Y3QiOiJwcmltZXVpIiwidGllciI6ImNvbW11bml0eSIsInR5cGUiOiJkZXYiLCJpYXQiOjE3ODI4NTMzODQsImV4cCI6MTgxNDM4OTM4NH0.5X1GwjVS-s0_fDC5XCzABHltbeIeRXqYFiQyrIuL6CK2mdQe8bA_c6CF6xQtxxwFzjztmAW_RlHBw-8IRxf7CA',
     }),
     MessageService,
-    MessageService, 
     ConfirmationService,
     DialogoConfirmacionServicio,
     {

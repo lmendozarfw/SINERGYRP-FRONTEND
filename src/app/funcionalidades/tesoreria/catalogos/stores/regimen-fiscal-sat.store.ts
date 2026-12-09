@@ -1,14 +1,12 @@
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
-import { ManejadorErroresServicio } from "@nucleo/servicios/manejador-errores.servicio";
 import { IRegimenFiscalSat } from "../modelos/regimen-fiscal-sat.interface";
 import { RegimenFiscalSatServicio } from "../servicios/regimen-fiscal-sat.servicio";
 
 type Estado = {
     items: IRegimenFiscalSat[];
     cargando: boolean;
-    error: string | null;
     paginacion: IDatosPaginacion | null;
     pagina: number;
     registros: number;
@@ -17,7 +15,6 @@ type Estado = {
 const estadoInicial = (): Estado => ({
     items: [],
     cargando: false,
-    error: null,
     paginacion: null,
     pagina: 1,
     registros: 10
@@ -26,9 +23,9 @@ const estadoInicial = (): Estado => ({
 export const RegimenFiscalSatStore = signalStore(
     { providedIn: 'root' },
     withState(estadoInicial()),
-    withMethods((store, servicio = inject(RegimenFiscalSatServicio), manejadorErrores = inject(ManejadorErroresServicio)) => ({
+    withMethods((store, servicio = inject(RegimenFiscalSatServicio)) => ({
         async listar(pagina = store.pagina(), registros = store.registros()): Promise<void> {
-            patchState(store, { cargando: true, error: null, pagina, registros });
+            patchState(store, { cargando: true, pagina, registros });
             try {
                 const {
                     elementos, numeroRegistros, paginaActual,
@@ -47,9 +44,8 @@ export const RegimenFiscalSatStore = signalStore(
                     items: elementos ?? [],
                     cargando: false
                 });
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { cargando: false, error: errorRespuesta.mensaje });
+            } catch {
+                patchState(store, { cargando: false });
             }
         },
         reiniciar(): void {

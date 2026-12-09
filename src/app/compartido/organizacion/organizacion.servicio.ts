@@ -1,7 +1,9 @@
 import { inject, Injectable } from "@angular/core";
+import { HttpContext } from "@angular/common/http";
 import { IServicioApi } from "@nucleo/interfaces";
 import { IOrganizacion, IOrganizacionSelector } from "./organizacion.interface";
 import { ApiServicio } from "@nucleo/servicios";
+import { SILENCIAR_ERRORES } from "@nucleo/interceptores/errores.contexto";
 import { firstValueFrom } from "rxjs";
 
 @Injectable({ providedIn: 'root' })
@@ -30,10 +32,12 @@ export class OrganizacionServicio implements IServicioApi<IOrganizacion> {
     }
 
     async obtenerParaSelector(): Promise<IOrganizacionSelector[]> {
-        return await firstValueFrom(this.api.get<IOrganizacionSelector[]>(`${this.urlBase}/selector`));
+        const contexto = new HttpContext().set(SILENCIAR_ERRORES, true);
+        return await firstValueFrom(this.api.get<IOrganizacionSelector[]>(`${this.urlBase}/selector`, undefined, contexto));
     }
 
     async obtenerPorUsuario(): Promise<IOrganizacionSelector[]> {
-        return await firstValueFrom(this.api.get<IOrganizacionSelector[]>(`${this.urlBase}/por-usuario`));
+        const contexto = new HttpContext().set(SILENCIAR_ERRORES, true);
+        return await firstValueFrom(this.api.get<IOrganizacionSelector[]>(`${this.urlBase}/por-usuario`, undefined, contexto));
     }
 }

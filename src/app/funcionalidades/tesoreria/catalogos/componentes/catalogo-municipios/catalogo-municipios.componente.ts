@@ -56,10 +56,6 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
         return this.municipioStore.municipios() ?? [];
     }
 
-    protected obtenerError(): string | null {
-        return this.municipioStore.error();
-    }
-
     protected obtenerPaginacion(): IDatosPaginacion | null {
         return this.municipioStore.paginacion();
     }
@@ -73,16 +69,16 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
         await this.municipioStore.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<void> {
-        await this.municipioStore.crear(datos as any);
+    protected async crear(datos: unknown): Promise<boolean> {
+        return this.municipioStore.crear(datos as any);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<void> {
-        await this.municipioStore.actualizar(id, datos as any);
+    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
+        return this.municipioStore.actualizar(id, datos as any);
     }
 
-    protected async eliminar(id: number): Promise<void> {
-        await this.municipioStore.eliminar(id);
+    protected async eliminar(id: number): Promise<boolean> {
+        return this.municipioStore.eliminar(id);
     }
 
     protected construirFormulario(municipio?: IMunicipio): FieldTree<IMunicipio> {

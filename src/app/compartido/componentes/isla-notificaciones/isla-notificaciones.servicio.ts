@@ -56,19 +56,13 @@ export class IslaNotificacionesServicio {
 
     const tipo = opciones.tipo ?? 'info';
 
-    // Por defecto los errores no se cierran solos; el resto sí.
-    // Pasar `duracion` activa el autocierre salvo que `autoCerrar` sea false.
-    const autoCerrar =
-      opciones.autoCerrar ??
-      (opciones.duracion !== undefined ? opciones.duracion > 0 : tipo !== 'error');
-
     const notificacion: NotificacionIsla = {
       id,
       tipo,
       titulo: opciones.titulo ?? '',
       mensaje: opciones.mensaje,
-      autoCerrar,
-      duracion: autoCerrar ? (opciones.duracion ?? DURACIONES[tipo]) : 0,
+      autoCerrar: true,
+      duracion: opciones.duracion ?? DURACIONES[tipo],
       icono: opciones.icono ?? ICONOS[tipo],
       accion: opciones.accion,
       cerrable: opciones.cerrable ?? true,

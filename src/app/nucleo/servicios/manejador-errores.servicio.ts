@@ -6,21 +6,21 @@ import { IErrorRespuesta } from "@nucleo/interfaces/error-respuesta.interface";
 export class ManejadorErroresServicio {
 
     interpretar(error: unknown): IErrorRespuesta {
-        // if (error instanceof HttpErrorResponse) {
-        //     if (this.esErrorRespuesta(error.error)) {
-        //         return error.error;
-        //     }
-        //     if (this.esProblemDetails(error.error)) {
-        //         return this.desdeProblemDetails(error.error, error.status);
-        //     }
-        //     return {
-        //         exitoso: false,
-        //         mensaje: error.status === 0 ? 'No fue posible conectar con el servidor.' : 'Ocurrio un error al procesar la solicitud.',
-        //         codigo: error.status,
-        //         errores: null,
-        //         idSeguimiento: null
-        //     }
-        // }
+        if (error instanceof HttpErrorResponse) {
+            if (this.esErrorRespuesta(error.error)) {
+                return error.error;
+            }
+            if (this.esProblemDetails(error.error)) {
+                return this.desdeProblemDetails(error.error, error.status);
+            }
+            return {
+                exitoso: false,
+                mensaje: error.status === 0 ? 'No fue posible conectar con el servidor.' : 'Ocurrio un error al procesar la solicitud.',
+                codigo: error.status,
+                errores: null,
+                idSeguimiento: null
+            }
+        }
         return {
             exitoso: false,
             mensaje: 'Ocurrio un error inesperado.',
@@ -62,7 +62,6 @@ export class ManejadorErroresServicio {
         const title = typeof valor['title'] === 'string' ? valor['title'] : null;
         const detail = typeof valor['detail'] === 'string' ? valor['detail'] : null;
         const traceId = typeof valor['traceId'] === 'string' ? valor['traceId'] : null;
-
         return {
             exitoso: false,
             mensaje: title ?? detail ?? (status === 0 ? 'No fue posible conectar con el servidor.' : 'Ocurrio un error al procesar la solicitud.'),

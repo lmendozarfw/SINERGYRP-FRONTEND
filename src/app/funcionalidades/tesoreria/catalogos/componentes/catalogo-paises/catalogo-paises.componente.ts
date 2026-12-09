@@ -41,10 +41,6 @@ export class CatalogoPaisesComponente extends CatalogoCrudComponente<IPais, IPai
         return this.paisStore.paises() ?? [];
     }
 
-    protected obtenerError(): string | null {
-        return this.paisStore.error();
-    }
-
     protected obtenerPaginacion(): IDatosPaginacion | null {
         return this.paisStore.paginacion();
     }
@@ -57,16 +53,16 @@ export class CatalogoPaisesComponente extends CatalogoCrudComponente<IPais, IPai
         await this.paisStore.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<void> {
-        await this.paisStore.crear(datos as any);
+    protected async crear(datos: unknown): Promise<boolean> {
+        return this.paisStore.crear(datos as any);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<void> {
-        await this.paisStore.actualizar(id, datos as any);
+    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
+        return this.paisStore.actualizar(id, datos as any);
     }
 
-    protected async eliminar(id: number): Promise<void> {
-        await this.paisStore.eliminar(id);
+    protected async eliminar(id: number): Promise<boolean> {
+        return this.paisStore.eliminar(id);
     }
 
     protected construirFormulario(pais?: IPais): FieldTree<IPais> {

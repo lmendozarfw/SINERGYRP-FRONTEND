@@ -1,4 +1,4 @@
-﻿import { computed, Directive, effect, inject, Injector, OnDestroy, OnInit, Signal, signal } from "@angular/core";
+﻿import { computed, Directive, inject, Injector, OnDestroy, OnInit, Signal, signal } from "@angular/core";
 import { FieldTree } from "@angular/forms/signals";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { IFilaCatalogo, IFilaVistaCatalogo } from "./catalogo-fila.interface";
@@ -18,11 +18,10 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
     protected abstract readonly articulo: string;
 
     protected abstract obtenerItems(): TRegistro[];
-    protected abstract obtenerError(): string | null;
     protected abstract listar(pagina?: number, registros?: number): Promise<void>;
-    protected abstract crear(datos: unknown): Promise<void>;
-    protected abstract actualizar(id: number, datos: unknown): Promise<void>;
-    protected abstract eliminar(id: number): Promise<void>;
+    protected abstract crear(datos: unknown): Promise<boolean>;
+    protected abstract actualizar(id: number, datos: unknown): Promise<boolean>;
+    protected abstract eliminar(id: number): Promise<boolean>;
     protected abstract construirFormulario(valor?: TForm): FieldTree<TForm>;
     protected abstract obtenerValores(formulario: FieldTree<TForm>): TForm;
     protected abstract valoresCrear(valores: TForm): unknown;
@@ -50,17 +49,13 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
     });
 
     async ngOnInit(): Promise<void> {
-        effect(() => {
-            const error = this.obtenerError();
-            if (error) {
-                this.isla.error(`Error al obtener ${this.nombrePlural}`, error);
-            }
-        }, { injector: this.injector });
-
         this.mensajeCarga.mostrar();
-        await this.listar();
-        this.sincronizarFilas();
-        this.mensajeCarga.cerrar();
+        try {
+            await this.listar();
+            this.sincronizarFilas();
+        } finally {
+            this.mensajeCarga.cerrar();
+        }
     }
 
     ngOnDestroy(): void {
@@ -87,14 +82,13 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
         }
 
         const valores = this.obtenerValores(this.formulario);
-        try {
-            await this.crear(this.valoresCrear(valores));
-            this.reiniciarFormulario(this.formulario);
-            this.sincronizarFilas();
-            this.isla.exito("Operación exitosa", `${this.nombreSingular} registrado correctamente.`);
-        } catch {
-            this.isla.error("Error", `No se pudo registrar ${this.articulo} ${this.nombreSingular.toLowerCase()}.`);
+        const exitoso = await this.crear(this.valoresCrear(valores));
+        if (!exitoso) {
+            return;
         }
+        this.reiniciarFormulario(this.formulario);
+        this.sincronizarFilas();
+        this.isla.exito("Operación exitosa", `${this.nombreSingular} registrado correctamente.`);
     }
 
     async guardarCambios(fila: IFilaCatalogo<TForm>): Promise<void> {
@@ -105,13 +99,12 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
         }
 
         const valores = this.obtenerValores(fila.formulario);
-        try {
-            await this.actualizar(fila.id, this.valoresActualizar(valores));
-            this.sincronizarFilas();
-            this.isla.exito("Operación exitosa", `Registro actualizado correctamente.`);
-        } catch {
-            this.isla.error("Error", `No se pudo actualizar ${this.articulo} ${this.nombreSingular.toLowerCase()}.`);
+        const exitoso = await this.actualizar(fila.id, this.valoresActualizar(valores));
+        if (!exitoso) {
+            return;
         }
+        this.sincronizarFilas();
+        this.isla.exito("Operación exitosa", `Registro actualizado correctamente.`);
     }
 
     confirmarEliminar(fila: IFilaCatalogo<TForm>): void {
@@ -122,13 +115,12 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
             textoAceptar: 'Eliminar',
             textoCancelar: 'Cancelar',
             alConfirmar: async () => {
-                try {
-                    await this.eliminar(fila.id);
-                    this.sincronizarFilas();
-                    this.isla.exito("Operación exitosa", `Registro eliminado correctamente.`);
-                } catch {
-                    this.isla.error("Error", `No se pudo eliminar ${this.articulo} ${this.nombreSingular.toLowerCase()}.`);
+                const exitoso = await this.eliminar(fila.id);
+                if (!exitoso) {
+                    return;
                 }
+                this.sincronizarFilas();
+                this.isla.exito("Operación exitosa", `Registro eliminado correctamente.`);
             }
         });
     }

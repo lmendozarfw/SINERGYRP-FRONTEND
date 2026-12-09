@@ -1,5 +1,7 @@
 import { inject, Injectable } from "@angular/core";
+import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios/api.servicio";
+import { SILENCIAR_ERRORES } from "@nucleo/interceptores/errores.contexto";
 import { firstValueFrom, Observable } from "rxjs";
 import { InicioSesionComando } from "../casos-uso/inicio-sesion.caso-uso";
 import { ITokenAccesoRespuesta, IYo } from "../modelos/auth";
@@ -14,7 +16,8 @@ export class AutenticacionServicio {
     }
 
     async yo(): Promise<IYo> {
-        return await firstValueFrom(this.api.get(`${this.urlBase}/yo`));
+        const contexto = new HttpContext().set(SILENCIAR_ERRORES, true);
+        return await firstValueFrom(this.api.get(`${this.urlBase}/yo`, undefined, contexto));
     }
 
     renovarTokenAcceso(): Observable<ITokenAccesoRespuesta> {

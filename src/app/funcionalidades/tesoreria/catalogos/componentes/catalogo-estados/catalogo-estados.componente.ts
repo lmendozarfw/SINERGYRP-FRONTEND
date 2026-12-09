@@ -59,10 +59,6 @@ export class CatalogoEstadosComponente extends CatalogoCrudComponente<IEstado, I
         return this.estadoStore.estados() ?? [];
     }
 
-    protected obtenerError(): string | null {
-        return this.estadoStore.error();
-    }
-
     protected obtenerPaginacion(): IDatosPaginacion | null {
         return this.estadoStore.paginacion();
     }
@@ -75,16 +71,16 @@ export class CatalogoEstadosComponente extends CatalogoCrudComponente<IEstado, I
         await this.estadoStore.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<void> {
-        await this.estadoStore.crear(datos as any);
+    protected async crear(datos: unknown): Promise<boolean> {
+        return this.estadoStore.crear(datos as any);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<void> {
-        await this.estadoStore.actualizar(id, datos as any);
+    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
+        return this.estadoStore.actualizar(id, datos as any);
     }
 
-    protected async eliminar(id: number): Promise<void> {
-        await this.estadoStore.eliminar(id);
+    protected async eliminar(id: number): Promise<boolean> {
+        return this.estadoStore.eliminar(id);
     }
 
     protected construirFormulario(estado?: IEstado): FieldTree<IEstado> {

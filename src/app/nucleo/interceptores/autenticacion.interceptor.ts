@@ -21,17 +21,7 @@ import {
   tap,
   throwError,
 } from 'rxjs';
-
-const ENDPOINTS_AUTENTICACION = [
-  'autenticacion/inicio-sesion',
-  'autenticacion/renovar-acceso',
-  'autenticacion/cerrar-sesion',
-];
-
-function esEndpointDeAutenticacion(url: string): boolean {
-  const normalized = url.toLowerCase();
-  return ENDPOINTS_AUTENTICACION.some((endpoint) => normalized.includes(endpoint));
-}
+import { esEndpointDeAutenticacion } from './autenticacion.endpoints';
 
 function tokenConBearer(request: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
   return request.clone({ setHeaders: { Authorization: `Bearer ${token}` }, withCredentials: true });

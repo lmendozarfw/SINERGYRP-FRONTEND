@@ -61,10 +61,6 @@ export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<I
         return this.store.emisores() ?? [];
     }
 
-    protected obtenerError(): string | null {
-        return this.store.error();
-    }
-
     protected obtenerPaginacion(): IDatosPaginacion | null {
         return this.store.paginacion();
     }
@@ -77,16 +73,16 @@ export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<I
         await this.store.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<void> {
-        await this.store.crear(datos as any);
+    protected async crear(datos: unknown): Promise<boolean> {
+        return this.store.crear(datos as any);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<void> {
-        await this.store.actualizar(id, datos as any);
+    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
+        return this.store.actualizar(id, datos as any);
     }
 
-    protected async eliminar(id: number): Promise<void> {
-        await this.store.eliminar(id);
+    protected async eliminar(id: number): Promise<boolean> {
+        return this.store.eliminar(id);
     }
 
     protected construirFormulario(valor?: IEmisorFiscalRegistro): FieldTree<IEmisorFiscalRegistro> {

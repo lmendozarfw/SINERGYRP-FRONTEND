@@ -1,7 +1,6 @@
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
-import { ManejadorErroresServicio } from "@nucleo/servicios";
 import { IActualizarUnidadNegocio, ICrearUnidadNegocio, IUnidadNegocioRegistro } from "../modelos/unidad-negocio.interface";
 import { UnidadNegocioServicio } from "../servicios/unidad-negocio.servicio";
 
@@ -9,7 +8,6 @@ type UnidadNegocioState = {
     unidades: IUnidadNegocioRegistro[];
     ultimoIdCreado?: number;
     cargando: boolean;
-    error: string | null;
     filter?: Record<string, string | number | boolean>;
     paginacion: IDatosPaginacion | null;
     pagina: number;
@@ -19,7 +17,6 @@ type UnidadNegocioState = {
 const estadoInicial = (): UnidadNegocioState => ({
     unidades: [],
     cargando: false,
-    error: null,
     paginacion: null,
     pagina: 1,
     registros: 10
@@ -28,40 +25,34 @@ const estadoInicial = (): UnidadNegocioState => ({
 export const UnidadNegocioStore = signalStore(
     { providedIn: 'root' },
     withState(estadoInicial()),
-    withMethods((
-        store,
-        servicio = inject(UnidadNegocioServicio),
-        manejadorErrores = inject(ManejadorErroresServicio)
-    ) => ({
-        async crear(datos: ICrearUnidadNegocio): Promise<void> {
-            patchState(store, { cargando: true, error: null });
+    withMethods((store, servicio = inject(UnidadNegocioServicio)) => ({
+        async crear(datos: ICrearUnidadNegocio): Promise<boolean> {
+            patchState(store, { cargando: true });
             try {
                 const id = await servicio.crear(datos);
                 patchState(store, { ultimoIdCreado: id });
                 await this.listar();
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { error: errorRespuesta.mensaje });
-                throw errorRespuesta;
+                return true;
+            } catch {
+                return false;
             } finally {
                 patchState(store, { cargando: false });
             }
         },
-        async actualizar(id: number, datos: IActualizarUnidadNegocio): Promise<void> {
-            patchState(store, { cargando: true, error: null });
+        async actualizar(id: number, datos: IActualizarUnidadNegocio): Promise<boolean> {
+            patchState(store, { cargando: true });
             try {
                 await servicio.actualizar(id, datos);
                 await this.listar();
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { error: errorRespuesta.mensaje });
-                throw errorRespuesta;
+                return true;
+            } catch {
+                return false;
             } finally {
                 patchState(store, { cargando: false });
             }
         },
         async listar(pagina = store.pagina(), registros = store.registros()): Promise<void> {
-            patchState(store, { cargando: true, error: null });
+            patchState(store, { cargando: true });
             try {
                 const {
                     elementos, numeroRegistros, paginaActual,
@@ -82,23 +73,21 @@ export const UnidadNegocioStore = signalStore(
                     registros,
                     cargando: false
                 });
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { cargando: false, error: errorRespuesta.mensaje });
+            } catch {
+                patchState(store, { cargando: false });
             }
         },
         reiniciar(): void {
             patchState(store, estadoInicial());
         },
-        async eliminar(id: number): Promise<void> {
-            patchState(store, { cargando: true, error: null });
+        async eliminar(id: number): Promise<boolean> {
+            patchState(store, { cargando: true });
             try {
                 await servicio.eliminar(id);
                 await this.listar();
-            } catch (error: unknown) {
-                const errorRespuesta = manejadorErrores.interpretar(error);
-                patchState(store, { error: errorRespuesta.mensaje });
-                throw errorRespuesta;
+                return true;
+            } catch {
+                return false;
             } finally {
                 patchState(store, { cargando: false });
             }

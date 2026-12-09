@@ -52,10 +52,6 @@ export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda, I
         return this.monedaStore.monedas() ?? [];
     }
 
-    protected obtenerError(): string | null {
-        return this.monedaStore.error();
-    }
-
     protected obtenerPaginacion(): IDatosPaginacion | null {
         return this.monedaStore.paginacion();
     }
@@ -68,16 +64,16 @@ export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda, I
         await this.monedaStore.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<void> {
-        await this.monedaStore.crear(datos as any);
+    protected async crear(datos: unknown): Promise<boolean> {
+        return this.monedaStore.crear(datos as any);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<void> {
-        await this.monedaStore.actualizar(id, datos as any);
+    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
+        return this.monedaStore.actualizar(id, datos as any);
     }
 
-    protected async eliminar(id: number): Promise<void> {
-        await this.monedaStore.eliminar(id);
+    protected async eliminar(id: number): Promise<boolean> {
+        return this.monedaStore.eliminar(id);
     }
 
     protected construirFormulario(moneda?: IMoneda): FieldTree<IMoneda> {
