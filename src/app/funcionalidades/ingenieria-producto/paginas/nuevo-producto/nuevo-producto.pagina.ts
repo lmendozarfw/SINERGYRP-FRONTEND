@@ -7,7 +7,7 @@ import { PiezasConsumosComponente } from '@funcionalidades/ingenieria-producto/c
 import { RevisionLiberacionComponente } from '@funcionalidades/ingenieria-producto/componentes/revision-liberacion/revision-liberacion.componente';
 import { AsistenteNuevoProductoStore } from '@funcionalidades/ingenieria-producto/stores/asistente-nuevo-producto.store';
 import { AvisosServicio } from '@nucleo/servicios/aviso.servicio';
-import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 
 interface EncabezadoPaso {
   titulo: string;

@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldTree, FormField, form, maxLength, required, validate } from '@angular/forms/signals';
-import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';

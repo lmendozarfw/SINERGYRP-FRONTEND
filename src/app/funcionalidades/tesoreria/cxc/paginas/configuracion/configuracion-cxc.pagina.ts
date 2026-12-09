@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { EncabezadoPaginaComponente } from "@compartido/componentes";
-import { BreadcrumbServicio } from "@nucleo/servicios/breadcrumb.servicio";
+import { BreadcrumbServicio } from "@compartido/componentes/breadcrumb/breadcrumb.servicio";
 import { TabsModule } from 'primeng/tabs';
 import { IPestanaComponente } from "@compartido/interfaces/pestana-componente.interface";
 import { ConfiguracionClasificacionClientesComponente } from "./componentes/configuracion-clasificacion-clientes/configuracion-clasificacion-clientes.componente";

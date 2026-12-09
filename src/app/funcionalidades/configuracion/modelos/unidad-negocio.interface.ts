@@ -17,6 +17,11 @@ export interface IUnidadNegocioRegistro extends IUnidadNegocio {
     idOrganizacion: number;
 }
 
+export interface IUnidadNegocioSelector {
+    id: number;
+    nombre: string;
+}
+
 export interface ICrearUnidadNegocio {
     codigo: string;
     nombre: string;

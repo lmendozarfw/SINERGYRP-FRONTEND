@@ -1,7 +1,7 @@
 import { Component, inject } from "@angular/core";
 import { EncabezadoPaginaComponente } from "@compartido/componentes";
 import { CatalogoUnidadesNegocioComponente } from "@funcionalidades/configuracion/componentes/catalogo-unidades-negocio/catalogo-unidades-negocio.componente";
-import { BreadcrumbServicio } from "@nucleo/servicios/breadcrumb.servicio";
+import { BreadcrumbServicio } from "@compartido/componentes/breadcrumb/breadcrumb.servicio";
 
 @Component({
     selector: 'app-unidades-negocio-pagina',

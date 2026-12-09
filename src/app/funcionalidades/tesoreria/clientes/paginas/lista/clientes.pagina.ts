@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { BarraAccionesMasivasComponente, CopiarTextoComponente, DialogoConfirmacionServicio, EncabezadoPaginaComponente } from '@compartido/componentes';
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
-import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { IconField } from 'primeng/iconfield';

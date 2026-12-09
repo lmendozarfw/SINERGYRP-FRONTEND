@@ -9,7 +9,7 @@ import { Drawer } from 'primeng/drawer';
 import { AtributosCombinacionComponente } from './atributos-combinacion/atributos-combinacion.componente';
 import { MaterialesCombinacionComponente } from './materiales-combinacion/materiales-combinacion.componente';
 import { BarraAccionesMasivasComponente } from '@compartido/componentes';
-import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { AvisosServicio } from '@nucleo/servicios/aviso.servicio';
 import { IAtributoCombinacion, ICombinacion, IMaterialAsignado, IPiezaCombinacion } from '@funcionalidades/ingenieria-producto/modelos/combinacion';
 import { IPasoDrawer, PasosDrawerComponente } from './pasos-drawer/pasos-drawer.componente';

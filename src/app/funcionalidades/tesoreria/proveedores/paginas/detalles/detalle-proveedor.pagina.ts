@@ -2,7 +2,7 @@ import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { EncabezadoPaginaComponente } from '@compartido/componentes';
 import { IPestanaComponente } from '@compartido/interfaces/pestana-componente.interface';
-import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import { ConfiguracionCreditoProveedorComponente } from './componentes/configuracion-credito-proveedor/configuracion-credito-proveedor.componente';
 import { ContactosProveedorComponente } from './componentes/contactos-proveedor/contactos-proveedor.componente';

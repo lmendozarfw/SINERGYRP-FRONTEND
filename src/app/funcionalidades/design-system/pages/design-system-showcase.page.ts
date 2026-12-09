@@ -10,7 +10,7 @@ import {
   PIcon,
 } from '@primeicons/angular';
 import { EtiquetaFormularioComponente, EncabezadoPaginaComponente } from '@compartido/componentes';
-import { BreadcrumbServicio } from '../../../nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from '../../../compartido/componentes/breadcrumb/breadcrumb.servicio';
 
 @Component({
   selector: 'app-design-system-showcase',

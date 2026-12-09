@@ -44,8 +44,8 @@
             <tr class="border-b border-ds-line bg-ds-canvas-strong">
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <p-select appendTo="body" [formField]="fila.formulario.idUnidadNegocio"
-                        [invalid]="idUnidadNegocioError.errorVisible()" fluid [options]="unidadesNegocioOpciones"
-                        optionLabel="label" optionValue="value" placeholder="Selecciona una unidad" />
+                        [invalid]="idUnidadNegocioError.errorVisible()" fluid [options]="unidadNegocioStore.unidadesNegocioSelector()"
+                        optionLabel="nombre" optionValue="id" placeholder="Selecciona una unidad" />
                     <app-mensaje-ayuda-error #idUnidadNegocioError
                         [campo]="fila.formulario.idUnidadNegocio"></app-mensaje-ayuda-error>
                 </td>
@@ -58,7 +58,7 @@
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <input pInputText [formField]="fila.formulario.rfc" [class.p-invalid]="rfcError.errorVisible()"
-                        type="text" placeholder="Ej. MELL940512GT6" fluid />
+                        type="text" placeholder="Ej. MELL940512GT6" fluid mayusculas />
                     <app-mensaje-ayuda-error #rfcError [campo]="fila.formulario.rfc"></app-mensaje-ayuda-error>
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle">

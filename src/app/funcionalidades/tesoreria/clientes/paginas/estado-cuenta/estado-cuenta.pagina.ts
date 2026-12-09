@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EncabezadoPaginaComponente } from '@compartido/componentes';
-import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { IPestanaComponente } from '@compartido/interfaces/pestana-componente.interface';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';

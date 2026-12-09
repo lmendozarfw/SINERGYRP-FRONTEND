@@ -109,12 +109,12 @@
         </ng-template>
     </p-table>
 
-    @if (store.unidades().length) {
+    @if (store.unidadesNegocio().length) {
         <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
         [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
     }
 
-    @if (!store.unidades().length) {
+    @if (!store.unidadesNegocio().length) {
         <div class="border-t border-ds-line p-4">
             <app-catalogo-vacio titulo="unidades de negocio" descripcion="Usa la primera fila para agregar un registro." />
         </div>

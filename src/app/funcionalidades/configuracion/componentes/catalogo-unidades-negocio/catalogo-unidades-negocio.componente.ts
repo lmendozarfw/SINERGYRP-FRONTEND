@@ -47,7 +47,7 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
     protected override readonly formulario: FieldTree<IUnidadNegocio> = this.construirFormulario();
 
     protected obtenerItems(): IUnidadNegocioRegistro[] {
-        return this.store.unidades() ?? [];
+        return this.store.unidadesNegocio() ?? [];
     }
 
     protected override obtenerPaginacion(): IDatosPaginacion | null {

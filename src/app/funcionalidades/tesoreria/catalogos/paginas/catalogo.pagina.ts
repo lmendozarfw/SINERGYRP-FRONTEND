@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnDestroy, signal } from "@angular/core";
 import { EncabezadoPaginaComponente } from "@compartido/componentes";
-import { BreadcrumbServicio } from "@nucleo/servicios/breadcrumb.servicio";
+import { BreadcrumbServicio } from "@compartido/componentes/breadcrumb/breadcrumb.servicio";
 import { TabsModule } from 'primeng/tabs';
 import { CatalogoMonedasComponente } from "../componentes/catalogo-monedas/catalogo-monedas.componente";
 import { CatalogoMetodosPagoComponente } from "../componentes/catalogo-metodos-pago/catalogo-metodos-pago.componente";

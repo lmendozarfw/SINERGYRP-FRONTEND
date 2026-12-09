@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
-import { BreadcrumbServicio } from '../../../nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from './breadcrumb.servicio';
 
 @Component({
   selector: 'app-breadcrumb',

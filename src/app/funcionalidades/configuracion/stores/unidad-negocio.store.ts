@@ -1,12 +1,13 @@
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
-import { IActualizarUnidadNegocio, ICrearUnidadNegocio, IUnidadNegocioRegistro } from "../modelos/unidad-negocio.interface";
+import { IActualizarUnidadNegocio, ICrearUnidadNegocio, IUnidadNegocioRegistro, IUnidadNegocioSelector } from "../modelos/unidad-negocio.interface";
 import { UnidadNegocioServicio } from "../servicios/unidad-negocio.servicio";
 import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type UnidadNegocioState = {
-    unidades: IUnidadNegocioRegistro[];
+    unidadesNegocio: IUnidadNegocioRegistro[];
+    unidadesNegocioSelector: IUnidadNegocioSelector[];
     ultimoIdCreado?: number;
     cargando: boolean;
     filter?: Record<string, string | number | boolean>;
@@ -16,7 +17,8 @@ type UnidadNegocioState = {
 };
 
 const estadoInicial = (): UnidadNegocioState => ({
-    unidades: [],
+    unidadesNegocio: [],
+    unidadesNegocioSelector: [],
     cargando: false,
     paginacion: null,
     pagina: 1,
@@ -69,7 +71,7 @@ export const UnidadNegocioStore = signalStore(
                         totalPaginas,
                         totalRegistros
                     },
-                    unidades: elementos ?? [],
+                    unidadesNegocio: elementos ?? [],
                     pagina,
                     registros,
                     cargando: false
@@ -77,6 +79,10 @@ export const UnidadNegocioStore = signalStore(
             } catch {
                 patchState(store, { cargando: false });
             }
+        },
+        async obtenerParaSelector(): Promise<void> {
+            const respuesta = await servicio.obtenerParaSelector(CONTEXTO_SIN_CARGA);
+            patchState(store, {unidadesNegocioSelector: respuesta});
         },
         reiniciar(): void {
             patchState(store, estadoInicial());

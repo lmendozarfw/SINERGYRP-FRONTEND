@@ -8,7 +8,7 @@ import { EstadoDocumentoCxcEnum } from '@funcionalidades/tesoreria/cxc/enumerabl
 import { TipoDocumentoCxcEnum } from '@funcionalidades/tesoreria/cxc/enumerables/tipo-documento-cxc.enum';
 import { IDocumentoCxcListado } from '@funcionalidades/tesoreria/cxc/modelos/documento_cxc.interface';
 import { ObjetoImpDocumentoCxc } from '@funcionalidades/tesoreria/cxc/modelos/partida-documento-cxc.interface';
-import { BreadcrumbServicio } from '@nucleo/servicios/breadcrumb.servicio';
+import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { Drawer } from 'primeng/drawer';
