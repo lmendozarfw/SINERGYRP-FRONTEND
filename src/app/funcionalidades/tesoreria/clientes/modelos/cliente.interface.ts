@@ -31,6 +31,17 @@ export interface IClienteRegistro extends ICliente {
   organizacionId: number;
 }
 
+export interface IClienteTabla {
+  id: number;
+  codigo: string;
+  rfc: string;
+  razonSocial: string;
+  nombreComercial: string;
+  tipoPersona: TipoPersonaEnum,
+  limiteCredito: number;
+  diasCredito: number;
+}
+
 export interface IClienteSelector {
   id: number;
   razonSocial: string;

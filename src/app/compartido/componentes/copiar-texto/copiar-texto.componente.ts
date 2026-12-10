@@ -8,7 +8,6 @@ type VarianteCopiarTexto = 'mono' | 'nombre';
   selector: 'app-copiar-texto',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonDirective, PIcon],
-  host: { class: 'inline-flex max-w-full align-middle' },
   template: `
     <button
       type="button"
@@ -38,6 +37,11 @@ type VarianteCopiarTexto = 'mono' | 'nombre';
       </span>
     </button>
   `,
+  styles: [`
+    :host {
+      display: block;
+    }  
+  `]
 })
 export class CopiarTextoComponente implements OnDestroy {
   readonly valor = input.required<string>();

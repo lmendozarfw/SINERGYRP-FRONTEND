@@ -79,12 +79,12 @@
               <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-ds-navy text-sm font-semibold text-ds-on-primary">
                 {{ (cliente.razonSocial || '?').charAt(0) }}
               </span>
-              <span class="min-w-0">
+              <p style="width: calc(100% - 50px);">
                 <app-copiar-texto [valor]="cliente.razonSocial" etiqueta="Cliente" variante="nombre" />
                 <span class="block text-xs leading-[18px] text-ds-muted">
                   {{ cliente.codigo }} · {{ cliente.nombreComercial || 'Sin nombre comercial' }}
                 </span>
-              </span>
+              </p>
             </div>
           </td>
           <td>

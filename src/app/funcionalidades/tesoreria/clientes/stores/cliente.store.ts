@@ -1,11 +1,11 @@
 import { IDatosPaginacion } from "@nucleo/interfaces";
-import { IClienteRegistro, IClienteSeccionGeneral, IClienteSelector } from "../modelos"
+import { IClienteRegistro, IClienteSeccionGeneral, IClienteSelector, IClienteTabla } from "../modelos"
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
 import { ClienteServicio } from "../servicios";
 
 type ClienteState = {
-    clientes: IClienteRegistro[];
+    clientes: IClienteTabla[];
     clientesSelector: IClienteSelector[];
     clienteSeleccionado: IClienteRegistro | null;
     ultimoIdCreado: number | undefined;
@@ -65,6 +65,7 @@ export const ClienteStore = signalStore(
                     clientes: elementos ?? [],
                     cargando: false
                 });
+                console.log({clientes: store.clientes()})
             } catch {
                 patchState(store, { cargando: false });
             }
