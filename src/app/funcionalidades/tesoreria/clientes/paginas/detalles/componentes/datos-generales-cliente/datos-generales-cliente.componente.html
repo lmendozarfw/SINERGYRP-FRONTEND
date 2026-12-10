@@ -6,18 +6,14 @@
       <app-mensaje-ayuda-error #codigoError [campo]="formulario.codigo"></app-mensaje-ayuda-error>
     </div>
     <div class="ds-field">
-      <app-etiqueta-formulario para="estado" [obligatorio]="true">Estado del cliente</app-etiqueta-formulario>
-      <p-select appendTo="body" inputId="estado" [formField]="formulario.estadoCliente" [invalid]="estadoError.errorVisible()" class="w-full" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una opción" />
-      <app-mensaje-ayuda-error #estadoError [campo]="formulario.estadoCliente"></app-mensaje-ayuda-error>
-    </div>
-    <div class="ds-field">
-      <app-etiqueta-formulario para="razon-social" [obligatorio]="true">Nombre o razón social</app-etiqueta-formulario>
-      <input id="razon-social" pInputText [formField]="formulario.nombreRazonSocial" [class.p-invalid]="razonSocialError.errorVisible()" type="text" class="ds-input" placeholder="Ej. Grupo Industrial Raudal, S.A. de C.V." />
-      <app-mensaje-ayuda-error #razonSocialError [campo]="formulario.nombreRazonSocial"></app-mensaje-ayuda-error>
+      <app-etiqueta-formulario para="razon-social" [obligatorio]="true">Razón social</app-etiqueta-formulario>
+      <input id="razon-social" pInputText [formField]="formulario.razonSocial" [class.p-invalid]="razonSocialError.errorVisible()" type="text" class="ds-input" placeholder="Ej. Grupo Industrial Raudal, S.A. de C.V." />
+      <app-mensaje-ayuda-error #razonSocialError [campo]="formulario.razonSocial"></app-mensaje-ayuda-error>
     </div>
     <div class="ds-field">
       <app-etiqueta-formulario para="nombre-comercial">Nombre comercial</app-etiqueta-formulario>
-      <input id="nombre-comercial" pInputText [formField]="formulario.nombreComercial" type="text" class="ds-input" placeholder="Ej. Raudal" />
+      <input id="nombre-comercial" pInputText [formField]="formulario.nombreComercial" [class.p-invalid]="nombrecomercialError.errorVisible()" type="text" class="ds-input" placeholder="Ej. Raudal" />
+      <app-mensaje-ayuda-error #nombrecomercialError [campo]="formulario.nombreComercial"></app-mensaje-ayuda-error>
     </div>
     <div class="ds-field">
       <app-etiqueta-formulario para="tipo-persona" [obligatorio]="true">Tipo de persona</app-etiqueta-formulario>
@@ -26,17 +22,12 @@
     </div>
     <div class="ds-field">
       <app-etiqueta-formulario para="rfc" [obligatorio]="true">RFC</app-etiqueta-formulario>
-      <input id="rfc" pInputText [formField]="formulario.rfc" [class.p-invalid]="rfcError.errorVisible()" type="text" class="ds-input uppercase" placeholder="Ej. RIR240315AB1" />
+      <input id="rfc" mayusculas pInputText [formField]="formulario.rfc" [class.p-invalid]="rfcError.errorVisible()" type="text" class="ds-input uppercase" placeholder="Ej. RIR240315AB1" />
       <app-mensaje-ayuda-error #rfcError [campo]="formulario.rfc" mensajeAyuda="Registro Federal de Contribuyentes."></app-mensaje-ayuda-error>
     </div>
     <div class="ds-field">
       <app-etiqueta-formulario para="identificador-fiscal">Identificador fiscal extranjero</app-etiqueta-formulario>
       <input id="identificador-fiscal" pInputText [formField]="formulario.identificadorFiscalExtranjero" type="text" class="ds-input" placeholder="Ej. IDF-44710" />
-    </div>
-    <div class="ds-field">
-      <app-etiqueta-formulario para="fecha-alta">Fecha de alta</app-etiqueta-formulario>
-      <p-datepicker id="fecha-alta" appendTo="body" [formField]="formulario.fechaAlta" dateFormat="dd/mm/yy"
-                            [showIcon]="true" fluid />
     </div>
   </div>
   <div class="flex justify-end">

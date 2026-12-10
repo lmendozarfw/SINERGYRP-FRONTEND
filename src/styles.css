@@ -13,4 +13,5 @@
 @import './styles/primeng-overrides/select.css';
 @import './styles/primeng-overrides/table.css';
 @import './styles/primeng-overrides/drawer.css';
+@import './styles/primeng-overrides/tooltip.css';
 @import "driver.js/dist/driver.css";

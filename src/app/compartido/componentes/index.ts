@@ -11,6 +11,7 @@ export * from './isla-notificaciones/isla-notificaciones.componente';
 export * from './isla-notificaciones/isla-notificaciones.servicio';
 export * from './mesaje-ayuda-error/mensaje-ayuda-error.componente';
 export * from './qr-scanner/qr-scanner.componente';
+export * from './recurso-no-encontrado/recurso-no-encontrado.componente';
 export * from './selector-imagen/selector-imagen.componente';
 export * from './sidebar/sidebar.componente';
 export * from './tarjeta-credito/tarjeta-credito.componente';

@@ -20,6 +20,8 @@
         class="ds-input"
         placeholder="Buscar por nombre, código o RFC"
         aria-label="Buscar clientes"
+        [value]="busqueda()"
+        (input)="onBuscar($any($event.target).value)"
       />
     </p-iconfield>
 
@@ -32,85 +34,42 @@
       placeholder="Tipo de persona"
       aria-label="Filtrar por tipo de persona"
     />
-    <p-select
-      appendTo="body"
-      class="w-[184px]! shrink-0"
-      [options]="opcionesRegimen"
-      optionLabel="etiqueta"
-      optionValue="value"
-      placeholder="Régimen fiscal"
-      aria-label="Filtrar por régimen fiscal"
-    />
-    <div class="shrink-0">
-      <button type="button" pButton variant="outlined">
-        <svg pIcon="filter" [size]="14"></svg>
-        Filtros
-      </button>
-    </div>
   </div>
 
   <section class="ds-card overflow-hidden p-0!">
     <p-table
       styleClass="ds-table"
-      [value]="clientes"
-      dataKey="rfc"
+      [value]="store.clientes()"
+      dataKey="id"
       selectionMode="multiple"
       [selection]="seleccion()"
       (selectionChange)="seleccion.set($event)"
+      [lazy]="true"
+      (onLazyLoad)="onLazyLoad($event)"
       [paginator]="true"
-      [rows]="6"
-      [rowsPerPageOptions]="[6, 12, 24]"
+      [rows]="store.registros()"
+      [totalRecords]="store.paginacion()?.totalRegistros ?? 0"
+      [rowsPerPageOptions]="[10, 20, 50]"
       [showCurrentPageReport]="true"
       currentPageReportTemplate="Mostrando {first} - {last} de {totalRecords} clientes"
+      [loading]="store.cargando()"
       [scrollable]="true"
     >
       <ng-template #header>
         <tr>
-          <th class="ds-table__th--check" class="w-[40px] min-w-[40px]">
+          <th class="ds-table__th--check w-[40px] min-w-[40px]">
             <p-table-header-checkbox ariaLabel="Seleccionar todos los clientes" />
           </th>
-          <th pSortableColumn="nombreRazonSocial" class="w-[300px] min-w-[300px]">
-            <span class="inline-flex items-center gap-1.5">
-              Cliente
-              <p-sorticon field="nombreRazonSocial" />
-            </span>
-          </th>
-          <th pSortableColumn="rfc" class="w-[150px] min-w-[150px]">
-            <span class="inline-flex items-center gap-1.5">
-              RFC
-              <p-sorticon field="rfc" />
-            </span>
-          </th>
-          <th pSortableColumn="tipoPersona" class="w-[160px] min-w-[160px]">
-            <span class="inline-flex items-center gap-1.5">
-              Tipo de persona
-              <p-sorticon field="tipoPersona" />
-            </span>
-          </th>
-          <th class="w-[190px] min-w-[190px]">Régimen fiscal</th>
-          <th pSortableColumn="estadoCliente" class="w-[130px] min-w-[130px]">
-            <span class="inline-flex items-center gap-1.5">
-              Estado
-              <p-sorticon field="estadoCliente" />
-            </span>
-          </th>
-          <th pSortableColumn="limiteCredito" class="w-[175px] min-w-[175px] text-right!">
-            <span class="inline-flex items-center gap-1.5">
-              Límite de crédito
-              <p-sorticon field="limiteCredito" />
-            </span>
-          </th>
-          <th pSortableColumn="diasCredito" class="w-[90px] min-w-[90px] text-right!">
-            <span class="inline-flex items-center gap-1.5">
-              Días
-              <p-sorticon field="diasCredito" />
-            </span>
-          </th>
+          <th class="w-[300px] min-w-[300px]">Cliente</th>
+          <th class="w-[160px] min-w-[160px]">RFC</th>
+          <th class="w-[150px] min-w-[150px]">Tipo de persona</th>
+          <th class="w-[175px] min-w-[175px] text-right!">Límite de crédito</th>
+          <th class="w-[100px] min-w-[100px] text-right!">Días</th>
           <th class="w-[140px] min-w-[140px] text-right!">Acciones</th>
         </tr>
       </ng-template>
 
-      <ng-template #body let-cliente let-i="index">
+      <ng-template #body let-cliente let-i="rowIndex">
         <tr>
           <td class="ds-table__td--check">
             <p-table-checkbox [value]="cliente" [index]="i" ariaLabel="Seleccionar cliente" />
@@ -118,16 +77,12 @@
           <td>
             <div class="flex min-w-[240px] items-center gap-3">
               <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-ds-navy text-sm font-semibold text-ds-on-primary">
-                {{ cliente.nombreRazonSocial.charAt(0) }}
+                {{ (cliente.razonSocial || '?').charAt(0) }}
               </span>
               <span class="min-w-0">
-                <app-copiar-texto
-                  [valor]="cliente.nombreRazonSocial"
-                  etiqueta="Cliente"
-                  variante="nombre"
-                />
+                <app-copiar-texto [valor]="cliente.razonSocial" etiqueta="Cliente" variante="nombre" />
                 <span class="block text-xs leading-[18px] text-ds-muted">
-                  {{ cliente.codigo }} · {{ cliente.nombreComercial }}
+                  {{ cliente.codigo }} · {{ cliente.nombreComercial || 'Sin nombre comercial' }}
                 </span>
               </span>
             </div>
@@ -136,30 +91,21 @@
             <app-copiar-texto [valor]="cliente.rfc" etiqueta="RFC" />
           </td>
           <td>
-            <p-tag
-              [value]="cliente.tipoPersona"
-              [severity]="cliente.tipoPersona === 'Moral' ? 'info' : 'success'"
-            />
-          </td>
-          <td>
-            <span class="block text-xs leading-[18px] text-ds-muted">{{ cliente.idRegimenFiscal }}</span>
-          </td>
-          <td>
-            <p-tag [value]="cliente.estadoCliente" [severity]="severidadEstado(cliente.estadoCliente)" />
+            <p-tag [value]="etiquetaTipoPersona(cliente.tipoPersona)" [severity]="severidadTipoPersona(cliente.tipoPersona)" />
           </td>
           <td class="text-right!">
             <span class="text-sm font-semibold tabular-nums text-ds-ink">
-              {{ '$' + (cliente.limiteCredito | number: '1.0-0') }}
+              {{ cliente.limiteCredito != null ? ('$' + (cliente.limiteCredito | number: '1.0-0')) : '—' }}
             </span>
           </td>
           <td class="text-right!">
-            <span class="block text-xs leading-[18px] text-ds-muted">{{ cliente.diasCredito }}</span>
+            <span class="block text-xs leading-[18px] text-ds-muted">{{ cliente.diasCredito ?? '—' }}</span>
           </td>
           <td class="text-right!">
             <div class="flex justify-end gap-1">
               <button type="button"
                 class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-primary-soft hover:bg-ds-primary-soft hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none"
-                aria-label="Ver cliente">
+                aria-label="Ver cliente" (click)="irADetalle(cliente)">
                 <svg pIcon="eye" [size]="15"></svg>
               </button>
               <button type="button"
@@ -169,7 +115,7 @@
               </button>
               <button type="button"
                 class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-primary-soft hover:bg-ds-primary-soft hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none"
-                aria-label="Editar cliente">
+                aria-label="Editar cliente" (click)="irADetalle(cliente)">
                 <svg pIcon="pencil" [size]="15"></svg>
               </button>
               <button type="button"
@@ -184,7 +130,7 @@
 
       <ng-template #emptymessage>
         <tr>
-          <td colspan="9" class="p-8 text-center text-sm text-ds-muted">
+          <td colspan="7" class="p-8 text-center text-sm text-ds-muted">
             No hay clientes que coincidan con los filtros seleccionados.
           </td>
         </tr>

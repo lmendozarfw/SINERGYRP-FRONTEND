@@ -1,0 +1,33 @@
+﻿.p-tooltip {
+  max-width: 16rem;
+  font-size: 12px;
+  line-height: 18px;
+  pointer-events: none;
+}
+
+.p-tooltip .p-tooltip-text {
+  padding: 6px 10px;
+  border-radius: var(--ds-radius-input);
+  background: var(--ds-navy);
+  color: var(--ds-on-navy);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--ds-navy) 24%, transparent);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.p-tooltip .p-tooltip-arrow {
+  border-top-color: var(--ds-navy);
+}
+
+.p-tooltip.p-tooltip-bottom .p-tooltip-arrow {
+  border-bottom-color: var(--ds-navy);
+}
+
+.p-tooltip.p-tooltip-left .p-tooltip-arrow {
+  border-left-color: var(--ds-navy);
+}
+
+.p-tooltip.p-tooltip-right .p-tooltip-arrow {
+  border-right-color: var(--ds-navy);
+}
