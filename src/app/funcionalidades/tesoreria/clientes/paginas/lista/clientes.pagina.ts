@@ -6,15 +6,13 @@ import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
-import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { IClienteRegistro } from '../../modelos/cliente.interface';
 import { ClienteStore } from '../../stores';
 import { TIPO_PERSONA, TipoPersonaEnum } from '@funcionalidades/tesoreria/cxc/enums';
+import { SearchInputComponent } from '@compartido/componentes/buscador/buscador.componente';
 
 @Component({
   selector: 'app-clientes-pagina',
@@ -22,9 +20,6 @@ import { TIPO_PERSONA, TipoPersonaEnum } from '@funcionalidades/tesoreria/cxc/en
     CommonModule,
     DecimalPipe,
     ButtonDirective,
-    IconField,
-    InputIcon,
-    InputText,
     Select,
     TableModule,
     PIcon,
@@ -32,7 +27,8 @@ import { TIPO_PERSONA, TipoPersonaEnum } from '@funcionalidades/tesoreria/cxc/en
     EncabezadoPaginaComponente,
     CopiarTextoComponente,
     BarraAccionesMasivasComponente,
-  ],
+    SearchInputComponent
+],
   templateUrl: './clientes.pagina.html',
 })
 export class ClientesPagina implements OnInit {
@@ -43,7 +39,6 @@ export class ClientesPagina implements OnInit {
   protected readonly store = inject(ClienteStore);
 
   readonly seleccion = signal<IClienteRegistro[]>([]);
-  readonly busqueda = signal('');
 
   readonly opcionesTipoPersona: IOpcionSelector[] = [...TIPO_PERSONA];
 
@@ -57,8 +52,8 @@ export class ClientesPagina implements OnInit {
     await this.store.listar();
   }
 
-  onBuscar(valor: string): void {
-    this.busqueda.set(valor);
+  async buscar(valor: string): Promise<void> {
+    console.log({valor});
   }
 
   async onLazyLoad(event: TableLazyLoadEvent): Promise<void> {
