@@ -16,6 +16,7 @@ Su objetivo es evitar duplicar funcionalidades, facilitar la reutilización de c
 | `app-encabezado-pagina` | Estandariza los títulos y subtítulos de las páginas. |
 | `app-etiqueta-formulario` | Estandariza las etiquetas de los campos de formulario. |
 | `app-tarjeta` | Proporciona una estructura base y estilos homologados para las tarjetas del sistema. |
+| `app-buscador` | Permite regresar texto a buscar con un retraso para evitar lanzar multiples peticiones de búsqueda |
 
 ## Servicios
 
