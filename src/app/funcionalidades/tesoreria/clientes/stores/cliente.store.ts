@@ -1,5 +1,6 @@
 import { IDatosPaginacion } from '@nucleo/interfaces';
 import {
+  IClienteContacto,
   IClienteDomicilio,
   IClienteRegistro,
   IClienteSeccionGeneral,
@@ -10,7 +11,9 @@ import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { inject } from '@angular/core';
 import {
   ClienteServicio,
+  IActualizarContactoClientePayload,
   IActualizarDomicilioClientePayload,
+  ICrearContactoClientePayload,
   ICrearDomicilioClientePayload,
 } from '../servicios';
 
@@ -150,15 +153,74 @@ export const ClienteStore = signalStore(
                 const respuesta = await clienteServicio.eliminarDomicilio(clienteId, domicilioId);
                 const actual = store.clienteSeleccionado();
                 if (actual && actual.id === clienteId) {
-                    const domicilios = actual.domicilios.filter(d => d.id !== domicilioId);
                     patchState(store, {
                         clienteSeleccionado: {
                             ...actual,
-                            domicilios: domicilios ?? [],
+                            domicilios: respuesta.domicilios ?? [],
                         },
                     });
                 }
                 return respuesta.domicilios ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async crearContacto(clienteId: number, datos: ICrearContactoClientePayload): Promise<IClienteContacto[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.crearContacto(clienteId, datos);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            contactos: respuesta.contactos ?? [],
+                        },
+                    });
+                }
+                return respuesta.contactos ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async actualizarContacto(clienteId: number, contactoId: number, datos: IActualizarContactoClientePayload): Promise<IClienteContacto[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.actualizarContacto(clienteId, contactoId, datos);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            contactos: respuesta.contactos ?? [],
+                        },
+                    });
+                }
+                return respuesta.contactos ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async eliminarContacto(clienteId: number, contactoId: number): Promise<IClienteContacto[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.eliminarContacto(clienteId, contactoId);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            contactos: respuesta.contactos ?? [],
+                        },
+                    });
+                }
+                return respuesta.contactos ?? [];
             } catch {
                 return null;
             } finally {

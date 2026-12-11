@@ -28,6 +28,17 @@ export interface ICrearDomicilioClientePayload {
 
 export type IActualizarDomicilioClientePayload = ICrearDomicilioClientePayload;
 
+export interface ICrearContactoClientePayload {
+  nombre: string;
+  puesto?: string | null;
+  tipoContacto?: string | null;
+  telefono?: string | null;
+  email?: string | null;
+  esPrincipal?: boolean;
+}
+
+export type IActualizarContactoClientePayload = ICrearContactoClientePayload;
+
 @Injectable({ providedIn: 'root' })
 export class ClienteServicio {
   private readonly api = inject(ApiServicio);
@@ -59,5 +70,17 @@ export class ClienteServicio {
 
   async eliminarDomicilio(clienteId: number, domicilioId: number): Promise<IClienteRegistro> {
     return await firstValueFrom(this.api.delete<IClienteRegistro>(`${this.urlBase}/${clienteId}/domicilios/${domicilioId}`));
+  }
+
+  async crearContacto(clienteId: number, datos: ICrearContactoClientePayload): Promise<IClienteRegistro> {
+    return await firstValueFrom(this.api.post<IClienteRegistro>(`${this.urlBase}/${clienteId}/contactos`, datos));
+  }
+
+  async actualizarContacto(clienteId: number, contactoId: number, datos: IActualizarContactoClientePayload): Promise<IClienteRegistro> {
+    return await firstValueFrom(this.api.put<IClienteRegistro>(`${this.urlBase}/${clienteId}/contactos/${contactoId}`, datos));
+  }
+
+  async eliminarContacto(clienteId: number, contactoId: number): Promise<IClienteRegistro> {
+    return await firstValueFrom(this.api.delete<IClienteRegistro>(`${this.urlBase}/${clienteId}/contactos/${contactoId}`));
   }
 }

@@ -1,107 +1,113 @@
-﻿import { Component, computed, signal } from "@angular/core";
+﻿import { Component, computed, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FieldTree, form, required } from "@angular/forms/signals";
-import { ButtonDirective } from "primeng/button";
-import { Drawer } from "primeng/drawer";
-import { PIcon } from "@primeicons/angular";
-import { CLIENTE_UNIDAD_NEGOCIO_VACIO, IUnidadNegocioCliente } from "../../../../modelos/unidad-negocio-cliente.interface";
-import { FormularioUnidadNegocioClienteComponente } from "../formulario-unidad-negocio-cliente/formulario-unidad-negocio-cliente.componente";
+import { form, required } from '@angular/forms/signals';
+import { ButtonDirective } from 'primeng/button';
+import { Drawer } from 'primeng/drawer';
+import { PIcon } from '@primeicons/angular';
+import { FormularioUnidadNegocioClienteComponente } from '../formulario-unidad-negocio-cliente/formulario-unidad-negocio-cliente.componente';
 
-interface IUnidadNegocioClienteItem extends IUnidadNegocioCliente { id: number; }
+export interface IUnidadNegocioClienteForm {
+  idUnidadNegocio: number | null;
+  esPrincipal: boolean;
+  fechaInicio: Date | null;
+  fechaFin: Date | null;
+}
+
+export interface IUnidadNegocioClienteItem {
+  id: number;
+  idUnidadNegocio: number | null;
+  esPrincipal: boolean;
+  fechaInicio: Date | null;
+  fechaFin: Date | null;
+}
 
 @Component({
-    selector: 'app-unidades-negocio-cliente',
-    templateUrl: './unidades-negocio-cliente.componente.html',
-    imports: [DatePipe, ButtonDirective, Drawer, PIcon, FormularioUnidadNegocioClienteComponente]
+  selector: 'app-unidades-negocio-cliente',
+  templateUrl: './unidades-negocio-cliente.componente.html',
+  imports: [DatePipe, ButtonDirective, Drawer, PIcon, FormularioUnidadNegocioClienteComponente],
 })
 export class UnidadesNegocioClienteComponente {
-    protected readonly formulario: FieldTree<IUnidadNegocioCliente> = this.crearFormulario();
-    protected readonly unidades = signal<IUnidadNegocioClienteItem[]>([]);
-    protected readonly drawerVisible = signal(false);
-    protected readonly editandoId = signal<number | null>(null);
-    protected readonly tituloDrawer = computed(() => this.editandoId() ? 'Editar unidad de negocio' : 'Nueva unidad de negocio');
+  private readonly formularioModel = signal<IUnidadNegocioClienteForm>({
+    idUnidadNegocio: null,
+    esPrincipal: false,
+    fechaInicio: null,
+    fechaFin: null,
+  });
+  protected readonly formulario = form(this.formularioModel, (campo) => {
+    required(campo.idUnidadNegocio, { message: 'Selecciona una unidad de negocio.' });
+    required(campo.fechaInicio, { message: 'La fecha de inicio es obligatoria.' });
+  });
+  protected readonly unidades = signal<IUnidadNegocioClienteItem[]>([]);
+  protected readonly drawerVisible = signal(false);
+  protected readonly editandoId = signal<number | null>(null);
+  protected readonly tituloDrawer = computed(() => (this.editandoId() ? 'Editar unidad de negocio' : 'Nueva unidad de negocio'));
 
-    readonly tieneInformacionPendiente = computed(() => {
-        const f = this.formulario();
-        return f.dirty() || (f.touched() && f.invalid());
+  readonly tieneInformacionPendiente = computed(() => {
+    const f = this.formulario();
+    return f.dirty() || (f.touched() && f.invalid());
+  });
+
+  readonly opcionesUnidadNegocio = [
+    { label: 'Manufactura', value: 1 },
+    { label: 'Comercialización', value: 2 },
+    { label: 'Servicios', value: 3 },
+  ];
+
+  abrirNuevo(): void {
+    this.editandoId.set(null);
+    this.formularioModel.set({ idUnidadNegocio: null, esPrincipal: false, fechaInicio: null, fechaFin: null });
+    this.drawerVisible.set(true);
+  }
+
+  editar(unidad: IUnidadNegocioClienteItem): void {
+    this.editandoId.set(unidad.id);
+    this.formularioModel.set({
+      idUnidadNegocio: unidad.idUnidadNegocio ?? null,
+      esPrincipal: unidad.esPrincipal ?? false,
+      fechaInicio: this.toDate(unidad.fechaInicio),
+      fechaFin: this.toDate(unidad.fechaFin),
     });
+    this.drawerVisible.set(true);
+  }
 
-    private siguienteId = 1;
+  private toDate(valor: Date | string | null): Date | null {
+    if (!valor) return null;
+    if (valor instanceof Date) return valor;
+    const d = new Date(String(valor));
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
 
-    readonly opcionesUnidadNegocio = [
-        { label: 'Manufactura', value: 1 },
-        { label: 'Comercialización', value: 2 },
-        { label: 'Servicios', value: 3 }
-    ];
-    readonly opcionesPrincipal = [{ label: 'Sí', value: true }, { label: 'No', value: false }];
-    constructor() {}
+  cerrarDrawer(): void {
+    this.drawerVisible.set(false);
+    this.editandoId.set(null);
+    this.formularioModel.set({ idUnidadNegocio: null, esPrincipal: false, fechaInicio: null, fechaFin: null });
+  }
 
-    abrirNuevo(): void {
-        this.editandoId.set(null);
-        this.reiniciarFormulario(this.formulario);
-        this.drawerVisible.set(true);
+  guardar(): void {
+    this.formulario().markAsTouched();
+    if (this.formulario().invalid()) return;
+    const m = this.formularioModel();
+    const valores: IUnidadNegocioClienteItem = {
+      id: this.editandoId() ?? Date.now(),
+      idUnidadNegocio: typeof m.idUnidadNegocio === 'number' ? m.idUnidadNegocio : null,
+      esPrincipal: m.esPrincipal === true,
+      fechaInicio: m.fechaInicio ?? null,
+      fechaFin: m.fechaFin ?? null,
+    };
+    const id = this.editandoId();
+    if (id) {
+      this.unidades.update((items) => items.map((i) => (i.id === id ? valores : i)));
+    } else {
+      this.unidades.update((items) => [valores, ...items]);
     }
+    this.cerrarDrawer();
+  }
 
-    editar(unidad: IUnidadNegocioClienteItem): void {
-        this.editandoId.set(unidad.id);
-        this.formulario().reset({ ...unidad });
-        this.drawerVisible.set(true);
-    }
+  eliminar(unidad: IUnidadNegocioClienteItem): void {
+    this.unidades.update((items) => items.filter((i) => i.id !== unidad.id));
+  }
 
-    cerrarDrawer(): void {
-        this.drawerVisible.set(false);
-        this.editandoId.set(null);
-        this.reiniciarFormulario(this.formulario);
-    }
-
-    guardar(): void {
-        this.formulario().markAsTouched();
-        if (this.formulario().invalid()) return;
-        const valores = this.obtenerValores(this.formulario);
-        const id = this.editandoId();
-        if (id) {
-            this.unidades.update(items => items.map(i => i.id === id ? { ...i, ...valores } : i));
-        } else {
-            this.unidades.update(items => [{ id: this.siguienteId++, ...valores }, ...items]);
-        }
-        this.cerrarDrawer();
-    }
-
-    eliminar(unidad: IUnidadNegocioClienteItem): void {
-        this.unidades.update(items => items.filter(i => i.id !== unidad.id));
-    }
-
-    obtenerNombreUnidad(idUnidadNegocio: number | null): string {
-        return this.opcionesUnidadNegocio.find(o => o.value === idUnidadNegocio)?.label ?? 'Sin unidad';
-    }
-
-    private crearFormulario(): FieldTree<IUnidadNegocioCliente> {
-        const modelo = signal<IUnidadNegocioCliente>({ ...CLIENTE_UNIDAD_NEGOCIO_VACIO });
-        return form(modelo, (campo) => {
-            required(campo.idUnidadNegocio, { message: 'Selecciona una unidad de negocio.' });
-            required(campo.fechaInicio, { message: 'La fecha de inicio es obligatoria.' });
-        });
-    }
-
-    private obtenerValores(formulario: FieldTree<IUnidadNegocioCliente>): IUnidadNegocioCliente {
-        const idUnidadNegocio = formulario.idUnidadNegocio().value();
-        return {
-            idCliente: null,
-            idUnidadNegocio: typeof idUnidadNegocio === 'number' ? idUnidadNegocio : null,
-            esPrincipal: formulario.esPrincipal().value() === true,
-            fechaInicio: this.normalizarFecha(formulario.fechaInicio().value()),
-            fechaFin: this.normalizarFecha(formulario.fechaFin().value())
-        };
-    }
-
-    private normalizarFecha(valor: unknown): Date | null {
-        if (!valor) return null;
-        if (valor instanceof Date) return valor;
-        const fecha = new Date(String(valor));
-        return Number.isNaN(fecha.getTime()) ? null : fecha;
-    }
-
-    private reiniciarFormulario(formulario: FieldTree<IUnidadNegocioCliente>): void {
-        formulario().reset({ ...CLIENTE_UNIDAD_NEGOCIO_VACIO });
-    }
+  obtenerNombreUnidad(idUnidadNegocio: number | null): string {
+    return this.opcionesUnidadNegocio.find((o) => o.value === idUnidadNegocio)?.label ?? 'Sin unidad';
+  }
 }

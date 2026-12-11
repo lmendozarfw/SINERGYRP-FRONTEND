@@ -3,9 +3,24 @@ import { FieldTree, FormField } from "@angular/forms/signals";
 import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
 import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
+import { TipoContactoEnum } from "@funcionalidades/tesoreria/enumerables";
 
-export interface IContactoClienteForm { nombre: string; puesto: string; tipoContacto: string; telefono: string; email: string; esPrincipal: boolean; activo: boolean; }
-export const CONTACTO_FORM_VACIO: IContactoClienteForm = { nombre: '', puesto: '', tipoContacto: '', telefono: '', email: '', esPrincipal: false, activo: true };
+export interface IContactoClienteForm {
+  nombre: string;
+  puesto: string;
+  tipoContacto: string;
+  telefono: string;
+  email: string;
+  esPrincipal: boolean;
+}
+export const CONTACTO_FORM_VACIO: IContactoClienteForm = {
+  nombre: '',
+  puesto: '',
+  tipoContacto: '',
+  telefono: '',
+  email: '',
+  esPrincipal: false,
+};
 
 @Component({
     selector: 'app-formulario-contacto-cliente',

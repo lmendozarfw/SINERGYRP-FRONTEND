@@ -112,10 +112,6 @@ export class DetalleClientePagina implements OnInit {
       case '0': return this.datosGenerales()?.tieneInformacionPendiente() ?? false;
       case '1': return this.informacionFiscal()?.tieneInformacionPendiente() ?? false;
       case '2': return this.configuracionCredito()?.tieneInformacionPendiente() ?? false;
-      case '3': return this.unidadesNegocio()?.tieneInformacionPendiente() ?? false;
-      case '4': return this.domicilios()?.tieneInformacionPendiente() ?? false;
-      case '5': return this.contactos()?.tieneInformacionPendiente() ?? false;
-      case '6': return this.cuentasBancarias()?.tieneInformacionPendiente() ?? false;
       default: return false;
     }
   }

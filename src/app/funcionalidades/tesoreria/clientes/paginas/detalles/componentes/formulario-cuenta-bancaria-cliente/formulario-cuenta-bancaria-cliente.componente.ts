@@ -1,15 +1,40 @@
-import { Component, input } from "@angular/core";
-import { FieldTree, FormField } from "@angular/forms/signals";
-import { InputText } from "primeng/inputtext";
-import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, TarjetaCreditoComponente } from "@compartido/componentes";
-import { ICuentaBancariaCliente } from "../../../../modelos/cuenta-bancaria-cliente.interface";
+import { Component, input } from '@angular/core';
+import { FieldTree, FormField } from '@angular/forms/signals';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, TarjetaCreditoComponente } from '@compartido/componentes';
+
+export interface ICuentaBancariaClienteForm {
+  banco: string;
+  nombreCuenta: string;
+  titularCuenta: string;
+  numeroCuenta: string;
+  clabe: string;
+  monedaId: number | null;
+  observaciones: string;
+}
+
+export const CUENTA_BANCARIA_FORM_VACIO: ICuentaBancariaClienteForm = {
+  banco: '',
+  nombreCuenta: '',
+  titularCuenta: '',
+  numeroCuenta: '',
+  clabe: '',
+  monedaId: null,
+  observaciones: '',
+};
 
 @Component({
-    selector: 'app-formulario-cuenta-bancaria-cliente',
-    template: `
+  selector: 'app-formulario-cuenta-bancaria-cliente',
+  template: `
     <div class="flex flex-col gap-5 pt-2">
-      <app-tarjeta-credito [banco]="formulario().banco().value()" [titular]="formulario().titularCuenta().value()!" [esSoloLectura]="false" [activo]="formulario().activa().value()" [moneda]="'MXN'" [numeroCuenta]="formulario().numeroCuenta().value()"></app-tarjeta-credito>
+      <app-tarjeta-credito
+        [banco]="formulario().banco().value()"
+        [titular]="formulario().titularCuenta().value() || ''"
+        [esSoloLectura]="false"
+        [activo]="true"
+        [moneda]="'MXN'"
+        [numeroCuenta]="formulario().numeroCuenta().value() || ''"></app-tarjeta-credito>
 
       <form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault();">
         <div class="ds-field md:col-span-2">
@@ -35,11 +60,7 @@ import { ICuentaBancariaCliente } from "../../../../modelos/cuenta-bancaria-clie
         </div>
         <div class="ds-field">
           <app-etiqueta-formulario para="moneda">Moneda</app-etiqueta-formulario>
-          <p-select appendTo="body" inputId="moneda" [formField]="formulario().idMoneda" fluid [options]="opcionesMoneda" optionLabel="label" optionValue="value" placeholder="Selecciona" />
-        </div>
-        <div class="ds-field">
-          <app-etiqueta-formulario para="activa">Activa</app-etiqueta-formulario>
-          <p-select appendTo="body" inputId="activa" [formField]="formulario().activa" fluid [options]="opcionesSiNo" optionLabel="label" optionValue="value" />
+          <p-select appendTo="body" inputId="moneda" [formField]="formulario().monedaId" fluid [options]="opcionesMoneda" optionLabel="label" optionValue="value" placeholder="Selecciona" />
         </div>
         <div class="ds-field md:col-span-2">
           <app-etiqueta-formulario para="observaciones">Observaciones</app-etiqueta-formulario>
@@ -47,18 +68,20 @@ import { ICuentaBancariaCliente } from "../../../../modelos/cuenta-bancaria-clie
         </div>
       </form>
     </div>
-    `,
-    imports: [EtiquetaFormularioComponente, FormField, InputText, MensajeAyudaErrorComponente, Select, TarjetaCreditoComponente]
+  `,
+  imports: [EtiquetaFormularioComponente, FormField, InputText, MensajeAyudaErrorComponente, Select, TarjetaCreditoComponente],
 })
 export class FormularioCuentaBancariaClienteComponente {
-    readonly formulario = input.required<FieldTree<ICuentaBancariaCliente>>();
+  readonly formulario = input.required<FieldTree<ICuentaBancariaClienteForm>>();
 
-    readonly opcionesSiNo = [{ label: 'Sí', value: true }, { label: 'No', value: false }];
-    readonly opcionesMoneda = [{ label: 'MXN', value: 1 }, { label: 'USD', value: 2 }];
-    readonly opcionesBanco = [
-        { label: 'BBVA', value: 'BBVA' },
-        { label: 'Citibanamex', value: 'Citibanamex' },
-        { label: 'BanBajío', value: 'BanBajío' },
-        { label: 'Otro banco', value: 'Otro' }
-    ];
+  readonly opcionesMoneda = [
+    { label: 'MXN', value: 1 },
+    { label: 'USD', value: 2 },
+  ];
+  readonly opcionesBanco = [
+    { label: 'BBVA', value: 'BBVA' },
+    { label: 'Citibanamex', value: 'Citibanamex' },
+    { label: 'BanBajío', value: 'BanBajío' },
+    { label: 'Otro banco', value: 'Otro' },
+  ];
 }

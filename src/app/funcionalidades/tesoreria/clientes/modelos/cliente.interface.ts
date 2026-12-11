@@ -1,4 +1,5 @@
 import { TipoPersonaEnum } from '@funcionalidades/tesoreria/cxc/enums';
+import { TipoContactoEnum } from '@funcionalidades/tesoreria/enumerables';
 
 export interface IClienteInformacionFiscal {
   regimenFiscalId: number | null;
@@ -42,7 +43,7 @@ export interface IClienteContacto {
   id: number;
   nombre: string;
   puesto: string | null;
-  tipoContacto: string | null;
+  tipoContacto: TipoContactoEnum | null;
   telefono: string | null;
   email: string | null;
   esPrincipal: boolean;

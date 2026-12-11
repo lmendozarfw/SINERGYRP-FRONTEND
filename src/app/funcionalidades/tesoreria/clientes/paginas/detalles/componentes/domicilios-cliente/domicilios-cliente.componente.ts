@@ -38,18 +38,14 @@ export class DomiciliosClienteComponente implements OnInit {
   readonly paisesSelector = this.paisStore.paisesSelector;
   readonly estadosSelector = this.estadoStore.estadosSelector;
   readonly municipiosSelector = this.municipioStore.municipiosSelector;
-  readonly tieneInformacionPendiente = computed(() => {
-    const f = this.formulario();
-    return f.dirty() || (f.touched() && f.invalid());
-  });
 
   async ngOnInit(): Promise<void> {
     await this.paisStore.obtenerParaSelector();
   }
 
-  async abrirNuevo(): Promise<void> {
+  abrirNuevo(): void {
     this.editandoId.set(null);
-    this.formularioModel.set({ ...DOM_FORM_VACIO });
+    this.formulario().reset({ ...DOM_FORM_VACIO });
     this.estadoStore.limpiarSelector();
     this.municipioStore.limpiarSelector();
     this.drawerVisible.set(true);
@@ -74,7 +70,7 @@ export class DomiciliosClienteComponente implements OnInit {
   cerrarDrawer(): void {
     this.drawerVisible.set(false);
     this.editandoId.set(null);
-    this.formularioModel.set({ ...DOM_FORM_VACIO });
+    this.formulario().reset({ ...DOM_FORM_VACIO });
   }
 
   async onPaisChange(paisId: number | null): Promise<void> {
