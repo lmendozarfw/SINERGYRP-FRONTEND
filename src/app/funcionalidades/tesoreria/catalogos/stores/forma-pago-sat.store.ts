@@ -7,6 +7,7 @@ import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type Estado = {
     items: IFormaPagoSat[];
+    itemsSelector: any[]; // Cambiar por la interface de selector
     cargando: boolean;
     paginacion: IDatosPaginacion | null;
     pagina: number;
@@ -15,6 +16,7 @@ type Estado = {
 
 const estadoInicial = (): Estado => ({
     items: [],
+    itemsSelector: [],
     cargando: false,
     paginacion: null,
     pagina: 1,
@@ -44,6 +46,16 @@ export const FormaPagoSatStore = signalStore(
                     },
                     items: elementos ?? [],
                     cargando: false
+                });
+            } catch {
+                patchState(store, { cargando: false });
+            }
+        },
+        async obtenerParaSelector(): Promise<void> {
+            try {
+                const elementos = await servicio.obtenerParaSelector(CONTEXTO_SIN_CARGA);
+                patchState(store, {
+                    itemsSelector: elementos ?? [],
                 });
             } catch {
                 patchState(store, { cargando: false });

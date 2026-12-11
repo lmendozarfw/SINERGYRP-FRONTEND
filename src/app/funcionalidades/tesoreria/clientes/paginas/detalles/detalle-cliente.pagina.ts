@@ -17,6 +17,7 @@ import { ContactosClienteComponente } from './componentes/contactos-cliente/cont
 import { CuentasBancariasClienteComponente } from './componentes/cuentas-bancarias-cliente/cuentas-bancarias-cliente.componente';
 import { ClienteStore } from '../../stores';
 import { MessageModule } from 'primeng/message';
+import { FormaPagoSatStore } from '@funcionalidades/tesoreria/catalogos/stores/forma-pago-sat.store';
 @Component({
   selector: 'app-detalle-cliente-pagina',
   imports: [
@@ -48,6 +49,7 @@ export class DetalleClientePagina implements OnInit {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly store = inject(ClienteStore);
+  private readonly formPagoStore = inject(FormaPagoSatStore);
 
   readonly datosGenerales = viewChild(DatosGeneralesClienteComponente);
   readonly informacionFiscal = viewChild(InformacionFiscalClienteComponente);
@@ -101,6 +103,7 @@ export class DetalleClientePagina implements OnInit {
       return;
     }
     this.configurarBreadcrumb(cliente.razonSocial, id);
+    this.formPagoStore.obtenerParaSelector();
   }
 
   cambiarPestana(valor: string | number | undefined): void {
