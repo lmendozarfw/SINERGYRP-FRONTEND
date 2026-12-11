@@ -10,7 +10,7 @@ import {
   IContactoClienteForm,
 } from '../formulario-contacto-cliente/formulario-contacto-cliente.componente';
 import { ClienteStore } from '@funcionalidades/tesoreria/clientes/stores';
-import { TarjetaContactoComponente } from '@compartido/componentes';
+import { DialogoConfirmacionServicio, TarjetaContactoComponente } from '@compartido/componentes';
 
 @Component({
   selector: 'app-contactos-cliente',
@@ -19,6 +19,7 @@ import { TarjetaContactoComponente } from '@compartido/componentes';
 })
 export class ContactosClienteComponente {
   protected readonly store = inject(ClienteStore);
+  private readonly confirmarServicio = inject(DialogoConfirmacionServicio);
 
   private readonly formularioModel = signal<IContactoClienteForm>({ ...CONTACTO_FORM_VACIO });
   protected readonly formulario = form(this.formularioModel, (campo) => {
@@ -66,9 +67,17 @@ export class ContactosClienteComponente {
   }
 
   async eliminar(item: IClienteContacto): Promise<void> {
-    const clienteId = this.store.clienteSeleccionado()?.id;
-    if (!clienteId) return;
-    await this.store.eliminarContacto(clienteId, item.id);
+    this.confirmarServicio.mostrar({
+      titulo: 'Eliminar contacto',
+      mensaje: `Esta acción eliminará a "${item.nombre}". ¿Deseas continuar?`,
+      textoAceptar: 'Eliminar',
+      textoCancelar: 'Cancelar',
+      alConfirmar: async () => {
+        const clienteId = this.store.clienteSeleccionado()?.id;
+        if (!clienteId) return;
+        await this.store.eliminarContacto(clienteId, item.id);
+      }
+    });
   }
 
   private aForm(contacto: IClienteContacto): IContactoClienteForm {

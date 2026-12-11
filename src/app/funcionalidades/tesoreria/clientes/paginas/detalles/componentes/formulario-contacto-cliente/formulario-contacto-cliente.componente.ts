@@ -28,8 +28,8 @@ export const CONTACTO_FORM_VACIO: IContactoClienteForm = {
     <form class="flex flex-col gap-4 pt-2" (submit)="$event.preventDefault();">
         <div class="ds-field">
             <app-etiqueta-formulario para="con-nombre" [obligatorio]="true">Nombre</app-etiqueta-formulario>
-            <input id="con-nombre" pInputText [formField]="formulario().nombre" fluid />
-            <app-mensaje-ayuda-error [campo]="formulario().nombre"></app-mensaje-ayuda-error>
+            <input id="con-nombre" pInputText [formField]="formulario().nombre" fluid [class.p-invalid]="errorNombre.errorVisible()" />
+            <app-mensaje-ayuda-error #errorNombre [campo]="formulario().nombre"></app-mensaje-ayuda-error>
         </div>
         <div class="ds-field">
             <app-etiqueta-formulario para="con-puesto">Puesto</app-etiqueta-formulario>

@@ -13,7 +13,7 @@ import { ClienteStore } from '@funcionalidades/tesoreria/clientes/stores';
 import { PaisStore } from '@funcionalidades/tesoreria/catalogos/stores/pais.store';
 import { EstadoStore } from '@funcionalidades/tesoreria/catalogos/stores/estado.store';
 import { MunicipioStore } from '@funcionalidades/tesoreria/catalogos/stores/municipio.store';
-import { TarjetaDomicilioComponente } from '@compartido/componentes';
+import { DialogoConfirmacionServicio, TarjetaDomicilioComponente } from '@compartido/componentes';
 
 @Component({
   selector: 'app-domicilios-cliente',
@@ -25,6 +25,7 @@ export class DomiciliosClienteComponente implements OnInit {
   private readonly paisStore = inject(PaisStore);
   private readonly estadoStore = inject(EstadoStore);
   private readonly municipioStore = inject(MunicipioStore);
+  private readonly confirmacionServicio = inject(DialogoConfirmacionServicio);
 
   private readonly formularioModel = signal<IDomicilioClienteForm>({ ...DOM_FORM_VACIO });
   protected readonly formulario = form(this.formularioModel, (campo) => {
@@ -111,9 +112,17 @@ export class DomiciliosClienteComponente implements OnInit {
   }
 
   async eliminar(item: IClienteDomicilio): Promise<void> {
-    const clienteId = this.store.clienteSeleccionado()?.id;
-    if (!clienteId) return;
-    await this.store.eliminarDomicilio(clienteId, item.id);
+    this.confirmacionServicio.mostrar({
+      titulo: 'Eliminar domicilio',
+      mensaje: `Esta acción eliminará a "${item.alias}" ¿Desea continuar?`,
+      textoAceptar: 'Eliminar',
+      textoCancelar: 'Cancelar',
+      alConfirmar: async () => {
+        const clienteId = this.store.clienteSeleccionado()?.id;
+        if (!clienteId) return;
+        await this.store.eliminarDomicilio(clienteId, item.id);
+      }
+    });
   }
 
   obtenerDireccion(item: IClienteDomicilio): string {

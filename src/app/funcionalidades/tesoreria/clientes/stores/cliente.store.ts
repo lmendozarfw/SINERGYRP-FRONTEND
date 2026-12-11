@@ -153,10 +153,11 @@ export const ClienteStore = signalStore(
                 const respuesta = await clienteServicio.eliminarDomicilio(clienteId, domicilioId);
                 const actual = store.clienteSeleccionado();
                 if (actual && actual.id === clienteId) {
+                    const domicilios = actual.domicilios.filter(d => d.id !== domicilioId);
                     patchState(store, {
                         clienteSeleccionado: {
                             ...actual,
-                            domicilios: respuesta.domicilios ?? [],
+                            domicilios: domicilios ?? [],
                         },
                     });
                 }
@@ -213,10 +214,11 @@ export const ClienteStore = signalStore(
                 const respuesta = await clienteServicio.eliminarContacto(clienteId, contactoId);
                 const actual = store.clienteSeleccionado();
                 if (actual && actual.id === clienteId) {
+                    const contactos = actual.contactos.filter(c => c.id !== contactoId);
                     patchState(store, {
                         clienteSeleccionado: {
                             ...actual,
-                            contactos: respuesta.contactos ?? [],
+                            contactos: contactos ?? [],
                         },
                     });
                 }
