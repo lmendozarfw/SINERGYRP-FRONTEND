@@ -10,6 +10,7 @@ Su objetivo es evitar duplicar funcionalidades, facilitar la reutilización de c
 
 | Componente | Descripción |
 |---|---|
+| `app-aviso-informativo` | Muestra un mensaje informativo/avisos en bloque con ícono (usa `p-message`), para comunicar instrucciones o estado. |
 | `app-mensaje-ayuda-error` | Muestra mensajes de ayuda o errores de validación en formularios. |
 | `CatalogoCrudComponente` | Centraliza el flujo CRUD de catálogos que utilizan formularios por fila. |
 | `app-copiar-texto` | Permite copiar texto al portapapeles mediante una interacción visual. |

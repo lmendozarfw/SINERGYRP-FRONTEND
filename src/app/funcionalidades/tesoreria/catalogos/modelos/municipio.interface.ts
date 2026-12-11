@@ -10,11 +10,16 @@ export interface IMunicipio {
 export const MUNICIPIO_VACIO: IMunicipio = {
     idEstado: null,
     codigo: '',
-    nombre: ''
-}
+    nombre: '',
+};
 
 export interface IMunicipioRegistro extends IMunicipio {
     id: number;
+}
+
+export interface IMunicipioSelector {
+    id: number;
+    nombre: string;
 }
 
 export interface ICrearMunicipio {

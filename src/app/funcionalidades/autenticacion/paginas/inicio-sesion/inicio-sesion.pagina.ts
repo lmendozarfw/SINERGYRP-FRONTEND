@@ -8,11 +8,12 @@ import { InputPassword } from 'primeng/inputpassword';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { PIcon } from '@primeicons/angular';
-import { EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente, QrScannerComponente } from '@compartido/componentes';
+import { DialogoConfirmacionServicio, EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente, QrScannerComponente } from '@compartido/componentes';
 import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 import { InicioSesionComando } from '@funcionalidades/autenticacion/casos-uso/inicio-sesion.caso-uso';
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
 import { IOrganizacionSelector, OrganizacionStore } from '@compartido/organizacion';
+import { AlmacenamientoLocalServicio, TipoAlmacenamientoLocalEnum } from '@nucleo/servicios';
 
 export interface ICredencialQR {
   usuario: string;
@@ -58,6 +59,8 @@ function convertirACredenciales(usuario: unknown, contrasena: unknown): ICredenc
 export class InicioSesionPagina implements OnInit {
   authStore = inject(AutenticacionStore);
   organizacionStore = inject(OrganizacionStore);
+  almacenamientoServicio = inject(AlmacenamientoLocalServicio);
+  confirmacionServicio = inject(DialogoConfirmacionServicio);
   rutas = inject(Router);
   private readonly notificaciones = inject(IslaNotificacionesServicio);
   private readonly qrScanner = viewChild(QrScannerComponente);
@@ -101,6 +104,7 @@ export class InicioSesionPagina implements OnInit {
 
   ngOnInit(): void {
     this.organizacionStore.obtenerParaSelector();
+    this.comprobarTokenAccesoAlmacenado();
   }
 
   toggleMode(): void {
@@ -190,5 +194,24 @@ export class InicioSesionPagina implements OnInit {
     }
 
     await this.rutas.navigate(['/app/inicio']);
+  }
+
+  comprobarTokenAccesoAlmacenado() {
+    const tokenAcceso = this.almacenamientoServicio.obtener<string>(TipoAlmacenamientoLocalEnum.TOKEN_ACCESO);
+    if (!tokenAcceso) {
+      return;
+    }
+    setTimeout(() => {
+      this.confirmacionServicio.mostrar({
+        titulo: 'Sesión guardada',
+        mensaje: 'Se ha detectado una sesión almacenada. ¿Deseas ingresar automaticamente?',
+        textoAceptar: 'Aceptar',
+        textoCancelar: 'Cancelar',
+        tipo: 'pregunta',
+        alConfirmar: () => {
+          this.rutas.navigate(['app', 'inicio']);
+        },
+      });
+    }, 1000);
   }
 }

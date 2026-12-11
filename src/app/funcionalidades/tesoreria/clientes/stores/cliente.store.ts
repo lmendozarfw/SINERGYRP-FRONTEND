@@ -1,31 +1,41 @@
-import { IDatosPaginacion } from "@nucleo/interfaces";
-import { IClienteRegistro, IClienteSeccionGeneral, IClienteSelector, IClienteTabla } from "../modelos"
-import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
-import { inject } from "@angular/core";
-import { ClienteServicio } from "../servicios";
+import { IDatosPaginacion } from '@nucleo/interfaces';
+import {
+  IClienteDomicilio,
+  IClienteRegistro,
+  IClienteSeccionGeneral,
+  IClienteSelector,
+  IClienteTabla,
+} from '../modelos';
+import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { inject } from '@angular/core';
+import {
+  ClienteServicio,
+  IActualizarDomicilioClientePayload,
+  ICrearDomicilioClientePayload,
+} from '../servicios';
 
 type ClienteState = {
-    clientes: IClienteTabla[];
-    clientesSelector: IClienteSelector[];
-    clienteSeleccionado: IClienteRegistro | null;
-    ultimoIdCreado: number | undefined;
-    cargando: boolean;
-    filter: Record<string, string | number | boolean> | undefined;
-    paginacion: IDatosPaginacion | null;
-    pagina: number;
-    registros: number;
-}
+  clientes: IClienteTabla[];
+  clientesSelector: IClienteSelector[];
+  clienteSeleccionado: IClienteRegistro | null;
+  ultimoIdCreado: number | undefined;
+  cargando: boolean;
+  filter: Record<string, string | number | boolean> | undefined;
+  paginacion: IDatosPaginacion | null;
+  pagina: number;
+  registros: number;
+};
 
 const estadoInicial = (): ClienteState => ({
-    clientes: [],
-    clientesSelector: [],
-    clienteSeleccionado: null,
-    cargando: false,
-    pagina: 1,
-    registros: 10,
-    paginacion: null,
-    ultimoIdCreado: undefined,
-    filter: undefined
+  clientes: [],
+  clientesSelector: [],
+  clienteSeleccionado: null,
+  cargando: false,
+  pagina: 1,
+  registros: 10,
+  paginacion: null,
+  ultimoIdCreado: undefined,
+  filter: undefined,
 });
 
 export const ClienteStore = signalStore(
@@ -51,7 +61,7 @@ export const ClienteStore = signalStore(
                 const {
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
-                    totalPaginas, totalRegistros
+                    totalPaginas, totalRegistros,
                 } = await clienteServicio.obtenerTodo(pagina, registros);
                 patchState(store, {
                     paginacion: {
@@ -60,12 +70,11 @@ export const ClienteStore = signalStore(
                         tienePaginaAnterior,
                         tienePaginaSiguiente,
                         totalPaginas,
-                        totalRegistros
+                        totalRegistros,
                     },
                     clientes: elementos ?? [],
-                    cargando: false
+                    cargando: false,
                 });
-                console.log({clientes: store.clientes()})
             } catch {
                 patchState(store, { cargando: false });
             }
@@ -94,6 +103,67 @@ export const ClienteStore = signalStore(
         },
         limpiarSeleccion(): void {
             patchState(store, { clienteSeleccionado: null });
+        },
+        async crearDomicilio(clienteId: number, datos: ICrearDomicilioClientePayload): Promise<IClienteDomicilio[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.crearDomicilio(clienteId, datos);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            domicilios: respuesta.domicilios ?? [],
+                        },
+                    });
+                }
+                return respuesta.domicilios ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async actualizarDomicilio(clienteId: number, domicilioId: number, datos: IActualizarDomicilioClientePayload): Promise<IClienteDomicilio[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.actualizarDomicilio(clienteId, domicilioId, datos);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            domicilios: respuesta.domicilios ?? [],
+                        },
+                    });
+                }
+                return respuesta.domicilios ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async eliminarDomicilio(clienteId: number, domicilioId: number): Promise<IClienteDomicilio[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.eliminarDomicilio(clienteId, domicilioId);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    const domicilios = actual.domicilios.filter(d => d.id !== domicilioId);
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            domicilios: domicilios ?? [],
+                        },
+                    });
+                }
+                return respuesta.domicilios ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
         },
     }))
 );

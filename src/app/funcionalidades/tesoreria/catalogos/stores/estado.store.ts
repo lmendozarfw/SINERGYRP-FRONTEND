@@ -78,12 +78,16 @@ export const EstadoStore = signalStore(
                 patchState(store, { cargando: false });
             }
         },
-        async obtenerParaSelector(): Promise<void> {
+        async obtenerParaSelector(paisId?: number): Promise<void> {
             try {
-                const respuesta = await servicio.obtenerParaSelector(CONTEXTO_SIN_CARGA);
+                const respuesta = await servicio.obtenerParaSelector(paisId, CONTEXTO_SIN_CARGA);
                 patchState(store, { estadosSelector: respuesta ?? [] });
             } catch {
+                patchState(store, { estadosSelector: [] });
             }
+        },
+        limpiarSelector(): void {
+            patchState(store, { estadosSelector: [] });
         },
         async eliminar(id: number): Promise<boolean> {
             patchState(store, { cargando: true });

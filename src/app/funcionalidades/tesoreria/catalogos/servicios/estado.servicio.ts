@@ -22,8 +22,9 @@ export class EstadoServicio {
         return await firstValueFrom(this.api.get<IPaginacion<IEstadoRegistro>>(`${this.urlBase}`, { pagina, registros }, contexto));
     }
 
-    async obtenerParaSelector(contexto?: HttpContext): Promise<IEstadoSelector[]> {
-        return await firstValueFrom(this.api.get<IEstadoSelector[]>(`${this.urlBase}/selector`, undefined, contexto));
+    async obtenerParaSelector(paisId?: number, contexto?: HttpContext): Promise<IEstadoSelector[]> {
+        const params = paisId ? { paisId } : undefined;
+        return await firstValueFrom(this.api.get<IEstadoSelector[]>(`${this.urlBase}/selector`, params, contexto));
     }
 
     async eliminar(id: number): Promise<number> {

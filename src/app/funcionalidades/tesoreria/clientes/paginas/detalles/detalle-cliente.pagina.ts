@@ -6,7 +6,7 @@ import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from 'primeng/tabs';
 import { Tooltip } from 'primeng/tooltip';
-import { EncabezadoPaginaComponente, RecursoNoEncontradoComponente } from '@compartido/componentes';
+import { AvisoInformativoComponente, EncabezadoPaginaComponente, RecursoNoEncontradoComponente } from '@compartido/componentes';
 import { IPestanaComponente } from '@compartido/interfaces/pestana-componente.interface';
 import { DatosGeneralesClienteComponente } from './componentes/datos-generales-cliente/datos-generales-cliente.componente';
 import { InformacionFiscalClienteComponente } from './componentes/informacion-fiscal-cliente/informacion-fiscal-cliente.componente';
@@ -16,7 +16,7 @@ import { DomiciliosClienteComponente } from './componentes/domicilios-cliente/do
 import { ContactosClienteComponente } from './componentes/contactos-cliente/contactos-cliente.componente';
 import { CuentasBancariasClienteComponente } from './componentes/cuentas-bancarias-cliente/cuentas-bancarias-cliente.componente';
 import { ClienteStore } from '../../stores';
-
+import { MessageModule } from 'primeng/message';
 @Component({
   selector: 'app-detalle-cliente-pagina',
   imports: [
@@ -36,7 +36,9 @@ import { ClienteStore } from '../../stores';
     UnidadesNegocioClienteComponente,
     DomiciliosClienteComponente,
     ContactosClienteComponente,
-    CuentasBancariasClienteComponente
+    CuentasBancariasClienteComponente,
+    MessageModule,
+    AvisoInformativoComponente
   ],
   templateUrl: './detalle-cliente.pagina.html',
 })
@@ -123,7 +125,9 @@ export class DetalleClientePagina implements OnInit {
     this.noEncontrado.set(false);
     this.location.replaceState(`/app/clientes/${idCreado}`);
     this.store.obtenerPorId(idCreado).then((cliente) => {
-      if (cliente) this.configurarBreadcrumb(cliente.razonSocial, idCreado);
+      if (cliente) {
+        this.configurarBreadcrumb(cliente.razonSocial, idCreado);
+      }
     });
   }
 

@@ -1,48 +1,53 @@
 ﻿<div class="flex flex-col gap-6">
   @if (noEncontrado()) {
-    <app-recurso-no-encontrado
-      codigo="Cliente no encontrado"
-      titulo="No encontramos este cliente"
-      descripcion="El cliente que buscas no existe o fue eliminado. Verifica el enlace o regresa al listado."
-      [mostrarAccion]="true"
-      textoAccion="Volver a clientes"
-      (accion)="volverAListado()"
-    />
+  <app-recurso-no-encontrado codigo="Cliente no encontrado" titulo="No encontramos este cliente"
+    descripcion="El cliente que buscas no existe o fue eliminado. Verifica el enlace o regresa al listado."
+    [mostrarAccion]="true" textoAccion="Volver a clientes" (accion)="volverAListado()" />
   } @else {
-    <app-encabezado-pagina [titulo]="titulo()"
-      descripcion="Gestiona la información de tu cliente, desde sus contactos hasta sus cuentas bancarias.">
-      <button type="button" pButton (click)="irAEstadoCuenta()" [disabled]="!clienteId()">
-        <svg pIcon="file" [size]="14"></svg>
-        Estado de cuenta
-      </button>
-    </app-encabezado-pagina>
+  <app-encabezado-pagina [titulo]="titulo()"
+    descripcion="Gestiona la información de tu cliente, desde sus contactos hasta sus cuentas bancarias.">
+    @if (clienteId()) {
+    <button type="button" pButton (click)="irAEstadoCuenta()">
+      <svg pIcon="file" [size]="14"></svg>
+      Estado de cuenta
+    </button>
+    }
+  </app-encabezado-pagina>
 
-    <p-tabs lazy [value]="pestanaActiva()" (valueChange)="cambiarPestana($event)">
-      <p-tablist>
-        @for (pestana of pestanas(); track pestana.valor) {
-          <p-tab [value]="pestana.valor" [disabled]="pestana.deshabilitado">
-            <p [pTooltip]="pestana.deshabilitado ? 'Se requiere registrar al cliente' : undefined" tooltipPosition="top">{{ pestana.titulo }}</p>
-            @if (tieneInformacionPendiente(pestana.valor)) {
-              <small class="ds-meta text-ds-warning!">Información pendiente</small>
-            }
-          </p-tab>
+  @if (!clienteId()) {
+  <app-aviso-informativo
+    mensaje="Guarda los datos generales del cliente para posteriormente poder agregar información adicional." />
+  }
+
+  <p-tabs lazy [value]="pestanaActiva()" (valueChange)="cambiarPestana($event)">
+    <p-tablist>
+      @for (pestana of pestanas(); track pestana.valor) {
+      <p-tab [value]="pestana.valor" [disabled]="pestana.deshabilitado">
+        <p [pTooltip]="pestana.deshabilitado ? 'Se requiere registrar al cliente' : undefined" tooltipPosition="top">{{
+          pestana.titulo }}</p>
+        @if (tieneInformacionPendiente(pestana.valor)) {
+        <small class="ds-meta text-ds-warning!">Información pendiente</small>
         }
-      </p-tablist>
-      <p-tabpanels>
-        @for (pestana of pestanas(); track pestana.valor) {
-          <p-tabpanel [value]="pestana.valor">
-            @switch (pestana.valor) {
-              @case ('0') { <app-datos-generales-cliente (creado)="clienteCreado($event)" /> }
-              @case ('1') { <app-informacion-fiscal-cliente /> }
-              @case ('2') { <app-configuracion-credito-cliente /> }
-              @case ('3') { <app-unidades-negocio-cliente /> }
-              @case ('4') { <app-domicilios-cliente /> }
-              @case ('5') { <app-contactos-cliente /> }
-              @case ('6') { <app-cuentas-bancarias-cliente /> }
-            }
-          </p-tabpanel>
+      </p-tab>
+      }
+    </p-tablist>
+    <p-tabpanels>
+      @for (pestana of pestanas(); track pestana.valor) {
+      <p-tabpanel [value]="pestana.valor">
+        @switch (pestana.valor) {
+        @case ('0') {
+        <app-datos-generales-cliente (creado)="clienteCreado($event)" />
         }
-      </p-tabpanels>
-    </p-tabs>
+        @case ('1') { <app-informacion-fiscal-cliente /> }
+        @case ('2') { <app-configuracion-credito-cliente /> }
+        @case ('3') { <app-unidades-negocio-cliente /> }
+        @case ('4') { <app-domicilios-cliente /> }
+        @case ('5') { <app-contactos-cliente /> }
+        @case ('6') { <app-cuentas-bancarias-cliente /> }
+        }
+      </p-tabpanel>
+      }
+    </p-tabpanels>
+  </p-tabs>
   }
 </div>

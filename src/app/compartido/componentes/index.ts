@@ -16,3 +16,4 @@ export * from './selector-imagen/selector-imagen.componente';
 export * from './sidebar/sidebar.componente';
 export * from './tarjeta-credito/tarjeta-credito.componente';
 export * from './tarjeta/tarjeta.componente';
+export * from './aviso-informativo/aviso-informativo.componente';

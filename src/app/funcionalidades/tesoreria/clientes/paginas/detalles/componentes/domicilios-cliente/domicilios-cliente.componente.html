@@ -30,11 +30,6 @@
             <p class="text-xs text-ds-muted">{{ item.tipoDomicilio }}</p>
           </div>
         </div>
-        <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium"
-          [class]="item.activo ? 'bg-ds-success-soft text-ds-success' : 'bg-ds-canvas-strong text-ds-muted'">
-          <span class="size-1.5 rounded-full" [class]="item.activo ? 'bg-ds-success' : 'bg-ds-muted'"></span>
-          {{ item.activo ? 'Activo' : 'Inactivo' }}
-        </span>
       </div>
 
       <div class="mt-4 flex flex-col gap-2 text-[13px]">
@@ -77,11 +72,19 @@
 </div>
 
 <p-drawer [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)" position="right"
-  [header]="tituloDrawer()" styleClass="!w-full md:!w-[560px]">
-  <app-formulario-domicilio-cliente [formulario]="formulario"></app-formulario-domicilio-cliente>
+  [header]="tituloDrawer()" styleClass="!w-full md:!w-[560px]" (onHide)="cerrarDrawer()">
+  <app-formulario-domicilio-cliente
+    [formulario]="formulario"
+    [paises]="paisesSelector()"
+    [estados]="estadosSelector()"
+    [municipios]="municipiosSelector()"
+    (paisCambiado)="onPaisChange($event)"
+    (estadoCambiado)="onEstadoChange($event)" />
   <ng-template #footer>
-    <div class="flex justify-end gap-2"><button pButton type="button" variant="outlined"
-        (click)="cerrarDrawer()">Cancelar</button><button pButton type="button" (click)="guardar()">Guardar</button>
+    <div class="flex justify-end gap-2">
+      <button pButton type="button" variant="outlined"
+        (click)="cerrarDrawer()">Cancelar</button>
+        <button pButton type="button" (click)="guardar()">Guardar</button>
     </div>
   </ng-template>
 </p-drawer>
