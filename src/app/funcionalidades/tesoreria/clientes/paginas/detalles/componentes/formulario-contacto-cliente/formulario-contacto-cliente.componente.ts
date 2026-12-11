@@ -37,10 +37,6 @@ export const CONTACTO_FORM_VACIO: IContactoClienteForm = { nombre: '', puesto: '
             <app-etiqueta-formulario para="con-principal">Principal</app-etiqueta-formulario>
             <p-select appendTo="body" inputId="con-principal" [formField]="formulario().esPrincipal" fluid [options]="opcionesSiNo" optionLabel="label" optionValue="value" />
         </div>
-        <div class="ds-field">
-            <app-etiqueta-formulario para="con-activo">Activo</app-etiqueta-formulario>
-            <p-select appendTo="body" inputId="con-activo" [formField]="formulario().activo" fluid [options]="opcionesSiNo" optionLabel="label" optionValue="value" />
-        </div>
     </form>
     `,
     imports: [EtiquetaFormularioComponente, FormField, InputText, MensajeAyudaErrorComponente, Select]
