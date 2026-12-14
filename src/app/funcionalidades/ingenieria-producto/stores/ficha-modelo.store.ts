@@ -1,0 +1,338 @@
+import { computed, inject } from '@angular/core';
+import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
+import { ManejadorErroresServicio } from '@nucleo/servicios';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { AutorizarModeloCasoUso } from '../casos-uso/autorizar-modelo.caso-uso';
+import { EnviarModeloRevisionCasoUso } from '../casos-uso/enviar-modelo-revision.caso-uso';
+import { IPrevisualizacionLiberacion, LiberarCombinacionCasoUso } from '../casos-uso/liberar-combinacion.caso-uso';
+import { PERMISOS_INGENIERIA } from '../constantes/ingenieria-producto.constantes';
+import { PERMISOS_PRUEBA_INGENIERIA } from '../datos-prueba/catalogos.datos-prueba';
+import { ErrorReglaIngenieria } from '../modelos/error-regla';
+import { ICombinacion, IDetalleCombinacion, IValoresCombinacion } from '../modelos/combinacion.interface';
+import { IDatosAltaModelo, IModelo } from '../modelos/modelo.interface';
+import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
+import { ModelosServicio } from '../servicios/modelos.servicio';
+import {
+  codigoCombinacion,
+  codigoConGuiones,
+  erroresValoresCombinacion,
+  materialesCompletos,
+  segmentosCodigo,
+  skuDuplicados,
+} from '../utilidades/combinacion.utilidades';
+import { claveTalla, generarTallas } from '../utilidades/corrida.utilidades';
+import { mensajeDeError } from '../utilidades/errores.utilidades';
+import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
+
+type EstadoFichaModelo = {
+  modelo: IModelo | null;
+  cargando: boolean;
+  procesando: boolean;
+  error: string | null;
+  idCombinacionDetalle: number | null;
+  idCombinacionSku: number | null;
+};
+
+const estadoInicial: EstadoFichaModelo = {
+  modelo: null,
+  cargando: false,
+  procesando: false,
+  error: null,
+  idCombinacionDetalle: null,
+  idCombinacionSku: null,
+};
+
+export const FichaModeloStore = signalStore(
+  withState(estadoInicial),
+  withComputed((store, catalogos = inject(CatalogosIngenieriaStore), autenticacion = inject(AutenticacionStore)) => {
+    const corrida = computed(() => catalogos.corridas().find((item) => item.id === store.modelo()?.idCorrida) ?? null);
+    const permisos = computed(() => new Set([...autenticacion.permisos(), ...PERMISOS_PRUEBA_INGENIERIA]));
+    const combinaciones = computed(() => store.modelo()?.combinaciones ?? []);
+    return {
+      editable: computed(() => store.modelo()?.estadoRevision === 'en-edicion'),
+      corrida,
+      tallas: computed(() => generarTallas(corrida())),
+      tallaBase: computed(() => (corrida() ? claveTalla(corrida()!.tallaBase) : '')),
+      puedeAutorizar: computed(() => permisos().has(PERMISOS_INGENIERIA.autorizarModelo)),
+      puedeLiberar: computed(() => permisos().has(PERMISOS_INGENIERIA.liberarCombinacion)),
+      usuario: computed(() => autenticacion.usuario()?.codigo ?? 'usuario'),
+      faltantesRevision: computed(() => (store.modelo() ? EnviarModeloRevisionCasoUso.faltantes(store.modelo()!) : [])),
+      siguienteVersionModelo: computed(() => (store.modelo() ? AutorizarModeloCasoUso.siguienteVersion(store.modelo()!) : 1)),
+      combinacionDetalle: computed(() => combinaciones().find((item) => item.id === store.idCombinacionDetalle()) ?? combinaciones()[0] ?? null),
+      combinacionSku: computed(() => combinaciones().find((item) => item.id === store.idCombinacionSku()) ?? combinaciones()[0] ?? null),
+      materialesCompletosPorCombinacion: computed(() => new Map(combinaciones().map((combinacion) => [
+        combinacion.id,
+        materialesCompletos(combinacion, store.modelo()?.piezas ?? [], catalogos.piezas()),
+      ]))),
+      piezasConMaterialAsignado: computed(() => new Set(combinaciones().flatMap((combinacion) =>
+        combinacion.detalle.piezas.filter((pieza) => pieza.codigoMaterial).map((pieza) => pieza.idPiezaModelo),
+      ))),
+      codigosConGuiones: computed(() => new Map(combinaciones().map((combinacion) => [
+        combinacion.id,
+        codigoConGuiones(segmentosCodigo(store.modelo()?.codigo ?? '', combinacion.valores, catalogos.parametros(), catalogos.registrosDe('accesorios'))),
+      ]))),
+    };
+  }),
+  withMethods((
+    store,
+    catalogos = inject(CatalogosIngenieriaStore),
+    modelosServicio = inject(ModelosServicio),
+    enviarRevision = inject(EnviarModeloRevisionCasoUso),
+    autorizarModelo = inject(AutorizarModeloCasoUso),
+    liberarCombinacion = inject(LiberarCombinacionCasoUso),
+    manejadorErrores = inject(ManejadorErroresServicio),
+  ) => {
+    async function procesar(operacion: () => Promise<IModelo>): Promise<boolean> {
+      patchState(store, { procesando: true, error: null });
+      try {
+        patchState(store, { modelo: await operacion() });
+        return true;
+      } catch (error: unknown) {
+        patchState(store, { error: mensajeDeError(error, manejadorErrores) });
+        return false;
+      } finally {
+        patchState(store, { procesando: false });
+      }
+    }
+
+    function modeloActual(): IModelo {
+      const modelo = store.modelo();
+      if (!modelo) {
+        throw new ErrorReglaIngenieria('No hay un modelo cargado.');
+      }
+      return modelo;
+    }
+
+    function exigirEdicion(): IModelo {
+      const modelo = modeloActual();
+      if (modelo.estadoRevision !== 'en-edicion') {
+        throw new ErrorReglaIngenieria('El modelo está ' + (modelo.estadoRevision === 'autorizado' ? 'autorizado' : 'en revisión') + ': no se puede cambiar.');
+      }
+      return modelo;
+    }
+
+    function combinacionEditable(idCombinacion: number): ICombinacion {
+      const combinacion = exigirEdicion().combinaciones.find((item) => item.id === idCombinacion);
+      if (!combinacion) {
+        throw new ErrorReglaIngenieria('La combinación ya no existe.');
+      }
+      if (combinacion.estado !== 'borrador') {
+        throw new ErrorReglaIngenieria('La combinación está liberada (solo lectura). Pásala a borrador para cambiarla.');
+      }
+      return combinacion;
+    }
+
+    function construirCodigo(valores: IValoresCombinacion): string {
+      const modelo = modeloActual();
+      const parametros = catalogos.parametros();
+      const codigo = codigoCombinacion(segmentosCodigo(modelo.codigo, valores, parametros, catalogos.registrosDe('accesorios')));
+      const errores = erroresValoresCombinacion(valores, parametros, codigo);
+      if (errores.length) {
+        throw new ErrorReglaIngenieria(errores[0], errores);
+      }
+      return codigo;
+    }
+
+    return {
+      async cargar(id: number): Promise<void> {
+        patchState(store, { cargando: true, error: null, modelo: null });
+        try {
+          const [modelo] = await Promise.all([modelosServicio.obtener(id), catalogos.cargarTodo()]);
+          patchState(store, { modelo, idCombinacionDetalle: null, idCombinacionSku: null });
+        } catch (error: unknown) {
+          patchState(store, { error: mensajeDeError(error, manejadorErrores) });
+        } finally {
+          patchState(store, { cargando: false });
+        }
+      },
+
+      async prepararAlta(): Promise<void> {
+        patchState(store, { cargando: true, error: null, modelo: null });
+        await catalogos.cargarTodo();
+        patchState(store, { cargando: false });
+      },
+
+      crear(datos: IDatosAltaModelo): Promise<boolean> {
+        return procesar(() => modelosServicio.crear(datos));
+      },
+
+      guardarCorrida(idCorrida: number): Promise<boolean> {
+        return procesar(async () => modelosServicio.guardarCorrida(exigirEdicion().id, idCorrida));
+      },
+
+      guardarPiezas(piezas: IPiezaModelo[]): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = exigirEdicion();
+          const enUso = new Set(modelo.combinaciones.flatMap((combinacion) =>
+            combinacion.detalle.piezas.filter((pieza) => pieza.codigoMaterial).map((pieza) => pieza.idPiezaModelo),
+          ));
+          const quitadas = modelo.piezas.filter((pieza) => enUso.has(pieza.id) && !piezas.some((item) => item.id === pieza.id));
+          if (quitadas.length) {
+            throw new ErrorReglaIngenieria('No se puede quitar una pieza que tiene material en alguna combinación.');
+          }
+          return modelosServicio.guardarPiezas(modelo.id, piezas);
+        });
+      },
+
+      codigoPrevio(valores: IValoresCombinacion): { codigo: string; conGuiones: string; errores: string[] } {
+        const modelo = store.modelo();
+        if (!modelo) {
+          return { codigo: '', conGuiones: '', errores: [] };
+        }
+        const segmentos = segmentosCodigo(modelo.codigo, valores, catalogos.parametros(), catalogos.registrosDe('accesorios'));
+        const codigo = codigoCombinacion(segmentos);
+        const duplicada = modelo.combinaciones.some((item) => item.codigo === codigo);
+        return {
+          codigo,
+          conGuiones: codigoConGuiones(segmentos),
+          errores: [...erroresValoresCombinacion(valores, catalogos.parametros(), codigo), ...(duplicada ? ['Ya existe una combinación con ese código.'] : [])],
+        };
+      },
+
+      agregarCombinacion(valores: IValoresCombinacion): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = exigirEdicion();
+          const nueva: ICombinacion = {
+            id: 0,
+            codigo: construirCodigo(valores),
+            valores,
+            estado: 'borrador',
+            version: 1,
+            fechaVigencia: null,
+            detalle: { materialesGenerales: {}, piezas: [], conceptos: [], tamanos: [], porcentajes: {} },
+            sku: {},
+            versiones: [],
+            detalleLiberado: null,
+          };
+          return modelosServicio.guardarCombinacion(modelo.id, nueva);
+        });
+      },
+
+      copiarCombinacion(idOrigen: number, valores: IValoresCombinacion): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = exigirEdicion();
+          const origen = modelo.combinaciones.find((item) => item.id === idOrigen);
+          if (!origen) {
+            throw new ErrorReglaIngenieria('La combinación de origen ya no existe.');
+          }
+          const copia: ICombinacion = {
+            id: 0,
+            codigo: construirCodigo(valores),
+            valores,
+            estado: 'borrador',
+            version: 1,
+            fechaVigencia: null,
+            detalle: structuredClone(origen.detalle),
+            sku: {},
+            versiones: [],
+            detalleLiberado: null,
+          };
+          return modelosServicio.guardarCombinacion(modelo.id, copia);
+        });
+      },
+
+      eliminarCombinacion(idCombinacion: number): Promise<boolean> {
+        return procesar(async () => {
+          combinacionEditable(idCombinacion);
+          return modelosServicio.eliminarCombinacion(modeloActual().id, idCombinacion);
+        });
+      },
+
+      pasarCombinacionABorrador(idCombinacion: number): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = exigirEdicion();
+          const combinacion = modelo.combinaciones.find((item) => item.id === idCombinacion);
+          if (combinacion?.estado !== 'liberada') {
+            throw new ErrorReglaIngenieria('Solo una combinación liberada vuelve a borrador.');
+          }
+          return modelosServicio.pasarCombinacionABorrador(modelo.id, idCombinacion);
+        });
+      },
+
+      guardarDetalle(idCombinacion: number, detalle: IDetalleCombinacion): Promise<boolean> {
+        return procesar(async () => {
+          const combinacion = combinacionEditable(idCombinacion);
+          return modelosServicio.guardarCombinacion(modeloActual().id, { ...combinacion, detalle });
+        });
+      },
+
+      guardarSku(idCombinacion: number, sku: Record<string, string>): Promise<boolean> {
+        return procesar(async () => {
+          const combinacion = combinacionEditable(idCombinacion);
+          const limpio = Object.fromEntries(Object.entries(sku).map(([talla, valor]) => [talla, valor.trim().toUpperCase()]).filter(([, valor]) => valor));
+          const repetidos = skuDuplicados(modeloActual().combinaciones, idCombinacion, limpio);
+          if (repetidos.length) {
+            throw new ErrorReglaIngenieria('El SKU ' + repetidos.join(', ') + ' ya se usa en este modelo.');
+          }
+          return modelosServicio.guardarCombinacion(modeloActual().id, { ...combinacion, sku: limpio });
+        });
+      },
+
+      enviarARevision(): Promise<boolean> {
+        return procesar(() => enviarRevision.ejecutar(modeloActual()));
+      },
+
+      autorizar(): Promise<boolean> {
+        return procesar(() => autorizarModelo.ejecutar({ modelo: modeloActual(), tienePermiso: store.puedeAutorizar(), usuario: store.usuario() }));
+      },
+
+      rechazar(motivo: string): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = modeloActual();
+          if (!store.puedeAutorizar()) {
+            throw new ErrorReglaIngenieria('No tienes permiso para rechazar modelos.');
+          }
+          if (modelo.estadoRevision !== 'en-revision') {
+            throw new ErrorReglaIngenieria('Solo se rechaza un modelo que está en revisión.');
+          }
+          if (!motivo.trim()) {
+            throw new ErrorReglaIngenieria('Escribe el motivo del rechazo.');
+          }
+          return modelosServicio.rechazar(modelo.id, motivo.trim());
+        });
+      },
+
+      nuevaVersion(): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = modeloActual();
+          if (modelo.estadoRevision !== 'autorizado') {
+            throw new ErrorReglaIngenieria('Solo un modelo autorizado puede abrir una nueva versión.');
+          }
+          return modelosServicio.nuevaVersion(modelo.id);
+        });
+      },
+
+      previsualizarLiberacion(idCombinacion: number): IPrevisualizacionLiberacion | string {
+        try {
+          return LiberarCombinacionCasoUso.previsualizar({
+            modelo: modeloActual(),
+            idCombinacion,
+            catalogoPiezas: catalogos.piezas(),
+            tienePermiso: store.puedeLiberar(),
+            usuario: store.usuario(),
+          });
+        } catch (error: unknown) {
+          return mensajeDeError(error, manejadorErrores);
+        }
+      },
+
+      liberar(idCombinacion: number): Promise<boolean> {
+        return procesar(() => liberarCombinacion.ejecutar({
+          modelo: modeloActual(),
+          idCombinacion,
+          catalogoPiezas: catalogos.piezas(),
+          tienePermiso: store.puedeLiberar(),
+          usuario: store.usuario(),
+        }));
+      },
+
+      seleccionarCombinacionDetalle(idCombinacionDetalle: number | null): void {
+        patchState(store, { idCombinacionDetalle });
+      },
+
+      seleccionarCombinacionSku(idCombinacionSku: number | null): void {
+        patchState(store, { idCombinacionSku });
+      },
+    };
+  }),
+);

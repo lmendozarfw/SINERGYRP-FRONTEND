@@ -1,0 +1,79 @@
+import { ICombinacion } from './combinacion.interface';
+import { IPiezaModelo } from './pieza-modelo.interface';
+
+export type EstadoRevisionModelo = 'en-edicion' | 'en-revision' | 'autorizado';
+
+export type OrigenModelo = 'pdp' | 'migrado' | 'ingenieria';
+
+export type TipoEventoModelo =
+  | 'alta'
+  | 'envio-revision'
+  | 'autorizacion'
+  | 'rechazo'
+  | 'nueva-version'
+  | 'liberacion-combinacion'
+  | 'nueva-version-combinacion';
+
+export interface IDatosGeneralesModelo {
+  codigo: string;
+  descripcion: string;
+  idCategoria: number | null;
+  idMarca: number | null;
+  idLinea: number | null;
+  genero: string;
+  idHorma: number | null;
+  idMolde: number | null;
+  construccion: string;
+  recio: string;
+  activo: boolean;
+}
+
+export const DATOS_GENERALES_VACIOS: IDatosGeneralesModelo = {
+  codigo: '',
+  descripcion: '',
+  idCategoria: null,
+  idMarca: null,
+  idLinea: null,
+  genero: '',
+  idHorma: null,
+  idMolde: null,
+  construccion: '',
+  recio: '',
+  activo: true,
+};
+
+export interface IVersionModelo {
+  numero: number;
+  fecha: Date;
+  usuario: string;
+  cambios: string[];
+}
+
+export interface IEventoModelo {
+  id: number;
+  fecha: Date;
+  usuario: string;
+  tipo: TipoEventoModelo;
+  comentario: string | null;
+}
+
+export interface IModelo extends IDatosGeneralesModelo {
+  id: number;
+  fechaAlta: Date;
+  actualizadoEn: Date;
+  origen: OrigenModelo;
+  imagenUrl: string | null;
+  idFraccionArancelaria: number | null;
+  claveSat: string;
+  idCorrida: number | null;
+  piezas: IPiezaModelo[];
+  combinaciones: ICombinacion[];
+  estadoRevision: EstadoRevisionModelo;
+  motivoRechazo: string | null;
+  versionAutorizada: number | null;
+  enNuevaVersion: boolean;
+  versiones: IVersionModelo[];
+  historial: IEventoModelo[];
+}
+
+export type IDatosAltaModelo = IDatosGeneralesModelo & { imagenUrl: string | null };

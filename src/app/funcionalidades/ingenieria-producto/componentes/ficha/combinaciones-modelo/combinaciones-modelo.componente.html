@@ -1,0 +1,125 @@
+<section class="flex flex-col gap-4" aria-labelledby="titulo-combinaciones">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h3 id="titulo-combinaciones" class="ds-title-card">Combinaciones</h3>
+      <p class="ds-body m-0 text-ds-muted">Solo se editan o eliminan las combinaciones en borrador. Una liberada es de solo lectura.</p>
+    </div>
+    @if (editable()) {
+      <button pButton type="button" (click)="abrirNueva()" [disabled]="procesando()">
+        <svg pIcon="plus" [size]="16"></svg>
+        Agregar combinación
+      </button>
+    }
+  </div>
+
+  <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <p-table [value]="combinaciones()" dataKey="id" [unstyled]="true" tableStyleClass="w-full min-w-[880px] border-collapse text-sm">
+      <ng-template #header>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="px-4 py-3">Código</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3">Versión</th>
+          <th class="px-4 py-3">Materiales</th>
+          <th class="px-4 py-3">Vigente desde</th>
+          <th class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-combinacion>
+        <tr class="border-b border-ds-line last:border-b-0 hover:bg-ds-canvas">
+          <td class="px-4 py-3 font-mono font-semibold tracking-[0.04em] text-ds-ink">{{ codigosConGuiones().get(combinacion.id) }}</td>
+          <td class="px-4 py-3"><p-tag [value]="etiqueta(combinacion)" [severity]="severidad(combinacion)" /></td>
+          <td class="px-4 py-3 tabular-nums">V{{ combinacion.version }}</td>
+          <td class="px-4 py-3">
+            @if (materialesCompletos().get(combinacion.id)) {
+              <p-tag value="Completos" severity="success" />
+            } @else {
+              <p-tag value="Faltan materiales" severity="warn" />
+            }
+          </td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ combinacion.fechaVigencia ? (combinacion.fechaVigencia | date: 'dd/MM/yyyy') : '—' }}</td>
+          <td class="px-4 py-3">
+            <div class="flex justify-end gap-1">
+              <button pButton type="button" variant="text" size="small" (click)="abrirDetalle.emit(combinacion.id)">
+                <svg pIcon="list" [size]="15"></svg>
+                Detalle
+              </button>
+              @if (editable()) {
+                <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Copiar ' + combinacion.codigo" title="Copiar de esta combinación" (click)="abrirCopia(combinacion)" [disabled]="procesando()">
+                  <svg pIcon="copy" [size]="15"></svg>
+                </button>
+                @if (combinacion.estado === 'liberada') {
+                  <button pButton type="button" variant="text" size="small" severity="secondary" (click)="pasarABorrador.emit(combinacion)" [disabled]="procesando()">
+                    <svg pIcon="pencil" [size]="15"></svg>
+                    Pasar a borrador
+                  </button>
+                } @else if (combinacion.estado === 'borrador') {
+                  <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + combinacion.codigo" title="Eliminar" (click)="eliminar.emit(combinacion)" [disabled]="procesando()">
+                    <svg pIcon="trash" [size]="15"></svg>
+                  </button>
+                }
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6" class="px-4 py-10 text-center text-sm text-ds-muted">El modelo todavía no tiene combinaciones.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</section>
+
+<p-drawer [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)" position="right" [style]="{ width: 'min(560px, 100vw)' }"
+  [header]="origenCopia() ? 'Copiar combinación' : 'Agregar combinación'">
+  <form class="flex flex-col gap-5" (submit)="$event.preventDefault(); confirmar()">
+    @if (origenCopia(); as origen) {
+      <div class="ds-alert ds-alert--info" role="status">
+        <svg pIcon="copy" [size]="16" class="shrink-0"></svg>
+        <span class="text-sm">Se copia el detalle de {{ codigosConGuiones().get(origen.id) }} sin SKU. Cambia al menos un valor; la copia nace en borrador.</span>
+      </div>
+    }
+    <p class="ds-body m-0 text-ds-muted">Solo aparecen los conceptos con «Usar» activo en Catálogos › Parámetros de combinación.</p>
+    @for (item of conceptos(); track item.concepto) {
+      <div class="ds-field">
+        <app-etiqueta-formulario [para]="'concepto-' + item.concepto" [obligatorio]="!item.valorFijo && item.concepto !== 'accesorios'">{{ item.etiqueta }}</app-etiqueta-formulario>
+        @if (item.valorFijo) {
+          <div class="flex min-h-11 items-center gap-2 rounded-md border border-ds-line bg-ds-canvas-strong px-3 text-sm text-ds-ink">
+            <svg pIcon="lock" [size]="14" class="text-ds-muted"></svg>
+            <span class="font-mono font-semibold">{{ item.valorFijo }}</span>
+            <span class="text-xs text-ds-muted">· valor fijo</span>
+          </div>
+        } @else if (item.concepto === 'accesorios') {
+          <p-multiselect [inputId]="'concepto-' + item.concepto" appendTo="body" [options]="item.opciones" optionLabel="etiqueta" optionValue="valor"
+            [ngModel]="valorDe(item.concepto)" (ngModelChange)="fijarValor(item.concepto, $event)" [ngModelOptions]="{ standalone: true }"
+            [selectionLimit]="maximoAccesorios" display="chip" placeholder="Sin accesorios" fluid />
+          <small class="text-xs text-ds-muted">Se acomodan en el código según su orden del catálogo. Máximo {{ maximoAccesorios }}.</small>
+        } @else {
+          <p-select [inputId]="'concepto-' + item.concepto" appendTo="body" [options]="item.opciones" optionLabel="etiqueta" optionValue="valor"
+            [ngModel]="valorDe(item.concepto)" (ngModelChange)="fijarValor(item.concepto, $event)" [ngModelOptions]="{ standalone: true }"
+            [filter]="item.opciones.length > 8" filterBy="etiqueta" [placeholder]="'Selecciona ' + item.etiqueta.toLowerCase()"
+            [invalid]="intentoGuardar() && !valorDe(item.concepto)" fluid />
+        }
+      </div>
+    }
+
+    <div class="flex flex-col gap-2 rounded-xl border border-dashed border-ds-line bg-ds-surface p-4">
+      <span class="text-[11px] font-semibold uppercase tracking-[0.04em] text-ds-muted">Código de la combinación</span>
+      <span class="wrap-anywhere rounded-lg bg-ds-canvas-strong px-3.5 py-3 font-mono text-[15px] font-semibold tracking-[0.06em] text-ds-ink">{{ previa().conGuiones }}</span>
+      <span class="text-xs text-ds-muted">Se guarda sin guiones: {{ previa().codigo }} ({{ previa().codigo.length }} de 60 caracteres).</span>
+      @if (intentoGuardar() && previa().errores.length) {
+        <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm text-ds-danger" role="alert">
+          @for (error of previa().errores; track error) {
+            <li class="flex items-center gap-1.5"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
+      <button pButton type="button" variant="outlined" severity="secondary" (click)="drawerVisible.set(false)">Cancelar</button>
+      <button pButton type="submit" [loading]="procesando()">{{ origenCopia() ? 'Crear copia' : 'Agregar combinación' }}</button>
+    </div>
+  </form>
+</p-drawer>

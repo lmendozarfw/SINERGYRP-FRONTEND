@@ -1,0 +1,43 @@
+<div class="flex flex-col gap-6">
+  <app-encabezado-pagina eyebrow="Ingeniería de producto" titulo="Catálogos de ingeniería"
+    descripcion="Gestiona los catálogos que usan los modelos, sus piezas y sus combinaciones." />
+
+  <section class="rounded-lg border border-ds-line bg-ds-surface p-4">
+    <p class="m-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-ds-muted">Catálogo activo</p>
+    <h2 class="m-0 text-base font-semibold text-ds-ink">{{ actual().titulo }}</h2>
+    <p class="m-0 text-sm leading-5 text-ds-muted">{{ actual().descripcion }}</p>
+  </section>
+
+  <p-tabs lazy scrollable [value]="pestanaActiva()" (valueChange)="cambiarPestana($event)">
+    <p-tablist>
+      @for (pestana of pestanas; track pestana.valor) {
+        <p-tab [value]="pestana.valor">{{ pestana.titulo }}</p-tab>
+      }
+    </p-tablist>
+    <p-tabpanels>
+      @for (pestana of pestanas; track pestana.valor) {
+        <p-tabpanel [value]="pestana.valor">
+          @switch (pestana.valor) {
+            @case ('corridas') {
+              <app-catalogo-corridas />
+            }
+            @case ('piezas') {
+              <app-catalogo-piezas />
+            }
+            @case ('materiales') {
+              <app-catalogo-materiales />
+            }
+            @case ('parametros-combinacion') {
+              <app-catalogo-parametros-combinacion />
+            }
+            @default {
+              @if (pestana.definicion) {
+                <app-catalogo-simple [definicion]="pestana.definicion" />
+              }
+            }
+          }
+        </p-tabpanel>
+      }
+    </p-tabpanels>
+  </p-tabs>
+</div>

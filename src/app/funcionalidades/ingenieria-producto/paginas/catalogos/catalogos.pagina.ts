@@ -1,0 +1,65 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { TabsModule } from 'primeng/tabs';
+import { EncabezadoPaginaComponente } from '@compartido/componentes';
+import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
+import { DEFINICIONES_CATALOGO } from '../../constantes/ingenieria-producto.constantes';
+import { IDefinicionCatalogo } from '../../modelos/catalogo.interface';
+import { CatalogoCorridasComponente } from '../../componentes/catalogos/catalogo-corridas/catalogo-corridas.componente';
+import { CatalogoMaterialesComponente } from '../../componentes/catalogos/catalogo-materiales/catalogo-materiales.componente';
+import { CatalogoParametrosCombinacionComponente } from '../../componentes/catalogos/catalogo-parametros-combinacion/catalogo-parametros-combinacion.componente';
+import { CatalogoPiezasComponente } from '../../componentes/catalogos/catalogo-piezas/catalogo-piezas.componente';
+import { CatalogoSimpleComponente } from '../../componentes/catalogos/catalogo-simple/catalogo-simple.componente';
+
+interface IPestanaCatalogo {
+  valor: string;
+  titulo: string;
+  descripcion: string;
+  definicion?: IDefinicionCatalogo;
+}
+
+const PESTANAS: IPestanaCatalogo[] = [
+  { valor: 'corridas', titulo: 'Corridas', descripcion: 'Corridas de modelo y de material: rango de tallas (hasta 30 puntos, medios puntos), talla base y equivalencias libres.' },
+  { valor: 'piezas', titulo: 'Piezas', descripcion: 'Piezas y conceptos que forman los modelos, con su unidad, departamento, consumo y opciones.' },
+  { valor: 'materiales', titulo: 'Materiales', descripcion: 'Materiales con su unidad, familia, corrida de material y los centros de trabajo donde se permiten.' },
+  { valor: 'parametros-combinacion', titulo: 'Parámetros de combinación', descripcion: 'Qué conceptos forman el código de combinación y si llevan un valor fijo.' },
+  ...DEFINICIONES_CATALOGO.map((definicion) => ({ valor: definicion.clave, titulo: definicion.titulo, descripcion: definicion.descripcion, definicion })),
+];
+
+@Component({
+  selector: 'app-catalogos-ingenieria-pagina',
+  templateUrl: './catalogos.pagina.html',
+  imports: [
+    TabsModule,
+    EncabezadoPaginaComponente,
+    CatalogoCorridasComponente,
+    CatalogoMaterialesComponente,
+    CatalogoParametrosCombinacionComponente,
+    CatalogoPiezasComponente,
+    CatalogoSimpleComponente,
+  ],
+})
+export class CatalogosPagina {
+  private readonly breadcrumb = inject(BreadcrumbServicio);
+  private readonly ruta = inject(ActivatedRoute);
+
+  protected readonly pestanas = PESTANAS;
+  protected readonly pestanaActiva = signal(this.pestanaInicial());
+  protected readonly actual = computed(() => PESTANAS.find((pestana) => pestana.valor === this.pestanaActiva()) ?? PESTANAS[0]);
+
+  constructor() {
+    this.breadcrumb.configurar([
+      { llave: 'ingenieria-producto', etiqueta: 'Ingeniería de producto', deshabilitado: true },
+      { llave: 'catalogos', etiqueta: 'Catálogos', deshabilitado: true },
+    ]);
+  }
+
+  protected cambiarPestana(valor: string | number | undefined): void {
+    this.pestanaActiva.set(valor === undefined ? PESTANAS[0].valor : String(valor));
+  }
+
+  private pestanaInicial(): string {
+    const solicitada = this.ruta.snapshot.queryParamMap.get('catalogo');
+    return PESTANAS.some((pestana) => pestana.valor === solicitada) ? solicitada! : PESTANAS[0].valor;
+  }
+}

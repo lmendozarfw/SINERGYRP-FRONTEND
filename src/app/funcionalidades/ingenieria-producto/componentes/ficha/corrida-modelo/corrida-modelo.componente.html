@@ -1,0 +1,42 @@
+<div class="flex flex-col gap-6">
+  <section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-corrida">
+    <div class="flex flex-col gap-1">
+      <h3 id="titulo-corrida" class="ds-title-card">Corrida del modelo</h3>
+      <p class="ds-body m-0 text-ds-muted">
+        Elige una corrida del catálogo. Las tallas y sus equivalencias se capturan en
+        <a routerLink="/app/ingenieria-producto/catalogos" [queryParams]="{ catalogo: 'corridas' }" class="font-semibold text-ds-primary underline-offset-2 hover:underline">Catálogos › Corridas</a>.
+      </p>
+    </div>
+    <div class="ds-field max-w-md">
+      <app-etiqueta-formulario para="corrida-modelo" [obligatorio]="true">Corrida</app-etiqueta-formulario>
+      <p-select inputId="corrida-modelo" appendTo="body" [options]="opciones()" optionLabel="etiqueta" optionValue="valor"
+        [ngModel]="idCorrida()" (ngModelChange)="alElegir($event)" [disabled]="!editable() || procesando()"
+        placeholder="Selecciona la corrida" [filter]="true" filterBy="etiqueta" fluid />
+    </div>
+    @if (resumen().length) {
+      <dl class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        @for (dato of resumen(); track dato.etiqueta) {
+          <div class="flex flex-col gap-0.5 rounded-lg border border-ds-line bg-ds-canvas-strong px-3 py-2.5">
+            <dt class="text-[11px] font-semibold uppercase tracking-[0.04em] text-ds-muted">{{ dato.etiqueta }}</dt>
+            <dd class="m-0 text-sm font-semibold text-ds-ink">{{ dato.valor }}</dd>
+          </div>
+        }
+      </dl>
+    }
+  </section>
+
+  @if (corrida(); as corrida) {
+    <section class="flex flex-col gap-3" aria-labelledby="titulo-equivalencias">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="titulo-equivalencias" class="ds-title-card">Tallas y equivalencias</h3>
+        <span class="text-xs text-ds-muted">La talla base está marcada con la etiqueta «Base».</span>
+      </div>
+      <app-tabla-equivalencias [corrida]="corrida" />
+    </section>
+  } @else {
+    <div class="ds-card flex flex-col items-center gap-2 py-10 text-center">
+      <svg pIcon="sliders-h" [size]="24" class="text-ds-muted"></svg>
+      <p class="ds-body m-0 text-ds-muted">El modelo todavía no tiene corrida.</p>
+    </div>
+  }
+</div>

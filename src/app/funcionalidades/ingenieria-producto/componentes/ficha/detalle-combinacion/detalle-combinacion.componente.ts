@@ -1,0 +1,279 @@
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { PIcon } from '@primeicons/angular';
+import { ButtonDirective } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
+import { Dialog } from 'primeng/dialog';
+import { InputNumber } from 'primeng/inputnumber';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
+import { Tag } from 'primeng/tag';
+import { EtiquetaFormularioComponente } from '@compartido/componentes';
+import {
+  ETIQUETAS_ESTADO_COMBINACION,
+  INTERVALO_CENTRAL_MAXIMO,
+  PORCENTAJE_CENTRAL_MAXIMO,
+  PORCENTAJE_PUNTO_MAXIMO,
+  PORCENTAJE_PUNTO_MINIMO,
+  SEVERIDAD_ESTADO_COMBINACION,
+} from '../../../constantes/ingenieria-producto.constantes';
+import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
+import { ICombinacion, IDetalleCombinacion, IDetallePiezaCombinacion } from '../../../modelos/combinacion.interface';
+import { ICorrida } from '../../../modelos/corrida.interface';
+import { IMaterial } from '../../../modelos/material.interface';
+import { IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
+import { IPieza } from '../../../modelos/pieza.interface';
+import {
+  aplicarPorcentajeCentral,
+  consumoTalla,
+  grupoPieza,
+  materialesPermitidos,
+  porcentajesBase,
+} from '../../../utilidades/combinacion.utilidades';
+import { generarTallas } from '../../../utilidades/corrida.utilidades';
+
+export interface IOpcionesDetalleCombinacion {
+  piezas: IPieza[];
+  materiales: IMaterial[];
+  departamentos: IRegistroCatalogo[];
+  unidades: IRegistroCatalogo[];
+  corridas: ICorrida[];
+}
+
+export interface IGuardarDetalle {
+  idCombinacion: number;
+  detalle: IDetalleCombinacion;
+}
+
+interface IOpcionMaterial {
+  etiqueta: string;
+  valor: string;
+}
+
+@Component({
+  selector: 'app-detalle-combinacion',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DecimalPipe, FormsModule, PIcon, ButtonDirective, Checkbox, Dialog, InputNumber, InputText, Select, Tabs, TabList, Tab, TabPanels, TabPanel, Tag, EtiquetaFormularioComponente],
+  templateUrl: './detalle-combinacion.componente.html',
+})
+export class DetalleCombinacionComponente {
+  readonly combinaciones = input.required<ICombinacion[]>();
+  readonly combinacion = input<ICombinacion | null>(null);
+  readonly codigosConGuiones = input.required<Map<number, string>>();
+  readonly piezasModelo = input.required<IPiezaModelo[]>();
+  readonly opciones = input.required<IOpcionesDetalleCombinacion>();
+  readonly tallas = input.required<string[]>();
+  readonly tallaBase = input('');
+  readonly modeloEditable = input(false);
+  readonly procesando = input(false);
+
+  readonly seleccionar = output<number>();
+  readonly guardar = output<IGuardarDetalle>();
+
+  protected readonly etiquetasEstado = ETIQUETAS_ESTADO_COMBINACION;
+  protected readonly severidadEstado = SEVERIDAD_ESTADO_COMBINACION;
+  protected readonly porcentajeMinimo = PORCENTAJE_PUNTO_MINIMO;
+  protected readonly porcentajeMaximo = PORCENTAJE_PUNTO_MAXIMO;
+  protected readonly porcentajeCentralMaximo = PORCENTAJE_CENTRAL_MAXIMO;
+  protected readonly intervaloMaximo = INTERVALO_CENTRAL_MAXIMO;
+
+  protected readonly subpaso = signal('materiales');
+  protected readonly dialogoCentral = signal(false);
+  protected readonly porcentajeCentral = signal<number | null>(2);
+  protected readonly intervaloCentral = signal<number | null>(1);
+  protected readonly errorCentral = signal<string | null>(null);
+
+  protected readonly opcionesCombinacion = computed(() => this.combinaciones().map((combinacion) => ({
+    etiqueta: (this.codigosConGuiones().get(combinacion.id) ?? combinacion.codigo) + ' · ' + ETIQUETAS_ESTADO_COMBINACION[combinacion.estado],
+    valor: combinacion.id,
+  })));
+
+  protected readonly editable = computed(() => this.modeloEditable() && this.combinacion()?.estado === 'borrador');
+
+  private readonly catalogoPiezas = computed(() => new Map(this.opciones().piezas.map((pieza) => [pieza.id!, pieza])));
+  private readonly piezasMaterial = computed(() => this.piezasModelo().filter((pieza) => this.catalogoPiezas().get(pieza.idPieza)?.tipo !== 'concepto'));
+
+  protected readonly detalle = linkedSignal<IDetalleCombinacion>(() => this.normalizar(this.combinacion()?.detalle ?? null));
+
+  protected readonly hayCambios = computed(() => {
+    const combinacion = this.combinacion();
+    return !!combinacion && JSON.stringify(this.normalizar(combinacion.detalle)) !== JSON.stringify(this.detalle());
+  });
+
+  protected readonly grupos = computed(() => {
+    const opciones = this.opciones();
+    const grupos = new Map<string, { clave: string; titulo: string; piezas: IPiezaModelo[]; permitidos: IOpcionMaterial[] }>();
+    for (const pieza of this.piezasMaterial()) {
+      const clave = grupoPieza(pieza);
+      if (!grupos.has(clave)) {
+        const departamento = opciones.departamentos.find((item) => item.id === pieza.idDepartamento)?.descripcion ?? 'Sin departamento';
+        const unidad = opciones.unidades.find((item) => item.id === pieza.idUnidadMedida)?.codigo ?? 'sin unidad';
+        grupos.set(clave, {
+          clave,
+          titulo: departamento + ' · ' + unidad,
+          piezas: [],
+          permitidos: materialesPermitidos(pieza, opciones.materiales, opciones.departamentos).map((material) => ({ etiqueta: material.codigo + ' · ' + material.descripcion, valor: material.codigo })),
+        });
+      }
+      grupos.get(clave)!.piezas.push(pieza);
+    }
+    return [...grupos.values()];
+  });
+
+  protected readonly pendientes = computed(() => this.detalle().piezas.filter((pieza) => !pieza.codigoMaterial).length);
+
+  protected readonly filasTamanos = computed(() => {
+    const opciones = this.opciones();
+    return this.detalle().tamanos.map((tamano) => {
+      const codigo = this.detallePieza(tamano.idPiezaModelo)?.codigoMaterial ?? null;
+      const material = opciones.materiales.find((item) => item.codigo === codigo);
+      const corrida = opciones.corridas.find((item) => item.id === material?.idCorrida);
+      return {
+        tamano,
+        nombre: this.nombrePieza(tamano.idPiezaModelo),
+        material: codigo,
+        corrida: corrida?.codigo ?? null,
+        tallasMaterial: generarTallas(corrida).map((talla) => ({ etiqueta: talla, valor: Number(talla) })),
+      };
+    });
+  });
+
+  protected readonly filasConsumo = computed(() => {
+    const porcentajes = this.detalle().porcentajes;
+    return this.detalle().piezas
+      .filter((pieza) => pieza.llevaPorcentajePunto)
+      .map((pieza) => {
+        const piezaModelo = this.piezasModelo().find((item) => item.id === pieza.idPiezaModelo);
+        const consumo = piezaModelo?.consumo ?? 0;
+        return {
+          nombre: this.nombrePieza(pieza.idPiezaModelo),
+          consumo,
+          tallas: this.tallas().map((talla) => consumoTalla(consumo, porcentajes[talla])),
+        };
+      });
+  });
+
+  nombrePieza(idPiezaModelo: number): string {
+    const piezaModelo = this.piezasModelo().find((item) => item.id === idPiezaModelo);
+    const pieza = this.catalogoPiezas().get(piezaModelo?.idPieza ?? 0);
+    return pieza ? pieza.codigo + ' · ' + pieza.descripcion : 'Pieza ' + idPiezaModelo;
+  }
+
+  protected descripcionPieza(idPieza: number): string {
+    return this.catalogoPiezas().get(idPieza)?.descripcion ?? '';
+  }
+
+  protected detallePieza(idPiezaModelo: number): IDetallePiezaCombinacion | undefined {
+    return this.detalle().piezas.find((pieza) => pieza.idPiezaModelo === idPiezaModelo);
+  }
+
+  protected asignadasEnGrupo(piezas: IPiezaModelo[]): number {
+    return piezas.filter((pieza) => this.detallePieza(pieza.id)?.codigoMaterial).length;
+  }
+
+  protected esExcepcion(clave: string, idPiezaModelo: number): boolean {
+    const general = this.detalle().materialesGenerales[clave];
+    const material = this.detallePieza(idPiezaModelo)?.codigoMaterial;
+    return !!general && !!material && material !== general;
+  }
+
+  protected fijarMaterialGeneral(clave: string, piezas: IPiezaModelo[], codigo: string | null): void {
+    this.detalle.update((detalle) => {
+      const anterior = detalle.materialesGenerales[clave] ?? null;
+      const ids = new Set(piezas.map((pieza) => pieza.id));
+      return {
+        ...detalle,
+        materialesGenerales: { ...detalle.materialesGenerales, [clave]: codigo },
+        piezas: detalle.piezas.map((pieza) =>
+          ids.has(pieza.idPiezaModelo) && (!pieza.codigoMaterial || pieza.codigoMaterial === anterior) ? { ...pieza, codigoMaterial: codigo } : pieza,
+        ),
+      };
+    });
+  }
+
+  protected actualizarPieza(idPiezaModelo: number, cambios: Partial<IDetallePiezaCombinacion>): void {
+    this.detalle.update((detalle) => ({
+      ...detalle,
+      piezas: detalle.piezas.map((pieza) => (pieza.idPiezaModelo === idPiezaModelo ? { ...pieza, ...cambios } : pieza)),
+    }));
+  }
+
+  protected actualizarConcepto(idPieza: number, texto: string): void {
+    this.detalle.update((detalle) => ({
+      ...detalle,
+      conceptos: detalle.conceptos.map((concepto) => (concepto.idPieza === idPieza ? { ...concepto, texto } : concepto)),
+    }));
+  }
+
+  protected actualizarTamano(idPiezaModelo: number, talla: string, valor: number | null): void {
+    this.detalle.update((detalle) => ({
+      ...detalle,
+      tamanos: detalle.tamanos.map((tamano) => (tamano.idPiezaModelo === idPiezaModelo ? { ...tamano, tallas: { ...tamano.tallas, [talla]: valor } } : tamano)),
+    }));
+  }
+
+  protected actualizarPorcentaje(talla: string, valor: number | null): void {
+    const porcentaje = Math.min(PORCENTAJE_PUNTO_MAXIMO, Math.max(PORCENTAJE_PUNTO_MINIMO, Number(valor ?? 100)));
+    this.detalle.update((detalle) => ({ ...detalle, porcentajes: { ...detalle.porcentajes, [talla]: porcentaje } }));
+  }
+
+  protected abrirCentral(): void {
+    this.errorCentral.set(null);
+    this.dialogoCentral.set(true);
+  }
+
+  protected aplicarCentral(): void {
+    try {
+      const porcentajes = aplicarPorcentajeCentral(this.tallas(), this.tallaBase(), Number(this.porcentajeCentral()), Number(this.intervaloCentral()));
+      this.detalle.update((detalle) => ({ ...detalle, porcentajes }));
+      this.dialogoCentral.set(false);
+    } catch (error: unknown) {
+      this.errorCentral.set(error instanceof Error ? error.message : 'No se pudo aplicar el porcentaje.');
+    }
+  }
+
+  protected descartar(): void {
+    this.detalle.set(this.normalizar(this.combinacion()?.detalle ?? null));
+  }
+
+  protected emitirGuardar(): void {
+    const combinacion = this.combinacion();
+    if (combinacion) {
+      this.guardar.emit({ idCombinacion: combinacion.id, detalle: this.detalle() });
+    }
+  }
+
+  private normalizar(detalle: IDetalleCombinacion | null): IDetalleCombinacion {
+    const catalogo = this.catalogoPiezas();
+    const piezas = this.piezasModelo();
+    const previas = new Map((detalle?.piezas ?? []).map((pieza) => [pieza.idPiezaModelo, pieza]));
+    const textos = new Map((detalle?.conceptos ?? []).map((concepto) => [concepto.idPieza, concepto.texto]));
+    const tamanos = new Map((detalle?.tamanos ?? []).map((tamano) => [tamano.idPiezaModelo, tamano.tallas]));
+    return {
+      materialesGenerales: { ...(detalle?.materialesGenerales ?? {}) },
+      piezas: piezas
+        .filter((pieza) => catalogo.get(pieza.idPieza)?.tipo !== 'concepto')
+        .map((pieza) => previas.get(pieza.id) ?? {
+          idPiezaModelo: pieza.id,
+          codigoMaterial: null,
+          toleranciaCosto: 0,
+          toleranciaCompra: 0,
+          toleranciaProgramacion: 0,
+          modificable: false,
+          llevaPorcentajePunto: catalogo.get(pieza.idPieza)?.llevaPorcentajePunto ?? false,
+        }),
+      conceptos: piezas
+        .filter((pieza) => catalogo.get(pieza.idPieza)?.tipo === 'concepto')
+        .map((pieza) => ({ idPieza: pieza.idPieza, texto: textos.get(pieza.idPieza) ?? '' })),
+      tamanos: piezas
+        .filter((pieza) => pieza.desglose)
+        .map((pieza) => ({
+          idPiezaModelo: pieza.id,
+          tallas: Object.fromEntries(this.tallas().map((talla) => [talla, tamanos.get(pieza.id)?.[talla] ?? null])),
+        })),
+      porcentajes: porcentajesBase(this.tallas(), detalle?.porcentajes),
+    };
+  }
+}

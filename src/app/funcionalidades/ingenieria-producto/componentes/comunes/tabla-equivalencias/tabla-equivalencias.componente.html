@@ -1,0 +1,33 @@
+<div class="max-h-[520px] overflow-auto rounded-lg border border-ds-line bg-ds-surface">
+  <table class="w-full border-collapse text-sm">
+    <caption class="sr-only">Equivalencias de la corrida {{ corrida().codigo }}</caption>
+    <thead class="sticky top-0 z-10">
+      <tr class="border-b border-ds-line bg-ds-canvas-strong">
+        <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">Talla {{ corrida().codigo }}</th>
+        @for (equivalencia of corrida().equivalencias; track equivalencia.id) {
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+            {{ equivalencia.codigo }}
+            <span class="block text-[11px] font-normal normal-case text-ds-ink-soft">{{ equivalencia.descripcion }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (talla of tallas(); track talla) {
+        <tr class="border-b border-ds-line last:border-b-0" [class.bg-ds-primary-soft]="talla === tallaBase()">
+          <th scope="row" class="px-4 py-2 text-left font-mono tabular-nums" [class.font-semibold]="talla === tallaBase()" [class.text-ds-ink]="true">
+            <span class="inline-flex items-center gap-2">
+              {{ talla }}
+              @if (talla === tallaBase()) {
+                <p-tag value="Base" severity="info" />
+              }
+            </span>
+          </th>
+          @for (equivalencia of corrida().equivalencias; track equivalencia.id) {
+            <td class="px-4 py-2 font-mono tabular-nums text-ds-ink-soft" [class.font-semibold]="talla === tallaBase()">{{ equivalencia.valores[talla] || '—' }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

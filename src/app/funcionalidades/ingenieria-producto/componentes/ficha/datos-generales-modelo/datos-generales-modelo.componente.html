@@ -1,0 +1,149 @@
+@if (fichas(); as fichas) {
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="flex flex-col gap-6">
+      <section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-identificacion">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="titulo-identificacion" class="ds-title-card">Identificación</h3>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ds-muted">
+            <svg pIcon="lock" [size]="14"></svg>
+            Solo consulta · viene de {{ etiquetasOrigen[modelo()!.origen] }}
+          </span>
+        </div>
+        <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          @for (dato of fichas.identificacion; track dato.etiqueta) {
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-xs font-semibold text-ds-muted">{{ dato.etiqueta }}</dt>
+              <dd class="m-0 text-sm text-ds-ink">{{ dato.valor }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-construccion">
+        <h3 id="titulo-construccion" class="ds-title-card">Construcción</h3>
+        <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          @for (dato of fichas.construccion; track dato.etiqueta) {
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-xs font-semibold text-ds-muted">{{ dato.etiqueta }}</dt>
+              <dd class="m-0 text-sm text-ds-ink">{{ dato.valor }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-comercio">
+        <h3 id="titulo-comercio" class="ds-title-card">SAT y aduana</h3>
+        <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          @for (dato of fichas.comercioExterior; track dato.etiqueta) {
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-xs font-semibold text-ds-muted">{{ dato.etiqueta }}</dt>
+              <dd class="m-0 text-sm text-ds-ink">{{ dato.valor }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    </div>
+
+    <aside class="flex flex-col gap-6">
+      <section class="ds-card flex flex-col gap-3" aria-label="Imagen del modelo">
+        @if (modelo()!.imagenUrl) {
+          <img [src]="modelo()!.imagenUrl" [alt]="'Modelo ' + modelo()!.codigo" class="aspect-[4/3] w-full rounded-lg bg-ds-canvas-strong object-contain" />
+        } @else {
+          <div class="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-ds-line bg-ds-canvas-strong text-ds-muted">
+            <svg pIcon="image" [size]="28"></svg>
+            <span class="text-xs">Sin imagen</span>
+          </div>
+        }
+      </section>
+      <section class="ds-card flex flex-col gap-3" aria-labelledby="titulo-control">
+        <h3 id="titulo-control" class="ds-title-card">Control</h3>
+        <dl class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-semibold text-ds-muted">Revisión</dt>
+            <dd class="m-0"><p-tag [value]="etiquetasRevision[modelo()!.estadoRevision]" [severity]="severidadRevision[modelo()!.estadoRevision]" /></dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-semibold text-ds-muted">Estatus</dt>
+            <dd class="m-0"><p-tag [value]="modelo()!.activo ? 'Activo' : 'Inactivo'" [severity]="modelo()!.activo ? 'success' : 'danger'" /></dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-semibold text-ds-muted">Versión autorizada</dt>
+            <dd class="m-0 text-sm font-semibold text-ds-ink">{{ modelo()!.versionAutorizada ? 'V' + modelo()!.versionAutorizada : 'Sin autorizar' }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-semibold text-ds-muted">Fecha de alta</dt>
+            <dd class="m-0 text-sm text-ds-ink">{{ modelo()!.fechaAlta | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+} @else {
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <form class="ds-card flex flex-col gap-5" (submit)="$event.preventDefault(); guardar()" aria-labelledby="titulo-alta">
+      <div class="flex flex-col gap-1">
+        <h3 id="titulo-alta" class="ds-title-card">Alta del modelo</h3>
+        <p class="ds-body m-0 text-ds-muted">Cuando el modelo llegue desde PDP estos datos serán de solo consulta. Aquí se capturan para mostrar el alta directa.</p>
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-codigo" [obligatorio]="true">Código</app-etiqueta-formulario>
+          <input pInputText id="alta-codigo" [formField]="formulario.codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. RDX" fluid />
+          <app-mensaje-ayuda-error #errorCodigo [campo]="formulario.codigo" mensajeAyuda="Máximo 10 caracteres, sin espacios." />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-descripcion" [obligatorio]="true">Descripción</app-etiqueta-formulario>
+          <input pInputText id="alta-descripcion" [formField]="formulario.descripcion" [class.p-invalid]="errorDescripcion.errorVisible()" placeholder="Ej. Bota industrial" fluid />
+          <app-mensaje-ayuda-error #errorDescripcion [campo]="formulario.descripcion" />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-categoria" [obligatorio]="true">Categoría</app-etiqueta-formulario>
+          <p-select inputId="alta-categoria" appendTo="body" [formField]="formulario.idCategoria" [options]="opcionesSelect(opciones().categorias)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorCategoria.errorVisible()" fluid />
+          <app-mensaje-ayuda-error #errorCategoria [campo]="formulario.idCategoria" />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-marca" [obligatorio]="true">Marca</app-etiqueta-formulario>
+          <p-select inputId="alta-marca" appendTo="body" [formField]="formulario.idMarca" [options]="opcionesSelect(opciones().marcas)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorMarca.errorVisible()" fluid />
+          <app-mensaje-ayuda-error #errorMarca [campo]="formulario.idMarca" />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-linea" [obligatorio]="true">Línea</app-etiqueta-formulario>
+          <p-select inputId="alta-linea" appendTo="body" [formField]="formulario.idLinea" [options]="opcionesSelect(opciones().lineas)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorLinea.errorVisible()" fluid />
+          <app-mensaje-ayuda-error #errorLinea [campo]="formulario.idLinea" />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-genero" [obligatorio]="true">Género</app-etiqueta-formulario>
+          <p-select inputId="alta-genero" appendTo="body" [formField]="formulario.genero" [options]="generos" placeholder="Selecciona" [invalid]="errorGenero.errorVisible()" fluid />
+          <app-mensaje-ayuda-error #errorGenero [campo]="formulario.genero" />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-horma" [obligatorio]="true">Horma</app-etiqueta-formulario>
+          <p-select inputId="alta-horma" appendTo="body" [formField]="formulario.idHorma" [options]="opcionesSelect(opciones().hormas)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorHorma.errorVisible()" fluid />
+          <app-mensaje-ayuda-error #errorHorma [campo]="formulario.idHorma" />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-molde">Molde</app-etiqueta-formulario>
+          <p-select inputId="alta-molde" appendTo="body" [formField]="formulario.idMolde" [options]="opcionesSelect(opciones().moldes)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [showClear]="true" fluid />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-construccion">Construcción</app-etiqueta-formulario>
+          <input pInputText id="alta-construccion" [formField]="formulario.construccion" placeholder="Ej. Inyección directa PU" fluid />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="alta-recio">Recio</app-etiqueta-formulario>
+          <input pInputText id="alta-recio" [formField]="formulario.recio" placeholder="Ej. Pespunte doble" fluid />
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button pButton type="submit" [loading]="procesando()">
+          <svg pIcon="check" [size]="16"></svg>
+          Crear modelo
+        </button>
+      </div>
+    </form>
+    <aside class="ds-card flex flex-col gap-3" aria-label="Imagen del modelo">
+      <h3 class="ds-title-card">Imagen principal</h3>
+      <app-selector-imagen (imagenSeleccionada)="alElegirImagen($event)" (imagenEliminada)="imagenAlta.set(null)" />
+    </aside>
+  </div>
+}

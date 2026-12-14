@@ -1,0 +1,123 @@
+<section class="flex flex-col gap-4" aria-labelledby="titulo-piezas">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h3 id="titulo-piezas" class="ds-title-card">Piezas del modelo</h3>
+      <p class="ds-body m-0 text-ds-muted">La pieza no lleva material: el material se asigna en el detalle de cada combinación.</p>
+    </div>
+    @if (editable()) {
+      <button pButton type="button" (click)="abrirNueva()" [disabled]="procesando()">
+        <svg pIcon="plus" [size]="16"></svg>
+        Agregar pieza
+      </button>
+    }
+  </div>
+
+  <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <p-table [value]="filas()" dataKey="piezaModelo.id" [unstyled]="true" tableStyleClass="w-full min-w-[980px] border-collapse text-sm">
+      <ng-template #header>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="px-4 py-3">Pieza</th>
+          <th class="px-4 py-3">Unidad</th>
+          <th class="px-4 py-3">Departamento</th>
+          <th class="px-4 py-3">Corrida</th>
+          <th class="px-4 py-3">Suaje</th>
+          <th class="px-4 py-3">Desglose</th>
+          <th class="px-4 py-3 text-right">Consumo</th>
+          <th class="px-4 py-3 text-right">Rendimiento</th>
+          @if (editable()) {
+            <th class="px-4 py-3 text-right">Acciones</th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template #body let-fila>
+        <tr class="border-b border-ds-line last:border-b-0 hover:bg-ds-canvas">
+          <td class="px-4 py-3">
+            <span class="block font-medium text-ds-ink">{{ fila.pieza?.codigo }} · {{ fila.pieza?.descripcion }}</span>
+            @if (fila.pieza?.tipo === 'concepto') {
+              <p-tag value="Concepto" severity="secondary" />
+            } @else if (fila.enUso) {
+              <span class="text-xs text-ds-muted">Con material en combinaciones</span>
+            }
+          </td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ fila.unidad }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ fila.departamento }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ fila.corrida }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ fila.suaje }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ fila.piezaModelo.desglose ? 'Sí' : 'No' }}</td>
+          <td class="px-4 py-3 text-right font-mono tabular-nums">{{ fila.piezaModelo.consumo | number: '1.0-4' }}</td>
+          <td class="px-4 py-3 text-right font-mono tabular-nums">{{ fila.piezaModelo.rendimiento | number: '1.0-4' }}</td>
+          @if (editable()) {
+            <td class="px-4 py-3">
+              <div class="flex justify-end gap-1">
+                <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + fila.pieza?.descripcion" (click)="abrirEdicion(fila.piezaModelo)">
+                  <svg pIcon="pencil" [size]="15"></svg>
+                </button>
+                <button pButton type="button" variant="text" size="small" severity="danger" [disabled]="fila.enUso || procesando()"
+                  [attr.aria-label]="fila.enUso ? 'No se puede quitar: tiene material en una combinación' : 'Quitar ' + fila.pieza?.descripcion"
+                  [title]="fila.enUso ? 'Tiene material en una combinación' : 'Quitar pieza'" (click)="quitar(fila.piezaModelo)">
+                  <svg pIcon="trash" [size]="15"></svg>
+                </button>
+              </div>
+            </td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="9" class="px-4 py-10 text-center text-sm text-ds-muted">El modelo todavía no tiene piezas.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</section>
+
+<p-drawer [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)" position="right" [style]="{ width: 'min(560px, 100vw)' }"
+  [header]="editando() ? 'Editar pieza' : 'Agregar pieza'">
+  <form class="flex flex-col gap-4" (submit)="$event.preventDefault(); confirmar()">
+    <div class="ds-field">
+      <app-etiqueta-formulario para="pieza-id" [obligatorio]="true">Pieza</app-etiqueta-formulario>
+      <p-select inputId="pieza-id" appendTo="body" [formField]="formulario.idPieza" [options]="opcionesPieza()" optionLabel="etiqueta" optionValue="valor"
+        [filter]="true" filterBy="etiqueta" placeholder="Busca por número o nombre" (onChange)="alElegirPieza($event.value)" [invalid]="errorPieza.errorVisible()" fluid />
+      <app-mensaje-ayuda-error #errorPieza [campo]="formulario.idPieza" mensajeAyuda="Al elegirla se copian unidad, departamento y consumo del catálogo." />
+    </div>
+    @if (!esConcepto()) {
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="ds-field">
+          <app-etiqueta-formulario para="pieza-unidad">Unidad</app-etiqueta-formulario>
+          <p-select inputId="pieza-unidad" appendTo="body" [formField]="formulario.idUnidadMedida" [options]="registros(opciones().unidades)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" fluid />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="pieza-departamento">Departamento</app-etiqueta-formulario>
+          <p-select inputId="pieza-departamento" appendTo="body" [formField]="formulario.idDepartamento" [options]="registros(opciones().departamentos)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" fluid />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="pieza-corrida">Corrida</app-etiqueta-formulario>
+          <p-select inputId="pieza-corrida" appendTo="body" [formField]="formulario.idCorrida" [options]="corridasOpciones()" optionLabel="etiqueta" optionValue="valor" placeholder="La del modelo" fluid />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="pieza-suaje">Suaje</app-etiqueta-formulario>
+          <p-select inputId="pieza-suaje" appendTo="body" [formField]="formulario.idSuaje" [options]="registros(opciones().suajes)" optionLabel="etiqueta" optionValue="valor" placeholder="Sin suaje" [showClear]="true" fluid />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="pieza-consumo" [obligatorio]="true">Consumo</app-etiqueta-formulario>
+          <p-inputnumber inputId="pieza-consumo" [formField]="formulario.consumo" [minFractionDigits]="0" [maxFractionDigits]="4" [min]="0"
+            (onInput)="alCambiarConsumo($any($event.value))" [invalid]="errorConsumo.errorVisible()" fluid />
+          <app-mensaje-ayuda-error #errorConsumo [campo]="formulario.consumo" />
+        </div>
+        <div class="ds-field">
+          <app-etiqueta-formulario para="pieza-rendimiento">Rendimiento</app-etiqueta-formulario>
+          <p-inputnumber inputId="pieza-rendimiento" [formField]="formulario.rendimiento" [minFractionDigits]="0" [maxFractionDigits]="4" [min]="0" fluid />
+          <app-mensaje-ayuda-error [campo]="formulario.rendimiento" mensajeAyuda="Se calcula como 1 / consumo; puedes ajustarlo." />
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-sm text-ds-ink">
+        <p-checkbox [formField]="formulario.desglose" [binary]="true" inputId="pieza-desglose" />
+        Desglose por talla de material
+      </label>
+    }
+    <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
+      <button pButton type="button" variant="outlined" severity="secondary" (click)="drawerVisible.set(false)">Cancelar</button>
+      <button pButton type="submit">{{ editando() ? 'Guardar cambios' : 'Agregar pieza' }}</button>
+    </div>
+  </form>
+</p-drawer>

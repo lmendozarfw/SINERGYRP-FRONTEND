@@ -1,0 +1,161 @@
+<div class="flex flex-col gap-4">
+  <div class="flex justify-end">
+    <button pButton type="button" (click)="abrir()">
+      <svg pIcon="plus" [size]="16"></svg>
+      Nueva corrida
+    </button>
+  </div>
+  <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <p-table [value]="store.corridas()" dataKey="id" [unstyled]="true" tableStyleClass="w-full min-w-[820px] border-collapse text-sm">
+      <ng-template #header>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="px-4 py-3">Corrida</th>
+          <th class="px-4 py-3">Utilizado</th>
+          <th class="px-4 py-3">Rango</th>
+          <th class="px-4 py-3">Talla base</th>
+          <th class="px-4 py-3">Equivalencias</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-corrida>
+        <tr class="border-b border-ds-line last:border-b-0 hover:bg-ds-canvas">
+          <td class="px-4 py-3">
+            <span class="block font-mono font-semibold text-ds-ink">{{ corrida.codigo }}</span>
+            <span class="text-xs text-ds-muted">{{ corrida.descripcion }}</span>
+          </td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ corrida.utilizado === 'modelo' ? 'Modelo' : 'Material' }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ rango(corrida) }}</td>
+          <td class="px-4 py-3 font-mono tabular-nums">{{ claveTalla(corrida.tallaBase) }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ corrida.equivalencias.length ? $any(corrida).equivalencias.map(codigoEquivalencia).join(', ') : 'Sin equivalencias' }}</td>
+          <td class="px-4 py-3"><p-tag [value]="corrida.activo ? 'Activo' : 'Inactivo'" [severity]="corrida.activo ? 'success' : 'danger'" /></td>
+          <td class="px-4 py-3">
+            <div class="flex justify-end gap-1">
+              <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + corrida.codigo" (click)="abrir(corrida)"><svg pIcon="pencil" [size]="15"></svg></button>
+              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + corrida.codigo" (click)="confirmarEliminar(corrida)"><svg pIcon="trash" [size]="15"></svg></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-ds-muted">No hay corridas registradas.</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-drawer [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)" position="right" [style]="{ width: 'min(820px, 100vw)' }"
+  [header]="datosId() ? 'Editar corrida' : 'Nueva corrida'">
+  <form class="flex flex-col gap-5" (submit)="$event.preventDefault(); guardar()">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="ds-field">
+        <app-etiqueta-formulario para="corrida-codigo" [obligatorio]="true">Código</app-etiqueta-formulario>
+        <input pInputText id="corrida-codigo" [formField]="formulario.codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. C1" fluid />
+        <app-mensaje-ayuda-error #errorCodigo [campo]="formulario.codigo" />
+      </div>
+      <div class="ds-field sm:col-span-2">
+        <app-etiqueta-formulario para="corrida-descripcion" [obligatorio]="true">Descripción</app-etiqueta-formulario>
+        <input pInputText id="corrida-descripcion" [formField]="formulario.descripcion" [class.p-invalid]="errorDescripcion.errorVisible()" placeholder="Ej. Caballero 21-34.5" fluid />
+        <app-mensaje-ayuda-error #errorDescripcion [campo]="formulario.descripcion" />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="corrida-utilizado" [obligatorio]="true">Utilizado</app-etiqueta-formulario>
+        <p-select inputId="corrida-utilizado" appendTo="body" [formField]="formulario.utilizado" [options]="opcionesUtilizado" optionLabel="etiqueta" optionValue="valor" fluid />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="corrida-intervalo" [obligatorio]="true">Intervalo</app-etiqueta-formulario>
+        <p-select inputId="corrida-intervalo" appendTo="body" [formField]="formulario.intervalo" [options]="opcionesIntervalo" optionLabel="etiqueta" optionValue="valor" fluid />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="corrida-activo">Estado</app-etiqueta-formulario>
+        <p-select inputId="corrida-activo" appendTo="body" [formField]="formulario.activo" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor" fluid />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="corrida-inicial" [obligatorio]="true">Talla inicial</app-etiqueta-formulario>
+        <p-inputnumber inputId="corrida-inicial" [formField]="formulario.tallaInicial" [minFractionDigits]="0" [maxFractionDigits]="1" fluid />
+        <app-mensaje-ayuda-error [campo]="formulario.tallaInicial" />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="corrida-final" [obligatorio]="true">Talla final</app-etiqueta-formulario>
+        <p-inputnumber inputId="corrida-final" [formField]="formulario.tallaFinal" [minFractionDigits]="0" [maxFractionDigits]="1" fluid />
+        <app-mensaje-ayuda-error [campo]="formulario.tallaFinal" />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="corrida-base" [obligatorio]="true">Talla base</app-etiqueta-formulario>
+        <p-inputnumber inputId="corrida-base" [formField]="formulario.tallaBase" [minFractionDigits]="0" [maxFractionDigits]="1" fluid />
+        <app-mensaje-ayuda-error [campo]="formulario.tallaBase" />
+      </div>
+    </div>
+
+    <p class="m-0 text-sm text-ds-muted">{{ tallas().length }} de {{ puntosMaximos }} puntos posibles.</p>
+    @if (intentoGuardar() && errores().length) {
+      <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm text-ds-danger" role="alert">
+        @for (error of errores(); track error) {
+          <li class="flex items-center gap-1.5"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
+        }
+      </ul>
+    }
+
+    <section class="flex flex-col gap-3" aria-labelledby="titulo-equivalencias-corrida">
+      <div class="flex flex-col gap-1">
+        <h4 id="titulo-equivalencias-corrida" class="m-0 text-sm font-semibold text-ds-ink">Equivalencias</h4>
+        <p class="m-0 text-xs text-ds-muted">Sin límite. Cada equivalencia es una columna y las nuevas se agregan al final. La diferencia es opcional y solo llena los valores iniciales.</p>
+      </div>
+      <div class="grid grid-cols-1 items-end gap-3 rounded-lg border border-dashed border-ds-line p-3 sm:grid-cols-[120px_minmax(0,1fr)_120px_auto]">
+        <div class="ds-field">
+          <label for="eq-codigo" class="text-xs font-semibold text-ds-muted">Código</label>
+          <input pInputText id="eq-codigo" [ngModel]="nuevaEquivalencia().codigo" (ngModelChange)="fijarNueva('codigo', $event)" [ngModelOptions]="{ standalone: true }" placeholder="Ej. USA" fluid />
+        </div>
+        <div class="ds-field">
+          <label for="eq-descripcion" class="text-xs font-semibold text-ds-muted">Descripción</label>
+          <input pInputText id="eq-descripcion" [ngModel]="nuevaEquivalencia().descripcion" (ngModelChange)="fijarNueva('descripcion', $event)" [ngModelOptions]="{ standalone: true }" placeholder="Ej. Estados Unidos" fluid />
+        </div>
+        <div class="ds-field">
+          <label for="eq-diferencia" class="text-xs font-semibold text-ds-muted">Diferencia</label>
+          <p-inputnumber inputId="eq-diferencia" [ngModel]="nuevaEquivalencia().diferencia" (ngModelChange)="fijarNueva('diferencia', $event)" [ngModelOptions]="{ standalone: true }" [minFractionDigits]="0" [maxFractionDigits]="1" placeholder="Opcional" fluid />
+        </div>
+        <button pButton type="button" variant="outlined" (click)="agregarEquivalencia()">
+          <svg pIcon="plus" [size]="15"></svg>
+          Agregar
+        </button>
+      </div>
+      <div class="max-h-[420px] overflow-auto rounded-lg border border-ds-line">
+        <table class="w-full border-collapse text-sm">
+          <thead class="sticky top-0 z-10">
+            <tr class="border-b border-ds-line bg-ds-canvas-strong">
+              <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">Talla</th>
+              @for (equivalencia of equivalencias(); track equivalencia.id) {
+                <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+                  <span class="inline-flex items-center gap-1">
+                    {{ equivalencia.codigo }}
+                    <button type="button" class="inline-flex size-6 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-ds-muted hover:text-ds-danger" [attr.aria-label]="'Quitar equivalencia ' + equivalencia.codigo" (click)="quitarEquivalencia(equivalencia.id)">
+                      <svg pIcon="times" [size]="12"></svg>
+                    </button>
+                  </span>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (talla of tallas(); track talla) {
+              <tr class="border-b border-ds-line last:border-b-0" [class.bg-ds-primary-soft]="talla === tallaBase()">
+                <th scope="row" class="px-3 py-1.5 text-left font-mono tabular-nums" [class.font-semibold]="talla === tallaBase()">{{ talla }}{{ talla === tallaBase() ? ' · base' : '' }}</th>
+                @for (equivalencia of equivalencias(); track equivalencia.id) {
+                  <td class="px-2 py-1">
+                    <input pInputText [ngModel]="equivalencia.valores[talla] ?? ''" (ngModelChange)="fijarValor(equivalencia.id, talla, $event)" [ngModelOptions]="{ standalone: true }"
+                      [attr.aria-label]="equivalencia.codigo + ' de la talla ' + talla" class="w-20 font-mono" pSize="small" />
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
+      <button pButton type="button" variant="outlined" severity="secondary" (click)="drawerVisible.set(false)">Cancelar</button>
+      <button pButton type="submit" [loading]="store.cargando()">Guardar corrida</button>
+    </div>
+  </form>
+</p-drawer>

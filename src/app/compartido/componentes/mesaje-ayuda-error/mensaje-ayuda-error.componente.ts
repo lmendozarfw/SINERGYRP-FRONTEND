@@ -23,11 +23,14 @@ export class MensajeAyudaErrorComponente {
     mensajeError = input<string>();
 
     readonly errorVisible = computed(() => {
+        if (this.condicion()) {
+            return true;
+        }
         const estado = this.campo()?.();
         return (estado?.touched() || estado?.dirty()) && estado?.invalid();
     });
     readonly mensajeErrorCampo = computed(() => {
-        const primerError = this.campo()?.().errors()[0]?.message ?? 'Campo inválido.';
+        const primerError = this.campo()?.().errors()[0]?.message ?? this.mensajeError() ?? 'Campo inválido.';
         return primerError;
     }); 
     constructor() {

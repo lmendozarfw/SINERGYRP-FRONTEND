@@ -1,0 +1,108 @@
+import { ClaveCatalogoSimple, IDefinicionCatalogo } from '../modelos/catalogo.interface';
+import { EstadoCombinacion } from '../modelos/combinacion.interface';
+import { EstadoRevisionModelo, TipoEventoModelo } from '../modelos/modelo.interface';
+import { ConceptoCombinacion } from '../modelos/parametro-combinacion.interface';
+
+export const LARGO_MAXIMO_SKU = 4;
+export const GENEROS_MODELO = ['Caballero', 'Dama'];
+export const MAXIMO_ACCESORIOS = 20;
+export const LARGO_MAXIMO_CODIGO_COMBINACION = 60;
+export const PUNTOS_MAXIMOS_CORRIDA = 30;
+export const PORCENTAJE_PUNTO_MINIMO = 0;
+export const PORCENTAJE_PUNTO_MAXIMO = 300;
+export const PORCENTAJE_CENTRAL_MAXIMO = 50;
+export const INTERVALO_CENTRAL_MAXIMO = 30;
+
+export const PERMISOS_INGENIERIA = {
+  autorizarModelo: 'autorizar-modelo',
+  liberarCombinacion: 'liberar-combinacion',
+} as const;
+
+export const ORDEN_CONCEPTOS_COMBINACION: ConceptoCombinacion[] = [
+  'generacion',
+  'color',
+  'casco',
+  'accesorios',
+  'marca',
+  'clasificacion',
+  'material',
+];
+
+export const ETIQUETAS_CONCEPTO_COMBINACION: Record<ConceptoCombinacion, string> = {
+  generacion: 'Generación',
+  color: 'Color',
+  casco: 'Casco',
+  accesorios: 'Accesorios',
+  marca: 'Marca',
+  clasificacion: 'Clasificación',
+  material: 'Material base',
+};
+
+export const CATALOGO_CONCEPTO_COMBINACION: Record<Exclude<ConceptoCombinacion, 'material'>, ClaveCatalogoSimple> = {
+  generacion: 'generaciones',
+  color: 'colores',
+  casco: 'cascos',
+  accesorios: 'accesorios',
+  marca: 'marcas',
+  clasificacion: 'clasificaciones',
+};
+
+export const ETIQUETAS_REVISION_MODELO: Record<EstadoRevisionModelo, string> = {
+  'en-edicion': 'En edición',
+  'en-revision': 'En revisión',
+  autorizado: 'Autorizado',
+};
+
+export const SEVERIDAD_REVISION_MODELO: Record<EstadoRevisionModelo, 'secondary' | 'warn' | 'success'> = {
+  'en-edicion': 'secondary',
+  'en-revision': 'warn',
+  autorizado: 'success',
+};
+
+export const ETIQUETAS_ESTADO_COMBINACION: Record<EstadoCombinacion, string> = {
+  borrador: 'Borrador',
+  liberada: 'Liberada',
+  obsoleta: 'Obsoleta',
+};
+
+export const SEVERIDAD_ESTADO_COMBINACION: Record<EstadoCombinacion, 'secondary' | 'success' | 'contrast'> = {
+  borrador: 'secondary',
+  liberada: 'success',
+  obsoleta: 'contrast',
+};
+
+export const ETIQUETAS_EVENTO_MODELO: Record<TipoEventoModelo, string> = {
+  alta: 'Alta del modelo',
+  'envio-revision': 'Enviado a revisión',
+  autorizacion: 'Modelo autorizado',
+  rechazo: 'Modelo rechazado',
+  'nueva-version': 'Nueva versión del modelo',
+  'liberacion-combinacion': 'Combinación liberada',
+  'nueva-version-combinacion': 'Combinación en borrador para cambios',
+};
+
+export const ETIQUETAS_ORIGEN_MODELO = {
+  pdp: 'PDP',
+  migrado: 'Migrado',
+  ingenieria: 'Ingeniería',
+} as const;
+
+export const DEFINICIONES_CATALOGO: IDefinicionCatalogo[] = [
+  { clave: 'hormas', titulo: 'Hormas', descripcion: 'Hormas disponibles para los modelos y la corrida con la que se fabrican.', largoCodigo: 10, ejemploCodigo: '03', ejemploDescripcion: 'POLI INDUSTRIAL', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
+  { clave: 'moldes', titulo: 'Moldes', descripcion: 'Moldes de suela o inyección y la corrida que cubren.', largoCodigo: 10, ejemploCodigo: 'M01', ejemploDescripcion: 'Molde industrial', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
+  { clave: 'departamentos', titulo: 'Departamentos de producción', descripcion: 'Departamentos que procesan las piezas. Su centro de trabajo define qué materiales se permiten.', largoCodigo: 10, ejemploCodigo: '01', ejemploDescripcion: 'Corte', extra: { etiqueta: 'Nombre corto', ayuda: 'Ej. COR' }, relacion: { etiqueta: 'Centro de trabajo', origen: 'centros-trabajo' } },
+  { clave: 'colores', titulo: 'Colores', descripcion: 'Colores que pueden formar parte del código de combinación.', largoCodigo: 3, ejemploCodigo: 'NEG', ejemploDescripcion: 'Negro' },
+  { clave: 'marcas', titulo: 'Marcas', descripcion: 'Marcas comerciales de los modelos y combinaciones.', largoCodigo: 3, ejemploCodigo: 'RDL', ejemploDescripcion: 'Raudal' },
+  { clave: 'categorias', titulo: 'Categorías de modelos', descripcion: 'Agrupación comercial de los modelos.', largoCodigo: 2, ejemploCodigo: 'BO', ejemploDescripcion: 'Bota' },
+  { clave: 'estatus-modelos', titulo: 'Estatus de modelos', descripcion: 'Estatus operativos que puede tener un modelo.', largoCodigo: 1, ejemploCodigo: 'A', ejemploDescripcion: 'Activo', extra: { etiqueta: 'Tipo', ayuda: 'Ej. Activo' } },
+  { clave: 'generaciones', titulo: 'Generaciones', descripcion: 'Generación del modelo dentro del código de combinación.', largoCodigo: 3, ejemploCodigo: 'G01', ejemploDescripcion: 'Primera generación' },
+  { clave: 'cascos', titulo: 'Cascos', descripcion: 'Tipo de casco o puntera de seguridad.', largoCodigo: 1, ejemploCodigo: 'A', ejemploDescripcion: 'Acero' },
+  { clave: 'accesorios', titulo: 'Accesorios', descripcion: 'Accesorios de la combinación. El orden define cómo se acomodan en el código.', largoCodigo: 5, ejemploCodigo: 'D', ejemploDescripcion: 'Dieléctrico', extra: { etiqueta: 'Orden', ayuda: 'Número entero', numerico: true } },
+  { clave: 'clasificaciones', titulo: 'Clasificaciones de producción', descripcion: 'Clasificación de producción de la combinación.', largoCodigo: 3, ejemploCodigo: 'IND', ejemploDescripcion: 'Industrial' },
+  { clave: 'lineas', titulo: 'Líneas de producción', descripcion: 'Líneas de producción a las que pertenece el modelo.', largoCodigo: 3, ejemploCodigo: 'TRB', ejemploDescripcion: 'Trabajo' },
+  { clave: 'fracciones-arancelarias', titulo: 'Fracciones arancelarias', descripcion: 'Fracciones arancelarias para comercio exterior.', largoCodigo: 10, ejemploCodigo: '64039101', ejemploDescripcion: 'Calzado que cubra el tobillo' },
+  { clave: 'suajes', titulo: 'Suajes', descripcion: 'Suajes de corte que se asignan a las piezas del modelo.', largoCodigo: 6, ejemploCodigo: 'SJ0001', ejemploDescripcion: 'Suaje chinela' },
+  { clave: 'centros-costos', titulo: 'Centros de costos', descripcion: 'Centros de costos de la planta.', largoCodigo: 4, ejemploCodigo: 'CC01', ejemploDescripcion: 'Corte' },
+  { clave: 'centros-trabajo', titulo: 'Centros de trabajo', descripcion: 'Centros de trabajo. Cada material indica en cuáles se usa.', largoCodigo: 4, ejemploCodigo: 'CT01', ejemploDescripcion: 'Corte de piel', extra: { etiqueta: 'Nombre corto', ayuda: 'Ej. CPI' } },
+  { clave: 'unidades-medida', titulo: 'Unidades de medida', descripcion: 'Unidades de medida de piezas y materiales.', largoCodigo: 10, ejemploCodigo: 'DM2', ejemploDescripcion: 'Decímetro cuadrado', extra: { etiqueta: 'Tipo', ayuda: 'Ej. Superficie' } },
+];

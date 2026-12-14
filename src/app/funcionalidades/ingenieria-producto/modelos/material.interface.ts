@@ -1,0 +1,20 @@
+export interface IMaterial {
+  id?: number;
+  codigo: string;
+  descripcion: string;
+  idUnidadMedida: number | null;
+  familia: string;
+  idCorrida: number | null;
+  idsCentrosTrabajo: number[];
+  activo: boolean;
+}
+
+export const MATERIAL_VACIO: IMaterial = {
+  codigo: '',
+  descripcion: '',
+  idUnidadMedida: null,
+  familia: '',
+  idCorrida: null,
+  idsCentrosTrabajo: [],
+  activo: true,
+};

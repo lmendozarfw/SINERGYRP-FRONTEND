@@ -1,0 +1,142 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
+import { form, FormField, maxLength, min, pattern, required } from '@angular/forms/signals';
+import { PIcon } from '@primeicons/angular';
+import { ButtonDirective } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
+import { Drawer } from 'primeng/drawer';
+import { IconField } from 'primeng/iconfield';
+import { InputIcon } from 'primeng/inputicon';
+import { InputNumber } from 'primeng/inputnumber';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { Paginator } from 'primeng/paginator';
+import { Table } from 'primeng/table';
+import { Tag } from 'primeng/tag';
+import { DialogoConfirmacionServicio, EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente } from '@compartido/componentes';
+import { ClaveCatalogoSimple } from '../../../modelos/catalogo.interface';
+import { IPieza, PIEZA_VACIA } from '../../../modelos/pieza.interface';
+import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
+
+@Component({
+  selector: 'app-catalogo-piezas',
+  templateUrl: './catalogo-piezas.componente.html',
+  imports: [DecimalPipe, FormField, PIcon, ButtonDirective, Checkbox, Drawer, IconField, InputIcon, InputNumber, InputText, Paginator, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
+})
+export class CatalogoPiezasComponente implements OnInit {
+  private readonly injector = inject(Injector);
+  private readonly isla = inject(IslaNotificacionesServicio);
+  private readonly confirmacion = inject(DialogoConfirmacionServicio);
+  protected readonly store = inject(CatalogosIngenieriaStore);
+
+  protected readonly busqueda = signal('');
+  protected readonly primeraFila = signal(0);
+  protected readonly registrosPorPagina = signal(10);
+  protected readonly drawerVisible = signal(false);
+  private readonly datos = signal<IPieza>({ ...PIEZA_VACIA });
+  protected readonly formulario = form(this.datos, (campo) => {
+    required(campo.codigo, { message: 'El número es obligatorio.' });
+    pattern(campo.codigo, /^\d{1,10}$/, { message: 'Solo números, máximo 10 dígitos.' });
+    required(campo.descripcion, { message: 'La descripción es obligatoria.' });
+    maxLength(campo.descripcion, 60, { message: 'Usa máximo 60 caracteres.' });
+    min(campo.consumo, 0, { message: 'No puede ser negativo.' });
+    min(campo.rendimiento, 0, { message: 'No puede ser negativo.' });
+  }, { injector: this.injector });
+
+  protected readonly opcionesTipo = [
+    { etiqueta: 'Pieza', valor: 'pieza' },
+    { etiqueta: 'Concepto', valor: 'concepto' },
+  ];
+  protected readonly esConcepto = computed(() => this.datos().tipo === 'concepto');
+  protected readonly datosId = computed(() => this.datos().id);
+  protected readonly piezasFiltradas = computed(() => {
+    const texto = this.busqueda().trim().toLowerCase();
+    return this.store.piezas().filter((pieza) => !texto || pieza.codigo.includes(texto) || pieza.descripcion.toLowerCase().includes(texto));
+  });
+  protected readonly piezasPagina = computed(() => this.piezasFiltradas().slice(this.primeraFila(), this.primeraFila() + this.registrosPorPagina()));
+
+  protected buscar(texto: string): void {
+    this.busqueda.set(texto);
+    this.primeraFila.set(0);
+  }
+
+  protected cambiarPagina(evento: { first?: number; rows?: number }): void {
+    this.primeraFila.set(evento.first ?? 0);
+    this.registrosPorPagina.set(evento.rows ?? this.registrosPorPagina());
+  }
+
+  async ngOnInit(): Promise<void> {
+    await Promise.all([
+      this.store.listarPiezas(),
+      this.store.listarMateriales(),
+      this.store.listarRegistros('unidades-medida'),
+      this.store.listarRegistros('departamentos'),
+    ]);
+  }
+
+  protected registros(clave: ClaveCatalogoSimple): { etiqueta: string; valor: number | undefined }[] {
+    return this.store.registrosDe(clave).map((registro) => ({ etiqueta: registro.codigo + ' · ' + registro.descripcion, valor: registro.id }));
+  }
+
+  protected familias(): { etiqueta: string; valor: string }[] {
+    return this.store.familias().map((familia) => ({ etiqueta: familia.codigo + ' · ' + familia.descripcion, valor: familia.codigo }));
+  }
+
+  protected nombre(clave: ClaveCatalogoSimple, id: number | null): string {
+    return this.store.registrosDe(clave).find((registro) => registro.id === id)?.codigo ?? '—';
+  }
+
+  protected opciones(pieza: IPieza): string {
+    return [
+      pieza.piezaBase ? 'Pieza base' : '',
+      pieza.desglose ? 'Desglose' : '',
+      pieza.aplicaTolerancia ? 'Tolerancia' : '',
+      pieza.llevaPorcentajePunto ? '% por punto' : '',
+      pieza.controlaRendimiento ? 'Controla rendimiento' : '',
+    ].filter(Boolean).join(' · ') || '—';
+  }
+
+  protected abrir(pieza?: IPieza): void {
+    this.datos.set({ ...PIEZA_VACIA, ...pieza });
+    this.formulario().reset();
+    this.drawerVisible.set(true);
+  }
+
+  protected alCambiarConsumo(consumo: number | null): void {
+    const valor = Number(consumo) || 0;
+    this.datos.update((actual) => ({ ...actual, consumo: valor, rendimiento: valor > 0 ? Math.round((1 / valor) * 10000) / 10000 : 0 }));
+  }
+
+  protected async guardar(): Promise<void> {
+    this.formulario().markAsTouched();
+    if (this.formulario().invalid()) {
+      return;
+    }
+    const pieza = { ...this.datos(), descripcion: this.datos().descripcion.trim().toUpperCase() };
+    try {
+      await this.store.guardarPieza(pieza);
+      this.isla.exito('Pieza guardada', pieza.codigo + ' · ' + pieza.descripcion);
+      this.drawerVisible.set(false);
+    } catch (error: unknown) {
+      this.isla.error('No se pudo guardar la pieza', error instanceof Error ? error.message : undefined);
+    }
+  }
+
+  protected confirmarEliminar(pieza: IPieza): void {
+    this.confirmacion.mostrar({
+      titulo: '¿Eliminar pieza?',
+      mensaje: 'Se eliminará la pieza ' + pieza.codigo + ' · ' + pieza.descripcion + '. Esta acción no se podrá deshacer.',
+      tipo: 'peligro',
+      textoAceptar: 'Eliminar',
+      textoCancelar: 'Cancelar',
+      alConfirmar: async () => {
+        try {
+          await this.store.eliminarPieza(pieza.id!);
+          this.isla.exito('Pieza eliminada');
+        } catch (error: unknown) {
+          this.isla.error('No se pudo eliminar la pieza', error instanceof Error ? error.message : undefined);
+        }
+      },
+    });
+  }
+}

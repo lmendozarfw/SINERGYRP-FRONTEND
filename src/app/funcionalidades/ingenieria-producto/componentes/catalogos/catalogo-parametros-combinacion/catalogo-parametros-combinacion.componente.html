@@ -1,0 +1,44 @@
+<div class="flex flex-col gap-4">
+  <div class="ds-alert ds-alert--info" role="status">
+    <svg pIcon="info-circle" [size]="16" class="shrink-0"></svg>
+    <span class="text-sm">El código de combinación se arma en este orden fijo: modelo + los conceptos con «Usar» activo. Con valor fijo se usa ese valor; vacío = se elige en cada combinación. Se guarda sin guiones (máximo 60) y se muestra con guiones.</span>
+  </div>
+  <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <table class="w-full min-w-[720px] border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="w-20 px-4 py-3">Posición</th>
+          <th class="px-4 py-3">Concepto</th>
+          <th class="w-28 px-4 py-3">Usar</th>
+          <th class="px-4 py-3">Valor fijo (vacío = varía)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="border-b border-ds-line">
+          <td class="px-4 py-3 tabular-nums text-ds-muted">1</td>
+          <td class="px-4 py-3 font-semibold text-ds-ink">Modelo</td>
+          <td class="px-4 py-3 text-ds-muted">Siempre</td>
+          <td class="px-4 py-3 text-ds-muted">Código del modelo</td>
+        </tr>
+        @for (fila of filas(); track fila.parametro!.id) {
+          <tr class="border-b border-ds-line last:border-b-0">
+            <td class="px-4 py-3 tabular-nums text-ds-muted">{{ fila.posicion }}</td>
+            <td class="px-4 py-3 font-semibold text-ds-ink">{{ etiquetas[fila.parametro!.concepto] }}</td>
+            <td class="px-4 py-3">
+              <p-checkbox [binary]="true" [ngModel]="fila.parametro!.usar" (ngModelChange)="actualizar(fila.parametro!, { usar: $event })" [ariaLabel]="'Usar ' + etiquetas[fila.parametro!.concepto]" />
+            </td>
+            <td class="px-4 py-3">
+              @if (fila.parametro!.concepto === 'accesorios') {
+                <span class="text-xs text-ds-muted">Varía en cada combinación (multivalor).</span>
+              } @else {
+                <p-select appendTo="body" [options]="fila.opciones" optionLabel="etiqueta" optionValue="valor" [ngModel]="fila.parametro!.valorFijo"
+                  (ngModelChange)="actualizar(fila.parametro!, { valorFijo: $event ?? null })" [disabled]="!fila.parametro!.usar" [showClear]="true"
+                  [filter]="fila.opciones.length > 8" filterBy="etiqueta" placeholder="Varía" [ariaLabel]="'Valor fijo de ' + etiquetas[fila.parametro!.concepto]" fluid />
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

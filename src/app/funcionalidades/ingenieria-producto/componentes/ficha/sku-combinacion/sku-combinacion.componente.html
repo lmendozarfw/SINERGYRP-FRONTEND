@@ -1,0 +1,50 @@
+@if (!combinaciones().length) {
+  <div class="ds-card flex flex-col items-center gap-2 py-10 text-center">
+    <svg pIcon="tag" [size]="24" class="text-ds-muted"></svg>
+    <p class="ds-body m-0 text-ds-muted">Agrega una combinación en el paso 4 (y la corrida en el 2) para capturar sus SKU.</p>
+  </div>
+} @else {
+  <div class="flex flex-col gap-5">
+    <section class="ds-card flex flex-wrap items-end justify-between gap-4">
+      <div class="ds-field min-w-72 flex-1">
+        <app-etiqueta-formulario para="sku-combinacion">Combinación</app-etiqueta-formulario>
+        <p-select inputId="sku-combinacion" appendTo="body" [options]="opcionesCombinacion()" optionLabel="etiqueta" optionValue="valor"
+          [ngModel]="combinacion()?.id" (ngModelChange)="seleccionar.emit($event)" fluid />
+      </div>
+      <span class="text-sm text-ds-muted">{{ capturados() }} de {{ tallas().length }} tallas con SKU</span>
+    </section>
+
+    <p class="ds-body m-0 text-ds-muted">Un SKU por talla, captura manual. No es obligatorio para liberar y no se puede repetir dentro del modelo. Máximo {{ largoMaximo }} caracteres.</p>
+
+    @if (!editable()) {
+      <div class="ds-alert ds-alert--info" role="status">
+        <svg pIcon="lock" [size]="16" class="shrink-0"></svg>
+        <span class="text-sm">Solo se capturan SKU de combinaciones en borrador con el modelo en edición.</span>
+      </div>
+    }
+
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
+      @for (talla of tallas(); track talla) {
+        <div class="flex flex-col gap-1 rounded-lg border p-3" [class.border-ds-primary]="talla === tallaBase()" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.border-ds-line]="talla !== tallaBase()">
+          <label [for]="'sku-' + talla" class="text-xs font-semibold text-ds-muted">
+            Talla <span class="font-mono text-ds-ink">{{ talla }}</span>{{ talla === tallaBase() ? ' · base' : '' }}
+          </label>
+          <input pInputText [id]="'sku-' + talla" [ngModel]="sku()[talla] ?? ''" (ngModelChange)="fijar(talla, $event)" [maxlength]="largoMaximo"
+            [disabled]="!editable()" [class.p-invalid]="repetido(talla)" class="font-mono uppercase" placeholder="—" fluid />
+          @if (repetido(talla)) {
+            <small class="text-xs text-ds-danger">Repetido en el modelo</small>
+          }
+        </div>
+      }
+    </div>
+
+    @if (editable()) {
+      <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
+        <button pButton type="button" (click)="emitirGuardar()" [disabled]="!hayCambios() || repetidos().size > 0" [loading]="procesando()">
+          <svg pIcon="check" [size]="16"></svg>
+          Guardar SKU
+        </button>
+      </div>
+    }
+  </div>
+}

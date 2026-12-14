@@ -18,6 +18,7 @@ export class AsistentePasosAccionesComponente {
     puedeContinuar = input(true);
     esUltimoPaso = input(false);
     guardando = input(false);
+    mostrarGuardarBorrador = input(true);
 
     regresar = output<void>();
     continuar = output<void>();

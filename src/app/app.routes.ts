@@ -115,11 +115,9 @@ export const routes: Routes = [
           import('./funcionalidades/tesoreria/proveedores/paginas/detalles/detalle-proveedor.pagina').then(p => p.DetalleProveedorPagina)
       },
       {
-        path: 'ingenieria-producto/nuevo-producto',
-        loadComponent: () =>
-          import('./funcionalidades/ingenieria-producto/paginas/nuevo-producto/nuevo-producto.pagina').then(
-            (p) => p.NuevoProductoPagina,
-          ),
+        path: 'ingenieria-producto',
+        loadChildren: () =>
+          import('./funcionalidades/ingenieria-producto/ingenieria-producto.routes').then((r) => r.RUTAS_INGENIERIA_PRODUCTO),
       },
     ],
   },

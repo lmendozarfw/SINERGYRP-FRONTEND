@@ -1,0 +1,42 @@
+import { Injectable } from '@angular/core';
+import { ClaveCatalogoSimple, IRegistroCatalogo } from '../modelos/catalogo.interface';
+import { ICorrida } from '../modelos/corrida.interface';
+import { IMaterial } from '../modelos/material.interface';
+import { IModelo } from '../modelos/modelo.interface';
+import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
+import { IPieza } from '../modelos/pieza.interface';
+import {
+  CORRIDAS_PRUEBA,
+  FAMILIAS_MATERIAL_PRUEBA,
+  MATERIALES_PRUEBA,
+  PARAMETROS_COMBINACION_PRUEBA,
+  PIEZAS_PRUEBA,
+  REGISTROS_CATALOGO_PRUEBA,
+} from './catalogos.datos-prueba';
+import { MODELOS_PRUEBA } from './modelos.datos-prueba';
+
+@Injectable({ providedIn: 'root' })
+export class AlmacenDatosPrueba {
+  readonly latenciaMs = 350;
+  readonly registros: Record<ClaveCatalogoSimple, IRegistroCatalogo[]> = structuredClone(REGISTROS_CATALOGO_PRUEBA);
+  corridas: ICorrida[] = structuredClone(CORRIDAS_PRUEBA);
+  piezas: IPieza[] = structuredClone(PIEZAS_PRUEBA);
+  materiales: IMaterial[] = structuredClone(MATERIALES_PRUEBA);
+  readonly familias = structuredClone(FAMILIAS_MATERIAL_PRUEBA);
+  parametros: IParametroCombinacion[] = structuredClone(PARAMETROS_COMBINACION_PRUEBA);
+  modelos: IModelo[] = structuredClone(MODELOS_PRUEBA);
+
+  async responder<T>(valor: T): Promise<T> {
+    await new Promise((resolver) => setTimeout(resolver, this.latenciaMs));
+    return structuredClone(valor);
+  }
+
+  async rechazar(mensaje: string): Promise<never> {
+    await new Promise((resolver) => setTimeout(resolver, this.latenciaMs));
+    throw new Error(mensaje);
+  }
+
+  siguienteId(elementos: { id?: number }[]): number {
+    return elementos.reduce((mayor, elemento) => Math.max(mayor, elemento.id ?? 0), 0) + 1;
+  }
+}

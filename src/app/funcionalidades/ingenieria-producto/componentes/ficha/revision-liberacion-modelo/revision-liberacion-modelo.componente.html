@@ -1,0 +1,204 @@
+<div class="flex flex-col gap-6">
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <section class="ds-card flex flex-col gap-5" aria-labelledby="titulo-revision">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="titulo-revision" class="ds-title-card">Revisión del modelo</h3>
+        <p-tag [value]="etiquetasRevision[modelo().estadoRevision]" [severity]="severidadRevision[modelo().estadoRevision]" />
+      </div>
+
+      <ol class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3">
+        @for (etapa of etapas; track etapa.estado; let indice = $index) {
+          <li class="flex flex-col gap-1 rounded-lg border p-3"
+            [class.border-ds-primary]="indice === indiceEtapa()" [class.bg-ds-primary-soft]="indice === indiceEtapa()" [class.border-ds-line]="indice !== indiceEtapa()"
+            [attr.aria-current]="indice === indiceEtapa() ? 'step' : null">
+            <span class="flex items-center gap-2 text-sm font-semibold text-ds-ink">
+              <span class="flex size-6 items-center justify-center rounded-full text-xs"
+                [class.bg-ds-primary]="indice <= indiceEtapa()" [class.text-ds-on-primary]="indice <= indiceEtapa()" [class.bg-ds-canvas-strong]="indice > indiceEtapa()">
+                @if (indice < indiceEtapa()) {
+                  <svg pIcon="check" [size]="12"></svg>
+                } @else {
+                  {{ indice + 1 }}
+                }
+              </span>
+              {{ etapa.titulo }}
+            </span>
+            <span class="text-xs text-ds-muted">{{ etapa.descripcion }}</span>
+          </li>
+        }
+      </ol>
+
+      @if (modelo().motivoRechazo && modelo().estadoRevision === 'en-edicion') {
+        <div class="ds-alert ds-alert--error items-start" role="status">
+          <svg pIcon="times-circle" [size]="16" class="shrink-0"></svg>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-sm font-semibold">Rechazado en la última revisión</span>
+            <span class="text-sm">{{ modelo().motivoRechazo }}</span>
+          </div>
+        </div>
+      }
+
+      @switch (modelo().estadoRevision) {
+        @case ('en-edicion') {
+          @if (faltantes().length) {
+            <div class="flex flex-col gap-2">
+              <span class="text-sm font-semibold text-ds-ink">Antes de enviar a revisión falta:</span>
+              <ul class="m-0 flex list-none flex-col gap-1 p-0">
+                @for (faltante of faltantes(); track faltante) {
+                  <li class="flex items-center gap-2 text-sm text-ds-ink-soft"><svg pIcon="circle" [size]="12" class="text-ds-warning"></svg>{{ faltante }}</li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <p class="ds-body m-0 text-ds-muted">
+              El modelo tiene corrida, piezas y combinaciones.
+              {{ modelo().enNuevaVersion ? 'Al autorizarlo se registrará la versión V' + siguienteVersion() + '.' : '' }}
+            </p>
+          }
+          <div class="flex justify-end">
+            <button pButton type="button" (click)="enviar.emit()" [disabled]="faltantes().length > 0" [loading]="procesando()">
+              <svg pIcon="send" [size]="16"></svg>
+              Enviar a revisión
+            </button>
+          </div>
+        }
+        @case ('en-revision') {
+          @if (puedeAutorizar()) {
+            <p class="ds-body m-0 text-ds-muted">Al autorizar se crea la versión V{{ siguienteVersion() }} del modelo y la ficha queda de solo lectura.</p>
+            <div class="flex flex-wrap justify-end gap-2">
+              <button pButton type="button" variant="outlined" severity="danger" (click)="abrirRechazo()" [disabled]="procesando()">
+                <svg pIcon="times" [size]="16"></svg>
+                Rechazar
+              </button>
+              <button pButton type="button" (click)="autorizar.emit()" [loading]="procesando()">
+                <svg pIcon="check-circle" [size]="16"></svg>
+                Autorizar modelo
+              </button>
+            </div>
+          } @else {
+            <p class="ds-body m-0 text-ds-muted">El modelo espera autorización. No tienes permiso para autorizar o rechazar.</p>
+          }
+        }
+        @case ('autorizado') {
+          <p class="ds-body m-0 text-ds-muted">Versión V{{ modelo().versionAutorizada }} autorizada. La ficha es de solo lectura; para cambiarla abre una nueva versión.</p>
+          <div class="flex justify-end">
+            <button pButton type="button" variant="outlined" (click)="nuevaVersion.emit()" [loading]="procesando()">
+              <svg pIcon="clone" [size]="16"></svg>
+              Nueva versión
+            </button>
+          </div>
+        }
+      }
+    </section>
+
+    <aside class="ds-card flex flex-col gap-4" aria-labelledby="titulo-versiones">
+      <h3 id="titulo-versiones" class="ds-title-card">Versiones del modelo</h3>
+      <ul class="m-0 flex list-none flex-col gap-3 p-0">
+        @for (version of versiones(); track version.numero) {
+          <li class="flex flex-col gap-0.5 border-l-2 pl-3" [class.border-ds-primary]="version.numero === modelo().versionAutorizada" [class.border-ds-line]="version.numero !== modelo().versionAutorizada">
+            <span class="text-sm font-semibold text-ds-ink">V{{ version.numero }}{{ version.numero === modelo().versionAutorizada ? ' · vigente' : '' }}</span>
+            <span class="text-xs text-ds-muted">{{ version.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ version.usuario }}</span>
+            <span class="text-xs text-ds-ink-soft">{{ version.cambios.join(' · ') }}</span>
+          </li>
+        } @empty {
+          <li class="text-sm text-ds-muted">Aún no hay versiones autorizadas.</li>
+        }
+      </ul>
+    </aside>
+  </div>
+
+  <section class="flex flex-col gap-3" aria-labelledby="titulo-liberacion">
+    <div class="flex flex-col gap-1">
+      <h3 id="titulo-liberacion" class="ds-title-card">Liberación de combinaciones</h3>
+      <p class="ds-body m-0 text-ds-muted">Se liberan una por una. Requiere el modelo autorizado y todos los materiales asignados; los SKU no son obligatorios. Si el detalle cambió contra la última liberada sube la versión y la anterior queda obsoleta.</p>
+    </div>
+    <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+      <table class="w-full min-w-[860px] border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+            <th class="px-4 py-3">Combinación</th>
+            <th class="px-4 py-3">Estado</th>
+            <th class="px-4 py-3">Materiales</th>
+            <th class="px-4 py-3">Historial de versiones</th>
+            <th class="px-4 py-3 text-right">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (combinacion of modelo().combinaciones; track combinacion.id) {
+            <tr class="border-b border-ds-line align-top last:border-b-0">
+              <td class="px-4 py-3">
+                <span class="block font-mono font-semibold tracking-[0.04em] text-ds-ink">{{ codigosConGuiones().get(combinacion.id) }}</span>
+                <span class="text-xs text-ds-muted">V{{ combinacion.version }}{{ combinacion.fechaVigencia ? ' · vigente desde ' + (combinacion.fechaVigencia | date: 'dd/MM/yyyy') : '' }}</span>
+              </td>
+              <td class="px-4 py-3"><p-tag [value]="etiquetasEstado[combinacion.estado]" [severity]="severidadEstado[combinacion.estado]" /></td>
+              <td class="px-4 py-3">
+                @if (materialesCompletos().get(combinacion.id)) {
+                  <p-tag value="Completos" severity="success" />
+                } @else {
+                  <p-tag value="Faltan materiales" severity="warn" />
+                }
+              </td>
+              <td class="px-4 py-3">
+                <ul class="m-0 flex list-none flex-col gap-1 p-0">
+                  @for (version of combinacion.versiones; track version.numero) {
+                    <li class="text-xs text-ds-ink-soft">
+                      <span class="font-semibold text-ds-ink">V{{ version.numero }}</span> · {{ etiquetasEstado[version.estado] }} · {{ version.fechaLiberacion | date: 'dd/MM/yyyy' }}
+                      @if (version.cambios.length) {
+                        <span class="block text-ds-muted">{{ version.cambios.join(' · ') }}</span>
+                      }
+                    </li>
+                  } @empty {
+                    <li class="text-xs text-ds-muted">Nunca liberada</li>
+                  }
+                </ul>
+              </td>
+              <td class="px-4 py-3 text-right">
+                @if (puedeLiberar() && combinacion.estado === 'borrador') {
+                  <button pButton type="button" size="small" (click)="liberar.emit(combinacion.id)"
+                    [disabled]="modelo().estadoRevision !== 'autorizado' || !materialesCompletos().get(combinacion.id) || procesando()"
+                    [title]="modelo().estadoRevision !== 'autorizado' ? 'Primero autoriza el modelo' : !materialesCompletos().get(combinacion.id) ? 'Faltan materiales' : 'Liberar combinación'">
+                    <svg pIcon="check-circle" [size]="15"></svg>
+                    Liberar
+                  </button>
+                } @else {
+                  <span class="text-xs text-ds-muted">—</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="px-4 py-8 text-center text-sm text-ds-muted">El modelo no tiene combinaciones.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ds-card flex flex-col gap-3" aria-labelledby="titulo-historial">
+    <h3 id="titulo-historial" class="ds-title-card">Historial</h3>
+    <ol class="m-0 flex list-none flex-col gap-3 p-0">
+      @for (evento of historial(); track evento.id) {
+        <li class="flex flex-col gap-0.5 border-l-2 border-ds-line pl-3">
+          <span class="text-sm font-semibold text-ds-ink">{{ etiquetasEvento[evento.tipo] }}</span>
+          <span class="text-xs text-ds-muted">{{ evento.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ evento.usuario }}</span>
+          @if (evento.comentario) {
+            <span class="text-xs text-ds-ink-soft">{{ evento.comentario }}</span>
+          }
+        </li>
+      }
+    </ol>
+  </section>
+</div>
+
+<p-dialog header="Rechazar modelo" [visible]="dialogoRechazo()" (visibleChange)="dialogoRechazo.set($event)" [modal]="true" [style]="{ width: 'min(480px, 95vw)' }">
+  <div class="ds-field">
+    <app-etiqueta-formulario para="motivo-rechazo" [obligatorio]="true">Motivo del rechazo</app-etiqueta-formulario>
+    <textarea pTextarea id="motivo-rechazo" rows="4" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" [class.p-invalid]="intentoRechazo() && !motivo().trim()" class="w-full"
+      placeholder="Explica qué se debe corregir"></textarea>
+    @if (intentoRechazo() && !motivo().trim()) {
+      <small class="text-xs text-ds-danger">Escribe el motivo del rechazo.</small>
+    }
+  </div>
+  <ng-template #footer>
+    <button pButton type="button" variant="outlined" severity="secondary" (click)="dialogoRechazo.set(false)">Cancelar</button>
+    <button pButton type="button" severity="danger" (click)="confirmarRechazo()">Rechazar modelo</button>
+  </ng-template>
+</p-dialog>

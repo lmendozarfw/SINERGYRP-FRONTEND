@@ -1,0 +1,148 @@
+<div class="flex flex-col gap-6">
+  <app-encabezado-pagina eyebrow="Ingeniería de producto" titulo="Modelos"
+    descripcion="Consulta los modelos, su revisión y versión, y captura su corrida, piezas, combinaciones y liberación.">
+    <button type="button" pButton (click)="nuevoModelo()">
+      <svg pIcon="plus" [size]="16"></svg>
+      Nuevo modelo
+    </button>
+  </app-encabezado-pagina>
+
+  <div class="grid grid-cols-3 gap-3 max-sm:grid-cols-1" role="group" aria-label="Filtrar por revisión">
+    @for (estado of estados; track estado) {
+      <button type="button"
+        class="ds-card flex cursor-pointer flex-col items-start gap-1 p-4! text-left transition-colors hover:border-ds-action-300 focus-visible:shadow-ds-focus focus-visible:outline-none aria-pressed:border-ds-primary aria-pressed:bg-ds-primary-soft"
+        [attr.aria-pressed]="store.filtroRevision() === estado" (click)="store.filtrarPorRevision(estado)">
+        <p-tag [value]="etiquetasRevision[estado]" [severity]="severidadRevision[estado]" />
+        <span class="text-2xl font-semibold tabular-nums text-ds-ink">
+          @if (store.cargando() && !store.cargado()) { — } @else { {{ store.conteoPorRevision()[estado] }} }
+        </span>
+      </button>
+    }
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <p-iconfield iconPosition="left" class="w-auto min-w-[220px] grow basis-[280px]">
+      <p-inputicon>
+        <svg pIcon="search" [size]="16"></svg>
+      </p-inputicon>
+      <input pInputText type="text" class="ds-input" placeholder="Buscar por código o descripción" aria-label="Buscar modelos"
+        [ngModel]="store.busqueda()" (ngModelChange)="store.buscar($event)" />
+    </p-iconfield>
+    <p-select appendTo="body" class="w-[200px]! shrink-0" [options]="opcionesRevision" optionLabel="etiqueta" optionValue="valor"
+      placeholder="Revisión" aria-label="Filtrar por revisión" [showClear]="true"
+      [ngModel]="store.filtroRevision()" (ngModelChange)="store.filtrarPorRevision($event ?? null)" />
+    <p-select appendTo="body" class="w-[200px]! shrink-0" [options]="opcionesEstatus" optionLabel="etiqueta" optionValue="valor"
+      aria-label="Filtrar por estatus" [ngModel]="store.filtroEstatus()" (ngModelChange)="store.filtrarPorEstatus($event)" />
+    @if (store.hayFiltros()) {
+      <button type="button" pButton variant="text" (click)="store.limpiarFiltros()">
+        <svg pIcon="filter-slash" [size]="14"></svg>
+        Limpiar filtros
+      </button>
+    }
+  </div>
+
+  @if (store.error()) {
+    <div class="ds-card flex flex-col items-center gap-3 py-10 text-center" role="alert">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-danger-soft text-ds-danger">
+        <svg pIcon="exclamation-triangle" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">No fue posible cargar los modelos</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">{{ store.error() }}</p>
+      <button type="button" pButton (click)="store.listar()">
+        <svg pIcon="refresh" [size]="16"></svg>
+        Reintentar
+      </button>
+    </div>
+  } @else if (store.cargando() && !store.cargado()) {
+    <section class="ds-card flex flex-col gap-4" aria-busy="true" aria-label="Cargando modelos">
+      @for (fila of filasSkeleton; track fila) {
+        <div class="flex items-center gap-4">
+          <p-skeleton shape="square" size="44px" borderRadius="8px" />
+          <div class="flex flex-1 flex-col gap-2">
+            <p-skeleton width="30%" height="14px" />
+            <p-skeleton width="55%" height="12px" />
+          </div>
+          <p-skeleton width="90px" height="24px" borderRadius="12px" />
+        </div>
+      }
+    </section>
+  } @else if (store.cargado() && store.modelos().length === 0) {
+    <div class="ds-card flex flex-col items-center gap-3 py-12 text-center">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-primary-soft text-ds-primary">
+        <svg pIcon="box" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">Aún no hay modelos</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">Los modelos llegan desde PDP o de la migración. También puedes darlos de alta aquí.</p>
+      <button type="button" pButton (click)="nuevoModelo()">
+        <svg pIcon="plus" [size]="16"></svg>
+        Nuevo modelo
+      </button>
+    </div>
+  } @else {
+    <section class="ds-card overflow-hidden p-0!" [attr.aria-busy]="store.cargando()">
+      <p-table styleClass="ds-table" [value]="store.modelosFiltrados()" dataKey="id" [paginator]="true" [rows]="8"
+        [rowsPerPageOptions]="[8, 16, 32]" [showCurrentPageReport]="true" [loading]="store.cargando()"
+        currentPageReportTemplate="Mostrando {first} - {last} de {totalRecords} modelos" [scrollable]="true">
+        <ng-template #header>
+          <tr>
+            <th pSortableColumn="codigo" class="w-[300px] min-w-[300px]"><span class="inline-flex items-center gap-1.5">Modelo <p-sorticon field="codigo" /></span></th>
+            <th pSortableColumn="estadoRevision" class="w-[140px] min-w-[140px]"><span class="inline-flex items-center gap-1.5">Revisión <p-sorticon field="estadoRevision" /></span></th>
+            <th class="w-[110px] min-w-[110px]">Estatus</th>
+            <th class="w-[120px] min-w-[120px]">Categoría</th>
+            <th class="w-[160px] min-w-[160px]">Marca y línea</th>
+            <th class="w-[170px] min-w-[170px]">Corrida</th>
+            <th class="w-[110px] min-w-[110px] text-right!" title="Piezas / combinaciones">Piezas / comb.</th>
+            <th class="w-[80px] min-w-[80px] text-right!">Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-modelo>
+          <tr>
+            <td>
+              <div class="flex items-center gap-3">
+                @if (modelo.imagenUrl) {
+                  <img [src]="modelo.imagenUrl" alt="" class="size-11 shrink-0 rounded-lg border border-ds-line bg-ds-canvas object-cover" />
+                } @else {
+                  <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-ds-navy text-sm font-semibold text-ds-on-primary">{{ modelo.codigo.slice(0, 3) }}</span>
+                }
+                <span class="min-w-0">
+                  <button type="button" class="cursor-pointer border-0 bg-transparent p-0 text-left text-sm font-semibold text-ds-ink hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none" (click)="abrir(modelo)">
+                    {{ modelo.codigo }} · {{ modelo.descripcion }}
+                  </button>
+                  <span class="block text-xs leading-[18px] text-ds-muted">
+                    {{ modelo.versionAutorizada ? 'V' + modelo.versionAutorizada : 'Sin versión' }} · Act. {{ modelo.actualizadoEn | date: 'dd/MM/yyyy' }}
+                  </span>
+                </span>
+              </div>
+            </td>
+            <td><p-tag [value]="etiquetaRevision(modelo)" [severity]="severidadDe(modelo)" /></td>
+            <td><p-tag [value]="modelo.activo ? 'Activo' : 'Inactivo'" [severity]="modelo.activo ? 'success' : 'danger'" /></td>
+            <td><span class="text-sm text-ds-ink">{{ registro('categorias', modelo.idCategoria) }}</span></td>
+            <td>
+              <span class="block text-sm text-ds-ink">{{ registro('marcas', modelo.idMarca) }}</span>
+              <span class="block text-xs leading-[18px] text-ds-muted">Línea {{ registro('lineas', modelo.idLinea) }}</span>
+            </td>
+            <td>
+              @if (corrida(modelo.idCorrida); as corrida) {
+                <span class="block text-sm font-semibold text-ds-ink">{{ corrida.codigo }}</span>
+                <span class="block text-xs leading-[18px] text-ds-muted">{{ corrida.descripcion }}</span>
+              } @else {
+                <span class="text-sm text-ds-muted">Sin corrida</span>
+              }
+            </td>
+            <td class="text-right!"><span class="text-sm font-semibold tabular-nums text-ds-ink">{{ modelo.piezas.length }} / {{ modelo.combinaciones.length }}</span></td>
+            <td class="text-right!">
+              <button type="button" class="ds-icon-button" (click)="abrir(modelo)"
+                [attr.aria-label]="(modelo.estadoRevision === 'en-edicion' ? 'Editar ' : 'Consultar ') + modelo.codigo"
+                [title]="modelo.estadoRevision === 'en-edicion' ? 'Editar' : 'Consultar'">
+                <svg [pIcon]="modelo.estadoRevision === 'en-edicion' ? 'pencil' : 'eye'" [size]="15"></svg>
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr><td colspan="8" class="p-8 text-center text-sm text-ds-muted">No hay modelos que coincidan con los filtros seleccionados.</td></tr>
+        </ng-template>
+      </p-table>
+    </section>
+  }
+</div>

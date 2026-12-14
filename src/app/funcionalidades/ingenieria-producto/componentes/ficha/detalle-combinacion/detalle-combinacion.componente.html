@@ -1,0 +1,254 @@
+@if (!combinaciones().length) {
+  <div class="ds-card flex flex-col items-center gap-2 py-10 text-center">
+    <svg pIcon="th-large" [size]="24" class="text-ds-muted"></svg>
+    <p class="ds-body m-0 text-ds-muted">Agrega una combinación en el paso 4 para capturar su detalle.</p>
+  </div>
+} @else {
+  <div class="flex flex-col gap-5">
+    <section class="ds-card flex flex-wrap items-end justify-between gap-4">
+      <div class="ds-field min-w-72 flex-1">
+        <app-etiqueta-formulario para="detalle-combinacion">Combinación</app-etiqueta-formulario>
+        <p-select inputId="detalle-combinacion" appendTo="body" [options]="opcionesCombinacion()" optionLabel="etiqueta" optionValue="valor"
+          [ngModel]="combinacion()?.id" (ngModelChange)="seleccionar.emit($event)" fluid />
+      </div>
+      @if (combinacion(); as combinacion) {
+        <div class="flex flex-wrap items-center gap-3">
+          <p-tag [value]="etiquetasEstado[combinacion.estado]" [severity]="severidadEstado[combinacion.estado]" />
+          <span class="text-sm text-ds-muted">Versión V{{ combinacion.version }}</span>
+          <span class="text-sm" [class.text-ds-danger]="pendientes() > 0" [class.text-ds-muted]="pendientes() === 0">
+            {{ pendientes() === 0 ? 'Materiales completos' : pendientes() + ' piezas sin material' }}
+          </span>
+        </div>
+      }
+    </section>
+
+    @if (!editable()) {
+      <div class="ds-alert ds-alert--info" role="status">
+        <svg pIcon="lock" [size]="16" class="shrink-0"></svg>
+        <span class="text-sm">
+          @if (!modeloEditable()) {
+            El modelo no está en edición: el detalle es de solo lectura.
+          } @else {
+            La combinación está liberada (solo lectura). Pásala a borrador en el paso 4; al liberarla otra vez sube la versión si hay cambios.
+          }
+        </span>
+      </div>
+    }
+
+    <p-tabs [value]="subpaso()" (valueChange)="subpaso.set($any($event))">
+      <p-tablist>
+        <p-tab value="materiales">1 · Materiales</p-tab>
+        <p-tab value="tecnicos">2 · Datos técnicos</p-tab>
+        <p-tab value="tamanos">3 · Tamaños de material</p-tab>
+        <p-tab value="consumos">4 · Consumos por punto</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel value="materiales">
+          <div class="flex flex-col gap-4">
+            <p class="ds-body m-0 text-ds-muted">Elige el material general por departamento y unidad; se aplica a sus piezas. Cambia una pieza para dejarla como excepción. Solo se listan materiales con la misma unidad y del centro de trabajo del departamento.</p>
+            @for (grupo of grupos(); track grupo.clave) {
+              <section class="rounded-lg border border-ds-line bg-ds-surface" [attr.aria-label]="grupo.titulo">
+                <header class="flex flex-wrap items-end justify-between gap-3 border-b border-ds-line bg-ds-canvas-strong px-4 py-3">
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-ds-ink">{{ grupo.titulo }}</span>
+                    <span class="text-xs text-ds-muted">{{ asignadasEnGrupo(grupo.piezas) }} de {{ grupo.piezas.length }} piezas con material</span>
+                  </div>
+                  <div class="w-full max-w-md">
+                    <p-select appendTo="body" [options]="grupo.permitidos" optionLabel="etiqueta" optionValue="valor" [ngModel]="detalle().materialesGenerales[grupo.clave]"
+                      (ngModelChange)="fijarMaterialGeneral(grupo.clave, grupo.piezas, $event)" [disabled]="!editable()" [showClear]="true"
+                      [filter]="true" filterBy="etiqueta" placeholder="Material general" [ariaLabel]="'Material general de ' + grupo.titulo"
+                      [emptyMessage]="'No hay materiales permitidos: revisa la unidad de la pieza o el centro de trabajo del material.'" fluid />
+                  </div>
+                </header>
+                <ul class="m-0 flex list-none flex-col divide-y divide-ds-line p-0">
+                  @for (pieza of grupo.piezas; track pieza.id) {
+                    <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+                      <span class="flex items-center gap-2 text-sm text-ds-ink">
+                        {{ nombrePieza(pieza.id) }}
+                        @if (esExcepcion(grupo.clave, pieza.id)) {
+                          <p-tag value="Excepción" severity="info" />
+                        }
+                        @if (!detallePieza(pieza.id)?.codigoMaterial) {
+                          <p-tag value="Sin material" severity="warn" />
+                        }
+                      </span>
+                      <div class="w-full max-w-md">
+                        <p-select appendTo="body" [options]="grupo.permitidos" optionLabel="etiqueta" optionValue="valor" [ngModel]="detallePieza(pieza.id)?.codigoMaterial"
+                          (ngModelChange)="actualizarPieza(pieza.id, { codigoMaterial: $event })" [disabled]="!editable()" [showClear]="true"
+                          [filter]="true" filterBy="etiqueta" placeholder="Selecciona material" [ariaLabel]="'Material de ' + nombrePieza(pieza.id)" fluid />
+                      </div>
+                    </li>
+                  }
+                </ul>
+              </section>
+            } @empty {
+              <p class="ds-body text-ds-muted">El modelo no tiene piezas que lleven material.</p>
+            }
+          </div>
+        </p-tabpanel>
+
+        <p-tabpanel value="tecnicos">
+          <div class="flex flex-col gap-5">
+            <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+              <table class="w-full min-w-[820px] border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+                    <th class="px-4 py-3">Pieza</th>
+                    <th class="px-3 py-3">Tol. costo %</th>
+                    <th class="px-3 py-3">Tol. compra %</th>
+                    <th class="px-3 py-3">Tol. prog. %</th>
+                    <th class="px-3 py-3">Modificable</th>
+                    <th class="px-3 py-3">Lleva % por punto</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (pieza of detalle().piezas; track pieza.idPiezaModelo) {
+                    <tr class="border-b border-ds-line last:border-b-0">
+                      <td class="px-4 py-2 text-ds-ink">{{ nombrePieza(pieza.idPiezaModelo) }}</td>
+                      <td class="px-3 py-2"><p-inputnumber [ngModel]="pieza.toleranciaCosto" (ngModelChange)="actualizarPieza(pieza.idPiezaModelo, { toleranciaCosto: $event ?? 0 })" [min]="0" [max]="100" [disabled]="!editable()" [ariaLabel]="'Tolerancia de costo de ' + nombrePieza(pieza.idPiezaModelo)" inputStyleClass="w-20" /></td>
+                      <td class="px-3 py-2"><p-inputnumber [ngModel]="pieza.toleranciaCompra" (ngModelChange)="actualizarPieza(pieza.idPiezaModelo, { toleranciaCompra: $event ?? 0 })" [min]="0" [max]="100" [disabled]="!editable()" [ariaLabel]="'Tolerancia de compra de ' + nombrePieza(pieza.idPiezaModelo)" inputStyleClass="w-20" /></td>
+                      <td class="px-3 py-2"><p-inputnumber [ngModel]="pieza.toleranciaProgramacion" (ngModelChange)="actualizarPieza(pieza.idPiezaModelo, { toleranciaProgramacion: $event ?? 0 })" [min]="0" [max]="100" [disabled]="!editable()" [ariaLabel]="'Tolerancia de programación de ' + nombrePieza(pieza.idPiezaModelo)" inputStyleClass="w-20" /></td>
+                      <td class="px-3 py-2"><p-checkbox [binary]="true" [ngModel]="pieza.modificable" (ngModelChange)="actualizarPieza(pieza.idPiezaModelo, { modificable: $event })" [disabled]="!editable()" [ariaLabel]="'Modificable ' + nombrePieza(pieza.idPiezaModelo)" /></td>
+                      <td class="px-3 py-2"><p-checkbox [binary]="true" [ngModel]="pieza.llevaPorcentajePunto" (ngModelChange)="actualizarPieza(pieza.idPiezaModelo, { llevaPorcentajePunto: $event })" [disabled]="!editable()" [ariaLabel]="'Lleva % por punto ' + nombrePieza(pieza.idPiezaModelo)" /></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (detalle().conceptos.length) {
+              <section class="flex flex-col gap-3" aria-labelledby="titulo-conceptos">
+                <h4 id="titulo-conceptos" class="m-0 text-sm font-semibold text-ds-ink">Conceptos</h4>
+                @for (concepto of detalle().conceptos; track concepto.idPieza) {
+                  <div class="ds-field">
+                    <app-etiqueta-formulario [para]="'concepto-' + concepto.idPieza">{{ concepto.idPieza }} · {{ descripcionPieza(concepto.idPieza) }}</app-etiqueta-formulario>
+                    <input pInputText [id]="'concepto-' + concepto.idPieza" [ngModel]="concepto.texto" (ngModelChange)="actualizarConcepto(concepto.idPieza, $event)" [disabled]="!editable()" placeholder="Texto del concepto" fluid />
+                  </div>
+                }
+              </section>
+            }
+          </div>
+        </p-tabpanel>
+
+        <p-tabpanel value="tamanos">
+          <div class="flex flex-col gap-4">
+            <p class="ds-body m-0 text-ds-muted">Para las piezas con desglose, indica qué talla del material corresponde a cada talla del modelo. Es obligatorio para liberar.</p>
+            @for (fila of filasTamanos(); track fila.tamano.idPiezaModelo) {
+              <section class="flex flex-col gap-2 rounded-lg border border-ds-line bg-ds-surface p-4" [attr.aria-label]="fila.nombre">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-ds-ink">{{ fila.nombre }}</span>
+                  <span class="text-xs text-ds-muted">{{ fila.material ? fila.material + ' · corrida ' + (fila.corrida ?? 'sin corrida') : 'Sin material asignado' }}</span>
+                </div>
+                @if (fila.tallasMaterial.length) {
+                  <div class="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
+                    @for (talla of tallas(); track talla) {
+                      <label class="flex flex-col gap-1 text-xs text-ds-muted">
+                        <span [class.font-semibold]="talla === tallaBase()" [class.text-ds-ink]="talla === tallaBase()">{{ talla }}{{ talla === tallaBase() ? ' · base' : '' }}</span>
+                        <p-select appendTo="body" [options]="fila.tallasMaterial" optionLabel="etiqueta" optionValue="valor" [ngModel]="fila.tamano.tallas[talla]"
+                          (ngModelChange)="actualizarTamano(fila.tamano.idPiezaModelo, talla, $event)" [disabled]="!editable()" placeholder="—" size="small" fluid />
+                      </label>
+                    }
+                  </div>
+                } @else {
+                  <p class="m-0 text-sm text-ds-muted">Asigna un material con corrida de material para capturar sus tamaños.</p>
+                }
+              </section>
+            } @empty {
+              <p class="ds-body text-ds-muted">Ninguna pieza del modelo tiene desglose.</p>
+            }
+          </div>
+        </p-tabpanel>
+
+        <p-tabpanel value="consumos">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <p class="ds-body m-0 max-w-2xl text-ds-muted">La talla base vale 100 %. Consumo de la talla = consumo × % / 100. Rango permitido de {{ porcentajeMinimo }} a {{ porcentajeMaximo }} %. Solo aplica a piezas marcadas con «Lleva % por punto».</p>
+              <button pButton type="button" variant="outlined" (click)="abrirCentral()" [disabled]="!editable() || !tallaBase()">
+                <svg pIcon="sliders-h" [size]="16"></svg>
+                Aplicar % central
+              </button>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+              <table class="border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-ds-line bg-ds-canvas-strong">
+                    <th scope="col" class="sticky left-0 z-10 min-w-56 bg-ds-canvas-strong px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">Concepto</th>
+                    @for (talla of tallas(); track talla) {
+                      <th scope="col" class="min-w-20 px-2 py-3 text-center font-mono text-xs tabular-nums" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.text-ds-ink]="talla === tallaBase()" [class.text-ds-muted]="talla !== tallaBase()">
+                        {{ talla }}
+                        @if (talla === tallaBase()) {
+                          <span class="block text-[10px] font-semibold uppercase">Base</span>
+                        }
+                      </th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-b border-ds-line">
+                    <th scope="row" class="sticky left-0 z-10 bg-ds-surface px-4 py-2 text-left font-semibold text-ds-ink">% por punto</th>
+                    @for (talla of tallas(); track talla) {
+                      <td class="px-1 py-1.5" [class.bg-ds-primary-soft]="talla === tallaBase()">
+                        <p-inputnumber [ngModel]="detalle().porcentajes[talla]" (ngModelChange)="actualizarPorcentaje(talla, $event)" [min]="porcentajeMinimo" [max]="porcentajeMaximo"
+                          [disabled]="!editable()" [ariaLabel]="'% de la talla ' + talla" inputStyleClass="w-16 text-center tabular-nums" />
+                      </td>
+                    }
+                  </tr>
+                  @for (fila of filasConsumo(); track fila.nombre) {
+                    <tr class="border-b border-ds-line last:border-b-0">
+                      <th scope="row" class="sticky left-0 z-10 bg-ds-surface px-4 py-2 text-left font-normal text-ds-ink">
+                        {{ fila.nombre }}
+                        <span class="block text-xs text-ds-muted">Consumo base {{ fila.consumo | number: '1.0-4' }}</span>
+                      </th>
+                      @for (valor of fila.tallas; track $index) {
+                        <td class="px-2 py-2 text-center font-mono tabular-nums text-ds-ink-soft" [class.bg-ds-primary-soft]="tallas()[$index] === tallaBase()">{{ valor | number: '1.2-2' }}</td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td [attr.colspan]="tallas().length + 1" class="px-4 py-6 text-center text-sm text-ds-muted">Ninguna pieza lleva % por punto. Márcalas en «Datos técnicos».</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+
+    @if (editable()) {
+      <div class="flex flex-wrap items-center justify-end gap-3 border-t border-ds-line pt-4">
+        @if (hayCambios()) {
+          <span class="mr-auto text-sm text-ds-muted">Hay cambios sin guardar.</span>
+        }
+        <button pButton type="button" variant="outlined" severity="secondary" (click)="descartar()" [disabled]="!hayCambios() || procesando()">Descartar cambios</button>
+        <button pButton type="button" (click)="emitirGuardar()" [disabled]="!hayCambios()" [loading]="procesando()">
+          <svg pIcon="check" [size]="16"></svg>
+          Guardar detalle
+        </button>
+      </div>
+    }
+  </div>
+}
+
+<p-dialog header="Aplicar % central" [visible]="dialogoCentral()" (visibleChange)="dialogoCentral.set($event)" [modal]="true" [style]="{ width: 'min(440px, 95vw)' }">
+  <div class="flex flex-col gap-4">
+    <p class="ds-body m-0 text-ds-muted">La talla {{ tallaBase() }} queda en 100 %. Cada «intervalo» tallas el % sube hacia las mayores y baja hacia las menores.</p>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="ds-field">
+        <app-etiqueta-formulario para="pct-central" [obligatorio]="true">% que sube o baja</app-etiqueta-formulario>
+        <p-inputnumber inputId="pct-central" [ngModel]="porcentajeCentral()" (ngModelChange)="porcentajeCentral.set($event)" [min]="0" [max]="porcentajeCentralMaximo" [maxFractionDigits]="2" fluid />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="intervalo-central" [obligatorio]="true">Intervalo (tallas)</app-etiqueta-formulario>
+        <p-inputnumber inputId="intervalo-central" [ngModel]="intervaloCentral()" (ngModelChange)="intervaloCentral.set($event)" [min]="1" [max]="intervaloMaximo" fluid />
+      </div>
+    </div>
+    @if (errorCentral()) {
+      <p class="m-0 flex items-center gap-1.5 text-sm text-ds-danger" role="alert"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ errorCentral() }}</p>
+    }
+  </div>
+  <ng-template #footer>
+    <button pButton type="button" variant="outlined" severity="secondary" (click)="dialogoCentral.set(false)">Cancelar</button>
+    <button pButton type="button" (click)="aplicarCentral()">Aplicar</button>
+  </ng-template>
+</p-dialog>

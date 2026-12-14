@@ -1,0 +1,159 @@
+import { inject, Injectable } from '@angular/core';
+import { ICombinacion, IVersionCombinacion } from '../../modelos/combinacion.interface';
+import { IDatosAltaModelo, IModelo, IVersionModelo, TipoEventoModelo } from '../../modelos/modelo.interface';
+import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
+import { AlmacenDatosPrueba } from '../../datos-prueba/almacen-datos-prueba';
+import type { ModelosServicio } from '../modelos.servicio';
+
+@Injectable({ providedIn: 'root' })
+export class ModelosServicioPrueba implements ModelosServicio {
+  private readonly datos = inject(AlmacenDatosPrueba);
+
+  private readonly usuario = 'ingenieria';
+
+  listar(): Promise<IModelo[]> {
+    return this.datos.responder(this.datos.modelos);
+  }
+
+  obtener(id: number): Promise<IModelo> {
+    const modelo = this.datos.modelos.find((item) => item.id === id);
+    return modelo ? this.datos.responder(modelo) : this.datos.rechazar('El modelo ya no existe.');
+  }
+
+  crear(datos: IDatosAltaModelo): Promise<IModelo> {
+    if (this.datos.modelos.some((item) => item.codigo.toUpperCase() === datos.codigo.toUpperCase())) {
+      return this.datos.rechazar('Ya existe un modelo con el código ' + datos.codigo + '.');
+    }
+    const ahora = new Date();
+    const modelo: IModelo = {
+      ...datos,
+      id: this.datos.siguienteId(this.datos.modelos) + 100,
+      fechaAlta: ahora,
+      actualizadoEn: ahora,
+      origen: 'ingenieria',
+      idFraccionArancelaria: null,
+      claveSat: '',
+      idCorrida: null,
+      piezas: [],
+      combinaciones: [],
+      estadoRevision: 'en-edicion',
+      motivoRechazo: null,
+      versionAutorizada: null,
+      enNuevaVersion: false,
+      versiones: [],
+      historial: [{ id: 1, fecha: ahora, usuario: this.usuario, tipo: 'alta', comentario: null }],
+    };
+    this.datos.modelos = [modelo, ...this.datos.modelos];
+    return this.datos.responder(modelo);
+  }
+
+  guardarCorrida(idModelo: number, idCorrida: number): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => ({ ...modelo, idCorrida }));
+  }
+
+  guardarPiezas(idModelo: number, piezas: IPiezaModelo[]): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => ({ ...modelo, piezas }));
+  }
+
+  guardarCombinacion(idModelo: number, combinacion: ICombinacion): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => {
+      if (modelo.combinaciones.some((item) => item.id !== combinacion.id && item.codigo === combinacion.codigo)) {
+        throw new Error('Ya existe una combinación con el código ' + combinacion.codigo + '.');
+      }
+      const existe = modelo.combinaciones.some((item) => item.id === combinacion.id);
+      const nueva = existe ? combinacion : { ...combinacion, id: this.siguienteIdCombinacion() };
+      return {
+        ...modelo,
+        combinaciones: existe
+          ? modelo.combinaciones.map((item) => (item.id === combinacion.id ? nueva : item))
+          : [...modelo.combinaciones, nueva],
+      };
+    });
+  }
+
+  eliminarCombinacion(idModelo: number, idCombinacion: number): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => ({
+      ...modelo,
+      combinaciones: modelo.combinaciones.filter((item) => item.id !== idCombinacion),
+    }));
+  }
+
+  enviarARevision(idModelo: number): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => this.conEvento({ ...modelo, estadoRevision: 'en-revision', motivoRechazo: null }, 'envio-revision', null));
+  }
+
+  autorizar(idModelo: number, version: IVersionModelo): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => this.conEvento({
+      ...modelo,
+      estadoRevision: 'autorizado',
+      versionAutorizada: version.numero,
+      enNuevaVersion: false,
+      versiones: [...modelo.versiones, version],
+    }, 'autorizacion', 'Versión ' + version.numero));
+  }
+
+  rechazar(idModelo: number, motivo: string): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => this.conEvento({ ...modelo, estadoRevision: 'en-edicion', motivoRechazo: motivo }, 'rechazo', motivo));
+  }
+
+  nuevaVersion(idModelo: number): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => this.conEvento({ ...modelo, estadoRevision: 'en-edicion', enNuevaVersion: true, motivoRechazo: null }, 'nueva-version', null));
+  }
+
+  liberarCombinacion(idModelo: number, idCombinacion: number, version: IVersionCombinacion): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => {
+      const combinaciones = modelo.combinaciones.map((combinacion): ICombinacion => {
+        if (combinacion.id !== idCombinacion) {
+          return combinacion;
+        }
+        const anteriores = combinacion.versiones
+          .filter((item) => item.numero !== version.numero)
+          .map((item) => ({ ...item, estado: 'obsoleta' as const }));
+        return {
+          ...combinacion,
+          estado: 'liberada',
+          version: version.numero,
+          fechaVigencia: version.fechaLiberacion,
+          detalleLiberado: structuredClone(combinacion.detalle),
+          versiones: [...anteriores, version],
+        };
+      });
+      const codigo = combinaciones.find((item) => item.id === idCombinacion)?.codigo ?? '';
+      return this.conEvento({ ...modelo, combinaciones }, 'liberacion-combinacion', codigo + ' versión ' + version.numero);
+    });
+  }
+
+  pasarCombinacionABorrador(idModelo: number, idCombinacion: number): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => {
+      const combinaciones = modelo.combinaciones.map((combinacion): ICombinacion =>
+        combinacion.id === idCombinacion ? { ...combinacion, estado: 'borrador' } : combinacion,
+      );
+      const codigo = combinaciones.find((item) => item.id === idCombinacion)?.codigo ?? '';
+      return this.conEvento({ ...modelo, combinaciones }, 'nueva-version-combinacion', codigo);
+    });
+  }
+
+  private async modificar(idModelo: number, cambio: (modelo: IModelo) => IModelo): Promise<IModelo> {
+    const actual = this.datos.modelos.find((item) => item.id === idModelo);
+    if (!actual) {
+      return this.datos.rechazar('El modelo ya no existe.');
+    }
+    let modificado: IModelo;
+    try {
+      modificado = { ...cambio(structuredClone(actual)), actualizadoEn: new Date() };
+    } catch (error) {
+      return this.datos.rechazar(error instanceof Error ? error.message : 'No se pudo guardar el modelo.');
+    }
+    this.datos.modelos = this.datos.modelos.map((item) => (item.id === idModelo ? modificado : item));
+    return this.datos.responder(modificado);
+  }
+
+  private conEvento(modelo: IModelo, tipo: TipoEventoModelo, comentario: string | null): IModelo {
+    const id = modelo.historial.reduce((mayor, evento) => Math.max(mayor, evento.id), 0) + 1;
+    return { ...modelo, historial: [...modelo.historial, { id, fecha: new Date(), usuario: this.usuario, tipo, comentario }] };
+  }
+
+  private siguienteIdCombinacion(): number {
+    return this.datos.modelos.flatMap((modelo) => modelo.combinaciones).reduce((mayor, item) => Math.max(mayor, item.id), 0) + 1;
+  }
+}

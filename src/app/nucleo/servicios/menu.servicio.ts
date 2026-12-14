@@ -43,8 +43,9 @@ const SECCIONES_MENU: SeccionMenu[] = [
         etiqueta: 'Ingeniería de producto',
         icono: 'wrench',
         hijos: [
-          { etiqueta: 'Nuevo producto', icono: 'file-plus', ruta: '/app/ingenieria-producto/nuevo-producto' },
-          { etiqueta: 'Modelos y colecciones', icono: 'palette', ruta: '/app/configuration' },
+          { etiqueta: 'Nuevo producto', icono: 'file-plus', ruta: '/app/ingenieria-producto/modelos/nuevo' },
+          { etiqueta: 'Modelos y colecciones', icono: 'palette', ruta: '/app/ingenieria-producto/modelos' },
+          { etiqueta: 'Catálogos de ingeniería', icono: 'list', ruta: '/app/ingenieria-producto/catalogos' },
           { etiqueta: 'Materiales y combinaciones', icono: 'box', ruta: '/app/configuration' },
           { etiqueta: 'Corridas y tallajes', icono: 'list-ol', ruta: '/app/configuration' },
           { etiqueta: 'Fichas técnicas', icono: 'file', ruta: '/app/configuration' },

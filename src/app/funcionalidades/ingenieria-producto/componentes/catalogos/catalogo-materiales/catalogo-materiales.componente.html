@@ -1,0 +1,97 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p-iconfield iconPosition="left" class="w-auto min-w-[220px] max-w-md grow">
+      <p-inputicon><svg pIcon="search" [size]="16"></svg></p-inputicon>
+      <input pInputText type="text" placeholder="Buscar por código, descripción o familia" aria-label="Buscar materiales" [value]="busqueda()" (input)="buscar($any($event.target).value)" />
+    </p-iconfield>
+    <button pButton type="button" (click)="abrir()">
+      <svg pIcon="plus" [size]="16"></svg>
+      Nuevo material
+    </button>
+  </div>
+  <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <p-table [value]="materialesPagina()" dataKey="id" [unstyled]="true" tableStyleClass="w-full min-w-[900px] border-collapse text-sm">
+      <ng-template #header>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="px-4 py-3">Material</th>
+          <th class="px-4 py-3">Familia</th>
+          <th class="px-4 py-3">Unidad</th>
+          <th class="px-4 py-3">Centros de trabajo</th>
+          <th class="px-4 py-3">Corrida</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-material>
+        <tr class="border-b border-ds-line last:border-b-0 hover:bg-ds-canvas">
+          <td class="px-4 py-3">
+            <span class="block font-mono font-semibold text-ds-ink">{{ material.codigo }}</span>
+            <span class="text-xs text-ds-muted">{{ material.descripcion }}</span>
+          </td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ material.familia }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ unidad(material.idUnidadMedida) }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ centrosTexto(material.idsCentrosTrabajo) }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ corrida(material.idCorrida) }}</td>
+          <td class="px-4 py-3"><p-tag [value]="material.activo ? 'Activo' : 'Inactivo'" [severity]="material.activo ? 'success' : 'danger'" /></td>
+          <td class="px-4 py-3">
+            <div class="flex justify-end gap-1">
+              <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + material.codigo" (click)="abrir(material)"><svg pIcon="pencil" [size]="15"></svg></button>
+              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + material.codigo" (click)="confirmarEliminar(material)"><svg pIcon="trash" [size]="15"></svg></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-ds-muted">No hay materiales que coincidan.</td></tr>
+      </ng-template>
+    </p-table>
+    @if (materialesFiltrados().length) {
+      <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="materialesFiltrados().length"
+        [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
+    }
+  </div>
+</div>
+
+<p-drawer [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)" position="right" [style]="{ width: 'min(600px, 100vw)' }" [header]="datosId() ? 'Editar material' : 'Nuevo material'">
+  <form class="flex flex-col gap-4" (submit)="$event.preventDefault(); guardar()">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="ds-field">
+        <app-etiqueta-formulario para="material-codigo" [obligatorio]="true">Código</app-etiqueta-formulario>
+        <input pInputText id="material-codigo" [formField]="formulario.codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. PIEL02041" fluid />
+        <app-mensaje-ayuda-error #errorCodigo [campo]="formulario.codigo" />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="material-familia" [obligatorio]="true">Familia</app-etiqueta-formulario>
+        <p-select inputId="material-familia" appendTo="body" [formField]="formulario.familia" [options]="familias()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorFamilia.errorVisible()" fluid />
+        <app-mensaje-ayuda-error #errorFamilia [campo]="formulario.familia" />
+      </div>
+      <div class="ds-field sm:col-span-2">
+        <app-etiqueta-formulario para="material-descripcion" [obligatorio]="true">Descripción</app-etiqueta-formulario>
+        <input pInputText id="material-descripcion" [formField]="formulario.descripcion" [class.p-invalid]="errorDescripcion.errorVisible()" placeholder="Ej. MICROLEATHER G301 BLACK" fluid />
+        <app-mensaje-ayuda-error #errorDescripcion [campo]="formulario.descripcion" />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="material-unidad" [obligatorio]="true">Unidad</app-etiqueta-formulario>
+        <p-select inputId="material-unidad" appendTo="body" [formField]="formulario.idUnidadMedida" [options]="unidades()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorUnidad.errorVisible()" fluid />
+        <app-mensaje-ayuda-error #errorUnidad [campo]="formulario.idUnidadMedida" />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="material-corrida">Corrida de material</app-etiqueta-formulario>
+        <p-select inputId="material-corrida" appendTo="body" [formField]="formulario.idCorrida" [options]="corridasMaterial()" optionLabel="etiqueta" optionValue="valor" placeholder="Sin corrida" [showClear]="true" fluid />
+      </div>
+      <div class="ds-field sm:col-span-2">
+        <app-etiqueta-formulario para="material-centros">Centros de trabajo</app-etiqueta-formulario>
+        <p-multiselect inputId="material-centros" appendTo="body" [formField]="formulario.idsCentrosTrabajo" [options]="centros()" optionLabel="etiqueta" optionValue="valor" display="chip" placeholder="Selecciona" fluid />
+        <app-mensaje-ayuda-error [campo]="formulario.idsCentrosTrabajo" mensajeAyuda="En la combinación solo se ofrece a piezas de departamentos con estos centros y la misma unidad." />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="material-activo">Estado</app-etiqueta-formulario>
+        <p-select inputId="material-activo" appendTo="body" [formField]="formulario.activo" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor" fluid />
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
+      <button pButton type="button" variant="outlined" severity="secondary" (click)="drawerVisible.set(false)">Cancelar</button>
+      <button pButton type="submit" [loading]="store.cargando()">Guardar material</button>
+    </div>
+  </form>
+</p-drawer>

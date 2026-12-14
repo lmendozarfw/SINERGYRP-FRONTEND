@@ -1,0 +1,110 @@
+<div class="flex flex-col gap-6">
+  <app-encabezado-pagina [titulo]="titulo()" [eyebrow]="'Paso ' + pasoActual() + ' de ' + pasos.length + ' · ' + paso().titulo" [descripcion]="paso().descripcion">
+    <div class="flex flex-wrap items-center gap-2">
+      @if (store.modelo(); as modelo) {
+        <p-tag [value]="etiquetasRevision[modelo.estadoRevision]" [severity]="severidadRevision[modelo.estadoRevision]" />
+        <p-tag [value]="modelo.activo ? 'Activo' : 'Inactivo'" [severity]="modelo.activo ? 'success' : 'danger'" />
+        <span class="text-xs font-semibold text-ds-muted">{{ modelo.versionAutorizada ? 'Versión V' + modelo.versionAutorizada : 'Sin versión autorizada' }}</span>
+      }
+      <button type="button" pButton variant="outlined" (click)="volverAlListado()">
+        <svg pIcon="arrow-left" [size]="16"></svg>
+        Volver al listado
+      </button>
+    </div>
+  </app-encabezado-pagina>
+
+  @if (store.cargando()) {
+    <div class="flex flex-col gap-6" aria-busy="true" aria-label="Cargando modelo">
+      <p-skeleton height="56px" borderRadius="12px" />
+      <div class="ds-card flex flex-col gap-4">
+        <p-skeleton width="40%" height="20px" />
+        <p-skeleton height="40px" />
+        <p-skeleton height="96px" />
+      </div>
+    </div>
+  } @else if (idModelo && !store.modelo()) {
+    <div class="ds-card flex flex-col items-center gap-3 py-10 text-center" role="alert">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-danger-soft text-ds-danger">
+        <svg pIcon="exclamation-triangle" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">No fue posible cargar el modelo</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">{{ store.error() }}</p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" pButton variant="outlined" (click)="volverAlListado()">Volver al listado</button>
+        <button type="button" pButton (click)="cargar()">
+          <svg pIcon="refresh" [size]="16"></svg>
+          Reintentar
+        </button>
+      </div>
+    </div>
+  } @else {
+    <app-asistente-pasos [pasos]="pasos" [pasoActivo]="pasoActual()" (pasoActivoChange)="cambiarPaso($event)" [permitirNavegacionLibre]="!!idModelo" />
+
+    @if (store.modelo(); as modelo) {
+      @if (modelo.estadoRevision !== 'en-edicion') {
+        <div class="ds-alert ds-alert--info items-start" role="status">
+          <svg pIcon="lock" [size]="18" class="shrink-0"></svg>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-sm font-semibold leading-5">Modelo {{ etiquetasRevision[modelo.estadoRevision].toLowerCase() }} · solo lectura</span>
+            <span class="text-xs leading-[18px] opacity-[0.85]">
+              {{ modelo.estadoRevision === 'autorizado' ? 'Para cambiarlo usa «Nueva versión» en el paso 7. Las combinaciones se liberan en ese mismo paso.' : 'Se autoriza o se rechaza en el paso 7.' }}
+            </span>
+          </div>
+        </div>
+      }
+    }
+
+    <section>
+      @switch (pasoActual()) {
+        @case (1) {
+          <app-datos-generales-modelo [modelo]="store.modelo()" [opciones]="opcionesDatosGenerales()" [procesando]="store.procesando()" (crear)="crear($event)" />
+        }
+        @case (2) {
+          <app-corrida-modelo [corridas]="catalogos.corridas()" [idCorrida]="store.modelo()?.idCorrida ?? null" [editable]="store.editable()"
+            [procesando]="store.procesando()" (cambiarCorrida)="cambiarCorrida($event)" />
+        }
+        @case (3) {
+          <app-piezas-modelo [piezas]="store.modelo()?.piezas ?? []" [opciones]="opcionesPiezas()" [idCorridaModelo]="store.modelo()?.idCorrida ?? null"
+            [piezasEnUso]="store.piezasConMaterialAsignado()" [editable]="store.editable()" [procesando]="store.procesando()" (guardar)="guardarPiezas($event)" />
+        }
+        @case (4) {
+          <app-combinaciones-modelo [combinaciones]="store.modelo()?.combinaciones ?? []" [codigosConGuiones]="store.codigosConGuiones()"
+            [materialesCompletos]="store.materialesCompletosPorCombinacion()" [parametros]="catalogos.parametros()" [opcionesConceptos]="opcionesConceptos()"
+            [previsualizar]="previsualizarCodigo" [editable]="store.editable()" [procesando]="store.procesando()"
+            (agregar)="agregarCombinacion($event)" (copiar)="copiarCombinacion($event)" (eliminar)="eliminarCombinacion($event)"
+            (pasarABorrador)="pasarABorrador($event)" (abrirDetalle)="abrirDetalle($event)" />
+        }
+        @case (5) {
+          <app-detalle-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionDetalle()" [codigosConGuiones]="store.codigosConGuiones()"
+            [piezasModelo]="store.modelo()?.piezas ?? []" [opciones]="opcionesDetalle()" [tallas]="store.tallas()" [tallaBase]="store.tallaBase()"
+            [modeloEditable]="store.editable()" [procesando]="store.procesando()" (seleccionar)="store.seleccionarCombinacionDetalle($event)" (guardar)="guardarDetalle($event)" />
+        }
+        @case (6) {
+          <app-sku-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionSku()" [codigosConGuiones]="store.codigosConGuiones()"
+            [tallas]="store.tallas()" [tallaBase]="store.tallaBase()" [modeloEditable]="store.editable()" [procesando]="store.procesando()"
+            (seleccionar)="store.seleccionarCombinacionSku($event)" (guardar)="guardarSku($event)" />
+        }
+        @case (7) {
+          @if (store.modelo(); as modelo) {
+            <app-revision-liberacion-modelo [modelo]="modelo" [faltantes]="store.faltantesRevision()" [siguienteVersion]="store.siguienteVersionModelo()"
+              [puedeAutorizar]="store.puedeAutorizar()" [puedeLiberar]="store.puedeLiberar()" [codigosConGuiones]="store.codigosConGuiones()"
+              [materialesCompletos]="store.materialesCompletosPorCombinacion()" [procesando]="store.procesando()"
+              (enviar)="enviarARevision()" (autorizar)="autorizar()" (rechazar)="rechazar($event)" (nuevaVersion)="nuevaVersion()" (liberar)="liberar($event)" />
+          }
+        }
+      }
+    </section>
+
+    <app-asistente-pasos-acciones
+      [pasoActual]="pasoActual()"
+      [totalPasos]="pasos.length"
+      [siguientePaso]="pasos[pasoActual()]?.titulo ?? ''"
+      [puedeRegresar]="pasoActual() > 1"
+      [esUltimoPaso]="pasoActual() >= pasos.length"
+      [guardando]="store.procesando()"
+      [mostrarGuardarBorrador]="false"
+      (regresar)="alRegresar()"
+      (continuar)="alContinuar()"
+    />
+  }
+</div>

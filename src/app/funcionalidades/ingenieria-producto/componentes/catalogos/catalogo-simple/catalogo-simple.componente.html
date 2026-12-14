@@ -1,0 +1,136 @@
+<div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+  <p-table [value]="filas()" dataKey="id" [unstyled]="true" tableStyleClass="w-full min-w-[760px] border-collapse text-sm">
+    <ng-template #header>
+      <tr class="border-b border-ds-line bg-ds-canvas-strong">
+        <th class="px-4 py-3 text-left align-middle w-[180px]">
+          <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Código</span>
+          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Ej. {{ definicion().ejemploCodigo }} · máx. {{ definicion().largoCodigo }}</span>
+        </th>
+        <th class="px-4 py-3 text-left align-middle ">
+          <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Descripción</span>
+          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Ej. {{ definicion().ejemploDescripcion }}</span>
+        </th>
+        @if (definicion().extra; as extra) {
+        <th class="px-4 py-3 text-left align-middle w-[160px]">
+          <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">{{ extra.etiqueta }}</span>
+          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">{{ extra.ayuda }}</span>
+        </th>
+        }
+        @if (definicion().relacion; as relacion) {
+        <th class="px-4 py-3 text-left align-middle w-[240px]">
+          <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">{{ relacion.etiqueta }}</span>
+          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Selecciona</span>
+        </th>
+        }
+        <th class="px-4 py-3 text-left align-middle w-[140px]">
+          <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Activo</span>
+          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Estado</span>
+        </th>
+        <th class="px-4 py-3 text-left align-middle w-[170px] text-right">
+          <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Acciones</span>
+          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Guarda o elimina</span>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-fila>
+      @if (fila.esNueva) {
+        <tr class="border-b border-ds-line bg-ds-canvas-strong">
+          <td class="h-[60px] px-4 py-3 align-middle">
+            <input pInputText [formField]="fila.formulario.codigo" [class.p-invalid]="codigoError.errorVisible()" [placeholder]="'Ej. ' + definicion().ejemploCodigo" [attr.aria-label]="'Código nuevo'" fluid />
+            <app-mensaje-ayuda-error #codigoError [campo]="fila.formulario.codigo" />
+          </td>
+          <td class="h-[60px] px-4 py-3 align-middle">
+            <input pInputText [formField]="fila.formulario.descripcion" [class.p-invalid]="descripcionError.errorVisible()" [placeholder]="'Ej. ' + definicion().ejemploDescripcion" aria-label="Descripción nueva" fluid />
+            <app-mensaje-ayuda-error #descripcionError [campo]="fila.formulario.descripcion" />
+          </td>
+          @if (definicion().extra; as extra) {
+            <td class="h-[60px] px-4 py-3 align-middle">
+              <input pInputText [formField]="fila.formulario.valorExtra" [class.p-invalid]="extraError.errorVisible()" [placeholder]="extra.ayuda" [attr.aria-label]="extra.etiqueta" fluid />
+              <app-mensaje-ayuda-error #extraError [campo]="fila.formulario.valorExtra" />
+            </td>
+          }
+          @if (definicion().relacion; as relacion) {
+            <td class="h-[60px] px-4 py-3 align-middle">
+              <p-select appendTo="body" [formField]="fila.formulario.idRelacion" [options]="opcionesRelacion()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [ariaLabel]="relacion.etiqueta" fluid />
+            </td>
+          }
+          <td class="h-[60px] px-4 py-3 align-middle"><p-tag value="Activo" severity="success" /></td>
+          <td class="h-[60px] px-4 py-3 text-right align-middle">
+            <button pButton type="button" fluid (click)="guardarNuevo()">Guardar</button>
+          </td>
+        </tr>
+      } @else {
+        <tr class="border-b border-ds-line transition-colors last:border-b-0 hover:bg-ds-canvas">
+          <td [pEditableColumn]="fila" pEditableColumnField="codigo" class="h-[60px] cursor-text px-4 py-3 align-middle">
+            <p-cell-editor>
+              <ng-template #input>
+                <input pInputText [formField]="fila.formulario.codigo" [class.p-invalid]="codigoEdicionError.errorVisible()" aria-label="Código" fluid />
+                <app-mensaje-ayuda-error #codigoEdicionError [campo]="fila.formulario.codigo" />
+              </ng-template>
+              <ng-template #output><span class="font-mono font-medium text-ds-ink">{{ fila.formulario.codigo().value() }}</span></ng-template>
+            </p-cell-editor>
+          </td>
+          <td [pEditableColumn]="fila" pEditableColumnField="descripcion" class="h-[60px] cursor-text px-4 py-3 align-middle">
+            <p-cell-editor>
+              <ng-template #input>
+                <input pInputText [formField]="fila.formulario.descripcion" [class.p-invalid]="descripcionEdicionError.errorVisible()" aria-label="Descripción" fluid />
+                <app-mensaje-ayuda-error #descripcionEdicionError [campo]="fila.formulario.descripcion" />
+              </ng-template>
+              <ng-template #output><span class="text-ds-ink">{{ fila.formulario.descripcion().value() }}</span></ng-template>
+            </p-cell-editor>
+          </td>
+          @if (definicion().extra; as extra) {
+            <td [pEditableColumn]="fila" pEditableColumnField="valorExtra" class="h-[60px] cursor-text px-4 py-3 align-middle">
+              <p-cell-editor>
+                <ng-template #input>
+                  <input pInputText [formField]="fila.formulario.valorExtra" [class.p-invalid]="extraEdicionError.errorVisible()" [attr.aria-label]="extra.etiqueta" fluid />
+                  <app-mensaje-ayuda-error #extraEdicionError [campo]="fila.formulario.valorExtra" />
+                </ng-template>
+                <ng-template #output><span class="text-ds-ink-soft">{{ fila.formulario.valorExtra().value() || '—' }}</span></ng-template>
+              </p-cell-editor>
+            </td>
+          }
+          @if (definicion().relacion; as relacion) {
+            <td [pEditableColumn]="fila" pEditableColumnField="idRelacion" class="h-[60px] cursor-text px-4 py-3 align-middle">
+              <p-cell-editor>
+                <ng-template #input>
+                  <p-select appendTo="body" [formField]="fila.formulario.idRelacion" [options]="opcionesRelacion()" optionLabel="etiqueta" optionValue="valor" [ariaLabel]="relacion.etiqueta" fluid />
+                </ng-template>
+                <ng-template #output><span class="text-ds-ink-soft">{{ etiquetaRelacion(fila.formulario.idRelacion().value()) }}</span></ng-template>
+              </p-cell-editor>
+            </td>
+          }
+          <td [pEditableColumn]="fila" pEditableColumnField="activo" class="h-[60px] cursor-text px-4 py-3 align-middle">
+            <p-cell-editor>
+              <ng-template #input>
+                <p-select appendTo="body" [formField]="fila.formulario.activo" [options]="estados" optionLabel="etiqueta" optionValue="valor" ariaLabel="Activo" fluid />
+              </ng-template>
+              <ng-template #output>
+                <p-tag class="min-w-16" [value]="fila.formulario.activo().value() ? 'Activo' : 'Inactivo'" [severity]="fila.formulario.activo().value() ? 'success' : 'danger'" />
+              </ng-template>
+            </p-cell-editor>
+          </td>
+          <td class="h-[60px] px-4 py-3 text-right align-middle">
+            <div class="flex justify-end gap-1">
+              <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Guardar cambios de ' + fila.formulario.codigo().value()" title="Guardar cambios" (click)="guardarCambios(fila)">
+                <svg pIcon="check" [size]="15"></svg>
+              </button>
+              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + fila.formulario.codigo().value()" title="Eliminar" (click)="confirmarEliminar(fila)">
+                <svg pIcon="trash" [size]="15"></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      }
+    </ng-template>
+  </p-table>
+
+  @if (totalRegistros()) {
+    <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
+      [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
+  } @else {
+    <div class="border-t border-ds-line p-6 text-center text-sm text-ds-muted">
+      No hay {{ nombrePlural }} registrados. Usa la primera fila para agregar uno.
+    </div>
+  }
+</div>
