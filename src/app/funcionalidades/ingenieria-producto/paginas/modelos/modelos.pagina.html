@@ -98,7 +98,7 @@
   } @else {
     <section class="ds-card overflow-hidden p-0!" [attr.aria-busy]="store.cargando()">
       <p-table styleClass="ds-table" [value]="store.modelosFiltrados()" dataKey="id" [paginator]="true" [rows]="8"
-        [rowsPerPageOptions]="[8, 16, 32]" [showCurrentPageReport]="true" [loading]="store.cargando()"
+        [rowsPerPageOptions]="[8, 16, 32]" paginatorDropdownAppendTo="body" [showCurrentPageReport]="true" [loading]="store.cargando()"
         currentPageReportTemplate="Mostrando {first} - {last} de {totalRecords} modelos" [scrollable]="true">
         <ng-template #header>
           <tr>

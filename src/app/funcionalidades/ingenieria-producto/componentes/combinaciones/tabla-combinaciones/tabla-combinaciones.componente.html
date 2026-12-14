@@ -1,6 +1,6 @@
 <section class="ds-card overflow-hidden p-0!" [attr.aria-busy]="cargando()">
   <p-table styleClass="ds-table" [value]="filas()" dataKey="clave" selectionMode="single" [metaKeySelection]="false"
-    [selection]="seleccionada()" (selectionChange)="alSeleccionar($event)" [paginator]="true" [rows]="8" [rowsPerPageOptions]="[8, 16, 32]"
+    [selection]="seleccionada()" (selectionChange)="alSeleccionar($event)" [paginator]="true" [rows]="8" [rowsPerPageOptions]="[8, 16, 32]" paginatorDropdownAppendTo="body"
     [showCurrentPageReport]="true" [loading]="cargando()" currentPageReportTemplate="Mostrando {first} - {last} de {totalRecords} combinaciones" [scrollable]="true">
     <ng-template #header>
       <tr>
