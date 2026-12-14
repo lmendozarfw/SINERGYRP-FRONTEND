@@ -60,7 +60,6 @@ export const AutenticacionStore = signalStore(
       },
 
       async cerrarSesion() {
-
         patchState(store, {cargando: true});
         await autenticacionServicio.cerrarSesion();
         patchState(store, AutenticacionEstadoInicial);

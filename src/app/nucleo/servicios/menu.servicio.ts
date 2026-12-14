@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 
 export interface ElementoMenu {
   id?: string;
@@ -181,13 +182,16 @@ const SECCIONES_MENU: SeccionMenu[] = [
 const ACCIONES_USUARIO: AccionUsuarioMenu[] = [
   { clave: 'perfil', etiqueta: 'Mi perfil', icono: 'user' },
   { clave: 'configuracion', etiqueta: 'Configuración', icono: 'cog' },
-  { clave: 'cerrar-sesion', etiqueta: 'Cerrar sesión', icono: 'sign-out', peligro: true },
+  {
+    clave: 'cerrar-sesion', etiqueta: 'Cerrar sesión', icono: 'sign-out', peligro: true
+  },
 ];
 
 const RUTA_INICIAL = '/app/inicio';
 
 @Injectable({ providedIn: 'root' })
 export class MenuServicio {
+  private readonly autenticacionStore = inject(AutenticacionStore);
   private readonly rutas = inject(Router);
 
   private readonly estadoElementoActivo = signal(RUTA_INICIAL);
@@ -234,7 +238,7 @@ export class MenuServicio {
     }
   }
 
-  ejecutarAccionUsuario(accion: AccionUsuarioMenu): void {
+  async ejecutarAccionUsuario(accion: AccionUsuarioMenu): Promise<void> {
     switch (accion.clave) {
       case 'perfil':
       case 'configuracion':
@@ -244,8 +248,13 @@ export class MenuServicio {
         void this.rutas.navigateByUrl('/design-system');
         break;
       case 'cerrar-sesion':
-        void this.rutas.navigateByUrl('/auth/inicio-sesion');
+        await this.cerrarSesion();
         break;
     }
+  }
+
+  async cerrarSesion(): Promise<void> {
+    await this.autenticacionStore.cerrarSesion();
+    await this.rutas.navigate(['/', 'auth', 'inicio-sesion']);
   }
 }
