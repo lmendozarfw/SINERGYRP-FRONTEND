@@ -88,7 +88,7 @@
         }
         @case (7) {
           @if (store.modelo(); as modelo) {
-            <app-revision-liberacion-modelo [modelo]="modelo" [faltantes]="store.faltantesRevision()" [siguienteVersion]="store.siguienteVersionModelo()"
+            <app-revision-liberacion-modelo [modelo]="modelo" [faltantes]="store.faltantesRevision()" [previsualizacion]="store.previsualizacionAutorizacion()"
               [puedeAutorizar]="store.puedeAutorizar()" [puedeLiberar]="store.puedeLiberar()" [codigosConGuiones]="store.codigosConGuiones()"
               [materialesCompletos]="store.materialesCompletosPorCombinacion()" [procesando]="store.procesando()"
               (enviar)="enviarARevision()" (autorizar)="autorizar()" (rechazar)="rechazar($event)" (nuevaVersion)="nuevaVersion()" (liberar)="liberar($event)" (fichaTecnica)="abrirFichaTecnica($event)" />
@@ -109,4 +109,7 @@
       (continuar)="alContinuar()"
     />
   }
+
+  <app-dialogo-version [dialogo]="dialogoVersion()" [procesando]="store.procesando()"
+    (confirmar)="confirmarDialogoVersion($event)" (cancelar)="cerrarDialogoVersion()" />
 </div>

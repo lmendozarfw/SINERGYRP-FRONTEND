@@ -37,6 +37,25 @@
         </div>
       }
 
+      @if (cambiosPendientes(); as previa) {
+        <div class="flex flex-col gap-2 rounded-lg border border-ds-line p-3" role="status">
+          <span class="text-sm font-semibold text-ds-ink">
+            @if (previa.sinCambios) {
+              Sin cambios contra la V{{ previa.versionAnterior }}: al autorizar se mantiene la versión.
+            } @else {
+              Cambios contra la V{{ previa.versionAnterior }} · al autorizar se registra la V{{ previa.version }}
+            }
+          </span>
+          @if (!previa.sinCambios) {
+            <ul class="m-0 flex list-none flex-col gap-1 p-0">
+              @for (cambio of resumenPendientes(); track $index) {
+                <li class="text-sm text-ds-ink-soft">{{ cambio }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+
       @switch (modelo().estadoRevision) {
         @case ('en-edicion') {
           @if (faltantes().length) {
@@ -49,10 +68,7 @@
               </ul>
             </div>
           } @else {
-            <p class="ds-body m-0 text-ds-muted">
-              El modelo tiene corrida, piezas y combinaciones.
-              {{ modelo().enNuevaVersion ? 'Al autorizarlo se registrará la versión V' + siguienteVersion() + '.' : '' }}
-            </p>
+            <p class="ds-body m-0 text-ds-muted">El modelo tiene corrida, piezas y combinaciones.</p>
           }
           <div class="flex justify-end">
             <button pButton type="button" (click)="enviar.emit()" [disabled]="faltantes().length > 0" [loading]="procesando()">
@@ -63,7 +79,13 @@
         }
         @case ('en-revision') {
           @if (puedeAutorizar()) {
-            <p class="ds-body m-0 text-ds-muted">Al autorizar se crea la versión V{{ siguienteVersion() }} del modelo y la ficha queda de solo lectura.</p>
+            <p class="ds-body m-0 text-ds-muted">
+              @if (previsualizacion()?.sinCambios) {
+                Al autorizar se mantiene la versión V{{ previsualizacion()?.version }} porque no hay cambios; la ficha queda de solo lectura.
+              } @else {
+                Al autorizar se crea la versión V{{ previsualizacion()?.version }} del modelo y la ficha queda de solo lectura.
+              }
+            </p>
             <div class="flex flex-wrap justify-end gap-2">
               <button pButton type="button" variant="outlined" severity="danger" (click)="abrirRechazo()" [disabled]="procesando()">
                 <svg pIcon="times" [size]="16"></svg>
@@ -98,6 +120,9 @@
             <span class="text-sm font-semibold text-ds-ink">V{{ version.numero }}{{ version.numero === modelo().versionAutorizada ? ' · vigente' : '' }}</span>
             <span class="text-xs text-ds-muted">{{ version.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ version.usuario }}</span>
             <span class="text-xs text-ds-ink-soft">{{ version.cambios.join(' · ') }}</span>
+            @if (version.motivo) {
+              <span class="text-xs text-ds-muted">Motivo: {{ version.motivo }}</span>
+            }
           </li>
         } @empty {
           <li class="text-sm text-ds-muted">Aún no hay versiones autorizadas.</li>
@@ -127,7 +152,11 @@
             <tr class="border-b border-ds-line align-top last:border-b-0">
               <td class="px-4 py-3">
                 <span class="block font-mono font-semibold tracking-[0.04em] text-ds-ink">{{ codigosConGuiones().get(combinacion.id) }}</span>
-                <span class="text-xs text-ds-muted">V{{ combinacion.version }}{{ combinacion.fechaVigencia ? ' · vigente desde ' + (combinacion.fechaVigencia | date: 'dd/MM/yyyy') : '' }}</span>
+                @if (combinacion.estado === 'borrador' && combinacion.detalleLiberado) {
+                  <span class="text-xs text-ds-muted">V{{ combinacion.version }} vigente{{ combinacion.fechaVigencia ? ' desde ' + (combinacion.fechaVigencia | date: 'dd/MM/yyyy') : '' }} · cambios en borrador</span>
+                } @else {
+                  <span class="text-xs text-ds-muted">V{{ combinacion.version }}{{ combinacion.fechaVigencia ? ' · vigente desde ' + (combinacion.fechaVigencia | date: 'dd/MM/yyyy') : '' }}</span>
+                }
               </td>
               <td class="px-4 py-3"><p-tag [value]="etiquetasEstado[combinacion.estado]" [severity]="severidadEstado[combinacion.estado]" /></td>
               <td class="px-4 py-3">
@@ -144,6 +173,9 @@
                       <span class="font-semibold text-ds-ink">V{{ version.numero }}</span> · {{ etiquetasEstado[version.estado] }} · {{ version.fechaLiberacion | date: 'dd/MM/yyyy' }}
                       @if (version.cambios.length) {
                         <span class="block text-ds-muted">{{ version.cambios.join(' · ') }}</span>
+                      }
+                      @if (version.motivo) {
+                        <span class="block text-ds-muted">Motivo: {{ version.motivo }}</span>
                       }
                     </li>
                   } @empty {

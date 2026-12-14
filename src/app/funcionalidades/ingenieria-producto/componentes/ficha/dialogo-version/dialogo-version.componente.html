@@ -1,0 +1,25 @@
+<p-dialog [header]="dialogo()?.titulo ?? ''" [visible]="!!dialogo()" (visibleChange)="alCambiarVisible($event)" [modal]="true" [style]="{ width: 'min(560px, 95vw)' }">
+  @if (dialogo(); as datos) {
+    <div class="flex flex-col gap-4">
+      <p class="ds-body m-0 text-ds-ink-soft">{{ datos.mensaje }}</p>
+      @if (datos.cambios.length) {
+        <ul class="m-0 flex list-none flex-col gap-1 rounded-lg border border-ds-line bg-ds-canvas-strong p-3">
+          @for (cambio of datos.cambios; track $index) {
+            <li class="text-sm text-ds-ink">{{ cambio }}</li>
+          }
+        </ul>
+      }
+      @if (datos.conMotivo) {
+        <div class="ds-field">
+          <app-etiqueta-formulario para="motivo-version">Motivo del cambio (opcional)</app-etiqueta-formulario>
+          <textarea pTextarea id="motivo-version" rows="3" class="w-full" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"
+            placeholder="Por qué se hace esta versión"></textarea>
+        </div>
+      }
+    </div>
+  }
+  <ng-template #footer>
+    <button pButton type="button" variant="outlined" severity="secondary" (click)="cancelar.emit()">Cancelar</button>
+    <button pButton type="button" [loading]="procesando()" (click)="alConfirmar()">{{ dialogo()?.textoAceptar }}</button>
+  </ng-template>
+</p-dialog>

@@ -14,6 +14,7 @@ export interface IPeticionLiberarCombinacion {
   catalogoPiezas: IPieza[];
   tienePermiso: boolean;
   usuario: string;
+  motivo?: string | null;
 }
 
 export interface IPrevisualizacionLiberacion {
@@ -35,6 +36,7 @@ export class LiberarCombinacionCasoUso implements Comando<IPeticionLiberarCombin
       fechaLiberacion: new Date(),
       usuario: peticion.usuario,
       cambios,
+      motivo: peticion.motivo?.trim() || null,
     });
   }
 
@@ -58,7 +60,8 @@ export class LiberarCombinacionCasoUso implements Comando<IPeticionLiberarCombin
     }
     const cambios = cambiosDetalle(combinacion.detalleLiberado, combinacion.detalle, nombrePiezaModelo(modelo, catalogoPiezas));
     const yaLiberada = combinacion.detalleLiberado !== null;
-    const version = yaLiberada && cambios.length ? combinacion.version + 1 : combinacion.version;
+    const ultima = combinacion.versiones.reduce((mayor, item) => Math.max(mayor, item.numero), combinacion.version);
+    const version = yaLiberada && cambios.length ? ultima + 1 : combinacion.version;
     return { combinacion, version, cambios, sinCambios: yaLiberada && !cambios.length };
   }
 }

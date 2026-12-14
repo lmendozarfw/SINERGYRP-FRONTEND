@@ -40,6 +40,7 @@ export interface IVersionCombinacion {
   fechaLiberacion: Date;
   usuario: string;
   cambios: string[];
+  motivo?: string | null;
 }
 
 export interface ICombinacion {

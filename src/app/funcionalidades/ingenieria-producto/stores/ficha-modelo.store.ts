@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 import { ManejadorErroresServicio } from '@nucleo/servicios';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { AutorizarModeloCasoUso } from '../casos-uso/autorizar-modelo.caso-uso';
+import { AutorizarModeloCasoUso, IPrevisualizacionAutorizacion } from '../casos-uso/autorizar-modelo.caso-uso';
 import { EliminarCombinacionCasoUso } from '../casos-uso/eliminar-combinacion.caso-uso';
 import { EnviarModeloRevisionCasoUso } from '../casos-uso/enviar-modelo-revision.caso-uso';
 import { IPrevisualizacionLiberacion, LiberarCombinacionCasoUso } from '../casos-uso/liberar-combinacion.caso-uso';
@@ -23,6 +23,7 @@ import {
 } from '../utilidades/combinacion.utilidades';
 import { claveTalla, generarTallas } from '../utilidades/corrida.utilidades';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
+import { contextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
 
 type EstadoFichaModelo = {
@@ -62,7 +63,8 @@ export const FichaModeloStore = signalStore(
       puedeLiberar: computed(() => permisos().has(PERMISOS_INGENIERIA.liberarCombinacion)),
       usuario: computed(() => autenticacion.usuario()?.codigo ?? 'usuario'),
       faltantesRevision: computed(() => (store.modelo() ? EnviarModeloRevisionCasoUso.faltantes(store.modelo()!) : [])),
-      siguienteVersionModelo: computed(() => (store.modelo() ? AutorizarModeloCasoUso.siguienteVersion(store.modelo()!) : 1)),
+      previsualizacionAutorizacion: computed<IPrevisualizacionAutorizacion | null>(() =>
+        (store.modelo() ? AutorizarModeloCasoUso.previsualizar(store.modelo()!, contextoCambiosModelo(catalogos)) : null)),
       combinacionDetalle: computed(() => combinaciones().find((item) => item.id === store.idCombinacionDetalle()) ?? combinaciones()[0] ?? null),
       combinacionSku: computed(() => combinaciones().find((item) => item.id === store.idCombinacionSku()) ?? combinaciones()[0] ?? null),
       materialesCompletosPorCombinacion: computed(() => new Map(combinaciones().map((combinacion) => [
@@ -289,8 +291,14 @@ export const FichaModeloStore = signalStore(
         return procesar(() => enviarRevision.ejecutar(modeloActual()));
       },
 
-      autorizar(): Promise<boolean> {
-        return procesar(() => autorizarModelo.ejecutar({ modelo: modeloActual(), tienePermiso: store.puedeAutorizar(), usuario: store.usuario() }));
+      autorizar(motivo: string | null): Promise<boolean> {
+        return procesar(() => autorizarModelo.ejecutar({
+          modelo: modeloActual(),
+          tienePermiso: store.puedeAutorizar(),
+          usuario: store.usuario(),
+          contexto: contextoCambiosModelo(catalogos),
+          motivo,
+        }));
       },
 
       rechazar(motivo: string): Promise<boolean> {
@@ -333,13 +341,14 @@ export const FichaModeloStore = signalStore(
         }
       },
 
-      liberar(idCombinacion: number): Promise<boolean> {
+      liberar(idCombinacion: number, motivo: string | null): Promise<boolean> {
         return procesar(() => liberarCombinacion.ejecutar({
           modelo: modeloActual(),
           idCombinacion,
           catalogoPiezas: catalogos.piezas(),
           tienePermiso: store.puedeLiberar(),
           usuario: store.usuario(),
+          motivo,
         }));
       },
 

@@ -47,6 +47,19 @@ export interface IVersionModelo {
   fecha: Date;
   usuario: string;
   cambios: string[];
+  motivo?: string | null;
+}
+
+export interface ICombinacionFotoModelo {
+  id: number;
+  codigo: string;
+}
+
+export interface IFotoModelo {
+  idCorrida: number | null;
+  tallasProcesadas: string[];
+  piezas: IPiezaModelo[];
+  combinaciones: ICombinacionFotoModelo[];
 }
 
 export interface IEventoModelo {
@@ -74,6 +87,7 @@ export interface IModelo extends IDatosGeneralesModelo {
   versionAutorizada: number | null;
   enNuevaVersion: boolean;
   versiones: IVersionModelo[];
+  fotoAutorizada: IFotoModelo | null;
   historial: IEventoModelo[];
 }
 

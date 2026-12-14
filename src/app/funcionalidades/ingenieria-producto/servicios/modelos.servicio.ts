@@ -14,7 +14,7 @@ export abstract class ModelosServicio {
   abstract guardarCombinacion(idModelo: number, combinacion: ICombinacion): Promise<IModelo>;
   abstract eliminarCombinacion(idModelo: number, idCombinacion: number): Promise<IModelo>;
   abstract enviarARevision(idModelo: number): Promise<IModelo>;
-  abstract autorizar(idModelo: number, version: IVersionModelo): Promise<IModelo>;
+  abstract autorizar(idModelo: number, version: IVersionModelo | null): Promise<IModelo>;
   abstract rechazar(idModelo: number, motivo: string): Promise<IModelo>;
   abstract nuevaVersion(idModelo: number): Promise<IModelo>;
   abstract liberarCombinacion(idModelo: number, idCombinacion: number, version: IVersionCombinacion): Promise<IModelo>;

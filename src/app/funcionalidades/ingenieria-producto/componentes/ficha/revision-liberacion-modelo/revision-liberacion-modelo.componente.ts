@@ -14,7 +14,9 @@ import {
   SEVERIDAD_ESTADO_COMBINACION,
   SEVERIDAD_REVISION_MODELO,
 } from '../../../constantes/ingenieria-producto.constantes';
+import { IPrevisualizacionAutorizacion } from '../../../casos-uso/autorizar-modelo.caso-uso';
 import { EstadoRevisionModelo, IModelo } from '../../../modelos/modelo.interface';
+import { resumenCambios } from '../../../utilidades/version-modelo.utilidades';
 
 @Component({
   selector: 'app-revision-liberacion-modelo',
@@ -25,7 +27,7 @@ import { EstadoRevisionModelo, IModelo } from '../../../modelos/modelo.interface
 export class RevisionLiberacionModeloComponente {
   readonly modelo = input.required<IModelo>();
   readonly faltantes = input<string[]>([]);
-  readonly siguienteVersion = input(1);
+  readonly previsualizacion = input<IPrevisualizacionAutorizacion | null>(null);
   readonly puedeAutorizar = input(false);
   readonly puedeLiberar = input(false);
   readonly codigosConGuiones = input.required<Map<number, string>>();
@@ -58,6 +60,11 @@ export class RevisionLiberacionModeloComponente {
   protected readonly indiceEtapa = computed(() => this.etapas.findIndex((etapa) => etapa.estado === this.modelo().estadoRevision));
   protected readonly historial = computed(() => [...this.modelo().historial].reverse());
   protected readonly versiones = computed(() => [...this.modelo().versiones].reverse());
+  protected readonly cambiosPendientes = computed(() => {
+    const previa = this.previsualizacion();
+    return previa && !previa.primera && this.modelo().estadoRevision !== 'autorizado' ? previa : null;
+  });
+  protected readonly resumenPendientes = computed(() => resumenCambios(this.cambiosPendientes()?.cambios ?? []));
 
   protected abrirRechazo(): void {
     this.motivo.set('');

@@ -28,6 +28,9 @@
               } @else {
                 <span class="text-ds-muted">{{ version.numero === 1 ? 'Primera liberación' : 'Sin cambios contra la anterior' }}</span>
               }
+              @if (version.motivo) {
+                <span class="mt-1 block text-ds-muted">Motivo: {{ version.motivo }}</span>
+              }
             </td>
           </tr>
         } @empty {

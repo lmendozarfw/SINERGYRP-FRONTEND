@@ -49,7 +49,7 @@ export function estadoActualModelo(modelo: IModelo): IEtiquetaVersion {
 }
 
 export function estadoActualCombinacion(combinacion: ICombinacion): IEtiquetaVersion {
-  const version = combinacion.estado === 'borrador' ? '' : ' · V' + combinacion.version;
+  const version = combinacion.estado !== 'borrador' ? ' · V' + combinacion.version : combinacion.detalleLiberado ? ' · V' + combinacion.version + ' vigente' : '';
   return { texto: ETIQUETAS_ESTADO_COMBINACION[combinacion.estado] + version, severidad: SEVERIDAD_ESTADO_COMBINACION[combinacion.estado] };
 }
 
@@ -69,6 +69,7 @@ export function filasVersiones(modelos: IModelo[], codigoCombinacion: (modelo: I
         fecha: version.fecha,
         usuario: version.usuario,
         cambios: version.cambios,
+        motivo: version.motivo ?? null,
         estadoVersion: null,
         estadoActual: estadoModelo,
       });
@@ -87,6 +88,7 @@ export function filasVersiones(modelos: IModelo[], codigoCombinacion: (modelo: I
           fecha: version.fechaLiberacion,
           usuario: version.usuario,
           cambios: version.cambios,
+          motivo: version.motivo ?? null,
           estadoVersion: { texto: ETIQUETAS_ESTADO_COMBINACION[version.estado], severidad: SEVERIDAD_ESTADO_COMBINACION[version.estado] },
           estadoActual: estadoCombinacion,
         });

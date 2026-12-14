@@ -21,7 +21,12 @@
           <span class="block text-xs leading-[18px] text-ds-muted">{{ fila.codigoModelo }} · {{ fila.descripcionModelo }}</span>
         </td>
         <td><span class="text-sm text-ds-ink">{{ fila.materialBase }}</span></td>
-        <td><p-tag [value]="etiquetaEstado(fila)" [severity]="severidadEstado(fila)" /></td>
+        <td>
+          <p-tag [value]="etiquetaEstado(fila)" [severity]="severidadEstado(fila)" />
+          @if (fila.combinacion.estado === 'borrador' && fila.combinacion.detalleLiberado) {
+            <span class="mt-1 block text-xs leading-[18px] text-ds-muted">V{{ fila.combinacion.version }} vigente</span>
+          }
+        </td>
         <td><span class="text-sm font-semibold tabular-nums text-ds-ink">V{{ fila.combinacion.version }}</span></td>
         <td><span class="text-sm tabular-nums text-ds-ink-soft">{{ fila.combinacion.fechaVigencia ? (fila.combinacion.fechaVigencia | date: 'dd/MM/yyyy') : '—' }}</span></td>
         <td><p-tag [value]="fila.materiales.texto" [severity]="severidadCaptura(fila.materiales.estado)" /></td>

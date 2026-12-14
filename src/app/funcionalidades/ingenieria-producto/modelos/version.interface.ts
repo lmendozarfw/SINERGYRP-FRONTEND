@@ -29,12 +29,14 @@ export interface IFilaVersion {
   fecha: Date;
   usuario: string;
   cambios: string[];
+  motivo: string | null;
   estadoVersion: IEtiquetaVersion | null;
   estadoActual: IEtiquetaVersion;
 }
 
 export interface IComparacionVersion {
   nombre: string;
-  versionLiberada: number;
+  referencia: string;
+  registro: string;
   cambios: ICambioVersion[];
 }

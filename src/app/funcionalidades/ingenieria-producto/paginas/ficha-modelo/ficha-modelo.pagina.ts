@@ -25,6 +25,8 @@ import { CorridaModeloComponente } from '../../componentes/ficha/corrida-modelo/
 import { DatosGeneralesModeloComponente, IOpcionesDatosGenerales } from '../../componentes/ficha/datos-generales-modelo/datos-generales-modelo.componente';
 import { DetalleCombinacionComponente, IGuardarDetalle, IOpcionesDetalleCombinacion } from '../../componentes/ficha/detalle-combinacion/detalle-combinacion.componente';
 import { IOpcionesPiezasModelo, PiezasModeloComponente } from '../../componentes/ficha/piezas-modelo/piezas-modelo.componente';
+import { DialogoVersionComponente, IDialogoVersion } from '../../componentes/ficha/dialogo-version/dialogo-version.componente';
+import { resumenCambios } from '../../utilidades/version-modelo.utilidades';
 import { RevisionLiberacionModeloComponente } from '../../componentes/ficha/revision-liberacion-modelo/revision-liberacion-modelo.componente';
 import { IGuardarSku, SkuCombinacionComponente } from '../../componentes/ficha/sku-combinacion/sku-combinacion.componente';
 
@@ -59,6 +61,7 @@ const PASOS: (IPasoAsistente & { descripcion: string })[] = [
     DetalleCombinacionComponente,
     SkuCombinacionComponente,
     RevisionLiberacionModeloComponente,
+    DialogoVersionComponente,
   ],
   providers: [FichaModeloStore],
   templateUrl: './ficha-modelo.pagina.html',
@@ -72,6 +75,9 @@ export class FichaModeloPagina {
   protected readonly store = inject(FichaModeloStore);
   protected readonly catalogos = inject(CatalogosIngenieriaStore);
   protected readonly preferencias = inject(PreferenciasIngenieriaStore);
+
+  protected readonly dialogoVersion = signal<IDialogoVersion | null>(null);
+  private accionDialogoVersion: ((motivo: string | null) => Promise<boolean>) | null = null;
 
   protected readonly idModelo = Number(this.ruta.snapshot.paramMap.get('id')) || null;
   protected readonly pasos = PASOS;
@@ -244,13 +250,23 @@ export class FichaModeloPagina {
   }
 
   protected autorizar(): void {
-    this.confirmacion.mostrar({
+    const previa = this.store.previsualizacionAutorizacion();
+    if (!previa) {
+      return;
+    }
+    const mensaje = previa.primera
+      ? 'Se autorizará como versión V1. Después podrás liberar sus combinaciones.'
+      : previa.sinCambios
+        ? 'No hay cambios contra la versión V' + previa.versionAnterior + ': se autoriza y se mantiene la misma versión.'
+        : 'Se autorizará como versión V' + previa.version + '. Cambios contra la V' + previa.versionAnterior + ':';
+    const exito = previa.sinCambios ? 'Se mantiene la versión V' + previa.version + '.' : 'Versión V' + previa.version + ' registrada.';
+    this.abrirDialogoVersion({
       titulo: 'Autorizar modelo',
-      mensaje: 'Se autorizará como versión V' + this.store.siguienteVersionModelo() + '. Después podrás liberar sus combinaciones.',
+      mensaje,
+      cambios: previa.primera ? [] : resumenCambios(previa.cambios),
+      conMotivo: !previa.sinCambios,
       textoAceptar: 'Autorizar',
-      textoCancelar: 'Cancelar',
-      alConfirmar: () => this.notificar(this.store.autorizar(), 'Modelo autorizado', 'Versión V' + this.store.siguienteVersionModelo() + ' registrada.'),
-    });
+    }, (motivo) => this.notificar(this.store.autorizar(motivo), 'Modelo autorizado', exito));
   }
 
   protected rechazar(motivo: string): void {
@@ -258,9 +274,10 @@ export class FichaModeloPagina {
   }
 
   protected nuevaVersion(): void {
+    const actual = this.store.modelo()?.versionAutorizada;
     this.confirmacion.mostrar({
       titulo: 'Nueva versión del modelo',
-      mensaje: 'El modelo vuelve a edición para cambiarlo. Al autorizarlo de nuevo se registra la versión V' + this.store.siguienteVersionModelo() + '.',
+      mensaje: 'El modelo vuelve a edición para cambiarlo. Al autorizarlo de nuevo se registra la versión V' + ((actual ?? 0) + 1) + ' solo si hubo cambios contra la V' + actual + '.',
       textoAceptar: 'Nueva versión',
       textoCancelar: 'Cancelar',
       alConfirmar: () => this.notificar(this.store.nuevaVersion(), 'Modelo en edición', 'Haz los cambios y vuelve a enviarlo a revisión.'),
@@ -281,15 +298,31 @@ export class FichaModeloPagina {
     const mensaje = previa.sinCambios
       ? 'Se liberará ' + codigo + ' sin cambios contra la versión V' + previa.version + '.'
       : previa.cambios.length
-        ? 'Se liberará ' + codigo + ' como versión V' + previa.version + '. Cambios contra la anterior: ' + previa.cambios.slice(0, 8).join('; ') + (previa.cambios.length > 8 ? ' y ' + (previa.cambios.length - 8) + ' más.' : '.')
+        ? 'Se liberará ' + codigo + ' como versión V' + previa.version + '. Cambios contra la versión liberada:'
         : 'Se liberará ' + codigo + ' (versión V' + previa.version + ').';
-    this.confirmacion.mostrar({
+    this.abrirDialogoVersion({
       titulo: 'Liberar combinación',
       mensaje,
+      cambios: resumenCambios(previa.cambios),
+      conMotivo: !previa.sinCambios,
       textoAceptar: 'Liberar',
-      textoCancelar: 'Cancelar',
-      alConfirmar: () => this.notificar(this.store.liberar(idCombinacion), 'Combinación liberada', codigo + ' versión V' + previa.version + '.'),
-    });
+    }, (motivo) => this.notificar(this.store.liberar(idCombinacion, motivo), 'Combinación liberada', codigo + ' versión V' + previa.version + '.'));
+  }
+
+  protected confirmarDialogoVersion(motivo: string | null): void {
+    const accion = this.accionDialogoVersion;
+    this.cerrarDialogoVersion();
+    void accion?.(motivo);
+  }
+
+  protected cerrarDialogoVersion(): void {
+    this.dialogoVersion.set(null);
+    this.accionDialogoVersion = null;
+  }
+
+  private abrirDialogoVersion(dialogo: IDialogoVersion, accion: (motivo: string | null) => Promise<boolean>): void {
+    this.accionDialogoVersion = accion;
+    this.dialogoVersion.set(dialogo);
   }
 
   private async notificar(operacion: Promise<boolean>, titulo: string, mensaje?: string): Promise<boolean> {

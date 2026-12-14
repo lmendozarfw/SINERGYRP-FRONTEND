@@ -15,8 +15,8 @@
     <div class="ds-alert ds-alert--warning" role="status">
       <svg pIcon="exclamation-triangle" [size]="16" class="shrink-0"></svg>
       <span class="text-sm">
-        <span class="font-semibold">Borrador · sin liberar.</span>
-        {{ cabecera().versionLiberada ? 'Muestra el detalle actual, con cambios aún no liberados sobre la V' + cabecera().versionLiberada + '.' : 'La combinación nunca se ha liberado; el detalle todavía puede cambiar.' }}
+        <span class="font-semibold">{{ cabecera().versionLiberada ? 'Borrador · V' + cabecera().versionLiberada + ' vigente.' : 'Borrador · sin liberar.' }}</span>
+        {{ cabecera().versionLiberada ? 'Muestra el detalle actual, con cambios aún no liberados sobre la V' + cabecera().versionLiberada + ' que sigue vigente.' : 'La combinación nunca se ha liberado; el detalle todavía puede cambiar.' }}
       </span>
     </div>
   } @else if (cabecera().estado === 'obsoleta') {

@@ -3,6 +3,7 @@ import { IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { aplicarPorcentajeCentral, codigoCombinacion, segmentosCodigo } from '../utilidades/combinacion.utilidades';
 import { generarTallas } from '../utilidades/corrida.utilidades';
+import { fotoModelo } from '../utilidades/version-modelo.utilidades';
 import { CORRIDAS_PRUEBA, PARAMETROS_COMBINACION_PRUEBA, PIEZAS_PRUEBA, REGISTROS_CATALOGO_PRUEBA } from './catalogos.datos-prueba';
 
 const SUAJES_POR_PIEZA: Record<number, number> = { 1: 1, 201: 4, 204: 2, 451: 3 };
@@ -120,7 +121,7 @@ function fecha(texto: string): Date {
   return new Date(texto);
 }
 
-export const MODELOS_PRUEBA: IModelo[] = [
+const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
   {
     id: 101,
     codigo: 'RDX',
@@ -323,3 +324,8 @@ export const MODELOS_PRUEBA: IModelo[] = [
     ],
   },
 ];
+
+export const MODELOS_PRUEBA: IModelo[] = MODELOS_BASE.map((modelo) => {
+  const completo: IModelo = { ...modelo, fotoAutorizada: null };
+  return { ...completo, fotoAutorizada: modelo.versionAutorizada ? fotoModelo(completo) : null };
+});

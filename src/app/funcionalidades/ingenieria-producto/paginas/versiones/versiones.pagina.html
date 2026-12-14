@@ -1,9 +1,9 @@
 <div class="flex flex-col gap-6">
   <app-encabezado-pagina eyebrow="Ingeniería de producto" titulo="Versiones"
-    descripcion="Versiones de los modelos (al autorizar) y de las combinaciones (al liberar), con sus cambios contra la versión anterior. Compara una combinación con lo que tiene ahora para ver los cambios pendientes de liberar.">
+    descripcion="Versiones de los modelos (al autorizar) y de las combinaciones (al liberar), con sus cambios contra la versión anterior. Compara con lo actual para ver los cambios pendientes de autorizar o liberar.">
     <div class="flex flex-wrap items-center gap-2">
-      <button type="button" pButton variant="outlined" [disabled]="store.seleccionada()?.tipo !== 'combinacion'" (click)="store.compararConActual()"
-        [title]="store.seleccionada()?.tipo === 'modelo' ? 'Disponible cuando se guarde la foto del modelo autorizado' : 'Comparar con la actual'">
+      <button type="button" pButton variant="outlined" [disabled]="!store.puedeComparar()" (click)="store.compararConActual()"
+        [title]="store.puedeComparar() ? 'Comparar con la actual' : 'No hay foto de la última autorización o liberación para comparar'">
         <svg pIcon="arrow-right-arrow-left" [size]="16"></svg>
         Comparar con la actual
       </button>
@@ -70,20 +70,17 @@
 
     @if (store.seleccionada(); as fila) {
       <app-cambios-version idTitulo="titulo-cambios-version" [titulo]="'Cambios de la versión V' + fila.numero + ' · ' + nombreSeleccionada()"
-        [descripcion]="fila.usuario + ' · ' + (fila.fecha | date: 'dd/MM/yyyy HH:mm') + ' · contra la versión anterior'"
+        [descripcion]="fila.usuario + ' · ' + (fila.fecha | date: 'dd/MM/yyyy HH:mm') + ' · contra la versión anterior' + (fila.motivo ? ' · Motivo: ' + fila.motivo : '')"
         [cambios]="store.cambiosSeleccionada()" [vacio]="fila.numero === 1 ? 'Primera versión: sin cambios contra una anterior.' : 'Sin cambios contra la versión anterior.'" />
 
-      @if (fila.tipo === 'modelo') {
-        <p class="ds-meta m-0">Comparar un modelo con lo actual estará disponible cuando se guarde la foto del modelo autorizado.</p>
-      }
     }
 
     @if (store.comparacion(); as comparacion) {
-      <app-cambios-version idTitulo="titulo-comparar-version" [titulo]="'Comparar con la actual · combinación ' + comparacion.nombre"
+      <app-cambios-version idTitulo="titulo-comparar-version" [titulo]="'Comparar con la actual · ' + comparacion.nombre"
         [descripcion]="comparacion.cambios.length
-          ? 'Contra la última liberación (V' + comparacion.versionLiberada + ') · ' + comparacion.cambios.length + (comparacion.cambios.length === 1 ? ' cambio pendiente' : ' cambios pendientes') + ', se registran al liberar'
-          : 'Contra la última liberación (V' + comparacion.versionLiberada + ')'"
-        [cambios]="comparacion.cambios" vacio="Sin cambios desde la última liberación." />
+          ? 'Contra la ' + comparacion.referencia + ' · ' + comparacion.cambios.length + (comparacion.cambios.length === 1 ? ' cambio pendiente' : ' cambios pendientes') + ', se registran al ' + comparacion.registro
+          : 'Contra la ' + comparacion.referencia"
+        [cambios]="comparacion.cambios" vacio="Sin cambios desde entonces." />
     }
   }
 </div>

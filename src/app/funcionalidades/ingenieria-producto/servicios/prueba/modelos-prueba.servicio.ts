@@ -3,6 +3,7 @@ import { ICombinacion, IVersionCombinacion } from '../../modelos/combinacion.int
 import { IDatosAltaModelo, IModelo, IVersionModelo, TipoEventoModelo } from '../../modelos/modelo.interface';
 import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
 import { AlmacenDatosPrueba } from '../../datos-prueba/almacen-datos-prueba';
+import { fotoModelo } from '../../utilidades/version-modelo.utilidades';
 import type { ModelosServicio } from '../modelos.servicio';
 
 @Injectable({ providedIn: 'root' })
@@ -42,6 +43,7 @@ export class ModelosServicioPrueba implements ModelosServicio {
       versionAutorizada: null,
       enNuevaVersion: false,
       versiones: [],
+      fotoAutorizada: null,
       historial: [{ id: 1, fecha: ahora, usuario: this.usuario, tipo: 'alta', comentario: null }],
     };
     this.datos.modelos = [modelo, ...this.datos.modelos];
@@ -83,14 +85,15 @@ export class ModelosServicioPrueba implements ModelosServicio {
     return this.modificar(idModelo, (modelo) => this.conEvento({ ...modelo, estadoRevision: 'en-revision', motivoRechazo: null }, 'envio-revision', null));
   }
 
-  autorizar(idModelo: number, version: IVersionModelo): Promise<IModelo> {
+  autorizar(idModelo: number, version: IVersionModelo | null): Promise<IModelo> {
     return this.modificar(idModelo, (modelo) => this.conEvento({
       ...modelo,
       estadoRevision: 'autorizado',
-      versionAutorizada: version.numero,
+      versionAutorizada: version?.numero ?? modelo.versionAutorizada,
       enNuevaVersion: false,
-      versiones: [...modelo.versiones, version],
-    }, 'autorizacion', 'Versión ' + version.numero));
+      versiones: version ? [...modelo.versiones, version] : modelo.versiones,
+      fotoAutorizada: fotoModelo(modelo),
+    }, 'autorizacion', version ? 'Versión ' + version.numero : 'Sin cambios contra la versión ' + modelo.versionAutorizada));
   }
 
   rechazar(idModelo: number, motivo: string): Promise<IModelo> {
@@ -107,16 +110,17 @@ export class ModelosServicioPrueba implements ModelosServicio {
         if (combinacion.id !== idCombinacion) {
           return combinacion;
         }
-        const anteriores = combinacion.versiones
-          .filter((item) => item.numero !== version.numero)
-          .map((item) => ({ ...item, estado: 'obsoleta' as const }));
+        const existente = combinacion.versiones.some((item) => item.numero === version.numero);
+        const versiones = existente
+          ? combinacion.versiones.map((item) => ({ ...item, estado: item.numero === version.numero ? 'liberada' as const : 'obsoleta' as const }))
+          : [...combinacion.versiones.map((item) => ({ ...item, estado: 'obsoleta' as const })), version];
         return {
           ...combinacion,
           estado: 'liberada',
           version: version.numero,
-          fechaVigencia: version.fechaLiberacion,
+          fechaVigencia: existente ? combinacion.fechaVigencia ?? version.fechaLiberacion : version.fechaLiberacion,
           detalleLiberado: structuredClone(combinacion.detalle),
-          versiones: [...anteriores, version],
+          versiones,
         };
       });
       const codigo = combinaciones.find((item) => item.id === idCombinacion)?.codigo ?? '';

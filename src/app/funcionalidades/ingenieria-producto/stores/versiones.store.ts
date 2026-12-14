@@ -6,6 +6,7 @@ import { ICambioVersion, IComparacionVersion, IFilaVersion, TipoVersion } from '
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import { codigoConGuiones, segmentosCodigo } from '../utilidades/combinacion.utilidades';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
+import { cambiosModelo, contextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
 import { cambiosPendientesCombinacion, filasVersiones, partirCambio } from '../utilidades/versiones.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
 
@@ -67,22 +68,45 @@ export const VersionesStore = signalStore(
   }),
   withComputed(({ filasFiltradas, claveSeleccionada, claveComparada, modelos }, catalogos = inject(CatalogosIngenieriaStore)) => {
     const seleccionada = computed(() => filasFiltradas().find((fila) => fila.clave === claveSeleccionada()) ?? filasFiltradas()[0] ?? null);
+    const modeloSeleccionado = computed(() => modelos().find((item) => item.id === seleccionada()?.idModelo) ?? null);
     return {
       seleccionada,
+      puedeComparar: computed(() => {
+        const fila = seleccionada();
+        const modelo = modeloSeleccionado();
+        if (!fila || !modelo) {
+          return false;
+        }
+        return fila.tipo === 'modelo'
+          ? modelo.fotoAutorizada !== null
+          : modelo.combinaciones.find((item) => item.id === fila.idCombinacion)?.detalleLiberado != null;
+      }),
       cambiosSeleccionada: computed<ICambioVersion[]>(() => (seleccionada()?.cambios ?? []).filter((cambio) => cambio.trim()).map(partirCambio)),
       comparacion: computed<IComparacionVersion | null>(() => {
         const fila = seleccionada();
-        if (!fila || fila.clave !== claveComparada() || fila.tipo !== 'combinacion') {
+        const modelo = modeloSeleccionado();
+        if (!fila || !modelo || fila.clave !== claveComparada()) {
           return null;
         }
-        const modelo = modelos().find((item) => item.id === fila.idModelo);
-        const combinacion = modelo?.combinaciones.find((item) => item.id === fila.idCombinacion);
-        if (!modelo || !combinacion) {
+        if (fila.tipo === 'modelo') {
+          if (!modelo.fotoAutorizada) {
+            return null;
+          }
+          return {
+            nombre: 'modelo ' + modelo.codigo,
+            referencia: 'última autorización (V' + modelo.versionAutorizada + ')',
+            registro: 'autorizar',
+            cambios: cambiosModelo(modelo.fotoAutorizada, modelo, contextoCambiosModelo(catalogos)).map(partirCambio),
+          };
+        }
+        const combinacion = modelo.combinaciones.find((item) => item.id === fila.idCombinacion);
+        if (!combinacion?.detalleLiberado) {
           return null;
         }
         return {
-          nombre: fila.codigoCombinacion ?? combinacion.codigo,
-          versionLiberada: combinacion.version,
+          nombre: 'combinación ' + (fila.codigoCombinacion ?? combinacion.codigo),
+          referencia: 'última liberación (V' + combinacion.version + ')',
+          registro: 'liberar',
           cambios: cambiosPendientesCombinacion(modelo, combinacion, catalogos.piezas()),
         };
       }),
@@ -124,7 +148,7 @@ export const VersionesStore = signalStore(
     },
     compararConActual(): void {
       const fila = store.seleccionada();
-      if (fila?.tipo === 'combinacion') {
+      if (fila && store.puedeComparar()) {
         patchState(store, { claveComparada: fila.clave });
       }
     },
