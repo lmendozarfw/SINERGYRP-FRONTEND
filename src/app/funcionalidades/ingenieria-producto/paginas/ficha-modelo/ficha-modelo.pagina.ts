@@ -175,6 +175,10 @@ export class FichaModeloPagina {
     void this.notificar(this.store.guardarCorrida(idCorrida), 'Corrida actualizada');
   }
 
+  protected guardarTallas(tallas: string[]): void {
+    void this.notificar(this.store.guardarTallasProcesadas(tallas), 'Tallas a procesar actualizadas');
+  }
+
   protected guardarPiezas(piezas: IPiezaModelo[]): void {
     void this.notificar(this.store.guardarPiezas(piezas), 'Piezas actualizadas');
   }

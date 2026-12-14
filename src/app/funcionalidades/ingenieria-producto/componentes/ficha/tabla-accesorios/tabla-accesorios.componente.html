@@ -1,0 +1,62 @@
+<div class="flex flex-col gap-2">
+  @if (accesorios().length > 8) {
+    <p-iconfield iconPosition="left">
+      <p-inputicon><svg pIcon="search" [size]="14"></svg></p-inputicon>
+      <input pInputText type="text" class="w-full" placeholder="Buscar accesorio" aria-label="Buscar accesorio"
+        [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" [ngModelOptions]="{ standalone: true }" />
+    </p-iconfield>
+  }
+
+  <div class="max-h-[280px] overflow-auto rounded-lg border border-ds-line bg-ds-surface">
+    <table class="w-full border-collapse text-sm" [attr.aria-labelledby]="etiquetaId()">
+      <thead class="sticky top-0 z-10">
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th scope="col" class="w-12 px-3 py-2.5"><span class="sr-only">Elegir</span></th>
+          <th scope="col" class="w-20 px-3 py-2.5">Código</th>
+          <th scope="col" class="px-3 py-2.5">Accesorio</th>
+          <th scope="col" class="w-20 px-3 py-2.5 text-right">Orden</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (accesorio of visibles(); track accesorio.codigo) {
+          <tr class="border-b border-ds-line transition-colors last:border-b-0"
+            [class.bg-ds-primary-soft]="elegido(accesorio.codigo)"
+            [class.cursor-pointer]="cabe(accesorio.codigo)"
+            [class.hover:bg-ds-canvas]="cabe(accesorio.codigo) && !elegido(accesorio.codigo)"
+            [class.opacity-55]="!cabe(accesorio.codigo)"
+            [title]="cabe(accesorio.codigo) ? '' : 'No cabe: los accesorios juntos admiten máximo ' + maximo + ' caracteres'"
+            (click)="alternar(accesorio.codigo)">
+            <td class="px-3 py-2" (click)="$event.stopPropagation()">
+              <p-checkbox [binary]="true" [inputId]="'accesorio-' + accesorio.codigo" [ngModel]="elegido(accesorio.codigo)" [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="alternar(accesorio.codigo)" [disabled]="!cabe(accesorio.codigo)" [ariaLabel]="'Elegir ' + accesorio.descripcion" />
+            </td>
+            <td class="px-3 py-2 font-mono font-semibold text-ds-ink">{{ accesorio.codigo }}</td>
+            <td class="px-3 py-2 text-ds-ink">{{ accesorio.descripcion }}</td>
+            <td class="px-3 py-2 text-right font-mono tabular-nums text-ds-muted">{{ accesorio.valorExtra || '—' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="px-3 py-6 text-center text-sm text-ds-muted">
+            {{ accesorios().length ? 'Ningún accesorio coincide con la búsqueda.' : 'No hay accesorios activos en el catálogo.' }}
+          </td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-ds-muted" aria-live="polite">
+    <span>
+      @if (seleccionados().length) {
+        {{ seleccionados().length }} {{ seleccionados().length === 1 ? 'elegido' : 'elegidos' }} · en el código
+        <span class="font-mono font-semibold text-ds-ink">{{ codigo() }}</span>
+      } @else {
+        Sin accesorios
+      }
+    </span>
+    <span class="inline-flex items-center gap-2">
+      <span [class.font-semibold]="caracteres() === maximo" [class.text-ds-ink]="caracteres() === maximo">{{ caracteres() }} de {{ maximo }} caracteres</span>
+      @if (seleccionados().length) {
+        <button type="button" class="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-ds-primary hover:underline focus-visible:shadow-ds-focus focus-visible:outline-none" (click)="limpiar()">Quitar todos</button>
+      }
+    </span>
+  </div>
+</div>

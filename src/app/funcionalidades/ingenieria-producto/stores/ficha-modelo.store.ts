@@ -53,6 +53,10 @@ export const FichaModeloStore = signalStore(
       corrida,
       tallas: computed(() => generarTallas(corrida())),
       tallaBase: computed(() => (corrida() ? claveTalla(corrida()!.tallaBase) : '')),
+      tallasProcesadas: computed(() => {
+        const procesadas = new Set(store.modelo()?.tallasProcesadas ?? []);
+        return generarTallas(corrida()).filter((talla) => procesadas.has(talla));
+      }),
       puedeAutorizar: computed(() => permisos().has(PERMISOS_INGENIERIA.autorizarModelo)),
       puedeLiberar: computed(() => permisos().has(PERMISOS_INGENIERIA.liberarCombinacion)),
       usuario: computed(() => autenticacion.usuario()?.codigo ?? 'usuario'),
@@ -157,7 +161,21 @@ export const FichaModeloStore = signalStore(
       },
 
       guardarCorrida(idCorrida: number): Promise<boolean> {
-        return procesar(async () => modelosServicio.guardarCorrida(exigirEdicion().id, idCorrida));
+        const tallas = generarTallas(catalogos.corridas().find((item) => item.id === idCorrida));
+        return procesar(async () => modelosServicio.guardarCorrida(exigirEdicion().id, idCorrida, tallas));
+      },
+
+      guardarTallasProcesadas(tallas: string[]): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = exigirEdicion();
+          if (!modelo.idCorrida) {
+            throw new ErrorReglaIngenieria('Elige primero la corrida del modelo.');
+          }
+          if (!tallas.length) {
+            throw new ErrorReglaIngenieria('Marca al menos una talla a procesar.');
+          }
+          return modelosServicio.guardarCorrida(modelo.id, modelo.idCorrida, tallas);
+        });
       },
 
       guardarPiezas(piezas: IPiezaModelo[]): Promise<boolean> {

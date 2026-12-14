@@ -142,9 +142,9 @@
                   <div class="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
                     @for (talla of tallas(); track talla) {
                       <label class="flex flex-col gap-1 text-xs text-ds-muted">
-                        <span [class.font-semibold]="talla === tallaBase()" [class.text-ds-ink]="talla === tallaBase()">{{ talla }}{{ talla === tallaBase() ? ' · base' : '' }}</span>
+                        <span [class.font-semibold]="talla === tallaBase()" [class.text-ds-ink]="talla === tallaBase()">{{ talla }}{{ talla === tallaBase() ? ' · base' : '' }}{{ seProcesa(talla) ? '' : ' · no se procesa' }}</span>
                         <p-select appendTo="body" [options]="fila.tallasMaterial" optionLabel="etiqueta" optionValue="valor" [ngModel]="fila.tamano.tallas[talla]"
-                          (ngModelChange)="actualizarTamano(fila.tamano.idPiezaModelo, talla, $event)" [disabled]="!editable()" placeholder="—" size="small" fluid />
+                          (ngModelChange)="actualizarTamano(fila.tamano.idPiezaModelo, talla, $event)" [disabled]="!editable() || !seProcesa(talla)" placeholder="—" size="small" fluid />
                       </label>
                     }
                   </div>
@@ -173,7 +173,7 @@
                   <tr class="border-b border-ds-line bg-ds-canvas-strong">
                     <th scope="col" class="sticky left-0 z-10 min-w-56 bg-ds-canvas-strong px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">Concepto</th>
                     @for (talla of tallas(); track talla) {
-                      <th scope="col" class="min-w-20 px-2 py-3 text-center font-mono text-xs tabular-nums" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.text-ds-ink]="talla === tallaBase()" [class.text-ds-muted]="talla !== tallaBase()">
+                      <th scope="col" class="min-w-20 px-2 py-3 text-center font-mono text-xs tabular-nums" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.text-ds-ink]="talla === tallaBase()" [class.text-ds-muted]="talla !== tallaBase()" [class.opacity-55]="!seProcesa(talla)" [title]="seProcesa(talla) ? '' : 'Esta talla no se procesa'">
                         {{ talla }}
                         @if (talla === tallaBase()) {
                           <span class="block text-[10px] font-semibold uppercase">Base</span>
@@ -188,7 +188,7 @@
                     @for (talla of tallas(); track talla) {
                       <td class="px-1 py-1.5" [class.bg-ds-primary-soft]="talla === tallaBase()">
                         <p-inputnumber [ngModel]="detalle().porcentajes[talla]" (ngModelChange)="actualizarPorcentaje(talla, $event)" [min]="porcentajeMinimo" [max]="porcentajeMaximo"
-                          [disabled]="!editable()" [ariaLabel]="'% de la talla ' + talla" inputStyleClass="w-16 text-center tabular-nums" />
+                          [disabled]="!editable() || !seProcesa(talla)" [ariaLabel]="'% de la talla ' + talla" inputStyleClass="w-16 text-center tabular-nums" />
                       </td>
                     }
                   </tr>
@@ -199,7 +199,7 @@
                         <span class="block text-xs text-ds-muted">Consumo base {{ fila.consumo | number: '1.0-4' }}</span>
                       </th>
                       @for (valor of fila.tallas; track $index) {
-                        <td class="px-2 py-2 text-center font-mono tabular-nums text-ds-ink-soft" [class.bg-ds-primary-soft]="tallas()[$index] === tallaBase()">{{ valor | number: '1.2-2' }}</td>
+                        <td class="px-2 py-2 text-center font-mono tabular-nums text-ds-ink-soft" [class.bg-ds-primary-soft]="tallas()[$index] === tallaBase()" [class.opacity-55]="!seProcesa(tallas()[$index])">{{ valor | number: '1.2-2' }}</td>
                       }
                     </tr>
                   } @empty {

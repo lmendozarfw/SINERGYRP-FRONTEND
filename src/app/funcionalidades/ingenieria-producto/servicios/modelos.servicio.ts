@@ -9,7 +9,7 @@ export abstract class ModelosServicio {
   abstract listar(): Promise<IModelo[]>;
   abstract obtener(id: number): Promise<IModelo>;
   abstract crear(datos: IDatosAltaModelo): Promise<IModelo>;
-  abstract guardarCorrida(idModelo: number, idCorrida: number): Promise<IModelo>;
+  abstract guardarCorrida(idModelo: number, idCorrida: number, tallasProcesadas: string[]): Promise<IModelo>;
   abstract guardarPiezas(idModelo: number, piezas: IPiezaModelo[]): Promise<IModelo>;
   abstract guardarCombinacion(idModelo: number, combinacion: ICombinacion): Promise<IModelo>;
   abstract eliminarCombinacion(idModelo: number, idCombinacion: number): Promise<IModelo>;

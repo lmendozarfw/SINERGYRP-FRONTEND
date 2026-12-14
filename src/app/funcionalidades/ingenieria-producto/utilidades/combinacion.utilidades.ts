@@ -2,7 +2,7 @@ import {
   ETIQUETAS_CONCEPTO_COMBINACION,
   INTERVALO_CENTRAL_MAXIMO,
   LARGO_MAXIMO_CODIGO_COMBINACION,
-  MAXIMO_ACCESORIOS,
+  MAXIMO_CARACTERES_ACCESORIOS,
   ORDEN_CONCEPTOS_COMBINACION,
   PORCENTAJE_CENTRAL_MAXIMO,
   PORCENTAJE_PUNTO_MAXIMO,
@@ -77,8 +77,9 @@ export function erroresValoresCombinacion(valores: IValoresCombinacion, parametr
       errores.push('Elige ' + ETIQUETAS_CONCEPTO_COMBINACION[parametro.concepto].toLowerCase() + '.');
     }
   }
-  if (valores.accesorios.length > MAXIMO_ACCESORIOS) {
-    errores.push('Se permiten máximo ' + MAXIMO_ACCESORIOS + ' accesorios.');
+  const caracteresAccesorios = valores.accesorios.join('').length;
+  if (caracteresAccesorios > MAXIMO_CARACTERES_ACCESORIOS) {
+    errores.push('Los accesorios juntos admiten máximo ' + MAXIMO_CARACTERES_ACCESORIOS + ' caracteres (tienen ' + caracteresAccesorios + ').');
   }
   if (codigo.length > LARGO_MAXIMO_CODIGO_COMBINACION) {
     errores.push('El código tiene ' + codigo.length + ' caracteres; el máximo es ' + LARGO_MAXIMO_CODIGO_COMBINACION + '.');

@@ -23,6 +23,8 @@ export class EnviarModeloRevisionCasoUso implements Comando<IModelo, IModelo> {
     const faltantes: string[] = [];
     if (!modelo.idCorrida) {
       faltantes.push('la corrida del modelo');
+    } else if (!modelo.tallasProcesadas.length) {
+      faltantes.push('al menos una talla a procesar');
     }
     if (!modelo.piezas.length) {
       faltantes.push('al menos una pieza');

@@ -66,6 +66,7 @@ export class DetalleCombinacionComponente {
   readonly opciones = input.required<IOpcionesDetalleCombinacion>();
   readonly tallas = input.required<string[]>();
   readonly tallaBase = input('');
+  readonly tallasProcesadas = input<string[]>([]);
   readonly modeloEditable = input(false);
   readonly procesando = input(false);
 
@@ -159,6 +160,10 @@ export class DetalleCombinacionComponente {
     const piezaModelo = this.piezasModelo().find((item) => item.id === idPiezaModelo);
     const pieza = this.catalogoPiezas().get(piezaModelo?.idPieza ?? 0);
     return pieza ? pieza.codigo + ' · ' + pieza.descripcion : 'Pieza ' + idPiezaModelo;
+  }
+
+  protected seProcesa(talla: string): boolean {
+    return this.tallasProcesadas().includes(talla);
   }
 
   protected descripcionPieza(idPieza: number): string {

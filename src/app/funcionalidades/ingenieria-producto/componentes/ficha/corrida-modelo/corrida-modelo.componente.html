@@ -27,11 +27,32 @@
 
   @if (corrida(); as corrida) {
     <section class="flex flex-col gap-3" aria-labelledby="titulo-equivalencias">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="titulo-equivalencias" class="ds-title-card">Tallas y equivalencias</h3>
-        <span class="text-xs text-ds-muted">La talla base está marcada con la etiqueta «Base».</span>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <h3 id="titulo-equivalencias" class="ds-title-card">Tallas y equivalencias</h3>
+          <span class="text-sm text-ds-muted">Marca en «Procesar» las tallas que se fabrican. La talla base lleva la etiqueta «Base».</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm font-semibold text-ds-ink" aria-live="polite">{{ resumenProcesadas() }}</span>
+          @if (editable()) {
+            <button pButton type="button" variant="text" size="small" (click)="marcarTodas()" [disabled]="procesando()">Marcar todas</button>
+            <button pButton type="button" variant="text" size="small" severity="secondary" (click)="desmarcarTodas()" [disabled]="procesando()">Ninguna</button>
+          }
+        </div>
       </div>
-      <app-tabla-equivalencias [corrida]="corrida" />
+      <app-tabla-equivalencias [corrida]="corrida" [procesadas]="procesadas()" [editableProcesar]="editable() && !procesando()" (alternar)="alternarTalla($event)" />
+      @if (editable() && hayCambiosTallas()) {
+        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-ds-line pt-4">
+          @if (!procesadas().length) {
+            <span class="mr-auto text-sm text-ds-danger" role="alert">Marca al menos una talla a procesar.</span>
+          }
+          <button pButton type="button" variant="text" severity="secondary" (click)="descartarTallas()" [disabled]="procesando()">Descartar</button>
+          <button pButton type="button" (click)="emitirTallas()" [disabled]="!procesadas().length" [loading]="procesando()">
+            <svg pIcon="check" [size]="16"></svg>
+            Guardar tallas
+          </button>
+        </div>
+      }
     </section>
   } @else {
     <div class="ds-card flex flex-col items-center gap-2 py-10 text-center">

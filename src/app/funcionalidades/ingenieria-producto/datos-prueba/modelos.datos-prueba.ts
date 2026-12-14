@@ -111,6 +111,11 @@ const DETALLE_RDX_V1 = { ...DETALLE_RDX, piezas: DETALLE_RDX.piezas.map((pieza) 
 
 const SKU_RDX = Object.fromEntries(TALLAS_C1.slice(8, 20).map((talla, indice) => [talla, 'R' + String(101 + indice)]));
 
+function tallasDeCorrida(idCorrida: number, sinExtremos = false): string[] {
+  const tallas = generarTallas(CORRIDAS_PRUEBA.find((corrida) => corrida.id === idCorrida));
+  return sinExtremos ? tallas.slice(1, -1) : tallas;
+}
+
 function fecha(texto: string): Date {
   return new Date(texto);
 }
@@ -136,6 +141,7 @@ export const MODELOS_PRUEBA: IModelo[] = [
     idFraccionArancelaria: 1,
     claveSat: '53111600',
     idCorrida: 1,
+    tallasProcesadas: tallasDeCorrida(1, true),
     piezas: PIEZAS_RDX,
     combinaciones: [
       combinacion(1, 'RDX', { color: 'NEG', casco: 'A', accesorios: ['D', 'B'], material: 'PIEL02041' }, DETALLE_RDX, {
@@ -188,6 +194,7 @@ export const MODELOS_PRUEBA: IModelo[] = [
     idFraccionArancelaria: 2,
     claveSat: '53111600',
     idCorrida: 1,
+    tallasProcesadas: tallasDeCorrida(1),
     piezas: PIEZAS_GSX,
     combinaciones: [
       combinacion(3, 'GSX', { color: 'NEG', casco: 'C', accesorios: ['R'], material: 'PIEL02041' }, detalle(PIEZAS_GSX, {
@@ -225,6 +232,7 @@ export const MODELOS_PRUEBA: IModelo[] = [
     idFraccionArancelaria: 1,
     claveSat: '53111600',
     idCorrida: 1,
+    tallasProcesadas: tallasDeCorrida(1),
     piezas: PIEZAS_PWR,
     combinaciones: [
       combinacion(4, 'PWR', { color: 'MIE', casco: 'C', accesorios: ['D'], material: 'PIEL02007' }, detalle(PIEZAS_PWR, {
@@ -262,6 +270,7 @@ export const MODELOS_PRUEBA: IModelo[] = [
     idFraccionArancelaria: null,
     claveSat: '',
     idCorrida: null,
+    tallasProcesadas: [],
     piezas: [],
     combinaciones: [],
     estadoRevision: 'en-edicion',
@@ -291,6 +300,7 @@ export const MODELOS_PRUEBA: IModelo[] = [
     idFraccionArancelaria: 2,
     claveSat: '53111600',
     idCorrida: 2,
+    tallasProcesadas: tallasDeCorrida(2),
     piezas: PIEZAS_VLT,
     combinaciones: [
       combinacion(5, 'VLT', { color: 'GRI', casco: 'S', accesorios: [], material: 'PIEL02041' }, detalle(PIEZAS_VLT, {

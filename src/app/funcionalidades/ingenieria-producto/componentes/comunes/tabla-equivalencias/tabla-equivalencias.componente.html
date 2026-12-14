@@ -3,6 +3,9 @@
     <caption class="sr-only">Equivalencias de la corrida {{ corrida().codigo }}</caption>
     <thead class="sticky top-0 z-10">
       <tr class="border-b border-ds-line bg-ds-canvas-strong">
+        @if (conProcesar()) {
+          <th scope="col" class="w-[110px] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">Procesar</th>
+        }
         <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">Talla {{ corrida().codigo }}</th>
         @for (equivalencia of corrida().equivalencias; track equivalencia.id) {
           <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
@@ -14,14 +17,23 @@
     </thead>
     <tbody>
       @for (talla of tallas(); track talla) {
-        <tr class="border-b border-ds-line last:border-b-0" [class.bg-ds-primary-soft]="talla === tallaBase()">
-          <th scope="row" class="px-4 py-2 text-left font-mono tabular-nums" [class.font-semibold]="talla === tallaBase()" [class.text-ds-ink]="true">
-            <span class="inline-flex items-center gap-2">
+        <tr class="border-b border-ds-line last:border-b-0" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.opacity-55]="!seProcesa(talla)">
+          @if (conProcesar()) {
+            <td class="px-4 py-2">
+              <p-checkbox [binary]="true" [inputId]="'procesar-' + talla" [ngModel]="seProcesa(talla)" (ngModelChange)="alternar.emit(talla)"
+                [disabled]="!editableProcesar()" [ariaLabel]="'Procesar talla ' + talla" />
+            </td>
+          }
+          <th scope="row" class="px-4 py-2 text-left font-mono tabular-nums text-ds-ink" [class.font-semibold]="talla === tallaBase()">
+            <label class="inline-flex items-center gap-2" [attr.for]="conProcesar() ? 'procesar-' + talla : null">
               {{ talla }}
               @if (talla === tallaBase()) {
                 <p-tag value="Base" severity="info" />
               }
-            </span>
+              @if (!seProcesa(talla)) {
+                <span class="font-sans text-xs font-normal text-ds-muted">No se procesa</span>
+              }
+            </label>
           </th>
           @for (equivalencia of corrida().equivalencias; track equivalencia.id) {
             <td class="px-4 py-2 font-mono tabular-nums text-ds-ink-soft" [class.font-semibold]="talla === tallaBase()">{{ equivalencia.valores[talla] || '—' }}</td>

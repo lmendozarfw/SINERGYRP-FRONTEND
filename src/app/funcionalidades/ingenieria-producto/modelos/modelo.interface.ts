@@ -66,6 +66,7 @@ export interface IModelo extends IDatosGeneralesModelo {
   idFraccionArancelaria: number | null;
   claveSat: string;
   idCorrida: number | null;
+  tallasProcesadas: string[];
   piezas: IPiezaModelo[];
   combinaciones: ICombinacion[];
   estadoRevision: EstadoRevisionModelo;

@@ -33,6 +33,7 @@
       [ngModel]="store.filtroRevision()" (ngModelChange)="store.filtrarPorRevision($event ?? null)" />
     <p-select appendTo="body" class="w-[200px]! shrink-0" [options]="opcionesEstatus" optionLabel="etiqueta" optionValue="valor"
       aria-label="Filtrar por estatus" [ngModel]="store.filtroEstatus()" (ngModelChange)="store.filtrarPorEstatus($event)" />
+    <app-agregar-filtro-modelo [campos]="store.camposDisponibles()" [habilitado]="store.puedeAgregarFiltro()" (agregar)="store.agregarFiltro($event)" />
     @if (store.hayFiltros()) {
       <button type="button" pButton variant="text" (click)="store.limpiarFiltros()">
         <svg pIcon="filter-slash" [size]="14"></svg>
@@ -40,6 +41,22 @@
       </button>
     }
   </div>
+
+  @if (store.filtrosAdicionales().length) {
+    <div class="-mt-3 flex flex-wrap items-center gap-2" role="list" aria-label="Filtros adicionales">
+      @for (filtro of store.filtrosAdicionales(); track filtro.campo) {
+        <span role="listitem" class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ds-primary-soft bg-ds-primary-soft py-1 pl-3 pr-1 text-sm text-ds-ink">
+          <span class="font-semibold text-ds-primary">{{ etiquetaCampo(filtro.campo) }}:</span>
+          <span class="truncate">{{ filtro.valor }}</span>
+          <button type="button" class="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-ds-muted transition-colors hover:bg-ds-surface hover:text-ds-ink focus-visible:shadow-ds-focus focus-visible:outline-none"
+            [attr.aria-label]="'Quitar filtro ' + etiquetaCampo(filtro.campo)" (click)="store.quitarFiltro(filtro.campo)">
+            <svg pIcon="times" [size]="12"></svg>
+          </button>
+        </span>
+      }
+      <span class="text-xs text-ds-muted">{{ store.modelosFiltrados().length }} de {{ store.modelos().length }} modelos</span>
+    </div>
+  }
 
   @if (store.error()) {
     <div class="ds-card flex flex-col items-center gap-3 py-10 text-center" role="alert">

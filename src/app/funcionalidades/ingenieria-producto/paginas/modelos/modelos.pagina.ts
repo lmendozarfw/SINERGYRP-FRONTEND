@@ -13,8 +13,10 @@ import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { EncabezadoPaginaComponente } from '@compartido/componentes';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
-import { ETIQUETAS_REVISION_MODELO, SEVERIDAD_REVISION_MODELO } from '../../constantes/ingenieria-producto.constantes';
+import { AgregarFiltroModeloComponente } from '../../componentes/modelos/agregar-filtro-modelo/agregar-filtro-modelo.componente';
+import { CAMPOS_FILTRO_MODELO, ETIQUETAS_REVISION_MODELO, SEVERIDAD_REVISION_MODELO } from '../../constantes/ingenieria-producto.constantes';
 import { ClaveCatalogoSimple } from '../../modelos/catalogo.interface';
+import { CampoFiltroModelo } from '../../modelos/filtro-modelo.interface';
 import { EstadoRevisionModelo, IModelo } from '../../modelos/modelo.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
 import { ModelosStore } from '../../stores/modelos.store';
@@ -23,7 +25,7 @@ const RUTA_MODELOS = '/app/ingenieria-producto/modelos';
 
 @Component({
   selector: 'app-modelos-pagina',
-  imports: [DatePipe, FormsModule, PIcon, ButtonDirective, IconField, InputIcon, InputText, Select, Skeleton, TableModule, Tag, EncabezadoPaginaComponente],
+  imports: [DatePipe, FormsModule, PIcon, ButtonDirective, IconField, InputIcon, InputText, Select, Skeleton, TableModule, Tag, EncabezadoPaginaComponente, AgregarFiltroModeloComponente],
   templateUrl: './modelos.pagina.html',
 })
 export class ModelosPagina {
@@ -58,6 +60,10 @@ export class ModelosPagina {
 
   protected severidadDe(modelo: IModelo): 'secondary' | 'warn' | 'success' {
     return SEVERIDAD_REVISION_MODELO[modelo.estadoRevision];
+  }
+
+  protected etiquetaCampo(campo: CampoFiltroModelo): string {
+    return CAMPOS_FILTRO_MODELO.find((item) => item.campo === campo)?.etiqueta ?? campo;
   }
 
   protected registro(clave: ClaveCatalogoSimple, id: number | null): string {

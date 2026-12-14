@@ -2,10 +2,12 @@ import { ClaveCatalogoSimple, IDefinicionCatalogo } from '../modelos/catalogo.in
 import { EstadoCombinacion } from '../modelos/combinacion.interface';
 import { EstadoRevisionModelo, TipoEventoModelo } from '../modelos/modelo.interface';
 import { ConceptoCombinacion } from '../modelos/parametro-combinacion.interface';
+import { CampoFiltroModelo } from '../modelos/filtro-modelo.interface';
 
 export const LARGO_MAXIMO_SKU = 4;
+export const MAXIMO_FILTROS_MODELO = 4;
 export const GENEROS_MODELO = ['Caballero', 'Dama'];
-export const MAXIMO_ACCESORIOS = 20;
+export const MAXIMO_CARACTERES_ACCESORIOS = 20;
 export const LARGO_MAXIMO_CODIGO_COMBINACION = 60;
 export const PUNTOS_MAXIMOS_CORRIDA = 30;
 export const PORCENTAJE_PUNTO_MINIMO = 0;
@@ -105,4 +107,20 @@ export const DEFINICIONES_CATALOGO: IDefinicionCatalogo[] = [
   { clave: 'centros-costos', titulo: 'Centros de costos', descripcion: 'Centros de costos de la planta.', largoCodigo: 4, ejemploCodigo: 'CC01', ejemploDescripcion: 'Corte' },
   { clave: 'centros-trabajo', titulo: 'Centros de trabajo', descripcion: 'Centros de trabajo. Cada material indica en cuáles se usa.', largoCodigo: 4, ejemploCodigo: 'CT01', ejemploDescripcion: 'Corte de piel', extra: { etiqueta: 'Nombre corto', ayuda: 'Ej. CPI' } },
   { clave: 'unidades-medida', titulo: 'Unidades de medida', descripcion: 'Unidades de medida de piezas y materiales.', largoCodigo: 10, ejemploCodigo: 'DM2', ejemploDescripcion: 'Decímetro cuadrado', extra: { etiqueta: 'Tipo', ayuda: 'Ej. Superficie' } },
+];
+
+export const CAMPOS_FILTRO_MODELO: { campo: CampoFiltroModelo; etiqueta: string }[] = [
+  { campo: 'marca', etiqueta: 'Marca' },
+  { campo: 'linea', etiqueta: 'Línea' },
+  { campo: 'genero', etiqueta: 'Género' },
+  { campo: 'horma', etiqueta: 'Horma' },
+  { campo: 'corrida', etiqueta: 'Corrida' },
+  { campo: 'construccion', etiqueta: 'Construcción' },
+  { campo: 'recio', etiqueta: 'Recio' },
+  { campo: 'version', etiqueta: 'Versión' },
+  { campo: 'fecha-alta', etiqueta: 'Fecha de alta' },
+  { campo: 'color', etiqueta: 'Color' },
+  { campo: 'material', etiqueta: 'Material' },
+  { campo: 'suaje', etiqueta: 'Suaje' },
+  { campo: 'pieza', etiqueta: 'Pieza' },
 ];

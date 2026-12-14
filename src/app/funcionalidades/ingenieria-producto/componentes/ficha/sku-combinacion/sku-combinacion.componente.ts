@@ -26,6 +26,7 @@ export class SkuCombinacionComponente {
   readonly codigosConGuiones = input.required<Map<number, string>>();
   readonly tallas = input.required<string[]>();
   readonly tallaBase = input('');
+  readonly tallasProcesadas = input<string[]>([]);
   readonly modeloEditable = input(false);
   readonly procesando = input(false);
 
@@ -40,9 +41,13 @@ export class SkuCombinacionComponente {
     valor: combinacion.id,
   })));
   protected readonly editable = computed(() => this.modeloEditable() && this.combinacion()?.estado === 'borrador');
-  protected readonly capturados = computed(() => this.tallas().filter((talla) => this.sku()[talla]?.trim()).length);
+  protected readonly capturados = computed(() => this.tallasProcesadas().filter((talla) => this.sku()[talla]?.trim()).length);
   protected readonly repetidos = computed(() => new Set(skuDuplicados(this.combinaciones(), this.combinacion()?.id ?? 0, this.sku())));
   protected readonly hayCambios = computed(() => JSON.stringify(this.limpio(this.sku())) !== JSON.stringify(this.limpio(this.combinacion()?.sku ?? {})));
+
+  protected seProcesa(talla: string): boolean {
+    return this.tallasProcesadas().includes(talla);
+  }
 
   protected fijar(talla: string, valor: string): void {
     this.sku.update((actual) => ({ ...actual, [talla]: valor.toUpperCase() }));

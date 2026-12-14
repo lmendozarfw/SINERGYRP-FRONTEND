@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { Drawer } from 'primeng/drawer';
-import { MultiSelect } from 'primeng/multiselect';
 import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
@@ -12,7 +11,6 @@ import { EtiquetaFormularioComponente } from '@compartido/componentes';
 import {
   ETIQUETAS_CONCEPTO_COMBINACION,
   ETIQUETAS_ESTADO_COMBINACION,
-  MAXIMO_ACCESORIOS,
   ORDEN_CONCEPTOS_COMBINACION,
   SEVERIDAD_ESTADO_COMBINACION,
 } from '../../../constantes/ingenieria-producto.constantes';
@@ -20,6 +18,7 @@ import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
 import { ICombinacion, IValoresCombinacion, VALORES_COMBINACION_VACIOS } from '../../../modelos/combinacion.interface';
 import { IMaterial } from '../../../modelos/material.interface';
 import { ConceptoCombinacion, IParametroCombinacion } from '../../../modelos/parametro-combinacion.interface';
+import { TablaAccesoriosComponente } from '../tabla-accesorios/tabla-accesorios.componente';
 
 export type OpcionesConceptos = Record<ConceptoCombinacion, IRegistroCatalogo[]>;
 
@@ -37,7 +36,7 @@ export interface ICopiaCombinacion {
 @Component({
   selector: 'app-combinaciones-modelo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, PIcon, ButtonDirective, Drawer, MultiSelect, Select, Table, Tag, EtiquetaFormularioComponente],
+  imports: [DatePipe, FormsModule, PIcon, ButtonDirective, Drawer, Select, Table, Tag, EtiquetaFormularioComponente, TablaAccesoriosComponente],
   templateUrl: './combinaciones-modelo.componente.html',
 })
 export class CombinacionesModeloComponente {
@@ -58,7 +57,6 @@ export class CombinacionesModeloComponente {
 
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO_COMBINACION;
   protected readonly severidadEstado = SEVERIDAD_ESTADO_COMBINACION;
-  protected readonly maximoAccesorios = MAXIMO_ACCESORIOS;
 
   protected readonly drawerVisible = signal(false);
   protected readonly origenCopia = signal<ICombinacion | null>(null);
@@ -79,6 +77,8 @@ export class CombinacionesModeloComponente {
           .map((registro) => ({ etiqueta: registro.codigo + ' · ' + registro.descripcion, valor: registro.codigo })),
       }));
   });
+
+  protected readonly accesoriosActivos = computed(() => this.opcionesConceptos().accesorios.filter((registro) => registro.activo));
 
   protected readonly previa = computed(() => this.previsualizar()(this.valores()));
 

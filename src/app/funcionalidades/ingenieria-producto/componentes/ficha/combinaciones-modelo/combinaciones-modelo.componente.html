@@ -83,7 +83,11 @@
     <p class="ds-body m-0 text-ds-muted">Solo aparecen los conceptos con «Usar» activo en Catálogos › Parámetros de combinación.</p>
     @for (item of conceptos(); track item.concepto) {
       <div class="ds-field">
-        <app-etiqueta-formulario [para]="'concepto-' + item.concepto" [obligatorio]="!item.valorFijo && item.concepto !== 'accesorios'">{{ item.etiqueta }}</app-etiqueta-formulario>
+        @if (item.concepto === 'accesorios' && !item.valorFijo) {
+          <span id="etiqueta-accesorios" class="text-sm font-medium text-ds-ink">{{ item.etiqueta }} <span class="font-normal text-ds-muted">· opcional, se acomodan por su orden</span></span>
+        } @else {
+          <app-etiqueta-formulario [para]="'concepto-' + item.concepto" [obligatorio]="!item.valorFijo && item.concepto !== 'accesorios'">{{ item.etiqueta }}</app-etiqueta-formulario>
+        }
         @if (item.valorFijo) {
           <div class="flex min-h-11 items-center gap-2 rounded-md border border-ds-line bg-ds-canvas-strong px-3 text-sm text-ds-ink">
             <svg pIcon="lock" [size]="14" class="text-ds-muted"></svg>
@@ -91,10 +95,8 @@
             <span class="text-xs text-ds-muted">· valor fijo</span>
           </div>
         } @else if (item.concepto === 'accesorios') {
-          <p-multiselect [inputId]="'concepto-' + item.concepto" appendTo="body" [options]="item.opciones" optionLabel="etiqueta" optionValue="valor"
-            [ngModel]="valorDe(item.concepto)" (ngModelChange)="fijarValor(item.concepto, $event)" [ngModelOptions]="{ standalone: true }"
-            [selectionLimit]="maximoAccesorios" display="chip" placeholder="Sin accesorios" fluid />
-          <small class="text-xs text-ds-muted">Se acomodan en el código según su orden del catálogo. Máximo {{ maximoAccesorios }}.</small>
+          <app-tabla-accesorios etiquetaId="etiqueta-accesorios" [accesorios]="accesoriosActivos()" [seleccionados]="valores().accesorios"
+            (cambiar)="fijarValor('accesorios', $event)" />
         } @else {
           <p-select [inputId]="'concepto-' + item.concepto" appendTo="body" [options]="item.opciones" optionLabel="etiqueta" optionValue="valor"
             [ngModel]="valorDe(item.concepto)" (ngModelChange)="fijarValor(item.concepto, $event)" [ngModelOptions]="{ standalone: true }"

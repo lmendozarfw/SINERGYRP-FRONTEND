@@ -61,7 +61,8 @@
         }
         @case (2) {
           <app-corrida-modelo [corridas]="catalogos.corridas()" [idCorrida]="store.modelo()?.idCorrida ?? null" [editable]="store.editable()"
-            [procesando]="store.procesando()" (cambiarCorrida)="cambiarCorrida($event)" />
+            [procesando]="store.procesando()" [tallasProcesadas]="store.tallasProcesadas()"
+            (cambiarCorrida)="cambiarCorrida($event)" (guardarTallas)="guardarTallas($event)" />
         }
         @case (3) {
           <app-piezas-modelo [piezas]="store.modelo()?.piezas ?? []" [opciones]="opcionesPiezas()" [idCorridaModelo]="store.modelo()?.idCorrida ?? null"
@@ -76,12 +77,12 @@
         }
         @case (5) {
           <app-detalle-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionDetalle()" [codigosConGuiones]="store.codigosConGuiones()"
-            [piezasModelo]="store.modelo()?.piezas ?? []" [opciones]="opcionesDetalle()" [tallas]="store.tallas()" [tallaBase]="store.tallaBase()"
+            [piezasModelo]="store.modelo()?.piezas ?? []" [opciones]="opcionesDetalle()" [tallas]="store.tallas()" [tallaBase]="store.tallaBase()" [tallasProcesadas]="store.tallasProcesadas()"
             [modeloEditable]="store.editable()" [procesando]="store.procesando()" (seleccionar)="store.seleccionarCombinacionDetalle($event)" (guardar)="guardarDetalle($event)" />
         }
         @case (6) {
           <app-sku-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionSku()" [codigosConGuiones]="store.codigosConGuiones()"
-            [tallas]="store.tallas()" [tallaBase]="store.tallaBase()" [modeloEditable]="store.editable()" [procesando]="store.procesando()"
+            [tallas]="store.tallas()" [tallaBase]="store.tallaBase()" [tallasProcesadas]="store.tallasProcesadas()" [modeloEditable]="store.editable()" [procesando]="store.procesando()"
             (seleccionar)="store.seleccionarCombinacionSku($event)" (guardar)="guardarSku($event)" />
         }
         @case (7) {

@@ -34,6 +34,7 @@ export class ModelosServicioPrueba implements ModelosServicio {
       idFraccionArancelaria: null,
       claveSat: '',
       idCorrida: null,
+      tallasProcesadas: [],
       piezas: [],
       combinaciones: [],
       estadoRevision: 'en-edicion',
@@ -47,8 +48,8 @@ export class ModelosServicioPrueba implements ModelosServicio {
     return this.datos.responder(modelo);
   }
 
-  guardarCorrida(idModelo: number, idCorrida: number): Promise<IModelo> {
-    return this.modificar(idModelo, (modelo) => ({ ...modelo, idCorrida }));
+  guardarCorrida(idModelo: number, idCorrida: number, tallasProcesadas: string[]): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => ({ ...modelo, idCorrida, tallasProcesadas }));
   }
 
   guardarPiezas(idModelo: number, piezas: IPiezaModelo[]): Promise<IModelo> {
