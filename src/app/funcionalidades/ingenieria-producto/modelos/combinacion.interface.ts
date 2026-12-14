@@ -41,6 +41,7 @@ export interface IVersionCombinacion {
   usuario: string;
   cambios: string[];
   motivo?: string | null;
+  detalle?: IDetalleCombinacion | null;
 }
 
 export interface ICombinacion {

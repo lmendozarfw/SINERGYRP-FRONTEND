@@ -325,7 +325,33 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
   },
 ];
 
-export const MODELOS_PRUEBA: IModelo[] = MODELOS_BASE.map((modelo) => {
+const PIEZA_AGREGADA_RDX_V2 = 1011;
+
+function conFotos(modelo: Omit<IModelo, 'fotoAutorizada'>): IModelo {
   const completo: IModelo = { ...modelo, fotoAutorizada: null };
-  return { ...completo, fotoAutorizada: modelo.versionAutorizada ? fotoModelo(completo) : null };
-});
+  const foto = modelo.versionAutorizada ? fotoModelo(completo) : null;
+  const versiones = modelo.versiones.map((version) => {
+    if (version.numero === modelo.versionAutorizada) {
+      return { ...version, foto };
+    }
+    if (modelo.id === 101 && version.numero === 1 && foto) {
+      return { ...version, foto: { ...foto, piezas: foto.piezas.filter((pieza) => pieza.idPieza !== PIEZA_AGREGADA_RDX_V2) } };
+    }
+    return version;
+  });
+  const combinaciones = modelo.combinaciones.map((item) => ({
+    ...item,
+    versiones: item.versiones.map((version) => {
+      if (version.numero === item.version && item.detalleLiberado) {
+        return { ...version, detalle: structuredClone(item.detalleLiberado) };
+      }
+      if (modelo.id === 101 && item.id === 1 && version.numero === 1) {
+        return { ...version, detalle: structuredClone(DETALLE_RDX_V1) };
+      }
+      return version;
+    }),
+  }));
+  return { ...completo, fotoAutorizada: foto, versiones, combinaciones };
+}
+
+export const MODELOS_PRUEBA: IModelo[] = MODELOS_BASE.map(conFotos);

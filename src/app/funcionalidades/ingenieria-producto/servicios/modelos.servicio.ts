@@ -19,5 +19,7 @@ export abstract class ModelosServicio {
   abstract nuevaVersion(idModelo: number): Promise<IModelo>;
   abstract liberarCombinacion(idModelo: number, idCombinacion: number, version: IVersionCombinacion): Promise<IModelo>;
   abstract marcarCombinacionObsoleta(idModelo: number, idCombinacion: number, motivo: string | null): Promise<IModelo>;
+  abstract hacerVigenteModelo(idModelo: number, numero: number, motivo: string): Promise<IModelo>;
+  abstract hacerVigenteCombinacion(idModelo: number, idCombinacion: number, numero: number, motivo: string): Promise<IModelo>;
   abstract pasarCombinacionABorrador(idModelo: number, idCombinacion: number): Promise<IModelo>;
 }

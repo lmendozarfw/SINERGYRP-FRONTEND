@@ -30,6 +30,8 @@ export interface IFilaVersion {
   usuario: string;
   cambios: string[];
   motivo: string | null;
+  vigente: boolean;
+  tieneDetalle: boolean;
   estadoVersion: IEtiquetaVersion | null;
   estadoActual: IEtiquetaVersion;
 }

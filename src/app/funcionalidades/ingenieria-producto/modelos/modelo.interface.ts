@@ -13,7 +13,9 @@ export type TipoEventoModelo =
   | 'nueva-version'
   | 'liberacion-combinacion'
   | 'nueva-version-combinacion'
-  | 'combinacion-obsoleta';
+  | 'combinacion-obsoleta'
+  | 'vigencia-modelo'
+  | 'vigencia-combinacion';
 
 export interface IDatosGeneralesModelo {
   codigo: string;
@@ -49,6 +51,7 @@ export interface IVersionModelo {
   usuario: string;
   cambios: string[];
   motivo?: string | null;
+  foto?: IFotoModelo | null;
 }
 
 export interface ICombinacionFotoModelo {

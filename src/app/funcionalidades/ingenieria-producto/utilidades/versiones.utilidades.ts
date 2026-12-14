@@ -70,6 +70,8 @@ export function filasVersiones(modelos: IModelo[], codigoCombinacion: (modelo: I
         usuario: version.usuario,
         cambios: version.cambios,
         motivo: version.motivo ?? null,
+        vigente: version.numero === modelo.versionAutorizada,
+        tieneDetalle: !!version.foto,
         estadoVersion: null,
         estadoActual: estadoModelo,
       });
@@ -89,6 +91,8 @@ export function filasVersiones(modelos: IModelo[], codigoCombinacion: (modelo: I
           usuario: version.usuario,
           cambios: version.cambios,
           motivo: version.motivo ?? null,
+          vigente: version.numero === combinacion.version && combinacion.estado !== 'obsoleta',
+          tieneDetalle: !!version.detalle,
           estadoVersion: { texto: ETIQUETAS_ESTADO_COMBINACION[version.estado], severidad: SEVERIDAD_ESTADO_COMBINACION[version.estado] },
           estadoActual: estadoCombinacion,
         });

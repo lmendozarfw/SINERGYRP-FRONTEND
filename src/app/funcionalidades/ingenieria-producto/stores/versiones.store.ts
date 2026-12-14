@@ -1,6 +1,10 @@
 import { computed, inject } from '@angular/core';
+import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 import { ManejadorErroresServicio } from '@nucleo/servicios';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { HacerVigenteVersionCasoUso, IPeticionHacerVigente, IPrevisualizacionVigencia } from '../casos-uso/hacer-vigente-version.caso-uso';
+import { PERMISOS_INGENIERIA } from '../constantes/ingenieria-producto.constantes';
+import { PERMISOS_PRUEBA_INGENIERIA } from '../datos-prueba/catalogos.datos-prueba';
 import { IModelo } from '../modelos/modelo.interface';
 import { ICambioVersion, IComparacionVersion, IFilaVersion, TipoVersion } from '../modelos/version.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
@@ -14,6 +18,7 @@ type EstadoVersiones = {
   modelos: IModelo[];
   cargando: boolean;
   cargado: boolean;
+  procesando: boolean;
   error: string | null;
   filtroModelo: number | null;
   filtroTipo: TipoVersion | null;
@@ -25,6 +30,7 @@ const estadoInicial: EstadoVersiones = {
   modelos: [],
   cargando: false,
   cargado: false,
+  procesando: false,
   error: null,
   filtroModelo: null,
   filtroTipo: null,
@@ -116,41 +122,93 @@ export const VersionesStore = signalStore(
     store,
     catalogos = inject(CatalogosIngenieriaStore),
     modelosServicio = inject(ModelosServicio),
+    hacerVigente = inject(HacerVigenteVersionCasoUso),
+    autenticacion = inject(AutenticacionStore),
     manejadorErrores = inject(ManejadorErroresServicio),
-  ) => ({
-    async listar(): Promise<void> {
-      patchState(store, { cargando: true, error: null, claveComparada: null });
-      try {
-        const [modelos] = await Promise.all([modelosServicio.listar(), catalogos.cargarTodo()]);
-        patchState(store, { modelos, cargado: true });
-      } catch (error: unknown) {
-        patchState(store, { error: mensajeDeError(error, manejadorErrores) });
-      } finally {
-        patchState(store, { cargando: false });
-      }
-    },
-    aplicarFiltros(filtroModelo: number | null, filtroTipo: TipoVersion | null): void {
-      patchState(store, { filtroModelo, filtroTipo, claveSeleccionada: null, claveComparada: null });
-    },
-    filtrarPorModelo(filtroModelo: number | null): void {
-      patchState(store, { filtroModelo, claveComparada: null });
-    },
-    filtrarPorTipo(filtroTipo: TipoVersion | null): void {
-      patchState(store, { filtroTipo, claveComparada: null });
-    },
-    limpiarFiltros(): void {
-      patchState(store, { filtroModelo: null, filtroTipo: null, claveComparada: null });
-    },
-    seleccionar(claveSeleccionada: string): void {
-      if (claveSeleccionada !== store.seleccionada()?.clave) {
-        patchState(store, { claveSeleccionada, claveComparada: null });
-      }
-    },
-    compararConActual(): void {
+  ) => {
+    function peticionVigencia(): IPeticionHacerVigente | null {
       const fila = store.seleccionada();
-      if (fila && store.puedeComparar()) {
-        patchState(store, { claveComparada: fila.clave });
+      const modelo = store.modelos().find((item) => item.id === fila?.idModelo);
+      if (!fila || !modelo) {
+        return null;
       }
-    },
-  })),
+      const permisos = new Set([...autenticacion.permisos(), ...PERMISOS_PRUEBA_INGENIERIA]);
+      return {
+        modelo,
+        tipo: fila.tipo,
+        idCombinacion: fila.idCombinacion,
+        numero: fila.numero,
+        puedeAutorizar: permisos.has(PERMISOS_INGENIERIA.autorizarModelo),
+        puedeLiberar: permisos.has(PERMISOS_INGENIERIA.liberarCombinacion),
+        contexto: contextoCambiosModelo(catalogos),
+      };
+    }
+
+    return {
+      async listar(): Promise<void> {
+        patchState(store, { cargando: true, error: null, claveComparada: null });
+        try {
+          const [modelos] = await Promise.all([modelosServicio.listar(), catalogos.cargarTodo()]);
+          patchState(store, { modelos, cargado: true });
+        } catch (error: unknown) {
+          patchState(store, { error: mensajeDeError(error, manejadorErrores) });
+        } finally {
+          patchState(store, { cargando: false });
+        }
+      },
+      aplicarFiltros(filtroModelo: number | null, filtroTipo: TipoVersion | null): void {
+        patchState(store, { filtroModelo, filtroTipo, claveSeleccionada: null, claveComparada: null });
+      },
+      filtrarPorModelo(filtroModelo: number | null): void {
+        patchState(store, { filtroModelo, claveComparada: null });
+      },
+      filtrarPorTipo(filtroTipo: TipoVersion | null): void {
+        patchState(store, { filtroTipo, claveComparada: null });
+      },
+      limpiarFiltros(): void {
+        patchState(store, { filtroModelo: null, filtroTipo: null, claveComparada: null });
+      },
+      seleccionar(claveSeleccionada: string): void {
+        if (claveSeleccionada !== store.seleccionada()?.clave) {
+          patchState(store, { claveSeleccionada, claveComparada: null });
+        }
+      },
+      compararConActual(): void {
+        const fila = store.seleccionada();
+        if (fila && store.puedeComparar()) {
+          patchState(store, { claveComparada: fila.clave });
+        }
+      },
+      previsualizarVigencia(): IPrevisualizacionVigencia | string {
+        const peticion = peticionVigencia();
+        if (!peticion) {
+          return 'Elige una versión.';
+        }
+        try {
+          return HacerVigenteVersionCasoUso.previsualizar(peticion);
+        } catch (error: unknown) {
+          return mensajeDeError(error, manejadorErrores);
+        }
+      },
+      async hacerVigente(motivo: string): Promise<string | null> {
+        const peticion = peticionVigencia();
+        if (!peticion) {
+          return 'Elige una versión.';
+        }
+        patchState(store, { procesando: true });
+        try {
+          const actualizado = await hacerVigente.ejecutar({ ...peticion, motivo });
+          patchState(store, {
+            modelos: store.modelos().map((item) => (item.id === actualizado.id ? actualizado : item)),
+            claveComparada: null,
+          });
+          return null;
+        } catch (error: unknown) {
+          return mensajeDeError(error, manejadorErrores);
+        } finally {
+          patchState(store, { procesando: false });
+        }
+      },
+    };
+  }),
 );

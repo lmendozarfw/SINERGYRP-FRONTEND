@@ -91,7 +91,9 @@ export class ModelosServicioPrueba implements ModelosServicio {
       estadoRevision: 'autorizado',
       versionAutorizada: version?.numero ?? modelo.versionAutorizada,
       enNuevaVersion: false,
-      versiones: version ? [...modelo.versiones, version] : modelo.versiones,
+      versiones: version
+        ? [...modelo.versiones, { ...version, foto: fotoModelo(modelo) }]
+        : modelo.versiones.map((item) => (item.numero === modelo.versionAutorizada && !item.foto ? { ...item, foto: fotoModelo(modelo) } : item)),
       fotoAutorizada: fotoModelo(modelo),
     }, 'autorizacion', version ? 'Versión ' + version.numero : 'Sin cambios contra la versión ' + modelo.versionAutorizada));
   }
@@ -112,8 +114,10 @@ export class ModelosServicioPrueba implements ModelosServicio {
         }
         const existente = combinacion.versiones.some((item) => item.numero === version.numero);
         const versiones = existente
-          ? combinacion.versiones.map((item) => ({ ...item, estado: item.numero === version.numero ? 'liberada' as const : 'obsoleta' as const }))
-          : [...combinacion.versiones.map((item) => ({ ...item, estado: 'obsoleta' as const })), version];
+          ? combinacion.versiones.map((item) => (item.numero === version.numero
+            ? { ...item, estado: 'liberada' as const, detalle: item.detalle ?? structuredClone(combinacion.detalle) }
+            : { ...item, estado: 'obsoleta' as const }))
+          : [...combinacion.versiones.map((item) => ({ ...item, estado: 'obsoleta' as const })), { ...version, detalle: structuredClone(combinacion.detalle) }];
         return {
           ...combinacion,
           estado: 'liberada',
@@ -135,6 +139,49 @@ export class ModelosServicioPrueba implements ModelosServicio {
         : combinacion));
       const codigo = combinaciones.find((item) => item.id === idCombinacion)?.codigo ?? '';
       return this.conEvento({ ...modelo, combinaciones }, 'combinacion-obsoleta', codigo + (motivo ? ' · ' + motivo : ''));
+    });
+  }
+
+  hacerVigenteModelo(idModelo: number, numero: number, motivo: string): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => {
+      const foto = modelo.versiones.find((item) => item.numero === numero)?.foto;
+      if (!foto) {
+        throw new Error('La versión V' + numero + ' no tiene foto guardada.');
+      }
+      return this.conEvento({
+        ...modelo,
+        idCorrida: foto.idCorrida,
+        tallasProcesadas: [...foto.tallasProcesadas],
+        piezas: structuredClone(foto.piezas),
+        versionAutorizada: numero,
+        fotoAutorizada: structuredClone(foto),
+      }, 'vigencia-modelo', 'V' + modelo.versionAutorizada + ' → V' + numero + ' · ' + motivo);
+    });
+  }
+
+  hacerVigenteCombinacion(idModelo: number, idCombinacion: number, numero: number, motivo: string): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => {
+      let comentario = '';
+      const combinaciones = modelo.combinaciones.map((combinacion): ICombinacion => {
+        if (combinacion.id !== idCombinacion) {
+          return combinacion;
+        }
+        const detalle = combinacion.versiones.find((item) => item.numero === numero)?.detalle;
+        if (!detalle) {
+          throw new Error('La versión V' + numero + ' no tiene detalle guardado.');
+        }
+        comentario = combinacion.codigo + ' V' + combinacion.version + ' → V' + numero + ' · ' + motivo;
+        return {
+          ...combinacion,
+          estado: 'liberada',
+          version: numero,
+          fechaVigencia: new Date(),
+          detalle: structuredClone(detalle),
+          detalleLiberado: structuredClone(detalle),
+          versiones: combinacion.versiones.map((item) => ({ ...item, estado: item.numero === numero ? 'liberada' as const : 'obsoleta' as const })),
+        };
+      });
+      return this.conEvento({ ...modelo, combinaciones }, 'vigencia-combinacion', comentario);
     });
   }
 

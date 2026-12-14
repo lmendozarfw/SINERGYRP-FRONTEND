@@ -16,6 +16,7 @@ import {
 } from '../../../constantes/ingenieria-producto.constantes';
 import { IPrevisualizacionAutorizacion } from '../../../casos-uso/autorizar-modelo.caso-uso';
 import { EstadoRevisionModelo, IModelo } from '../../../modelos/modelo.interface';
+import { TipoVersion } from '../../../modelos/version.interface';
 import { resumenCambios } from '../../../utilidades/version-modelo.utilidades';
 
 @Component({
@@ -40,6 +41,7 @@ export class RevisionLiberacionModeloComponente {
   readonly nuevaVersion = output<void>();
   readonly liberar = output<number>();
   readonly marcarObsoleta = output<number>();
+  readonly verVersiones = output<TipoVersion>();
   readonly fichaTecnica = output<number>();
 
   protected readonly etiquetasRevision = ETIQUETAS_REVISION_MODELO;

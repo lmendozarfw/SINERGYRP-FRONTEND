@@ -17,6 +17,7 @@ import { ETIQUETAS_REVISION_MODELO, SEVERIDAD_REVISION_MODELO } from '../../cons
 import { ICombinacion, IValoresCombinacion } from '../../modelos/combinacion.interface';
 import { IDatosAltaModelo } from '../../modelos/modelo.interface';
 import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
+import { TipoVersion } from '../../modelos/version.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
 import { FichaModeloStore } from '../../stores/ficha-modelo.store';
 import { PreferenciasIngenieriaStore } from '../../stores/preferencias-ingenieria.store';
@@ -25,7 +26,7 @@ import { CorridaModeloComponente } from '../../componentes/ficha/corrida-modelo/
 import { DatosGeneralesModeloComponente, IOpcionesDatosGenerales } from '../../componentes/ficha/datos-generales-modelo/datos-generales-modelo.componente';
 import { DetalleCombinacionComponente, IGuardarDetalle, IOpcionesDetalleCombinacion } from '../../componentes/ficha/detalle-combinacion/detalle-combinacion.componente';
 import { IOpcionesPiezasModelo, PiezasModeloComponente } from '../../componentes/ficha/piezas-modelo/piezas-modelo.componente';
-import { DialogoVersionComponente, IDialogoVersion } from '../../componentes/ficha/dialogo-version/dialogo-version.componente';
+import { DialogoVersionComponente, IDialogoVersion } from '../../componentes/comunes/dialogo-version/dialogo-version.componente';
 import { resumenCambios } from '../../utilidades/version-modelo.utilidades';
 import { RevisionLiberacionModeloComponente } from '../../componentes/ficha/revision-liberacion-modelo/revision-liberacion-modelo.componente';
 import { IGuardarSku, SkuCombinacionComponente } from '../../componentes/ficha/sku-combinacion/sku-combinacion.componente';
@@ -33,6 +34,7 @@ import { IGuardarSku, SkuCombinacionComponente } from '../../componentes/ficha/s
 const RUTA_LISTADO = '/app/ingenieria-producto/modelos';
 const RUTA_COMBINACIONES = '/app/ingenieria-producto/combinaciones';
 const SEGMENTO_FICHA_TECNICA = 'ficha-tecnica';
+const RUTA_VERSIONES = '/app/ingenieria-producto/versiones';
 
 const PASOS: (IPasoAsistente & { descripcion: string })[] = [
   { id: 1, titulo: 'Datos generales', descripcion: 'Datos del modelo. Son de solo consulta: vienen de PDP o de la migración.' },
@@ -307,6 +309,10 @@ export class FichaModeloPagina {
       conMotivo: !previa.sinCambios,
       textoAceptar: 'Liberar',
     }, (motivo) => this.notificar(this.store.liberar(idCombinacion, motivo), 'Combinación liberada', codigo + ' versión V' + previa.version + '.'));
+  }
+
+  protected abrirVersiones(tipo: TipoVersion): void {
+    void this.router.navigate([RUTA_VERSIONES], { queryParams: { modelo: this.store.modelo()!.id, tipo } });
   }
 
   protected marcarObsoleta(idCombinacion: number): void {

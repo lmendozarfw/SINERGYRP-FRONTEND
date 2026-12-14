@@ -113,7 +113,12 @@
     </section>
 
     <aside class="ds-card flex flex-col gap-4" aria-labelledby="titulo-versiones">
-      <h3 id="titulo-versiones" class="ds-title-card">Versiones del modelo</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="titulo-versiones" class="ds-title-card">Versiones del modelo</h3>
+        @if (modelo().versiones.length > 1) {
+          <button pButton type="button" variant="link" size="small" (click)="verVersiones.emit('modelo')">Cambiar versión vigente</button>
+        }
+      </div>
       <ul class="m-0 flex list-none flex-col gap-3 p-0">
         @for (version of versiones(); track version.numero) {
           <li class="flex flex-col gap-0.5 border-l-2 pl-3" [class.border-ds-primary]="version.numero === modelo().versionAutorizada" [class.border-ds-line]="version.numero !== modelo().versionAutorizada">
@@ -133,7 +138,10 @@
 
   <section class="flex flex-col gap-3" aria-labelledby="titulo-liberacion">
     <div class="flex flex-col gap-1">
-      <h3 id="titulo-liberacion" class="ds-title-card">Liberación de combinaciones</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="titulo-liberacion" class="ds-title-card">Liberación de combinaciones</h3>
+        <button pButton type="button" variant="link" size="small" (click)="verVersiones.emit('combinacion')">Cambiar versión vigente de una combinación</button>
+      </div>
       <p class="ds-body m-0 text-ds-muted">Se liberan una por una. Requiere el modelo autorizado y todos los materiales asignados; los SKU no son obligatorios. Si el detalle cambió contra la última liberada sube la versión y la anterior queda obsoleta. Una combinación liberada que ya no se usará se marca como obsoleta; su historial se conserva.</p>
     </div>
     <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">

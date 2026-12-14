@@ -9,11 +9,20 @@
           }
         </ul>
       }
+      @for (aviso of datos.avisos ?? []; track $index) {
+        <div class="ds-alert ds-alert--warning" role="status">
+          <svg pIcon="exclamation-triangle" [size]="16" class="shrink-0"></svg>
+          <span class="text-sm">{{ aviso }}</span>
+        </div>
+      }
       @if (datos.conMotivo) {
         <div class="ds-field">
-          <app-etiqueta-formulario para="motivo-version">Motivo del cambio (opcional)</app-etiqueta-formulario>
+          <app-etiqueta-formulario para="motivo-version" [obligatorio]="!!datos.motivoObligatorio">{{ datos.motivoObligatorio ? 'Motivo del cambio' : 'Motivo del cambio (opcional)' }}</app-etiqueta-formulario>
           <textarea pTextarea id="motivo-version" rows="3" class="w-full" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"
-            placeholder="Por qué se hace esta versión"></textarea>
+            [class.p-invalid]="intento() && datos.motivoObligatorio && !motivo().trim()" placeholder="Por qué se hace este cambio"></textarea>
+          @if (intento() && datos.motivoObligatorio && !motivo().trim()) {
+            <small class="text-xs text-ds-danger">Escribe el motivo del cambio.</small>
+          }
         </div>
       }
     </div>

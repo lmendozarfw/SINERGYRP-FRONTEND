@@ -7,6 +7,11 @@
         <svg pIcon="arrow-right-arrow-left" [size]="16"></svg>
         Comparar con la actual
       </button>
+      <button type="button" pButton variant="outlined" [disabled]="!store.seleccionada() || store.seleccionada()!.vigente || !store.seleccionada()!.tieneDetalle || store.procesando()"
+        (click)="abrirVigencia()" [title]="store.seleccionada()?.vigente ? 'Ya es la versión vigente' : store.seleccionada()?.tieneDetalle ? 'Hacer vigente esta versión' : 'Esta versión no tiene su detalle guardado'">
+        <svg pIcon="history" [size]="16"></svg>
+        Hacer vigente
+      </button>
       <button type="button" pButton [disabled]="!store.seleccionada()" (click)="abrirEnFicha(store.seleccionada())">
         <svg pIcon="external-link" [size]="16"></svg>
         Abrir en ficha
@@ -83,4 +88,7 @@
         [cambios]="comparacion.cambios" vacio="Sin cambios desde entonces." />
     }
   }
+
+  <app-dialogo-version [dialogo]="dialogoVigencia()" [procesando]="store.procesando()"
+    (confirmar)="confirmarVigencia($event)" (cancelar)="dialogoVigencia.set(null)" />
 </div>

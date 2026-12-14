@@ -30,9 +30,14 @@
           }
         </td>
         <td>
-          <span class="block text-sm font-semibold tabular-nums text-ds-ink">V{{ fila.numero }}</span>
-          @if (fila.estadoVersion) {
-            <span class="block text-xs leading-[18px] text-ds-muted">{{ fila.estadoVersion.texto }}</span>
+          <span class="flex items-center gap-1.5 text-sm font-semibold tabular-nums text-ds-ink">
+            V{{ fila.numero }}
+            @if (fila.vigente) {
+              <p-tag value="Vigente" severity="success" />
+            }
+          </span>
+          @if (!fila.vigente) {
+            <span class="block text-xs leading-[18px] text-ds-muted">No vigente</span>
           }
         </td>
         <td><span class="text-sm tabular-nums text-ds-ink-soft">{{ fila.fecha | date: 'dd/MM/yyyy' }}</span></td>
