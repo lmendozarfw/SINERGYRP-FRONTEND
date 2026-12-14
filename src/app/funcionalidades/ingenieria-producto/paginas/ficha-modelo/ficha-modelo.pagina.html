@@ -91,7 +91,7 @@
             <app-revision-liberacion-modelo [modelo]="modelo" [faltantes]="store.faltantesRevision()" [previsualizacion]="store.previsualizacionAutorizacion()"
               [puedeAutorizar]="store.puedeAutorizar()" [puedeLiberar]="store.puedeLiberar()" [codigosConGuiones]="store.codigosConGuiones()"
               [materialesCompletos]="store.materialesCompletosPorCombinacion()" [procesando]="store.procesando()"
-              (enviar)="enviarARevision()" (autorizar)="autorizar()" (rechazar)="rechazar($event)" (nuevaVersion)="nuevaVersion()" (liberar)="liberar($event)" (fichaTecnica)="abrirFichaTecnica($event)" />
+              (enviar)="enviarARevision()" (autorizar)="autorizar()" (rechazar)="rechazar($event)" (nuevaVersion)="nuevaVersion()" (liberar)="liberar($event)" (marcarObsoleta)="marcarObsoleta($event)" (fichaTecnica)="abrirFichaTecnica($event)" />
           }
         }
       }

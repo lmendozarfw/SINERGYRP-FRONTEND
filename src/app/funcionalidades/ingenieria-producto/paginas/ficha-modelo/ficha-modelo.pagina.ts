@@ -309,6 +309,22 @@ export class FichaModeloPagina {
     }, (motivo) => this.notificar(this.store.liberar(idCombinacion, motivo), 'Combinación liberada', codigo + ' versión V' + previa.version + '.'));
   }
 
+  protected marcarObsoleta(idCombinacion: number): void {
+    const bloqueo = this.store.bloqueoObsoleta(idCombinacion);
+    if (bloqueo) {
+      this.isla.advertencia('No se puede marcar obsoleta', bloqueo);
+      return;
+    }
+    const codigo = this.store.codigosConGuiones().get(idCombinacion);
+    this.abrirDialogoVersion({
+      titulo: 'Marcar obsoleta',
+      mensaje: 'La combinación ' + codigo + ' quedará obsoleta: ya no se usará. Su detalle y su historial de versiones se conservan.',
+      cambios: [],
+      conMotivo: true,
+      textoAceptar: 'Marcar obsoleta',
+    }, (motivo) => this.notificar(this.store.marcarObsoleta(idCombinacion, motivo), 'Combinación obsoleta', codigo));
+  }
+
   protected confirmarDialogoVersion(motivo: string | null): void {
     const accion = this.accionDialogoVersion;
     this.cerrarDialogoVersion();

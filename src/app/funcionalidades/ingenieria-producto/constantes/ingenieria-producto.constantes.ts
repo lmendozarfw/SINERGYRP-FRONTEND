@@ -85,6 +85,7 @@ export const ETIQUETAS_EVENTO_MODELO: Record<TipoEventoModelo, string> = {
   'nueva-version': 'Nueva versión del modelo',
   'liberacion-combinacion': 'Combinación liberada',
   'nueva-version-combinacion': 'Combinación en borrador para cambios',
+  'combinacion-obsoleta': 'Combinación obsoleta',
 };
 
 export const ETIQUETAS_ORIGEN_MODELO = {

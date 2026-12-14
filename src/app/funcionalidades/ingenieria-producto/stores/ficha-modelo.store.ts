@@ -5,6 +5,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { AutorizarModeloCasoUso, IPrevisualizacionAutorizacion } from '../casos-uso/autorizar-modelo.caso-uso';
 import { EliminarCombinacionCasoUso } from '../casos-uso/eliminar-combinacion.caso-uso';
 import { EnviarModeloRevisionCasoUso } from '../casos-uso/enviar-modelo-revision.caso-uso';
+import { MarcarObsoletaCasoUso } from '../casos-uso/marcar-obsoleta.caso-uso';
 import { IPrevisualizacionLiberacion, LiberarCombinacionCasoUso } from '../casos-uso/liberar-combinacion.caso-uso';
 import { PERMISOS_INGENIERIA } from '../constantes/ingenieria-producto.constantes';
 import { PERMISOS_PRUEBA_INGENIERIA } from '../datos-prueba/catalogos.datos-prueba';
@@ -88,6 +89,7 @@ export const FichaModeloStore = signalStore(
     autorizarModelo = inject(AutorizarModeloCasoUso),
     liberarCombinacion = inject(LiberarCombinacionCasoUso),
     eliminarCombinacion = inject(EliminarCombinacionCasoUso),
+    marcarObsoleta = inject(MarcarObsoletaCasoUso),
     manejadorErrores = inject(ManejadorErroresServicio),
   ) => {
     async function procesar(operacion: () => Promise<IModelo>): Promise<boolean> {
@@ -350,6 +352,15 @@ export const FichaModeloStore = signalStore(
           usuario: store.usuario(),
           motivo,
         }));
+      },
+
+      bloqueoObsoleta(idCombinacion: number): string | null {
+        const modelo = store.modelo();
+        return modelo ? MarcarObsoletaCasoUso.bloqueo({ modelo, idCombinacion, tienePermiso: store.puedeLiberar() }) : 'No hay un modelo cargado.';
+      },
+
+      marcarObsoleta(idCombinacion: number, motivo: string | null): Promise<boolean> {
+        return procesar(() => marcarObsoleta.ejecutar({ modelo: modeloActual(), idCombinacion, tienePermiso: store.puedeLiberar(), motivo }));
       },
 
       seleccionarCombinacionDetalle(idCombinacionDetalle: number | null): void {

@@ -174,6 +174,27 @@ function texto(valor: unknown): string {
   return String(valor);
 }
 
+export interface ICopiaDetalle {
+  detalle: IDetalleCombinacion;
+  omitidas: number;
+}
+
+export function copiarDetalle(origen: IDetalleCombinacion, piezasModelo: IPiezaModelo[]): ICopiaDetalle {
+  const ids = new Set(piezasModelo.map((pieza) => pieza.id));
+  const idsPieza = new Set(piezasModelo.map((pieza) => pieza.idPieza));
+  const copia = structuredClone(origen);
+  return {
+    detalle: {
+      materialesGenerales: copia.materialesGenerales,
+      piezas: copia.piezas.filter((pieza) => ids.has(pieza.idPiezaModelo)),
+      conceptos: copia.conceptos.filter((concepto) => idsPieza.has(concepto.idPieza)),
+      tamanos: copia.tamanos.filter((tamano) => ids.has(tamano.idPiezaModelo)),
+      porcentajes: copia.porcentajes,
+    },
+    omitidas: origen.piezas.filter((pieza) => !ids.has(pieza.idPiezaModelo)).length,
+  };
+}
+
 export function porcentajesBase(tallas: string[], anteriores: Record<string, number> = {}): Record<string, number> {
   return Object.fromEntries(tallas.map((talla) => [talla, anteriores[talla] ?? 100]));
 }

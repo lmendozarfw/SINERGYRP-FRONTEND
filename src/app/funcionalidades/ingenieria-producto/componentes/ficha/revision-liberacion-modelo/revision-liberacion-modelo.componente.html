@@ -134,7 +134,7 @@
   <section class="flex flex-col gap-3" aria-labelledby="titulo-liberacion">
     <div class="flex flex-col gap-1">
       <h3 id="titulo-liberacion" class="ds-title-card">Liberación de combinaciones</h3>
-      <p class="ds-body m-0 text-ds-muted">Se liberan una por una. Requiere el modelo autorizado y todos los materiales asignados; los SKU no son obligatorios. Si el detalle cambió contra la última liberada sube la versión y la anterior queda obsoleta.</p>
+      <p class="ds-body m-0 text-ds-muted">Se liberan una por una. Requiere el modelo autorizado y todos los materiales asignados; los SKU no son obligatorios. Si el detalle cambió contra la última liberada sube la versión y la anterior queda obsoleta. Una combinación liberada que ya no se usará se marca como obsoleta; su historial se conserva.</p>
     </div>
     <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
       <table class="w-full min-w-[860px] border-collapse text-sm">
@@ -189,6 +189,14 @@
                     [attr.aria-label]="'Ficha técnica de ' + codigosConGuiones().get(combinacion.id)" title="Ficha técnica">
                     <svg pIcon="file-pdf" [size]="15"></svg>
                   </button>
+                  @if (puedeLiberar() && combinacion.estado !== 'obsoleta' && combinacion.versiones.length) {
+                    <button pButton type="button" size="small" variant="outlined" severity="secondary" (click)="marcarObsoleta.emit(combinacion.id)"
+                      [disabled]="modelo().estadoRevision !== 'autorizado' || procesando()"
+                      [title]="modelo().estadoRevision !== 'autorizado' ? 'Primero autoriza el modelo' : 'Marcar obsoleta: ya no se usará'">
+                      <svg pIcon="ban" [size]="15"></svg>
+                      Obsoleta
+                    </button>
+                  }
                   @if (puedeLiberar() && combinacion.estado === 'borrador') {
                     <button pButton type="button" size="small" (click)="liberar.emit(combinacion.id)"
                       [disabled]="modelo().estadoRevision !== 'autorizado' || !materialesCompletos().get(combinacion.id) || procesando()"

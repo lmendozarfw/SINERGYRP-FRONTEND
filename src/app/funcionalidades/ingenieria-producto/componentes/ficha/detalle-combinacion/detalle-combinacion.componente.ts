@@ -28,6 +28,7 @@ import { IPieza } from '../../../modelos/pieza.interface';
 import {
   aplicarPorcentajeCentral,
   consumoTalla,
+  copiarDetalle,
   grupoPieza,
   materialesPermitidos,
   porcentajesBase,
@@ -97,6 +98,21 @@ export class DetalleCombinacionComponente {
   })));
 
   protected readonly editable = computed(() => this.modeloEditable() && this.combinacion()?.estado === 'borrador');
+
+  protected readonly dialogoCopia = signal(false);
+  protected readonly idOrigenCopia = signal<number | null>(null);
+  protected readonly avisoCopia = linkedSignal<ICombinacion | null, string | null>({ source: () => this.combinacion(), computation: () => null });
+
+  protected readonly opcionesOrigen = computed(() => this.combinaciones()
+    .filter((combinacion) => combinacion.id !== this.combinacion()?.id)
+    .map((combinacion) => {
+      const conMaterial = combinacion.detalle.piezas.some((pieza) => pieza.codigoMaterial);
+      return {
+        etiqueta: (this.codigosConGuiones().get(combinacion.id) ?? combinacion.codigo) + ' · ' + ETIQUETAS_ESTADO_COMBINACION[combinacion.estado] + (conMaterial ? '' : ' · sin materiales'),
+        valor: combinacion.id,
+        deshabilitada: !conMaterial,
+      };
+    }));
 
   private readonly catalogoPiezas = computed(() => new Map(this.opciones().piezas.map((pieza) => [pieza.id!, pieza])));
   private readonly piezasMaterial = computed(() => this.piezasModelo().filter((pieza) => this.catalogoPiezas().get(pieza.idPieza)?.tipo !== 'concepto'));
@@ -268,6 +284,25 @@ export class DetalleCombinacionComponente {
 
   protected descartar(): void {
     this.detalle.set(this.normalizar(this.combinacion()?.detalle ?? null));
+    this.avisoCopia.set(null);
+  }
+
+  protected abrirCopia(): void {
+    this.idOrigenCopia.set(null);
+    this.dialogoCopia.set(true);
+  }
+
+  protected aplicarCopia(): void {
+    const origen = this.combinaciones().find((combinacion) => combinacion.id === this.idOrigenCopia());
+    if (!origen) {
+      return;
+    }
+    const { detalle, omitidas } = copiarDetalle(origen.detalle, this.piezasModelo());
+    this.detalle.set(this.normalizar(detalle));
+    const codigo = this.codigosConGuiones().get(origen.id) ?? origen.codigo;
+    this.avisoCopia.set('Detalle copiado de ' + codigo + '. Revísalo y guarda para conservarlo'
+      + (omitidas ? '; ' + omitidas + (omitidas === 1 ? ' pieza ya no está en el modelo y no se copió.' : ' piezas ya no están en el modelo y no se copiaron.') : '.'));
+    this.dialogoCopia.set(false);
   }
 
   protected emitirGuardar(): void {

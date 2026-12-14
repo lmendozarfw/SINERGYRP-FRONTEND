@@ -12,7 +12,8 @@ export type TipoEventoModelo =
   | 'rechazo'
   | 'nueva-version'
   | 'liberacion-combinacion'
-  | 'nueva-version-combinacion';
+  | 'nueva-version-combinacion'
+  | 'combinacion-obsoleta';
 
 export interface IDatosGeneralesModelo {
   codigo: string;

@@ -128,6 +128,16 @@ export class ModelosServicioPrueba implements ModelosServicio {
     });
   }
 
+  marcarCombinacionObsoleta(idModelo: number, idCombinacion: number, motivo: string | null): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => {
+      const combinaciones = modelo.combinaciones.map((combinacion): ICombinacion => (combinacion.id === idCombinacion
+        ? { ...combinacion, estado: 'obsoleta', versiones: combinacion.versiones.map((item) => ({ ...item, estado: 'obsoleta' as const })) }
+        : combinacion));
+      const codigo = combinaciones.find((item) => item.id === idCombinacion)?.codigo ?? '';
+      return this.conEvento({ ...modelo, combinaciones }, 'combinacion-obsoleta', codigo + (motivo ? ' · ' + motivo : ''));
+    });
+  }
+
   pasarCombinacionABorrador(idModelo: number, idCombinacion: number): Promise<IModelo> {
     return this.modificar(idModelo, (modelo) => {
       const combinaciones = modelo.combinaciones.map((combinacion): ICombinacion =>

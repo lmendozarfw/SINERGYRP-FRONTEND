@@ -19,6 +19,12 @@
             {{ pendientes() === 0 ? 'Materiales completos' : pendientes() + ' piezas sin material' }}
           </span>
           <app-alternar-precosto [visible]="mostrarPrecosto()" (alternar)="alternarPrecosto.emit()" />
+          @if (editable() && opcionesOrigen().length) {
+            <button pButton type="button" size="small" variant="outlined" (click)="abrirCopia()" [disabled]="procesando()">
+              <svg pIcon="copy" [size]="14"></svg>
+              Copiar detalle de…
+            </button>
+          }
         </div>
       }
       @if (combinacion() && mostrarPrecosto()) {
@@ -37,10 +43,19 @@
         <span class="text-sm">
           @if (!modeloEditable()) {
             El modelo no está en edición: el detalle es de solo lectura.
+          } @else if (combinacion()?.estado === 'obsoleta') {
+            La combinación está obsoleta (solo lectura). Su detalle se conserva como referencia.
           } @else {
             La combinación está liberada (solo lectura). Pásala a borrador en el paso 4; al liberarla otra vez sube la versión si hay cambios.
           }
         </span>
+      </div>
+    }
+
+    @if (avisoCopia()) {
+      <div class="ds-alert ds-alert--info" role="status">
+        <svg pIcon="copy" [size]="16" class="shrink-0"></svg>
+        <span class="text-sm">{{ avisoCopia() }}</span>
       </div>
     }
 
@@ -265,5 +280,23 @@
   <ng-template #footer>
     <button pButton type="button" variant="outlined" severity="secondary" (click)="dialogoCentral.set(false)">Cancelar</button>
     <button pButton type="button" (click)="aplicarCentral()">Aplicar</button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog header="Copiar detalle de otra combinación" [visible]="dialogoCopia()" (visibleChange)="dialogoCopia.set($event)" [modal]="true" [style]="{ width: 'min(520px, 95vw)' }">
+  <div class="flex flex-col gap-4">
+    <p class="ds-body m-0 text-ds-muted">
+      Reemplaza el detalle de {{ combinacion() ? (codigosConGuiones().get(combinacion()!.id) ?? combinacion()!.codigo) : '' }}: materiales, datos técnicos, tamaños de material y % por punto.
+      No cambia su código, estado ni SKU, y la combinación origen queda igual. Los cambios quedan sin guardar para que los revises.
+    </p>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="origen-copia" [obligatorio]="true">Combinación origen</app-etiqueta-formulario>
+      <p-select inputId="origen-copia" appendTo="body" [options]="opcionesOrigen()" optionLabel="etiqueta" optionValue="valor" optionDisabled="deshabilitada"
+        [filter]="true" filterBy="etiqueta" placeholder="Elige la combinación" [ngModel]="idOrigenCopia()" (ngModelChange)="idOrigenCopia.set($event)" fluid />
+    </div>
+  </div>
+  <ng-template #footer>
+    <button pButton type="button" variant="outlined" severity="secondary" (click)="dialogoCopia.set(false)">Cancelar</button>
+    <button pButton type="button" (click)="aplicarCopia()" [disabled]="idOrigenCopia() === null">Copiar detalle</button>
   </ng-template>
 </p-dialog>
