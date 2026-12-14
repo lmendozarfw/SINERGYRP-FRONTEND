@@ -8,7 +8,7 @@ import { IRegimenFiscalSat } from "../modelos/regimen-fiscal-sat.interface";
 @Injectable({ providedIn: 'root' })
 export class RegimenFiscalSatServicio {
     private readonly api = inject(ApiServicio);
-    private readonly urlBase = 'regimenes-fiscales-sat';
+    private readonly urlBase = 'catalogos-sat/regimenes-fiscales';
 
     async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IRegimenFiscalSat>> {
         return await firstValueFrom(this.api.get<IPaginacion<IRegimenFiscalSat>>(`${this.urlBase}`, { pagina, registros }, contexto));
