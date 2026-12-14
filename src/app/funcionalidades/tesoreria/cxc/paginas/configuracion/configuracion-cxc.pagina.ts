@@ -24,7 +24,7 @@ export class ConfiguracionCxcPagina {
     private readonly breadcrumbServicio = inject(BreadcrumbServicio);
 
     readonly catalogos: IPestanaComponente[] = [
-        { valor: '0', titulo: 'Configuración general', descripcion: 'Define la moneda base, la tolerancia de vencimientos y las reglas de cobro de la organización.' },
+        { valor: '0', titulo: 'Configuración general', descripcion: 'Define el crédito, los cortes del 15 y de fin de mes, las cuentas contables y las reglas de cobro.' },
         { valor: '1', titulo: 'Conceptos de movimientos', descripcion: 'Administra los cargos y las reglas de timbrado de cada documento.' },
         { valor: '2', titulo: 'Cuentas bancarias', descripcion: 'Administra las cuentas bancarias de la organización para recibir los cobros.' },
         { valor: '3', titulo: 'Clasificación de clientes', descripcion: 'Administra las clasificaciones de los clientes para su uso en cuentas por cobrar.' },

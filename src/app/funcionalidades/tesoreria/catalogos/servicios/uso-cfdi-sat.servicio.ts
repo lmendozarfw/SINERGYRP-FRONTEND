@@ -8,7 +8,7 @@ import { IUsoCfdiSat } from "../modelos/uso-cfdi-sat.interface";
 @Injectable({ providedIn: 'root' })
 export class UsoCfdiSatServicio {
     private readonly api = inject(ApiServicio);
-    private readonly urlBase = 'usos-cfdi-sat';
+    private readonly urlBase = 'catalogos-sat/usos-cfdi';
 
     async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IUsoCfdiSat>> {
         return await firstValueFrom(this.api.get<IPaginacion<IUsoCfdiSat>>(`${this.urlBase}`, { pagina, registros }, contexto));

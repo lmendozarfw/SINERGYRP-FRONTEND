@@ -8,7 +8,7 @@ import { IMetodoPagoSat } from "../modelos/metodo-pago-sat.interface";
 @Injectable({ providedIn: 'root' })
 export class MetodoPagoSatServicio {
     private readonly api = inject(ApiServicio);
-    private readonly urlBase = 'metodos-pago-sat';
+    private readonly urlBase = 'catalogos-sat/metodos-pago';
 
     async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IMetodoPagoSat>> {
         return await firstValueFrom(this.api.get<IPaginacion<IMetodoPagoSat>>(`${this.urlBase}`, { pagina, registros }, contexto));
