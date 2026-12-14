@@ -78,6 +78,8 @@ const SECCIONES_MENU: SeccionMenu[] = [
           { etiqueta: 'Clientes', icono: 'users', ruta: '/app/clientes' },
           { etiqueta: 'Cobros', icono: 'money-bill', ruta: '' },
           { etiqueta: 'Nueva factura', icono: 'receipt', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-factura' },
+          { etiqueta: 'Nueva nota de cargo', icono: 'plus', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-nota-cargo' },
+          { etiqueta: 'Nueva nota de crédito', icono: 'minus', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-nota-credito' },
           { etiqueta: 'Aplicaciones de cobros', icono: 'credit-card', ruta: '' },
         ],
       },

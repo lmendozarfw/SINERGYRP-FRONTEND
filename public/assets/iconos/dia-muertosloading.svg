@@ -1,0 +1,134 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Calaverita de azúcar animada</title>
+  <desc id="desc">Una calaverita mexicana decorada con flores de colores que flota, sonríe y parpadea.</desc>
+
+  <defs>
+    <linearGradient id="skull-white" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F2E8D9"/>
+    </linearGradient>
+
+    <filter id="skull-shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.5"/>
+    </filter>
+  </defs>
+
+  <!-- Sombra -->
+  <ellipse cx="32" cy="56" rx="13" ry="2.5"
+    fill="#000" opacity=".13" filter="url(#skull-shadow)">
+    <animate attributeName="rx"
+      values="13;10;13" dur="2.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity"
+      values=".13;.06;.13" dur="2.5s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Personaje -->
+  <g>
+    <animateTransform attributeName="transform"
+      type="translate" values="0 1;0 -2;0 1"
+      dur="2.5s" repeatCount="indefinite"/>
+
+    <animateTransform attributeName="transform"
+      additive="sum" type="rotate"
+      values="-3 32 32;3 32 32;-3 32 32"
+      dur="3.5s" repeatCount="indefinite"/>
+
+    <!-- Cráneo -->
+    <path d="M32 9
+      C19 9 12 19 12 31
+      C12 40 17 44 21 47
+      L21 51
+      Q21 54 25 54
+      H39
+      Q43 54 43 51
+      V47
+      C47 44 52 40 52 31
+      C52 19 45 9 32 9Z"
+      fill="url(#skull-white)"
+      stroke="#D9CDBD" stroke-width="1.2"/>
+
+    <!-- Cuencas de los ojos -->
+    <g fill="#47344D">
+      <ellipse cx="23" cy="31" rx="6.2" ry="7"/>
+      <ellipse cx="41" cy="31" rx="6.2" ry="7"/>
+    </g>
+
+    <!-- Flores de los ojos -->
+    <g fill="#F5A3B4">
+      <circle cx="23" cy="24" r="2"/>
+      <circle cx="29" cy="27" r="2"/>
+      <circle cx="29" cy="35" r="2"/>
+      <circle cx="23" cy="38" r="2"/>
+      <circle cx="17" cy="35" r="2"/>
+      <circle cx="17" cy="27" r="2"/>
+
+      <circle cx="41" cy="24" r="2"/>
+      <circle cx="47" cy="27" r="2"/>
+      <circle cx="47" cy="35" r="2"/>
+      <circle cx="41" cy="38" r="2"/>
+      <circle cx="35" cy="35" r="2"/>
+      <circle cx="35" cy="27" r="2"/>
+    </g>
+
+    <!-- Pupilas animadas -->
+    <g fill="#FFF2D9">
+      <circle cx="23" cy="31" r="1.5"/>
+      <circle cx="41" cy="31" r="1.5"/>
+    </g>
+
+    <!-- Nariz -->
+    <path d="M32 37 L29 42 Q32 45 35 42Z"
+      fill="#D95D76"/>
+
+    <!-- Sonrisa -->
+    <path d="M24 46 Q32 51 40 46"
+      fill="none" stroke="#75465A"
+      stroke-width="1.7" stroke-linecap="round"/>
+
+    <!-- Dientes -->
+    <path d="M28 48v2 M32 49v2 M36 48v2"
+      stroke="#D9CDBD" stroke-width="1.1"
+      stroke-linecap="round"/>
+
+    <!-- Mejillas -->
+    <g fill="#F5A0A8" opacity=".8">
+      <ellipse cx="16" cy="42" rx="3" ry="1.7"/>
+      <ellipse cx="48" cy="42" rx="3" ry="1.7"/>
+    </g>
+
+    <!-- Flor superior -->
+    <g transform="translate(32 11)">
+      <g fill="#E75A78">
+        <ellipse cx="0" cy="-4" rx="2.2" ry="3"/>
+        <ellipse cx="4" cy="-1" rx="2.2" ry="3" transform="rotate(60 4 -1)"/>
+        <ellipse cx="3" cy="4" rx="2.2" ry="3" transform="rotate(120 3 4)"/>
+        <ellipse cx="-3" cy="4" rx="2.2" ry="3" transform="rotate(-120 -3 4)"/>
+        <ellipse cx="-4" cy="-1" rx="2.2" ry="3" transform="rotate(-60 -4 -1)"/>
+      </g>
+      <circle cx="0" cy="0" r="2" fill="#FFD66B"/>
+      <animateTransform attributeName="transform"
+        type="rotate" values="-8;8;-8"
+        dur="3s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- Detalles decorativos laterales -->
+    <g fill="#54A98A">
+      <path d="M14 17q-5-5-6 0 4 3 6 0Z"/>
+      <path d="M50 17q5-5 6 0-4 3-6 0Z"/>
+    </g>
+  </g>
+
+  <!-- Destellos -->
+  <g fill="#E7B84D">
+    <path d="M7 26l1.2 3 3 1.2-3 1.2L7 34l-1.2-2.6-3-1.2 3-1.2Z">
+      <animate attributeName="opacity"
+        values=".2;1;.2" dur="2s" repeatCount="indefinite"/>
+    </path>
+
+    <path d="M55 34l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z">
+      <animate attributeName="opacity"
+        values="1;.2;1" dur="2.3s" repeatCount="indefinite"/>
+    </path>
+  </g>
+</svg>

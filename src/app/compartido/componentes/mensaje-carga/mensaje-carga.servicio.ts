@@ -9,44 +9,75 @@ interface IMarcaTiempo {
     segundo: number;
 }
 
-interface ITemporada {
+interface ITemaCarga {
     icono: string;
     nombre: string;
     inicia: IMarcaTiempo;
     termina: IMarcaTiempo;
 }
 
-const TEMPORADAS: Record<string, ITemporada> = {
-    primavera: {
+const TEMAS_CARGA: ITemaCarga[] = [
+    {
+        icono: 'dia-reyes-loading.svg',
+        nombre: 'Magia de Reyes',
+        inicia: { mes: 1, dia: 5, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 1, dia: 7, hora: 23, minuto: 59, segundo: 59 }
+    },
+    {
+        icono: 'corazon-loading.svg',
+        nombre: 'Con todo el corazón',
+        inicia: { mes: 2, dia: 12, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 2, dia: 14, hora: 23, minuto: 59, segundo: 59 }
+    },
+    {
+        icono: 'dia-muertosloading.svg',
+        nombre: 'Con cariño y recuerdo',
+        inicia: { mes: 11, dia: 1, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 11, dia: 2, hora: 23, minuto: 59, segundo: 59 }
+    },
+    {
+        icono: 'fusil-revolucion-loading.svg',
+        nombre: 'Fuerza y orgullo',
+        inicia: { mes: 11, dia: 18, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 11, dia: 20, hora: 23, minuto: 59, segundo: 59 }
+    },
+    {
+        icono: 'campana-patria-loading.svg',
+        nombre: '¡Viva México!',
+        inicia: { mes: 9, dia: 1, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 9, dia: 30, hora: 23, minuto: 59, segundo: 59 }
+    },
+    {
+        icono: 'halloween-loading.svg',
+        nombre: 'Dulce o truco',
+        inicia: { mes: 10, dia: 1, hora: 0, minuto: 0, segundo: 0 },
+        termina: { mes: 10, dia: 31, hora: 23, minuto: 59, segundo: 59 }
+    },
+    {
         icono: 'florecita-primavera-loading.svg',
-        nombre: 'Primavera',
+        nombre: 'Todo florece',
         inicia: { mes: 3, dia: 20, hora: 0, minuto: 0, segundo: 0 },
         termina: { mes: 6, dia: 20, hora: 23, minuto: 59, segundo: 59 }
     },
-    verano: {
+    {
         icono: 'sol-verano-loading.svg',
-        nombre: 'Verano',
+        nombre: 'Sol y energía',
         inicia: { mes: 6, dia: 21, hora: 0, minuto: 0, segundo: 0 },
-        termina: { mes: 9, dia: 22, hora: 23, minuto: 59, segundo: 59 }
+        termina: { mes: 8, dia: 31, hora: 23, minuto: 59, segundo: 59 }
     },
-    otono: {
-        icono: 'fantasmita-loading.svg',
-        nombre: 'Otoño',
-        inicia: { mes: 9, dia: 23, hora: 0, minuto: 0, segundo: 0 },
-        termina: { mes: 12, dia: 20, hora: 23, minuto: 59, segundo: 59 }
-    },
-    invierno: {
-        icono: 'muneco-nieve-loading.svg',
-        nombre: 'Invierno',
-        inicia: { mes: 12, dia: 21, hora: 0, minuto: 0, segundo: 0 },
-        termina: { mes: 3, dia: 19, hora: 23, minuto: 59, segundo: 59 }
-    },
-    defecto: {
-        icono: 'muneco-nieve-loading.svg',
-        nombre: 'Invierno',
-        inicia: { mes: 12, dia: 21, hora: 0, minuto: 0, segundo: 0 },
+    {
+        icono: 'navidad-loading.svg',
+        nombre: 'Felices fiestas',
+        inicia: { mes: 11, dia: 3, hora: 0, minuto: 0, segundo: 0 },
         termina: { mes: 3, dia: 19, hora: 23, minuto: 59, segundo: 59 }
     }
+];
+
+const TEMA_DEFECTO: ITemaCarga = {
+    icono: 'florecita-primavera-loading.svg',
+    nombre: 'Un momento',
+    inicia: { mes: 1, dia: 1, hora: 0, minuto: 0, segundo: 0 },
+    termina: { mes: 12, dia: 31, hora: 23, minuto: 59, segundo: 59 }
 };
 
 const RETARDO_MOSTRAR_MS = 150;
@@ -56,7 +87,7 @@ const TIEMPO_MINIMO_MS = 400;
 export class MensajeCargaServicio {
 
     private readonly _visible = signal(false);
-    private readonly _temporadaActual = signal<ITemporada | null>(null);
+    private readonly _temporadaActual = signal<ITemaCarga | null>(null);
 
     private _pendientes = 0;
     private _timerMostrar?: ReturnType<typeof setTimeout>;
@@ -90,7 +121,7 @@ export class MensajeCargaServicio {
         }, RETARDO_MOSTRAR_MS);
     }
 
-    private obtenerTemporadaActual(): ITemporada {
+    private obtenerTemporadaActual(): ITemaCarga {
         const ahora = new Date();
         const actual = this.clave({
             mes: ahora.getMonth() + 1,
@@ -100,12 +131,12 @@ export class MensajeCargaServicio {
             segundo: ahora.getSeconds()
         });
 
-        return Object.values(TEMPORADAS).find((temporada) => this.estaEnRango(actual, temporada)) ?? TEMPORADAS['defecto'];
+        return TEMAS_CARGA.find((tema) => this.estaEnRango(actual, tema)) ?? TEMA_DEFECTO;
     }
 
-    private estaEnRango(actual: number, temporada: ITemporada): boolean {
-        const inicio = this.clave(temporada.inicia);
-        const fin = this.clave(temporada.termina);
+    private estaEnRango(actual: number, tema: ITemaCarga): boolean {
+        const inicio = this.clave(tema.inicia);
+        const fin = this.clave(tema.termina);
         if (inicio <= fin) {
             return actual >= inicio && actual <= fin;
         }

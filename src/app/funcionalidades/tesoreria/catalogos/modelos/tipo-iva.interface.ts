@@ -1,24 +1,24 @@
-import { FieldTree } from "@angular/forms/signals";
-
 export interface ITipoIva {
+    id?: number;
     codigo: string;
     nombre: string;
-    tasa: number;
+    tasa: number | null;
     activo: boolean;
 }
 
 export const TIPO_IVA_VACIO: ITipoIva = {
     codigo: '',
     nombre: '',
-    tasa: 0,
+    tasa: null,
     activo: true
 };
 
-export interface IFilaTipoIva extends ITipoIva {
-    id: number;
-    formulario: FieldTree<ITipoIva>;
+export interface ICrearTipoIva {
+    codigo: string;
+    nombre: string;
+    tasa: number;
 }
 
-export interface IFilaVista extends IFilaTipoIva {
-    esNueva: boolean;
+export interface IActualizarTipoIva extends ICrearTipoIva {
+    activo: boolean;
 }
