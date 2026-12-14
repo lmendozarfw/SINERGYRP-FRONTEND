@@ -33,6 +33,9 @@ import {
   porcentajesBase,
 } from '../../../utilidades/combinacion.utilidades';
 import { generarTallas } from '../../../utilidades/corrida.utilidades';
+import { avisosPrecosto, precostoPiezas, textoCosto, textoPrecio, textoTotalPrecosto } from '../../../utilidades/precosto.utilidades';
+import { IRenglonPrecosto } from '../../../modelos/precosto.interface';
+import { AlternarPrecostoComponente } from '../../comunes/alternar-precosto/alternar-precosto.componente';
 
 export interface IOpcionesDetalleCombinacion {
   piezas: IPieza[];
@@ -55,7 +58,7 @@ interface IOpcionMaterial {
 @Component({
   selector: 'app-detalle-combinacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe, FormsModule, PIcon, ButtonDirective, Checkbox, Dialog, InputNumber, InputText, Select, Tabs, TabList, Tab, TabPanels, TabPanel, Tag, EtiquetaFormularioComponente],
+  imports: [DecimalPipe, FormsModule, PIcon, ButtonDirective, Checkbox, Dialog, InputNumber, InputText, Select, Tabs, TabList, Tab, TabPanels, TabPanel, Tag, EtiquetaFormularioComponente, AlternarPrecostoComponente],
   templateUrl: './detalle-combinacion.componente.html',
 })
 export class DetalleCombinacionComponente {
@@ -69,8 +72,10 @@ export class DetalleCombinacionComponente {
   readonly tallasProcesadas = input<string[]>([]);
   readonly modeloEditable = input(false);
   readonly procesando = input(false);
+  readonly mostrarPrecosto = input(true);
 
   readonly seleccionar = output<number>();
+  readonly alternarPrecosto = output<void>();
   readonly guardar = output<IGuardarDetalle>();
 
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO_COMBINACION;
@@ -122,6 +127,28 @@ export class DetalleCombinacionComponente {
     }
     return [...grupos.values()];
   });
+
+  protected readonly precosto = computed(() => {
+    const consumos = new Map(this.piezasModelo().map((pieza) => [pieza.id, pieza.consumo]));
+    return precostoPiezas(
+      this.detalle().piezas.map((pieza) => ({ idPiezaModelo: pieza.idPiezaModelo, codigoMaterial: pieza.codigoMaterial, consumo: consumos.get(pieza.idPiezaModelo) ?? 0 })),
+      this.opciones().materiales,
+    );
+  });
+  protected readonly preciosPieza = computed(() => new Map<number, IRenglonPrecosto>(this.precosto().renglones.map((renglon) => [renglon.idPiezaModelo, renglon])));
+  protected readonly totalPrecosto = computed(() => textoTotalPrecosto(this.precosto()));
+  protected readonly avisosPrecosto = computed(() => avisosPrecosto(this.precosto()));
+
+  protected textoPrecioPieza(idPiezaModelo: number): string {
+    const renglon = this.preciosPieza().get(idPiezaModelo);
+    if (!renglon || renglon.estado === 'sin-material') {
+      return '';
+    }
+    if (renglon.estado === 'sin-precio') {
+      return 'Material sin precio';
+    }
+    return 'Precio ' + textoPrecio(renglon) + ' · costo por par ' + textoCosto(renglon);
+  }
 
   protected readonly pendientes = computed(() => this.detalle().piezas.filter((pieza) => !pieza.codigoMaterial).length);
 

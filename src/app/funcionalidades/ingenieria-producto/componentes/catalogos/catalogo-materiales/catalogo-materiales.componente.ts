@@ -12,13 +12,16 @@ import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente } from '@compartido/componentes';
-import { IMaterial, MATERIAL_VACIO } from '../../../modelos/material.interface';
+import { IMaterial, IProveedorMaterial, MATERIAL_VACIO } from '../../../modelos/material.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
+import { textoPrecioProveedor } from '../../../utilidades/precosto.utilidades';
+import { erroresProveedor, normalizarProveedores, proveedorVigente } from '../../../utilidades/proveedores.utilidades';
+import { ProveedoresMaterialComponente } from '../proveedores-material/proveedores-material.componente';
 
 @Component({
   selector: 'app-catalogo-materiales',
   templateUrl: './catalogo-materiales.componente.html',
-  imports: [FormField, PIcon, ButtonDirective, Drawer, IconField, InputIcon, InputText, Paginator, MultiSelect, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
+  imports: [FormField, PIcon, ButtonDirective, Drawer, IconField, InputIcon, InputText, Paginator, MultiSelect, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente, ProveedoresMaterialComponente],
 })
 export class CatalogoMaterialesComponente implements OnInit {
   private readonly injector = inject(Injector);
@@ -31,6 +34,8 @@ export class CatalogoMaterialesComponente implements OnInit {
   protected readonly registrosPorPagina = signal(10);
   protected readonly drawerVisible = signal(false);
   private readonly datos = signal<IMaterial>({ ...MATERIAL_VACIO });
+  protected readonly proveedores = signal<IProveedorMaterial[]>([]);
+  protected readonly intentoGuardar = signal(false);
   protected readonly formulario = form(this.datos, (campo) => {
     required(campo.codigo, { message: 'El código es obligatorio.' });
     maxLength(campo.codigo, 15, { message: 'Usa máximo 15 caracteres.' });
@@ -85,18 +90,27 @@ export class CatalogoMaterialesComponente implements OnInit {
     return this.store.corridas().find((corrida) => corrida.id === id)?.codigo ?? '—';
   }
 
+  protected precioVigente(material: IMaterial): { proveedor: string; precio: string } | null {
+    const proveedor = proveedorVigente(material);
+    return proveedor ? { proveedor: proveedor.proveedor, precio: textoPrecioProveedor(proveedor) } : null;
+  }
+
   protected abrir(material?: IMaterial): void {
     this.datos.set({ ...MATERIAL_VACIO, ...material, idsCentrosTrabajo: [...(material?.idsCentrosTrabajo ?? [])] });
+    this.proveedores.set((material?.proveedores ?? []).map((proveedor) => ({ ...proveedor })));
+    this.intentoGuardar.set(false);
     this.formulario().reset();
     this.drawerVisible.set(true);
   }
 
   protected async guardar(): Promise<void> {
     this.formulario().markAsTouched();
-    if (this.formulario().invalid()) {
+    this.intentoGuardar.set(true);
+    const proveedores = this.proveedores();
+    if (this.formulario().invalid() || proveedores.some((proveedor) => erroresProveedor(proveedor, proveedores).length)) {
       return;
     }
-    const material = { ...this.datos(), codigo: this.datos().codigo.trim().toUpperCase(), descripcion: this.datos().descripcion.trim().toUpperCase() };
+    const material = { ...this.datos(), proveedores: normalizarProveedores(proveedores), codigo: this.datos().codigo.trim().toUpperCase(), descripcion: this.datos().descripcion.trim().toUpperCase() };
     try {
       await this.store.guardarMaterial(material);
       this.isla.exito('Material guardado', material.codigo);

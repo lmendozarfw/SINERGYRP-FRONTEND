@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ETIQUETAS_ESTADO_COMBINACION } from '../../constantes/ingenieria-producto.constantes';
+import { avisosPrecosto, precostoPiezas, textoCosto, textoPrecio, textoTotalPrecosto } from '../../utilidades/precosto.utilidades';
 import { AlmacenDatosPrueba } from '../../datos-prueba/almacen-datos-prueba';
 import type { FichaTecnicaServicio } from '../ficha-tecnica.servicio';
 
@@ -18,21 +19,27 @@ interface ILineaPdf {
 export class FichaTecnicaServicioPrueba implements FichaTecnicaServicio {
   private readonly datos = inject(AlmacenDatosPrueba);
 
-  generarPdf(idModelo: number, idCombinacion: number): Promise<Blob> {
+  generarPdf(idModelo: number, idCombinacion: number, incluirPrecosto: boolean): Promise<Blob> {
     const modelo = this.datos.modelos.find((item) => item.id === idModelo);
     const combinacion = modelo?.combinaciones.find((item) => item.id === idCombinacion);
     if (!modelo || !combinacion) {
       return this.datos.rechazar('La combinación ya no existe.');
     }
     const detalles = new Map(combinacion.detalle.piezas.map((pieza) => [pieza.idPiezaModelo, pieza.codigoMaterial]));
-    const piezas = modelo.piezas.flatMap((piezaModelo) => {
-      const pieza = this.datos.piezas.find((item) => item.id === piezaModelo.idPieza);
-      if (!pieza || pieza.tipo !== 'pieza') {
-        return [];
-      }
-      const material = detalles.get(piezaModelo.id) ?? 'sin material';
-      return [{ texto: pieza.codigo + ' ' + pieza.descripcion + '  ·  ' + material + '  ·  consumo ' + piezaModelo.consumo, tamano: 9 }];
+    const conMaterial = modelo.piezas.filter((piezaModelo) => this.datos.piezas.find((item) => item.id === piezaModelo.idPieza)?.tipo === 'pieza');
+    const precosto = precostoPiezas(
+      conMaterial.map((piezaModelo) => ({ idPiezaModelo: piezaModelo.id, codigoMaterial: detalles.get(piezaModelo.id) ?? null, consumo: piezaModelo.consumo })),
+      this.datos.materiales,
+    );
+    const piezas = conMaterial.map((piezaModelo, indice) => {
+      const pieza = this.datos.piezas.find((item) => item.id === piezaModelo.idPieza)!;
+      const renglon = precosto.renglones[indice];
+      const costo = incluirPrecosto ? '  ·  precio ' + textoPrecio(renglon) + '  ·  costo ' + textoCosto(renglon) : '';
+      return { texto: pieza.codigo + ' ' + pieza.descripcion + '  ·  ' + (detalles.get(piezaModelo.id) ?? 'sin material') + '  ·  consumo ' + piezaModelo.consumo + costo, tamano: 9 };
     });
+    const resumen: ILineaPdf[] = incluirPrecosto
+      ? [{ texto: '', tamano: 9 }, { texto: 'Precosto de materiales por par: ' + textoTotalPrecosto(precosto) + (avisosPrecosto(precosto).length ? '  (' + avisosPrecosto(precosto).join(' · ') + ')' : ''), tamano: 11 }]
+      : [];
     const lineas: ILineaPdf[] = [
       { texto: 'Ficha técnica de ejemplo', tamano: 18 },
       { texto: 'Modelo ' + modelo.codigo + ' · ' + modelo.descripcion, tamano: 11 },
@@ -41,6 +48,7 @@ export class FichaTecnicaServicioPrueba implements FichaTecnicaServicio {
       { texto: '', tamano: 9 },
       { texto: 'Lista de materiales', tamano: 12 },
       ...piezas,
+      ...resumen,
       { texto: '', tamano: 9 },
       { texto: 'PDF de ejemplo generado en el navegador. El definitivo lo genera el servidor con el formato de la vista previa.', tamano: 8 },
     ];

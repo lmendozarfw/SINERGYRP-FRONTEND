@@ -1,7 +1,8 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { IPrecostoCombinacion, IRenglonPrecosto } from '../../../modelos/ficha-tecnica.interface';
 import { IRenglonListaMateriales } from '../../../modelos/lista-combinaciones.interface';
+import { IPrecostoCombinacion, IRenglonPrecosto } from '../../../modelos/precosto.interface';
+import { avisosPrecosto, textoCosto, textoPrecio, textoTotalPrecosto } from '../../../utilidades/precosto.utilidades';
 
 @Component({
   selector: 'app-materiales-ficha-tecnica',
@@ -12,9 +13,14 @@ import { IRenglonListaMateriales } from '../../../modelos/lista-combinaciones.in
 export class MaterialesFichaTecnicaComponente {
   readonly renglones = input.required<IRenglonListaMateriales[]>();
   readonly precosto = input.required<IPrecostoCombinacion>();
+  readonly mostrarPrecosto = input(true);
 
   protected readonly precios = computed(() => new Map<number, IRenglonPrecosto>(this.precosto().renglones.map((renglon) => [renglon.idPiezaModelo, renglon])));
   protected readonly totalPiezas = computed(() => this.renglones().filter((renglon) => renglon.tipo === 'pieza').length);
+  protected readonly total = computed(() => textoTotalPrecosto(this.precosto()));
+  protected readonly avisos = computed(() => avisosPrecosto(this.precosto()));
+  protected readonly textoPrecio = textoPrecio;
+  protected readonly textoCosto = textoCosto;
 
   protected siNo(valor: boolean | null): string {
     return valor === null ? '—' : valor ? 'Sí' : 'No';

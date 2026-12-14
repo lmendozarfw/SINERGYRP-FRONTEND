@@ -10,7 +10,7 @@
     </button>
   </div>
   <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
-    <p-table [value]="materialesPagina()" dataKey="id" [unstyled]="true" tableStyleClass="w-full min-w-[900px] border-collapse text-sm">
+    <p-table [value]="materialesPagina()" dataKey="id" [unstyled]="true" tableStyleClass="w-full min-w-[1080px] border-collapse text-sm">
       <ng-template #header>
         <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
           <th class="px-4 py-3">Material</th>
@@ -18,6 +18,7 @@
           <th class="px-4 py-3">Unidad</th>
           <th class="px-4 py-3">Centros de trabajo</th>
           <th class="px-4 py-3">Corrida</th>
+          <th class="px-4 py-3">Proveedor principal</th>
           <th class="px-4 py-3">Estado</th>
           <th class="px-4 py-3 text-right">Acciones</th>
         </tr>
@@ -32,6 +33,14 @@
           <td class="px-4 py-3 text-ds-ink-soft">{{ unidad(material.idUnidadMedida) }}</td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ centrosTexto(material.idsCentrosTrabajo) }}</td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ corrida(material.idCorrida) }}</td>
+          <td class="px-4 py-3">
+            @if (precioVigente(material); as vigente) {
+              <span class="block text-ds-ink">{{ vigente.proveedor }}</span>
+              <span class="font-mono text-xs tabular-nums text-ds-muted">{{ vigente.precio }}</span>
+            } @else {
+              <span class="text-xs text-ds-muted">Sin proveedores</span>
+            }
+          </td>
           <td class="px-4 py-3"><p-tag [value]="material.activo ? 'Activo' : 'Inactivo'" [severity]="material.activo ? 'success' : 'danger'" /></td>
           <td class="px-4 py-3">
             <div class="flex justify-end gap-1">
@@ -42,7 +51,7 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-ds-muted">No hay materiales que coincidan.</td></tr>
+        <tr><td colspan="8" class="px-4 py-8 text-center text-sm text-ds-muted">No hay materiales que coincidan.</td></tr>
       </ng-template>
     </p-table>
     @if (materialesFiltrados().length) {
@@ -88,6 +97,9 @@
         <app-etiqueta-formulario para="material-activo">Estado</app-etiqueta-formulario>
         <p-select inputId="material-activo" appendTo="body" [formField]="formulario.activo" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor" fluid />
       </div>
+    </div>
+    <div class="border-t border-ds-line pt-4">
+      <app-proveedores-material [proveedores]="proveedores()" [mostrarErrores]="intentoGuardar()" (cambiar)="proveedores.set($event)" />
     </div>
     <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
       <button pButton type="button" variant="outlined" severity="secondary" (click)="drawerVisible.set(false)">Cancelar</button>

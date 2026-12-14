@@ -1,5 +1,6 @@
 import { EstadoCombinacion, IVersionCombinacion } from './combinacion.interface';
 import { IConsumoPorTalla, IRenglonListaMateriales } from './lista-combinaciones.interface';
+import { IPrecostoCombinacion } from './precosto.interface';
 
 export interface ICabeceraFichaTecnica {
   codigoConGuiones: string;
@@ -13,17 +14,6 @@ export interface ICabeceraFichaTecnica {
   corrida: string;
   tallaBase: string;
   tallasProcesadas: string[];
-}
-
-export interface IRenglonPrecosto {
-  idPiezaModelo: number;
-  precio: number | null;
-  costo: number | null;
-}
-
-export interface IPrecostoCombinacion {
-  renglones: IRenglonPrecosto[];
-  total: number | null;
 }
 
 export interface IFichaTecnica {

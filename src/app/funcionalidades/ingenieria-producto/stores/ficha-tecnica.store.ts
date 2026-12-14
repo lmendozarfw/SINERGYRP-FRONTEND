@@ -67,7 +67,7 @@ export const FichaTecnicaStore = signalStore(
         patchState(store, { cargando: false });
       }
     },
-    async generarPdf(): Promise<IPdfFichaTecnica> {
+    async generarPdf(incluirPrecosto: boolean): Promise<IPdfFichaTecnica> {
       const modelo = store.modelo();
       const ficha = store.ficha();
       const idCombinacion = store.idCombinacion();
@@ -76,7 +76,7 @@ export const FichaTecnicaStore = signalStore(
       }
       patchState(store, { generandoPdf: true });
       try {
-        const archivo = await fichaTecnicaServicio.generarPdf(modelo.id, idCombinacion);
+        const archivo = await fichaTecnicaServicio.generarPdf(modelo.id, idCombinacion, incluirPrecosto);
         return { archivo, nombre: nombreArchivoFichaTecnica(ficha.cabecera) };
       } catch (error: unknown) {
         throw new Error(mensajeDeError(error, manejadorErrores));

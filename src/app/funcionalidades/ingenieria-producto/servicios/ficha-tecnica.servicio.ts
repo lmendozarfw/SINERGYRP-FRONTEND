@@ -3,5 +3,5 @@ import { FichaTecnicaServicioPrueba } from './prueba/ficha-tecnica-prueba.servic
 
 @Injectable({ providedIn: 'root', useClass: FichaTecnicaServicioPrueba })
 export abstract class FichaTecnicaServicio {
-  abstract generarPdf(idModelo: number, idCombinacion: number): Promise<Blob>;
+  abstract generarPdf(idModelo: number, idCombinacion: number, incluirPrecosto: boolean): Promise<Blob>;
 }

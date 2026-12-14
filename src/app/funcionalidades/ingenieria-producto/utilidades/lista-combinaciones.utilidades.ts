@@ -5,9 +5,11 @@ import { IConsumoPorTalla, IRenglonListaMateriales, IResumenCaptura } from '../m
 import { IMaterial } from '../modelos/material.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
+import { IPrecostoCombinacion } from '../modelos/precosto.interface';
 import { IPieza } from '../modelos/pieza.interface';
 import { consumoTalla, piezasConMaterial, piezasSinMaterial, valoresEfectivos } from './combinacion.utilidades';
 import { claveTalla, generarTallas } from './corrida.utilidades';
+import { precostoPiezas } from './precosto.utilidades';
 
 export interface IContextoListaCombinaciones {
   piezas: IPieza[];
@@ -74,7 +76,7 @@ export function listaMateriales(modelo: IModelo, combinacion: ICombinacion, cont
       unidad: contexto.unidades.find((item) => item.id === piezaModelo.idUnidadMedida)?.codigo ?? '—',
     };
     if (tipo === 'concepto') {
-      return { ...comun, material: null, texto: textos.get(piezaModelo.idPieza) || null, consumo: null, rendimiento: null, tolerancias: null, modificable: null, llevaPorcentajePunto: null };
+      return { ...comun, material: null, codigoMaterial: null, texto: textos.get(piezaModelo.idPieza) || null, consumo: null, rendimiento: null, tolerancias: null, modificable: null, llevaPorcentajePunto: null };
     }
     const detalle = detalles.get(piezaModelo.id);
     const codigo = detalle?.codigoMaterial ?? null;
@@ -82,6 +84,7 @@ export function listaMateriales(modelo: IModelo, combinacion: ICombinacion, cont
     return {
       ...comun,
       material: codigo ? (material ? material.codigo + ' · ' + material.descripcion : codigo) : null,
+      codigoMaterial: codigo,
       texto: null,
       consumo: piezaModelo.consumo,
       rendimiento: piezaModelo.rendimiento,
@@ -90,6 +93,15 @@ export function listaMateriales(modelo: IModelo, combinacion: ICombinacion, cont
       llevaPorcentajePunto: detalle?.llevaPorcentajePunto ?? pieza?.llevaPorcentajePunto ?? null,
     };
   });
+}
+
+export function precostoListaMateriales(renglones: IRenglonListaMateriales[], materiales: IMaterial[]): IPrecostoCombinacion {
+  return precostoPiezas(
+    renglones
+      .filter((renglon) => renglon.tipo === 'pieza')
+      .map((renglon) => ({ idPiezaModelo: renglon.idPiezaModelo, codigoMaterial: renglon.codigoMaterial, consumo: renglon.consumo ?? 0 })),
+    materiales,
+  );
 }
 
 export function consumoPorTalla(modelo: IModelo, combinacion: ICombinacion, contexto: IContextoListaCombinaciones): IConsumoPorTalla {

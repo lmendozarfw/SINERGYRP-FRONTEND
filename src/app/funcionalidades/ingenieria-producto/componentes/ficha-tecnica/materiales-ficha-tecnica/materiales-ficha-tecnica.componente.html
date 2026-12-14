@@ -1,7 +1,7 @@
 <section class="flex flex-col gap-3" aria-labelledby="titulo-ficha-materiales">
   <header class="flex flex-wrap items-baseline justify-between gap-2">
     <h4 id="titulo-ficha-materiales" class="ds-title-card m-0">Lista de materiales</h4>
-    <span class="text-xs text-ds-muted">{{ totalPiezas() }} piezas · consumo y precosto por par</span>
+    <span class="text-xs text-ds-muted">{{ totalPiezas() }} piezas · {{ mostrarPrecosto() ? 'consumo y precosto por par' : 'consumo por par' }}</span>
   </header>
   @if (!renglones().length) {
     <p class="ds-body m-0 text-ds-muted">El modelo no tiene piezas capturadas.</p>
@@ -19,8 +19,10 @@
             <th scope="col" class="px-2 py-2" title="Tolerancias de costo / compra / programación">Tol. % c / c / p</th>
             <th scope="col" class="px-2 py-2">Modif.</th>
             <th scope="col" class="px-2 py-2">% punto</th>
-            <th scope="col" class="px-2 py-2 text-right">Precio</th>
-            <th scope="col" class="px-3 py-2 text-right">Costo</th>
+            @if (mostrarPrecosto()) {
+              <th scope="col" class="px-2 py-2 text-right">Precio</th>
+              <th scope="col" class="px-3 py-2 text-right">Costo</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -35,7 +37,7 @@
               <td class="px-2 py-1.5 text-ds-ink-soft">{{ renglon.departamento }}</td>
               <td class="px-2 py-1.5 font-mono text-ds-ink-soft">{{ renglon.unidad }}</td>
               @if (renglon.tipo === 'concepto') {
-                <td class="px-2 py-1.5 text-ds-ink-soft" colspan="8">{{ renglon.texto ?? 'Sin texto capturado' }}</td>
+                <td class="px-2 py-1.5 text-ds-ink-soft" [attr.colspan]="mostrarPrecosto() ? 8 : 6">{{ renglon.texto ?? 'Sin texto capturado' }}</td>
               } @else {
                 <td class="px-2 py-1.5">
                   @if (renglon.material) {
@@ -55,32 +57,35 @@
                 </td>
                 <td class="px-2 py-1.5 text-ds-ink-soft">{{ siNo(renglon.modificable) }}</td>
                 <td class="px-2 py-1.5 text-ds-ink-soft">{{ siNo(renglon.llevaPorcentajePunto) }}</td>
-                <td class="px-2 py-1.5 text-right font-mono tabular-nums text-ds-ink-soft">
-                  {{ (precios().get(renglon.idPiezaModelo)?.precio | number: '1.2-4') ?? '—' }}
-                </td>
-                <td class="px-3 py-1.5 text-right font-mono tabular-nums text-ds-ink">
-                  {{ (precios().get(renglon.idPiezaModelo)?.costo | number: '1.2-2') ?? '—' }}
-                </td>
+                @if (mostrarPrecosto()) {
+                  <td class="px-2 py-1.5 text-right font-mono tabular-nums" [class.text-ds-warning]="precios().get(renglon.idPiezaModelo)?.estado === 'sin-precio'"
+                    [class.text-ds-ink-soft]="precios().get(renglon.idPiezaModelo)?.estado !== 'sin-precio'">
+                    {{ textoPrecio(precios().get(renglon.idPiezaModelo)) }}
+                    @if (precios().get(renglon.idPiezaModelo)?.proveedor; as proveedor) {
+                      <span class="block font-sans text-[10px] text-ds-muted">{{ proveedor }}</span>
+                    }
+                  </td>
+                  <td class="px-3 py-1.5 text-right font-mono tabular-nums text-ds-ink">{{ textoCosto(precios().get(renglon.idPiezaModelo)) }}</td>
+                }
               }
             </tr>
           }
         </tbody>
-        <tfoot>
-          <tr class="border-t border-ds-line bg-ds-canvas-strong">
-            <th scope="row" colspan="10" class="px-3 py-2 text-right text-xs font-semibold text-ds-ink">Precosto de materiales por par (MXN)</th>
-            <td class="px-3 py-2 text-right font-mono text-sm font-semibold tabular-nums text-ds-ink">
-              {{ (precosto().total | number: '1.2-2') ?? '—' }}
-            </td>
-          </tr>
-        </tfoot>
+        @if (mostrarPrecosto()) {
+          <tfoot>
+            <tr class="border-t border-ds-line bg-ds-canvas-strong">
+              <th scope="row" colspan="10" class="px-3 py-2 text-right text-xs font-semibold text-ds-ink">Precosto de materiales por par</th>
+              <td class="px-3 py-2 text-right font-mono text-sm font-semibold tabular-nums text-ds-ink">{{ total() }}</td>
+            </tr>
+          </tfoot>
+        }
       </table>
     </div>
-    <p class="m-0 text-xs text-ds-muted">
-      @if (precosto().total === null) {
-        Precosto pendiente: se calculará con el precio del proveedor principal de cada material por el consumo por par.
-      } @else {
-        Precio del proveedor principal de cada material por el consumo por par.
-      }
-    </p>
+    @if (mostrarPrecosto()) {
+      <p class="m-0 text-xs text-ds-muted">
+        Precio del proveedor principal de cada material por el consumo por par, sin convertir unidades (provisional).
+        @if (avisos().length) { Pendiente: {{ avisos().join(' · ') }}. }
+      </p>
+    }
   }
 </section>

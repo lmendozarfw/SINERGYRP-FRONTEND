@@ -1,7 +1,8 @@
 <div class="flex flex-col gap-6">
   <app-encabezado-pagina eyebrow="Ingeniería de producto" titulo="Ficha técnica"
-    descripcion="Vista previa con el formato del PDF: cabecera, lista de materiales con precosto, consumo por talla e historial de versiones.">
+    descripcion="Vista previa con el formato del PDF: cabecera, lista de materiales con precosto, consumo por talla e historial de versiones. Si ocultas el precosto, tampoco sale en el PDF.">
     <div class="flex flex-wrap items-center gap-2">
+      <app-alternar-precosto [visible]="preferencias.mostrarPrecosto()" (alternar)="preferencias.alternarPrecosto()" />
       <button type="button" pButton variant="outlined" (click)="volver()">
         <svg pIcon="arrow-left" [size]="16"></svg>
         {{ desdeFicha ? 'Volver a la ficha' : 'Volver a combinaciones' }}
@@ -28,7 +29,7 @@
   } @else if (store.ficha(); as ficha) {
     <article class="ds-card mx-auto flex w-full max-w-[1120px] flex-col gap-8 p-8! max-sm:p-4!" aria-label="Vista previa de la ficha técnica">
       <app-cabecera-ficha-tecnica [cabecera]="ficha.cabecera" [generadaEn]="generadaEn" />
-      <app-materiales-ficha-tecnica [renglones]="ficha.materiales" [precosto]="ficha.precosto" />
+      <app-materiales-ficha-tecnica [renglones]="ficha.materiales" [precosto]="ficha.precosto" [mostrarPrecosto]="preferencias.mostrarPrecosto()" />
       <app-consumo-talla-ficha-tecnica [consumo]="ficha.consumo" />
       <app-historial-ficha-tecnica [versiones]="ficha.versiones" />
     </article>

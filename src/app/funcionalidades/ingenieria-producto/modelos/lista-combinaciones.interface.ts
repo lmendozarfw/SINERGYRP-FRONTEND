@@ -35,6 +35,7 @@ export interface IRenglonListaMateriales {
   departamento: string;
   unidad: string;
   material: string | null;
+  codigoMaterial: string | null;
   texto: string | null;
   consumo: number | null;
   rendimiento: number | null;

@@ -10,6 +10,8 @@ import { ConsumoTallaFichaTecnicaComponente } from '../../componentes/ficha-tecn
 import { HistorialFichaTecnicaComponente } from '../../componentes/ficha-tecnica/historial-ficha-tecnica/historial-ficha-tecnica.componente';
 import { MaterialesFichaTecnicaComponente } from '../../componentes/ficha-tecnica/materiales-ficha-tecnica/materiales-ficha-tecnica.componente';
 import { FichaTecnicaStore } from '../../stores/ficha-tecnica.store';
+import { PreferenciasIngenieriaStore } from '../../stores/preferencias-ingenieria.store';
+import { AlternarPrecostoComponente } from '../../componentes/comunes/alternar-precosto/alternar-precosto.componente';
 
 const RUTA_COMBINACIONES = '/app/ingenieria-producto/combinaciones';
 const RUTA_MODELOS = '/app/ingenieria-producto/modelos';
@@ -28,6 +30,7 @@ const ESPERA_LIBERAR_ENLACE_MS = 1000;
     MaterialesFichaTecnicaComponente,
     ConsumoTallaFichaTecnicaComponente,
     HistorialFichaTecnicaComponente,
+    AlternarPrecostoComponente,
   ],
   providers: [FichaTecnicaStore],
   templateUrl: './ficha-tecnica.pagina.html',
@@ -38,6 +41,7 @@ export class FichaTecnicaPagina {
   private readonly breadcrumb = inject(BreadcrumbServicio);
   private readonly isla = inject(IslaNotificacionesServicio);
   protected readonly store = inject(FichaTecnicaStore);
+  protected readonly preferencias = inject(PreferenciasIngenieriaStore);
 
   protected readonly idModelo = Number(this.ruta.snapshot.paramMap.get('idModelo'));
   protected readonly idCombinacion = Number(this.ruta.snapshot.paramMap.get('idCombinacion'));
@@ -67,7 +71,7 @@ export class FichaTecnicaPagina {
 
   protected async descargarPdf(): Promise<void> {
     try {
-      const { archivo, nombre } = await this.store.generarPdf();
+      const { archivo, nombre } = await this.store.generarPdf(this.preferencias.mostrarPrecosto());
       const url = URL.createObjectURL(archivo);
       const enlace = document.createElement('a');
       enlace.href = url;

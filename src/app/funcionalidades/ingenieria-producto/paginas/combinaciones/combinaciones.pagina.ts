@@ -18,6 +18,8 @@ import { ETIQUETAS_ESTADO_COMBINACION, SEVERIDAD_ESTADO_COMBINACION } from '../.
 import { EstadoCombinacion } from '../../modelos/combinacion.interface';
 import { IFilaCombinacion } from '../../modelos/lista-combinaciones.interface';
 import { CombinacionesStore } from '../../stores/combinaciones.store';
+import { PreferenciasIngenieriaStore } from '../../stores/preferencias-ingenieria.store';
+import { AlternarPrecostoComponente } from '../../componentes/comunes/alternar-precosto/alternar-precosto.componente';
 
 const RUTA_MODELOS = '/app/ingenieria-producto/modelos';
 const RUTA_COMBINACIONES = '/app/ingenieria-producto/combinaciones';
@@ -40,6 +42,7 @@ const PASO_DETALLE = 5;
     TablaCombinacionesComponente,
     ListaMaterialesCombinacionComponente,
     ConsumoTallaCombinacionComponente,
+    AlternarPrecostoComponente,
   ],
   templateUrl: './combinaciones.pagina.html',
 })
@@ -49,6 +52,7 @@ export class CombinacionesPagina {
   private readonly isla = inject(IslaNotificacionesServicio);
   private readonly confirmacion = inject(DialogoConfirmacionServicio);
   protected readonly store = inject(CombinacionesStore);
+  protected readonly preferencias = inject(PreferenciasIngenieriaStore);
 
   protected readonly estados: EstadoCombinacion[] = ['borrador', 'liberada', 'obsoleta'];
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO_COMBINACION;

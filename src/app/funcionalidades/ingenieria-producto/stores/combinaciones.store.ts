@@ -13,6 +13,7 @@ import {
   IContextoListaCombinaciones,
   listaMateriales,
   materialBase,
+  precostoListaMateriales,
   resumenMateriales,
   resumenSku,
   tallasProcesadasModelo,
@@ -111,13 +112,15 @@ export const CombinacionesStore = signalStore(
   withComputed(({ filasFiltradas, claveSeleccionada, modelos, contexto }) => {
     const seleccionada = computed(() => filasFiltradas().find((fila) => fila.clave === claveSeleccionada()) ?? filasFiltradas()[0] ?? null);
     const modeloSeleccionado = computed(() => modelos().find((modelo) => modelo.id === seleccionada()?.idModelo) ?? null);
+    const lista = computed(() => {
+      const fila = seleccionada();
+      const modelo = modeloSeleccionado();
+      return fila && modelo ? listaMateriales(modelo, fila.combinacion, contexto()) : [];
+    });
     return {
       seleccionada,
-      listaMateriales: computed(() => {
-        const fila = seleccionada();
-        const modelo = modeloSeleccionado();
-        return fila && modelo ? listaMateriales(modelo, fila.combinacion, contexto()) : [];
-      }),
+      listaMateriales: lista,
+      precosto: computed(() => precostoListaMateriales(lista(), contexto().materiales)),
       consumoPorTalla: computed(() => {
         const fila = seleccionada();
         const modelo = modeloSeleccionado();

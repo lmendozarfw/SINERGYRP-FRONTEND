@@ -1,7 +1,6 @@
 import { IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICombinacion } from '../modelos/combinacion.interface';
-import { ICabeceraFichaTecnica, IFichaTecnica, IPrecostoCombinacion } from '../modelos/ficha-tecnica.interface';
-import { IRenglonListaMateriales } from '../modelos/lista-combinaciones.interface';
+import { ICabeceraFichaTecnica, IFichaTecnica } from '../modelos/ficha-tecnica.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { codigoConGuiones, segmentosCodigo } from './combinacion.utilidades';
 import { claveTalla, rangoCorrida } from './corrida.utilidades';
@@ -10,17 +9,9 @@ import {
   IContextoListaCombinaciones,
   listaMateriales,
   materialBase,
+  precostoListaMateriales,
   tallasProcesadasModelo,
 } from './lista-combinaciones.utilidades';
-
-export function precostoCombinacion(materiales: IRenglonListaMateriales[]): IPrecostoCombinacion {
-  return {
-    renglones: materiales
-      .filter((renglon) => renglon.tipo === 'pieza')
-      .map((renglon) => ({ idPiezaModelo: renglon.idPiezaModelo, precio: null, costo: null })),
-    total: null,
-  };
-}
 
 export function cabeceraFichaTecnica(
   modelo: IModelo,
@@ -54,7 +45,7 @@ export function fichaTecnica(
   return {
     cabecera: cabeceraFichaTecnica(modelo, combinacion, contexto, accesorios),
     materiales,
-    precosto: precostoCombinacion(materiales),
+    precosto: precostoListaMateriales(materiales, contexto.materiales),
     consumo: consumoPorTalla(modelo, combinacion, contexto),
     versiones: [...combinacion.versiones].sort((a, b) => b.numero - a.numero),
   };

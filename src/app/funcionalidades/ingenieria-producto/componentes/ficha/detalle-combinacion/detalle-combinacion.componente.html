@@ -18,6 +18,15 @@
           <span class="text-sm" [class.text-ds-danger]="pendientes() > 0" [class.text-ds-muted]="pendientes() === 0">
             {{ pendientes() === 0 ? 'Materiales completos' : pendientes() + ' piezas sin material' }}
           </span>
+          <app-alternar-precosto [visible]="mostrarPrecosto()" (alternar)="alternarPrecosto.emit()" />
+        </div>
+      }
+      @if (combinacion() && mostrarPrecosto()) {
+        <div class="flex w-full flex-wrap items-baseline justify-between gap-2 border-t border-ds-line pt-3">
+          <span class="text-sm text-ds-ink">Precosto de materiales por par: <span class="font-mono font-semibold tabular-nums">{{ totalPrecosto() }}</span></span>
+          <span class="text-xs text-ds-muted">
+            Proveedor principal × consumo por par, sin convertir unidades (provisional){{ avisosPrecosto().length ? ' · pendiente: ' + avisosPrecosto().join(' · ') : '' }}
+          </span>
         </div>
       }
     </section>
@@ -63,13 +72,19 @@
                 <ul class="m-0 flex list-none flex-col divide-y divide-ds-line p-0">
                   @for (pieza of grupo.piezas; track pieza.id) {
                     <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-                      <span class="flex items-center gap-2 text-sm text-ds-ink">
-                        {{ nombrePieza(pieza.id) }}
-                        @if (esExcepcion(grupo.clave, pieza.id)) {
-                          <p-tag value="Excepción" severity="info" />
-                        }
-                        @if (!detallePieza(pieza.id)?.codigoMaterial) {
-                          <p-tag value="Sin material" severity="warn" />
+                      <span class="flex flex-col gap-0.5">
+                        <span class="flex items-center gap-2 text-sm text-ds-ink">
+                          {{ nombrePieza(pieza.id) }}
+                          @if (esExcepcion(grupo.clave, pieza.id)) {
+                            <p-tag value="Excepción" severity="info" />
+                          }
+                          @if (!detallePieza(pieza.id)?.codigoMaterial) {
+                            <p-tag value="Sin material" severity="warn" />
+                          }
+                        </span>
+                        @if (mostrarPrecosto() && textoPrecioPieza(pieza.id); as texto) {
+                          <span class="font-mono text-xs tabular-nums" [class.text-ds-warning]="preciosPieza().get(pieza.id)?.estado === 'sin-precio'"
+                            [class.text-ds-muted]="preciosPieza().get(pieza.id)?.estado !== 'sin-precio'">{{ texto }}</span>
                         }
                       </span>
                       <div class="w-full max-w-md">

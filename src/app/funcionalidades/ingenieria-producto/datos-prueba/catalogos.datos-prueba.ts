@@ -1,6 +1,6 @@
 import { ClaveCatalogoSimple, IFamiliaMaterial, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
-import { IMaterial } from '../modelos/material.interface';
+import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPieza, TipoPieza } from '../modelos/pieza.interface';
 import { aplicarDiferencia, generarTallas } from '../utilidades/corrida.utilidades';
@@ -192,8 +192,55 @@ export const FAMILIAS_MATERIAL_PRUEBA: IFamiliaMaterial[] = [
   { codigo: 'EMP', descripcion: 'Empaque' },
 ];
 
+const CURTIDORA = 'CURTIDORA DEL BAJIO';
+const PIELES_LEON = 'PIELES SELECTAS LEON';
+const TEXTILES = 'TEXTILES TECNICOS';
+const ESPUMAS = 'ESPUMAS INDUSTRIALES';
+const SINTETICOS = 'SINTETICOS DE MEXICO';
+const AVIOS = 'AVIOS Y HERRAJES';
+const CASCOS = 'CASCOS DE SEGURIDAD';
+const PLANTAS = 'PLANTAS Y PLANTILLAS';
+const EMPAQUES = 'EMPAQUES Y CAJAS';
+
+const PROVEEDORES_PRUEBA: Record<string, [string, number, string][]> = {
+  PIEL02041: [[CURTIDORA, 92.5, 'MTL'], [PIELES_LEON, 96, 'MTL']],
+  PIEL02007: [[CURTIDORA, 92.5, 'MTL'], [PIELES_LEON, 96, 'MTL']],
+  SINT02006: [[TEXTILES, 41.3, 'MTL']],
+  SINT02005: [[TEXTILES, 41.3, 'MTL']],
+  SINT03001: [[ESPUMAS, 18.75, 'LAM']],
+  SINT03003: [[ESPUMAS, 18.75, 'LAM']],
+  SINT03026: [[ESPUMAS, 18.75, 'M2']],
+  SINT01030: [[SINTETICOS, 58, 'MTL']],
+  SINT01024: [[SINTETICOS, 58, 'MTL']],
+  SINT03004: [[ESPUMAS, 18.75, 'MTL']],
+  SINT01004: [[SINTETICOS, 58, 'M2']],
+  ACCE05045: [[AVIOS, 1.85, 'PRS']],
+  ACCE04016: [[AVIOS, 1.85, 'PAR']],
+  CASC01046: [[CASCOS, 24.6, 'PRS']],
+  CASC01062: [[CASCOS, 24.6, 'PRS']],
+  PLAN01006: [[PLANTAS, 31.4, 'PRS']],
+  ACCE01010: [[AVIOS, 1.85, 'PRS']],
+  SUEL01141: [['SUELAS GRAVITY', 118, 'PRS'], ['SUELAS DEL CENTRO', 124.5, 'PRS']],
+  CORD02008: [[AVIOS, 1.85, 'PRS']],
+  ACCE04032: [[EMPAQUES, 6.2, 'PZA']],
+  ACCE06044: [[EMPAQUES, 6.2, 'PZA']],
+  PLAN02071: [[PLANTAS, 31.4, 'PRS']],
+  CAJA01006: [[EMPAQUES, 6.2, 'PZA']],
+};
+
+function proveedoresPrueba(codigo: string): IProveedorMaterial[] {
+  return (PROVEEDORES_PRUEBA[codigo] ?? []).map(([proveedor, precio, unidadCompra], indice) => ({
+    id: indice + 1,
+    proveedor,
+    precio,
+    moneda: 'MXN',
+    unidadCompra,
+    principal: indice === 0,
+  }));
+}
+
 function material(id: number, codigo: string, descripcion: string, idUnidadMedida: number, familia: string, idsCentrosTrabajo: number[], idCorrida: number | null = null): IMaterial {
-  return { id, codigo, descripcion, idUnidadMedida, familia, idsCentrosTrabajo, idCorrida, activo: true };
+  return { id, codigo, descripcion, idUnidadMedida, familia, idsCentrosTrabajo, idCorrida, proveedores: proveedoresPrueba(codigo), activo: true };
 }
 
 export const MATERIALES_PRUEBA: IMaterial[] = [

@@ -1,0 +1,60 @@
+<section class="flex flex-col gap-3" aria-labelledby="titulo-proveedores-material">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-col">
+      <h4 id="titulo-proveedores-material" class="m-0 text-sm font-semibold text-ds-ink">Proveedores y precios</h4>
+      <span class="text-xs text-ds-muted">El precio del principal es el que usa el precosto. Si no hay principal se usa el primero.</span>
+    </div>
+    <button type="button" pButton variant="outlined" size="small" (click)="agregar()">
+      <svg pIcon="plus" [size]="14"></svg>
+      Agregar proveedor
+    </button>
+  </header>
+
+  <ul class="m-0 flex list-none flex-col gap-3 p-0">
+    @for (proveedor of proveedores(); track proveedor.id; let indice = $index) {
+      <li class="flex flex-col gap-3 rounded-lg border p-3" [class.border-ds-primary]="proveedor.principal" [class.border-ds-line]="!proveedor.principal">
+        <div class="flex items-end gap-2">
+          <div class="ds-field min-w-0 flex-1">
+            <label class="text-xs font-medium text-ds-muted" [for]="'proveedor-nombre-' + proveedor.id">Proveedor</label>
+            <input pInputText [id]="'proveedor-nombre-' + proveedor.id" [maxlength]="largoProveedor" placeholder="Ej. CURTIDORA DEL BAJIO" fluid
+              [ngModel]="proveedor.proveedor" (ngModelChange)="actualizar(proveedor.id, { proveedor: $event })" />
+          </div>
+          @if (proveedor.principal) {
+            <p-tag value="Principal" severity="info" class="mb-2.5" />
+          } @else {
+            <button type="button" pButton variant="text" size="small" (click)="principal(proveedor.id)">Hacer principal</button>
+          }
+          <button type="button" class="ds-icon-button mb-1" (click)="quitar(proveedor.id)" [attr.aria-label]="'Quitar proveedor ' + (proveedor.proveedor || (indice + 1))" title="Quitar proveedor">
+            <svg pIcon="trash" [size]="15"></svg>
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 max-sm:grid-cols-1">
+          <div class="ds-field">
+            <label class="text-xs font-medium text-ds-muted" [for]="'proveedor-precio-' + proveedor.id">Precio</label>
+            <p-inputnumber [inputId]="'proveedor-precio-' + proveedor.id" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="4" [min]="0" fluid
+              [ngModel]="proveedor.precio" (ngModelChange)="actualizar(proveedor.id, { precio: $event ?? 0 })" />
+          </div>
+          <div class="ds-field">
+            <label class="text-xs font-medium text-ds-muted" [for]="'proveedor-moneda-' + proveedor.id">Moneda</label>
+            <p-select [inputId]="'proveedor-moneda-' + proveedor.id" appendTo="body" [options]="monedas" optionLabel="etiqueta" optionValue="valor" fluid
+              [ngModel]="proveedor.moneda" (ngModelChange)="actualizar(proveedor.id, { moneda: $event })" />
+          </div>
+          <div class="ds-field">
+            <label class="text-xs font-medium text-ds-muted" [for]="'proveedor-unidad-' + proveedor.id">Unidad de compra</label>
+            <input pInputText [id]="'proveedor-unidad-' + proveedor.id" [maxlength]="largoUnidad" placeholder="Ej. MTL" fluid
+              [ngModel]="proveedor.unidadCompra" (ngModelChange)="actualizar(proveedor.id, { unidadCompra: $event })" />
+          </div>
+        </div>
+        @if (mostrarErrores() && errores().get(proveedor.id)?.length) {
+          <ul class="m-0 flex list-none flex-col gap-0.5 p-0" role="alert">
+            @for (error of errores().get(proveedor.id); track error) {
+              <li class="text-xs text-ds-danger">{{ error }}</li>
+            }
+          </ul>
+        }
+      </li>
+    } @empty {
+      <li class="rounded-lg border border-dashed border-ds-line px-4 py-5 text-center text-sm text-ds-muted">Sin proveedores: las piezas con este material saldrán «sin precio» en el precosto.</li>
+    }
+  </ul>
+</section>

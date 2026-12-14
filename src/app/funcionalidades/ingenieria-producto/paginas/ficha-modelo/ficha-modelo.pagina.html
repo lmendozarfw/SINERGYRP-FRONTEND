@@ -78,7 +78,8 @@
         @case (5) {
           <app-detalle-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionDetalle()" [codigosConGuiones]="store.codigosConGuiones()"
             [piezasModelo]="store.modelo()?.piezas ?? []" [opciones]="opcionesDetalle()" [tallas]="store.tallas()" [tallaBase]="store.tallaBase()" [tallasProcesadas]="store.tallasProcesadas()"
-            [modeloEditable]="store.editable()" [procesando]="store.procesando()" (seleccionar)="store.seleccionarCombinacionDetalle($event)" (guardar)="guardarDetalle($event)" />
+            [modeloEditable]="store.editable()" [procesando]="store.procesando()" [mostrarPrecosto]="preferencias.mostrarPrecosto()"
+            (seleccionar)="store.seleccionarCombinacionDetalle($event)" (guardar)="guardarDetalle($event)" (alternarPrecosto)="preferencias.alternarPrecosto()" />
         }
         @case (6) {
           <app-sku-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionSku()" [codigosConGuiones]="store.codigosConGuiones()"

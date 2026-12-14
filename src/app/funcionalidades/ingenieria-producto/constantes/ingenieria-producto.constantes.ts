@@ -14,6 +14,10 @@ export const PORCENTAJE_PUNTO_MINIMO = 0;
 export const PORCENTAJE_PUNTO_MAXIMO = 300;
 export const PORCENTAJE_CENTRAL_MAXIMO = 50;
 export const INTERVALO_CENTRAL_MAXIMO = 30;
+export const MONEDA_PRECOSTO = 'MXN';
+export const MONEDAS_PRECIO = ['MXN', 'USD'];
+export const LARGO_MAXIMO_PROVEEDOR = 60;
+export const LARGO_MAXIMO_UNIDAD_COMPRA = 5;
 
 export const PERMISOS_INGENIERIA = {
   autorizarModelo: 'autorizar-modelo',

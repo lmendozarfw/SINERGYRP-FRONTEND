@@ -1,0 +1,26 @@
+export type EstadoPrecioPieza = 'calculado' | 'sin-material' | 'sin-precio' | 'otra-moneda';
+
+export interface IPiezaPrecosto {
+  idPiezaModelo: number;
+  codigoMaterial: string | null;
+  consumo: number;
+}
+
+export interface IRenglonPrecosto {
+  idPiezaModelo: number;
+  estado: EstadoPrecioPieza;
+  proveedor: string | null;
+  precio: number | null;
+  moneda: string | null;
+  unidadCompra: string | null;
+  costo: number | null;
+}
+
+export interface IPrecostoCombinacion {
+  renglones: IRenglonPrecosto[];
+  total: number | null;
+  moneda: string;
+  sinMaterial: number;
+  sinPrecio: number;
+  otraMoneda: number;
+}

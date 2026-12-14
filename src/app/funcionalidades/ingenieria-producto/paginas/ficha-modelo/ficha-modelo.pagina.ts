@@ -19,6 +19,7 @@ import { IDatosAltaModelo } from '../../modelos/modelo.interface';
 import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
 import { FichaModeloStore } from '../../stores/ficha-modelo.store';
+import { PreferenciasIngenieriaStore } from '../../stores/preferencias-ingenieria.store';
 import { CombinacionesModeloComponente, ICopiaCombinacion, OpcionesConceptos } from '../../componentes/ficha/combinaciones-modelo/combinaciones-modelo.componente';
 import { CorridaModeloComponente } from '../../componentes/ficha/corrida-modelo/corrida-modelo.componente';
 import { DatosGeneralesModeloComponente, IOpcionesDatosGenerales } from '../../componentes/ficha/datos-generales-modelo/datos-generales-modelo.componente';
@@ -70,6 +71,7 @@ export class FichaModeloPagina {
   private readonly ruta = inject(ActivatedRoute);
   protected readonly store = inject(FichaModeloStore);
   protected readonly catalogos = inject(CatalogosIngenieriaStore);
+  protected readonly preferencias = inject(PreferenciasIngenieriaStore);
 
   protected readonly idModelo = Number(this.ruta.snapshot.paramMap.get('id')) || null;
   protected readonly pasos = PASOS;
