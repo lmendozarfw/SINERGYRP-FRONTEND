@@ -1,0 +1,47 @@
+<section class="ds-card overflow-hidden p-0!" [attr.aria-busy]="cargando()">
+  <p-table styleClass="ds-table" [value]="filas()" dataKey="clave" selectionMode="single" [metaKeySelection]="false"
+    [selection]="seleccionada()" (selectionChange)="alSeleccionar($event)" [paginator]="true" [rows]="8" [rowsPerPageOptions]="[8, 16, 32]"
+    [showCurrentPageReport]="true" [loading]="cargando()" currentPageReportTemplate="Mostrando {first} - {last} de {totalRecords} combinaciones" [scrollable]="true">
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="codigoConGuiones" class="w-[300px] min-w-[300px]"><span class="inline-flex items-center gap-1.5">Combinación <p-sorticon field="codigoConGuiones" /></span></th>
+        <th class="w-[220px] min-w-[220px]">Material base</th>
+        <th pSortableColumn="combinacion.estado" class="w-[120px] min-w-[120px]"><span class="inline-flex items-center gap-1.5">Estado <p-sorticon field="combinacion.estado" /></span></th>
+        <th class="w-[80px] min-w-[80px]">Versión</th>
+        <th class="w-[110px] min-w-[110px]">Vigencia</th>
+        <th class="w-[130px] min-w-[130px]">Materiales</th>
+        <th class="w-[130px] min-w-[130px]">SKU</th>
+        <th class="w-[100px] min-w-[100px] text-right!">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-fila>
+      <tr [pSelectableRow]="fila" class="cursor-pointer">
+        <td>
+          <span class="block font-mono text-sm font-semibold text-ds-ink">{{ fila.codigoConGuiones }}</span>
+          <span class="block text-xs leading-[18px] text-ds-muted">{{ fila.codigoModelo }} · {{ fila.descripcionModelo }}</span>
+        </td>
+        <td><span class="text-sm text-ds-ink">{{ fila.materialBase }}</span></td>
+        <td><p-tag [value]="etiquetaEstado(fila)" [severity]="severidadEstado(fila)" /></td>
+        <td><span class="text-sm font-semibold tabular-nums text-ds-ink">V{{ fila.combinacion.version }}</span></td>
+        <td><span class="text-sm tabular-nums text-ds-ink-soft">{{ fila.combinacion.fechaVigencia ? (fila.combinacion.fechaVigencia | date: 'dd/MM/yyyy') : '—' }}</span></td>
+        <td><p-tag [value]="fila.materiales.texto" [severity]="severidadCaptura(fila.materiales.estado)" /></td>
+        <td><p-tag [value]="fila.sku.texto" [severity]="severidadCaptura(fila.sku.estado)" /></td>
+        <td class="text-right!">
+          <span class="inline-flex items-center gap-1">
+            <button type="button" class="ds-icon-button" (click)="abrir.emit(fila)"
+              [attr.aria-label]="(fila.editable ? 'Editar ' : 'Consultar ') + fila.codigoConGuiones + ' en la ficha'" [title]="fila.editable ? 'Editar en la ficha' : 'Consultar en la ficha'">
+              <svg [pIcon]="fila.editable ? 'pencil' : 'eye'" [size]="15"></svg>
+            </button>
+            <button type="button" class="ds-icon-button disabled:cursor-not-allowed disabled:opacity-40" (click)="eliminar.emit(fila)" [disabled]="procesando() || !!fila.bloqueoEliminar"
+              [attr.aria-label]="'Eliminar ' + fila.codigoConGuiones" [title]="fila.bloqueoEliminar ?? 'Eliminar'">
+              <svg pIcon="trash" [size]="15"></svg>
+            </button>
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="8" class="p-8 text-center text-sm text-ds-muted">No hay combinaciones que coincidan con los filtros seleccionados.</td></tr>
+    </ng-template>
+  </p-table>
+</section>

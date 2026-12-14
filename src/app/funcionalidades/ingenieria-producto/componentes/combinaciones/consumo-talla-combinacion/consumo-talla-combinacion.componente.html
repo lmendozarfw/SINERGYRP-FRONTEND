@@ -1,0 +1,43 @@
+<section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-consumo-talla">
+  <header class="flex flex-col gap-1">
+    <h3 id="titulo-consumo-talla" class="ds-title-card m-0">Consumo por talla</h3>
+    <p class="ds-body m-0 text-ds-muted">
+      Las piezas con «Lleva % por punto» aplican el % de cada talla al consumo por par; las demás conservan el mismo consumo en todas las tallas.
+      @if (consumo().tallaBase) { Talla base {{ consumo().tallaBase }}. }
+    </p>
+  </header>
+  @if (!consumo().filas.length || !consumo().columnas.length) {
+    <p class="ds-body m-0 text-ds-muted">{{ consumo().filas.length ? 'El modelo no tiene piezas con material.' : 'El modelo no tiene corrida.' }}</p>
+  } @else {
+    <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+      <table class="border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-ds-line bg-ds-canvas-strong">
+            <th scope="col" class="sticky left-0 z-10 min-w-24 bg-ds-canvas-strong px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">Talla</th>
+            @for (columna of consumo().columnas; track columna.idPiezaModelo) {
+              <th scope="col" class="min-w-32 px-3 py-3 text-right text-xs font-semibold text-ds-muted">
+                {{ columna.pieza }}
+                <span class="block text-[10px] font-normal uppercase">{{ columna.llevaPorcentajePunto ? 'Con % por punto' : 'Consumo fijo' }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of consumo().filas; track fila.talla) {
+            <tr class="border-b border-ds-line last:border-b-0" [class.bg-ds-primary-soft]="fila.esBase" [class.opacity-55]="!fila.seProcesa" [title]="fila.seProcesa ? '' : 'Esta talla no se procesa'">
+              <th scope="row" class="sticky left-0 z-10 px-4 py-2 text-left font-mono tabular-nums text-ds-ink" [class.bg-ds-primary-soft]="fila.esBase" [class.bg-ds-surface]="!fila.esBase" [class.font-semibold]="fila.esBase">
+                {{ fila.talla }}{{ fila.esBase ? ' · base' : '' }}
+                @if (!fila.seProcesa) {
+                  <span class="block text-[10px] font-normal uppercase text-ds-muted">No se procesa</span>
+                }
+              </th>
+              @for (valor of fila.consumos; track $index) {
+                <td class="px-3 py-2 text-right font-mono tabular-nums text-ds-ink-soft">{{ valor | number: '1.2-4' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

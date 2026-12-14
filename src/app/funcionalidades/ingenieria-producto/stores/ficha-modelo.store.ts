@@ -3,6 +3,7 @@ import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autent
 import { ManejadorErroresServicio } from '@nucleo/servicios';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { AutorizarModeloCasoUso } from '../casos-uso/autorizar-modelo.caso-uso';
+import { EliminarCombinacionCasoUso } from '../casos-uso/eliminar-combinacion.caso-uso';
 import { EnviarModeloRevisionCasoUso } from '../casos-uso/enviar-modelo-revision.caso-uso';
 import { IPrevisualizacionLiberacion, LiberarCombinacionCasoUso } from '../casos-uso/liberar-combinacion.caso-uso';
 import { PERMISOS_INGENIERIA } from '../constantes/ingenieria-producto.constantes';
@@ -84,6 +85,7 @@ export const FichaModeloStore = signalStore(
     enviarRevision = inject(EnviarModeloRevisionCasoUso),
     autorizarModelo = inject(AutorizarModeloCasoUso),
     liberarCombinacion = inject(LiberarCombinacionCasoUso),
+    eliminarCombinacion = inject(EliminarCombinacionCasoUso),
     manejadorErrores = inject(ManejadorErroresServicio),
   ) => {
     async function procesar(operacion: () => Promise<IModelo>): Promise<boolean> {
@@ -250,10 +252,7 @@ export const FichaModeloStore = signalStore(
       },
 
       eliminarCombinacion(idCombinacion: number): Promise<boolean> {
-        return procesar(async () => {
-          combinacionEditable(idCombinacion);
-          return modelosServicio.eliminarCombinacion(modeloActual().id, idCombinacion);
-        });
+        return procesar(() => eliminarCombinacion.ejecutar({ modelo: modeloActual(), idCombinacion }));
       },
 
       pasarCombinacionABorrador(idCombinacion: number): Promise<boolean> {

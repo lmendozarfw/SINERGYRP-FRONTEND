@@ -1,0 +1,67 @@
+<section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-lista-materiales">
+  <header class="flex flex-wrap items-baseline justify-between gap-2">
+    <h3 id="titulo-lista-materiales" class="ds-title-card m-0">Lista de materiales · <span class="font-mono">{{ codigo() }}</span></h3>
+    @if (renglones().length) {
+      <span class="text-sm" [class.text-ds-danger]="sinMaterial() > 0" [class.text-ds-muted]="sinMaterial() === 0">
+        {{ piezas().length }} piezas · {{ sinMaterial() === 0 ? 'materiales completos' : sinMaterial() + ' sin material' }}
+      </span>
+    }
+  </header>
+  @if (!renglones().length) {
+    <p class="ds-body m-0 text-ds-muted">El modelo no tiene piezas capturadas (paso 3 de la ficha).</p>
+  } @else {
+    <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+      <table class="w-full min-w-[1080px] border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+            <th scope="col" class="px-4 py-3">Pieza o concepto</th>
+            <th scope="col" class="px-3 py-3">Departamento</th>
+            <th scope="col" class="px-3 py-3">Unidad</th>
+            <th scope="col" class="px-3 py-3">Material</th>
+            <th scope="col" class="px-3 py-3 text-right">Consumo</th>
+            <th scope="col" class="px-3 py-3 text-right">Rendimiento</th>
+            <th scope="col" class="px-3 py-3" title="Tolerancias de costo / compra / programación">Tol. costo / compra / prog. %</th>
+            <th scope="col" class="px-3 py-3">Modificable</th>
+            <th scope="col" class="px-3 py-3">% por punto</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (renglon of renglones(); track renglon.idPiezaModelo) {
+            <tr class="border-b border-ds-line last:border-b-0">
+              <th scope="row" class="px-4 py-2 text-left font-normal text-ds-ink">
+                {{ renglon.pieza }}
+                @if (renglon.tipo === 'concepto') {
+                  <span class="block text-xs text-ds-muted">Concepto</span>
+                }
+              </th>
+              <td class="px-3 py-2 text-ds-ink-soft">{{ renglon.departamento }}</td>
+              <td class="px-3 py-2 font-mono text-ds-ink-soft">{{ renglon.unidad }}</td>
+              @if (renglon.tipo === 'concepto') {
+                <td class="px-3 py-2 text-ds-ink-soft" colspan="6">{{ renglon.texto ?? 'Sin texto capturado' }}</td>
+              } @else {
+                <td class="px-3 py-2">
+                  @if (renglon.material) {
+                    <span class="text-ds-ink">{{ renglon.material }}</span>
+                  } @else {
+                    <span class="text-ds-danger">Sin material</span>
+                  }
+                </td>
+                <td class="px-3 py-2 text-right font-mono tabular-nums text-ds-ink">{{ renglon.consumo | number: '1.0-4' }}</td>
+                <td class="px-3 py-2 text-right font-mono tabular-nums text-ds-ink">{{ renglon.rendimiento | number: '1.0-4' }}</td>
+                <td class="px-3 py-2 font-mono tabular-nums text-ds-ink-soft">
+                  @if (renglon.tolerancias; as tolerancias) {
+                    {{ tolerancias.costo }} / {{ tolerancias.compra }} / {{ tolerancias.programacion }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="px-3 py-2 text-ds-ink-soft">{{ siNo(renglon.modificable) }}</td>
+                <td class="px-3 py-2 text-ds-ink-soft">{{ siNo(renglon.llevaPorcentajePunto) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

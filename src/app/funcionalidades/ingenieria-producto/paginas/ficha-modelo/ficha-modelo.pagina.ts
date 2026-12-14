@@ -134,6 +134,10 @@ export class FichaModeloPagina {
   protected async cargar(): Promise<void> {
     if (this.idModelo) {
       await this.store.cargar(this.idModelo);
+      const idCombinacion = Number(this.ruta.snapshot.queryParamMap.get('combinacion'));
+      if (idCombinacion) {
+        this.store.seleccionarCombinacionDetalle(idCombinacion);
+      }
     } else {
       await this.store.prepararAlta();
     }

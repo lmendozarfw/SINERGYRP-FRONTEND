@@ -45,6 +45,7 @@ const SECCIONES_MENU: SeccionMenu[] = [
         hijos: [
           { etiqueta: 'Nuevo producto', icono: 'file-plus', ruta: '/app/ingenieria-producto/modelos/nuevo' },
           { etiqueta: 'Modelos y colecciones', icono: 'palette', ruta: '/app/ingenieria-producto/modelos' },
+          { etiqueta: 'Combinaciones', icono: 'th-large', ruta: '/app/ingenieria-producto/combinaciones' },
           { etiqueta: 'Catálogos de ingeniería', icono: 'list', ruta: '/app/ingenieria-producto/catalogos' },
           { etiqueta: 'Materiales y combinaciones', icono: 'box', ruta: '/app/configuration' },
           { etiqueta: 'Corridas y tallajes', icono: 'list-ol', ruta: '/app/configuration' },

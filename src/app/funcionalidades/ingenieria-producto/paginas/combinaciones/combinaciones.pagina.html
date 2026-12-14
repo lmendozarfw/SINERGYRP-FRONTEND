@@ -1,0 +1,83 @@
+<div class="flex flex-col gap-6">
+  <app-encabezado-pagina eyebrow="Ingeniería de producto" titulo="Combinaciones"
+    descripcion="Todas las combinaciones de los modelos con su estado, versión, materiales y SKU. Elige una para ver su lista de materiales y su consumo por talla." />
+
+  <div class="grid grid-cols-3 gap-3 max-sm:grid-cols-1" role="group" aria-label="Filtrar por estado">
+    @for (estado of estados; track estado) {
+      <button type="button"
+        class="ds-card flex cursor-pointer flex-col items-start gap-1 p-4! text-left transition-colors hover:border-ds-action-300 focus-visible:shadow-ds-focus focus-visible:outline-none aria-pressed:border-ds-primary aria-pressed:bg-ds-primary-soft"
+        [attr.aria-pressed]="store.filtroEstado() === estado" (click)="store.alternarEstado(estado)">
+        <p-tag [value]="etiquetasEstado[estado]" [severity]="severidadEstado[estado]" />
+        <span class="text-2xl font-semibold tabular-nums text-ds-ink">
+          @if (store.cargando() && !store.cargado()) { — } @else { {{ store.conteoPorEstado()[estado] }} }
+        </span>
+      </button>
+    }
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <p-iconfield iconPosition="left" class="w-auto min-w-[220px] grow basis-[280px]">
+      <p-inputicon>
+        <svg pIcon="search" [size]="16"></svg>
+      </p-inputicon>
+      <input pInputText type="text" class="ds-input" placeholder="Buscar por código de combinación o modelo" aria-label="Buscar combinaciones"
+        [ngModel]="store.busqueda()" (ngModelChange)="store.buscar($event)" />
+    </p-iconfield>
+    <p-select appendTo="body" class="w-[280px]! shrink-0" [options]="store.opcionesModelo()" optionLabel="etiqueta" optionValue="valor"
+      placeholder="Todos los modelos" aria-label="Filtrar por modelo" [showClear]="true" [filter]="true" filterBy="etiqueta"
+      [ngModel]="store.filtroModelo()" (ngModelChange)="store.filtrarPorModelo($event ?? null)" />
+    <p-select appendTo="body" class="w-[200px]! shrink-0" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor"
+      placeholder="Todos los estados" aria-label="Filtrar por estado" [showClear]="true"
+      [ngModel]="store.filtroEstado()" (ngModelChange)="store.filtrarPorEstado($event ?? null)" />
+    @if (store.hayFiltros()) {
+      <button type="button" pButton variant="text" (click)="store.limpiarFiltros()">
+        <svg pIcon="filter-slash" [size]="14"></svg>
+        Limpiar filtros
+      </button>
+    }
+  </div>
+
+  @if (store.error()) {
+    <div class="ds-card flex flex-col items-center gap-3 py-10 text-center" role="alert">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-danger-soft text-ds-danger">
+        <svg pIcon="exclamation-triangle" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">No fue posible cargar las combinaciones</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">{{ store.error() }}</p>
+      <button type="button" pButton (click)="store.listar()">
+        <svg pIcon="refresh" [size]="16"></svg>
+        Reintentar
+      </button>
+    </div>
+  } @else if (store.cargando() && !store.cargado()) {
+    <section class="ds-card flex flex-col gap-4" aria-busy="true" aria-label="Cargando combinaciones">
+      @for (fila of filasSkeleton; track fila) {
+        <div class="flex items-center gap-4">
+          <div class="flex flex-1 flex-col gap-2">
+            <p-skeleton width="35%" height="14px" />
+            <p-skeleton width="55%" height="12px" />
+          </div>
+          <p-skeleton width="90px" height="24px" borderRadius="12px" />
+        </div>
+      }
+    </section>
+  } @else if (store.cargado() && store.filas().length === 0) {
+    <div class="ds-card flex flex-col items-center gap-3 py-12 text-center">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-primary-soft text-ds-primary">
+        <svg pIcon="th-large" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">Aún no hay combinaciones</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">Las combinaciones se dan de alta en la ficha del modelo, en el paso 4.</p>
+    </div>
+  } @else {
+    <app-tabla-combinaciones [filas]="store.filasFiltradas()" [seleccionada]="store.seleccionada()" [cargando]="store.cargando()" [procesando]="store.procesando()"
+      (seleccionar)="store.seleccionar($event.clave)" (abrir)="abrirEnFicha($event)" (eliminar)="eliminar($event)" />
+
+    @if (store.seleccionada(); as fila) {
+      <app-lista-materiales-combinacion [codigo]="fila.codigoConGuiones" [renglones]="store.listaMateriales()" />
+      @if (store.consumoPorTalla(); as consumo) {
+        <app-consumo-talla-combinacion [consumo]="consumo" />
+      }
+    }
+  }
+</div>
