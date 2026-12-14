@@ -1,0 +1,89 @@
+<div class="flex flex-col gap-6">
+  <app-encabezado-pagina eyebrow="Ingeniería de producto" titulo="Versiones"
+    descripcion="Versiones de los modelos (al autorizar) y de las combinaciones (al liberar), con sus cambios contra la versión anterior. Compara una combinación con lo que tiene ahora para ver los cambios pendientes de liberar.">
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" pButton variant="outlined" [disabled]="store.seleccionada()?.tipo !== 'combinacion'" (click)="store.compararConActual()"
+        [title]="store.seleccionada()?.tipo === 'modelo' ? 'Disponible cuando se guarde la foto del modelo autorizado' : 'Comparar con la actual'">
+        <svg pIcon="arrow-right-arrow-left" [size]="16"></svg>
+        Comparar con la actual
+      </button>
+      <button type="button" pButton [disabled]="!store.seleccionada()" (click)="abrirEnFicha(store.seleccionada())">
+        <svg pIcon="external-link" [size]="16"></svg>
+        Abrir en ficha
+      </button>
+    </div>
+  </app-encabezado-pagina>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <p-select appendTo="body" class="w-[320px]! shrink-0" [options]="store.opcionesModelo()" optionLabel="etiqueta" optionValue="valor"
+      placeholder="Todos los modelos" aria-label="Filtrar por modelo" [showClear]="true" [filter]="true" filterBy="etiqueta"
+      [ngModel]="store.filtroModelo()" (ngModelChange)="store.filtrarPorModelo($event ?? null)" />
+    <p-select appendTo="body" class="w-[220px]! shrink-0" [options]="opcionesTipo" optionLabel="etiqueta" optionValue="valor"
+      placeholder="Modelos y combinaciones" aria-label="Filtrar por tipo" [showClear]="true"
+      [ngModel]="store.filtroTipo()" (ngModelChange)="store.filtrarPorTipo($event ?? null)" />
+    @if (store.hayFiltros()) {
+      <button type="button" pButton variant="text" (click)="store.limpiarFiltros()">
+        <svg pIcon="filter-slash" [size]="14"></svg>
+        Limpiar filtros
+      </button>
+    }
+    @if (store.cargado()) {
+      <span class="ds-meta ml-auto">{{ resumen() }}</span>
+    }
+  </div>
+
+  @if (store.error()) {
+    <div class="ds-card flex flex-col items-center gap-3 py-10 text-center" role="alert">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-danger-soft text-ds-danger">
+        <svg pIcon="exclamation-triangle" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">No fue posible cargar las versiones</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">{{ store.error() }}</p>
+      <button type="button" pButton (click)="store.listar()">
+        <svg pIcon="refresh" [size]="16"></svg>
+        Reintentar
+      </button>
+    </div>
+  } @else if (store.cargando() && !store.cargado()) {
+    <section class="ds-card flex flex-col gap-4" aria-busy="true" aria-label="Cargando versiones">
+      @for (fila of filasSkeleton; track fila) {
+        <div class="flex items-center gap-4">
+          <div class="flex flex-1 flex-col gap-2">
+            <p-skeleton width="35%" height="14px" />
+            <p-skeleton width="55%" height="12px" />
+          </div>
+          <p-skeleton width="90px" height="24px" borderRadius="12px" />
+        </div>
+      }
+    </section>
+  } @else if (store.cargado() && store.filas().length === 0) {
+    <div class="ds-card flex flex-col items-center gap-3 py-12 text-center">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-primary-soft text-ds-primary">
+        <svg pIcon="history" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">Aún no hay versiones</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">Se registran al autorizar un modelo y al liberar una combinación.</p>
+    </div>
+  } @else {
+    <app-tabla-versiones [filas]="store.filasFiltradas()" [seleccionada]="store.seleccionada()" [cargando]="store.cargando()"
+      (seleccionar)="store.seleccionar($event.clave)" (abrir)="abrirEnFicha($event)" />
+
+    @if (store.seleccionada(); as fila) {
+      <app-cambios-version idTitulo="titulo-cambios-version" [titulo]="'Cambios de la versión V' + fila.numero + ' · ' + nombreSeleccionada()"
+        [descripcion]="fila.usuario + ' · ' + (fila.fecha | date: 'dd/MM/yyyy HH:mm') + ' · contra la versión anterior'"
+        [cambios]="store.cambiosSeleccionada()" [vacio]="fila.numero === 1 ? 'Primera versión: sin cambios contra una anterior.' : 'Sin cambios contra la versión anterior.'" />
+
+      @if (fila.tipo === 'modelo') {
+        <p class="ds-meta m-0">Comparar un modelo con lo actual estará disponible cuando se guarde la foto del modelo autorizado.</p>
+      }
+    }
+
+    @if (store.comparacion(); as comparacion) {
+      <app-cambios-version idTitulo="titulo-comparar-version" [titulo]="'Comparar con la actual · combinación ' + comparacion.nombre"
+        [descripcion]="comparacion.cambios.length
+          ? 'Contra la última liberación (V' + comparacion.versionLiberada + ') · ' + comparacion.cambios.length + (comparacion.cambios.length === 1 ? ' cambio pendiente' : ' cambios pendientes') + ', se registran al liberar'
+          : 'Contra la última liberación (V' + comparacion.versionLiberada + ')'"
+        [cambios]="comparacion.cambios" vacio="Sin cambios desde la última liberación." />
+    }
+  }
+</div>

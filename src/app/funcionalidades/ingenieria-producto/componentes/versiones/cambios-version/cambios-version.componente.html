@@ -1,0 +1,42 @@
+<section class="ds-card flex flex-col gap-3" [attr.aria-labelledby]="idTitulo()">
+  <div class="flex flex-col gap-1">
+    <h3 [id]="idTitulo()" class="ds-title-card m-0">{{ titulo() }}</h3>
+    @if (descripcion()) {
+      <p class="ds-meta m-0">{{ descripcion() }}</p>
+    }
+  </div>
+  @if (cambios().length) {
+    <div class="overflow-x-auto rounded-lg border border-ds-line">
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+            <th scope="col" class="w-[28%] px-3 py-2">Elemento</th>
+            <th scope="col" class="w-[18%] px-3 py-2">Dato</th>
+            <th scope="col" class="w-[27%] px-3 py-2">Anterior</th>
+            <th scope="col" class="w-[27%] px-3 py-2">Nuevo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cambio of cambios(); track $index) {
+            <tr class="border-b border-ds-line align-top last:border-b-0">
+              <th scope="row" class="px-3 py-2 text-left font-medium text-ds-ink">{{ cambio.elemento }}</th>
+              <td class="px-3 py-2 text-ds-ink-soft">{{ cambio.dato || '—' }}</td>
+              <td class="px-3 py-2 text-ds-ink-soft">{{ cambio.anterior || '—' }}</td>
+              <td class="px-3 py-2 text-ds-ink">
+                @if (cambio.movimiento === 'agrego') {
+                  <p-tag value="Se agregó" severity="success" />
+                } @else if (cambio.movimiento === 'quito') {
+                  <p-tag value="Se quitó" severity="danger" />
+                } @else {
+                  {{ cambio.nuevo || '—' }}
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="ds-body m-0 rounded-lg border border-dashed border-ds-line px-4 py-6 text-center text-ds-muted">{{ vacio() }}</p>
+  }
+</section>

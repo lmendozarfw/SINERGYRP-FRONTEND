@@ -6,6 +6,7 @@ import { IModelo } from '../modelos/modelo.interface';
 import { IPieza } from '../modelos/pieza.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import { cambiosDetalle, materialesCompletos, piezasSinMaterial } from '../utilidades/combinacion.utilidades';
+import { nombrePiezaModelo } from '../utilidades/versiones.utilidades';
 
 export interface IPeticionLiberarCombinacion {
   modelo: IModelo;
@@ -55,12 +56,7 @@ export class LiberarCombinacionCasoUso implements Comando<IPeticionLiberarCombin
       const faltan = piezasSinMaterial(combinacion, modelo.piezas, catalogoPiezas).length;
       throw new ErrorReglaIngenieria('A la combinación le faltan materiales en ' + faltan + (faltan === 1 ? ' pieza.' : ' piezas.'));
     }
-    const nombres = new Map(catalogoPiezas.map((pieza) => [pieza.id, pieza.descripcion]));
-    const nombrePieza = (idPiezaModelo: number) => {
-      const piezaModelo = modelo.piezas.find((pieza) => pieza.id === idPiezaModelo);
-      return nombres.get(piezaModelo?.idPieza ?? 0) ?? 'Pieza ' + idPiezaModelo;
-    };
-    const cambios = cambiosDetalle(combinacion.detalleLiberado, combinacion.detalle, nombrePieza);
+    const cambios = cambiosDetalle(combinacion.detalleLiberado, combinacion.detalle, nombrePiezaModelo(modelo, catalogoPiezas));
     const yaLiberada = combinacion.detalleLiberado !== null;
     const version = yaLiberada && cambios.length ? combinacion.version + 1 : combinacion.version;
     return { combinacion, version, cambios, sinCambios: yaLiberada && !cambios.length };

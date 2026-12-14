@@ -1,0 +1,54 @@
+<section class="ds-card overflow-hidden p-0!" [attr.aria-busy]="cargando()">
+  <p-table styleClass="ds-table" [value]="filas()" dataKey="clave" selectionMode="single" [metaKeySelection]="false"
+    [selection]="seleccionada()" (selectionChange)="alSeleccionar($event)" [paginator]="true" [rows]="8" [rowsPerPageOptions]="[8, 16, 32]" paginatorDropdownAppendTo="body"
+    [showCurrentPageReport]="true" [loading]="cargando()" currentPageReportTemplate="Mostrando {first} - {last} de {totalRecords} versiones" [scrollable]="true">
+    <ng-template #header>
+      <tr>
+        <th class="w-[130px] min-w-[130px]">Tipo</th>
+        <th pSortableColumn="codigoModelo" class="w-[200px] min-w-[200px]"><span class="inline-flex items-center gap-1.5">Modelo <p-sorticon field="codigoModelo" /></span></th>
+        <th class="w-[260px] min-w-[260px]">Combinación</th>
+        <th class="w-[100px] min-w-[100px]">Versión</th>
+        <th pSortableColumn="fecha" class="w-[120px] min-w-[120px]"><span class="inline-flex items-center gap-1.5">Fecha <p-sorticon field="fecha" /></span></th>
+        <th class="w-[120px] min-w-[120px]">Usuario</th>
+        <th class="w-[90px] min-w-[90px] text-right!">Cambios</th>
+        <th class="w-[170px] min-w-[170px]">Estado actual</th>
+        <th class="w-[70px] min-w-[70px] text-right!">Ficha</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-fila>
+      <tr [pSelectableRow]="fila" class="cursor-pointer" (dblclick)="abrir.emit(fila)">
+        <td><p-tag [value]="etiquetaTipo(fila)" [severity]="fila.tipo === 'modelo' ? 'info' : 'secondary'" /></td>
+        <td>
+          <span class="block text-sm font-semibold text-ds-ink">{{ fila.codigoModelo }}</span>
+          <span class="block text-xs leading-[18px] text-ds-muted">{{ fila.descripcionModelo }}</span>
+        </td>
+        <td>
+          @if (fila.codigoCombinacion) {
+            <span class="font-mono text-sm font-semibold text-ds-ink">{{ fila.codigoCombinacion }}</span>
+          } @else {
+            <span class="text-sm text-ds-muted">—</span>
+          }
+        </td>
+        <td>
+          <span class="block text-sm font-semibold tabular-nums text-ds-ink">V{{ fila.numero }}</span>
+          @if (fila.estadoVersion) {
+            <span class="block text-xs leading-[18px] text-ds-muted">{{ fila.estadoVersion.texto }}</span>
+          }
+        </td>
+        <td><span class="text-sm tabular-nums text-ds-ink-soft">{{ fila.fecha | date: 'dd/MM/yyyy' }}</span></td>
+        <td><span class="text-sm text-ds-ink-soft">{{ fila.usuario }}</span></td>
+        <td class="text-right!"><span class="text-sm tabular-nums text-ds-ink">{{ numeroCambios(fila) }}</span></td>
+        <td><p-tag [value]="fila.estadoActual.texto" [severity]="fila.estadoActual.severidad" /></td>
+        <td class="text-right!">
+          <button type="button" class="ds-icon-button" (click)="abrir.emit(fila)"
+            [attr.aria-label]="'Abrir ' + (fila.codigoCombinacion ?? fila.codigoModelo) + ' en la ficha'" title="Abrir en la ficha">
+            <svg pIcon="external-link" [size]="15"></svg>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="9" class="p-8 text-center text-sm text-ds-muted">No hay versiones que coincidan con los filtros seleccionados.</td></tr>
+    </ng-template>
+  </p-table>
+</section>

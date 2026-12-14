@@ -1,0 +1,132 @@
+import { computed, inject } from '@angular/core';
+import { ManejadorErroresServicio } from '@nucleo/servicios';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { IModelo } from '../modelos/modelo.interface';
+import { ICambioVersion, IComparacionVersion, IFilaVersion, TipoVersion } from '../modelos/version.interface';
+import { ModelosServicio } from '../servicios/modelos.servicio';
+import { codigoConGuiones, segmentosCodigo } from '../utilidades/combinacion.utilidades';
+import { mensajeDeError } from '../utilidades/errores.utilidades';
+import { cambiosPendientesCombinacion, filasVersiones, partirCambio } from '../utilidades/versiones.utilidades';
+import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
+
+type EstadoVersiones = {
+  modelos: IModelo[];
+  cargando: boolean;
+  cargado: boolean;
+  error: string | null;
+  filtroModelo: number | null;
+  filtroTipo: TipoVersion | null;
+  claveSeleccionada: string | null;
+  claveComparada: string | null;
+};
+
+const estadoInicial: EstadoVersiones = {
+  modelos: [],
+  cargando: false,
+  cargado: false,
+  error: null,
+  filtroModelo: null,
+  filtroTipo: null,
+  claveSeleccionada: null,
+  claveComparada: null,
+};
+
+export const VersionesStore = signalStore(
+  { providedIn: 'root' },
+  withState(estadoInicial),
+  withComputed(({ modelos }, catalogos = inject(CatalogosIngenieriaStore)) => {
+    const filas = computed<IFilaVersion[]>(() => {
+      const parametros = catalogos.parametros();
+      const accesorios = catalogos.registrosDe('accesorios');
+      return filasVersiones(modelos(), (modelo, combinacion) =>
+        codigoConGuiones(segmentosCodigo(modelo.codigo, combinacion.valores, parametros, accesorios)));
+    });
+    return {
+      filas,
+      opcionesModelo: computed(() => {
+        const conVersiones = new Set(filas().map((fila) => fila.idModelo));
+        return modelos()
+          .filter((modelo) => conVersiones.has(modelo.id))
+          .map((modelo) => ({ etiqueta: modelo.codigo + ' · ' + modelo.descripcion, valor: modelo.id }));
+      }),
+    };
+  }),
+  withComputed(({ filas, filtroModelo, filtroTipo }) => {
+    const filasFiltradas = computed(() => filas().filter((fila) =>
+      (filtroModelo() === null || fila.idModelo === filtroModelo())
+      && (filtroTipo() === null || fila.tipo === filtroTipo())));
+    return {
+      filasFiltradas,
+      conteo: computed(() => ({
+        total: filasFiltradas().length,
+        modelos: filasFiltradas().filter((fila) => fila.tipo === 'modelo').length,
+        combinaciones: filasFiltradas().filter((fila) => fila.tipo === 'combinacion').length,
+      })),
+      hayFiltros: computed(() => filtroModelo() !== null || filtroTipo() !== null),
+    };
+  }),
+  withComputed(({ filasFiltradas, claveSeleccionada, claveComparada, modelos }, catalogos = inject(CatalogosIngenieriaStore)) => {
+    const seleccionada = computed(() => filasFiltradas().find((fila) => fila.clave === claveSeleccionada()) ?? filasFiltradas()[0] ?? null);
+    return {
+      seleccionada,
+      cambiosSeleccionada: computed<ICambioVersion[]>(() => (seleccionada()?.cambios ?? []).filter((cambio) => cambio.trim()).map(partirCambio)),
+      comparacion: computed<IComparacionVersion | null>(() => {
+        const fila = seleccionada();
+        if (!fila || fila.clave !== claveComparada() || fila.tipo !== 'combinacion') {
+          return null;
+        }
+        const modelo = modelos().find((item) => item.id === fila.idModelo);
+        const combinacion = modelo?.combinaciones.find((item) => item.id === fila.idCombinacion);
+        if (!modelo || !combinacion) {
+          return null;
+        }
+        return {
+          nombre: fila.codigoCombinacion ?? combinacion.codigo,
+          versionLiberada: combinacion.version,
+          cambios: cambiosPendientesCombinacion(modelo, combinacion, catalogos.piezas()),
+        };
+      }),
+    };
+  }),
+  withMethods((
+    store,
+    catalogos = inject(CatalogosIngenieriaStore),
+    modelosServicio = inject(ModelosServicio),
+    manejadorErrores = inject(ManejadorErroresServicio),
+  ) => ({
+    async listar(): Promise<void> {
+      patchState(store, { cargando: true, error: null, claveComparada: null });
+      try {
+        const [modelos] = await Promise.all([modelosServicio.listar(), catalogos.cargarTodo()]);
+        patchState(store, { modelos, cargado: true });
+      } catch (error: unknown) {
+        patchState(store, { error: mensajeDeError(error, manejadorErrores) });
+      } finally {
+        patchState(store, { cargando: false });
+      }
+    },
+    aplicarFiltros(filtroModelo: number | null, filtroTipo: TipoVersion | null): void {
+      patchState(store, { filtroModelo, filtroTipo, claveSeleccionada: null, claveComparada: null });
+    },
+    filtrarPorModelo(filtroModelo: number | null): void {
+      patchState(store, { filtroModelo, claveComparada: null });
+    },
+    filtrarPorTipo(filtroTipo: TipoVersion | null): void {
+      patchState(store, { filtroTipo, claveComparada: null });
+    },
+    limpiarFiltros(): void {
+      patchState(store, { filtroModelo: null, filtroTipo: null, claveComparada: null });
+    },
+    seleccionar(claveSeleccionada: string): void {
+      if (claveSeleccionada !== store.seleccionada()?.clave) {
+        patchState(store, { claveSeleccionada, claveComparada: null });
+      }
+    },
+    compararConActual(): void {
+      const fila = store.seleccionada();
+      if (fila?.tipo === 'combinacion') {
+        patchState(store, { claveComparada: fila.clave });
+      }
+    },
+  })),
+);

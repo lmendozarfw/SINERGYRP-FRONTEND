@@ -7,6 +7,7 @@ export const RUTAS_INGENIERIA_PRODUCTO: Routes = [
   { path: 'modelos/:id', loadComponent: () => import('./paginas/ficha-modelo/ficha-modelo.pagina').then((m) => m.FichaModeloPagina) },
   { path: 'combinaciones/:idModelo/:idCombinacion/ficha-tecnica', loadComponent: () => import('./paginas/ficha-tecnica/ficha-tecnica.pagina').then((m) => m.FichaTecnicaPagina) },
   { path: 'combinaciones', loadComponent: () => import('./paginas/combinaciones/combinaciones.pagina').then((m) => m.CombinacionesPagina) },
+  { path: 'versiones', loadComponent: () => import('./paginas/versiones/versiones.pagina').then((m) => m.VersionesPagina) },
   { path: 'catalogos', loadComponent: () => import('./paginas/catalogos/catalogos.pagina').then((m) => m.CatalogosPagina) },
   { path: 'nuevo-producto', redirectTo: 'modelos/nuevo' },
 ];
