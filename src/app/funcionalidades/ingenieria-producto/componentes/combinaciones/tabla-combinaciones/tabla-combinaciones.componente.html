@@ -11,7 +11,7 @@
         <th class="w-[110px] min-w-[110px]">Vigencia</th>
         <th class="w-[130px] min-w-[130px]">Materiales</th>
         <th class="w-[130px] min-w-[130px]">SKU</th>
-        <th class="w-[100px] min-w-[100px] text-right!">Acciones</th>
+        <th class="w-[130px] min-w-[130px] text-right!">Acciones</th>
       </tr>
     </ng-template>
     <ng-template #body let-fila>
@@ -31,6 +31,10 @@
             <button type="button" class="ds-icon-button" (click)="abrir.emit(fila)"
               [attr.aria-label]="(fila.editable ? 'Editar ' : 'Consultar ') + fila.codigoConGuiones + ' en la ficha'" [title]="fila.editable ? 'Editar en la ficha' : 'Consultar en la ficha'">
               <svg [pIcon]="fila.editable ? 'pencil' : 'eye'" [size]="15"></svg>
+            </button>
+            <button type="button" class="ds-icon-button" (click)="fichaTecnica.emit(fila)"
+              [attr.aria-label]="'Ficha técnica de ' + fila.codigoConGuiones" title="Ficha técnica">
+              <svg pIcon="file-pdf" [size]="15"></svg>
             </button>
             <button type="button" class="ds-icon-button disabled:cursor-not-allowed disabled:opacity-40" (click)="eliminar.emit(fila)" [disabled]="procesando() || !!fila.bloqueoEliminar"
               [attr.aria-label]="'Eliminar ' + fila.codigoConGuiones" [title]="fila.bloqueoEliminar ?? 'Eliminar'">

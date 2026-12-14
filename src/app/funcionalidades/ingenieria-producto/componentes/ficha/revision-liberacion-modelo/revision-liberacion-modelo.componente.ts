@@ -37,6 +37,7 @@ export class RevisionLiberacionModeloComponente {
   readonly rechazar = output<string>();
   readonly nuevaVersion = output<void>();
   readonly liberar = output<number>();
+  readonly fichaTecnica = output<number>();
 
   protected readonly etiquetasRevision = ETIQUETAS_REVISION_MODELO;
   protected readonly severidadRevision = SEVERIDAD_REVISION_MODELO;

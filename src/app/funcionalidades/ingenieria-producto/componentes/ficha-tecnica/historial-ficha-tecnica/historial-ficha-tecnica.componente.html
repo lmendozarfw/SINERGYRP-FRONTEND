@@ -1,0 +1,39 @@
+<section class="flex flex-col gap-3" aria-labelledby="titulo-ficha-historial">
+  <h4 id="titulo-ficha-historial" class="ds-title-card m-0">Historial de versiones</h4>
+  <div class="overflow-x-auto rounded-lg border border-ds-line">
+    <table class="w-full border-collapse text-xs">
+      <thead>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left font-semibold uppercase tracking-wide text-ds-muted">
+          <th scope="col" class="w-20 px-3 py-2">Versión</th>
+          <th scope="col" class="w-24 px-2 py-2">Estado</th>
+          <th scope="col" class="w-28 px-2 py-2">Liberada</th>
+          <th scope="col" class="w-28 px-2 py-2">Usuario</th>
+          <th scope="col" class="px-3 py-2">Cambios contra la anterior</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (version of versiones(); track version.numero) {
+          <tr class="border-b border-ds-line align-top last:border-b-0">
+            <th scope="row" class="px-3 py-1.5 text-left font-semibold tabular-nums text-ds-ink">V{{ version.numero }}</th>
+            <td class="px-2 py-1.5 text-ds-ink-soft">{{ etiquetasEstado[version.estado] }}</td>
+            <td class="px-2 py-1.5 tabular-nums text-ds-ink-soft">{{ version.fechaLiberacion | date: 'dd/MM/yyyy' }}</td>
+            <td class="px-2 py-1.5 text-ds-ink-soft">{{ version.usuario }}</td>
+            <td class="px-3 py-1.5 text-ds-ink-soft">
+              @if (version.cambios.length) {
+                <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
+                  @for (cambio of version.cambios; track $index) {
+                    <li>{{ cambio }}</li>
+                  }
+                </ul>
+              } @else {
+                <span class="text-ds-muted">{{ version.numero === 1 ? 'Primera liberación' : 'Sin cambios contra la anterior' }}</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="px-3 py-4 text-center text-ds-muted">Aún no se ha liberado.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

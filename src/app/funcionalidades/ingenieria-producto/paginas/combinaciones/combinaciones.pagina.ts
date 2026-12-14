@@ -20,6 +20,8 @@ import { IFilaCombinacion } from '../../modelos/lista-combinaciones.interface';
 import { CombinacionesStore } from '../../stores/combinaciones.store';
 
 const RUTA_MODELOS = '/app/ingenieria-producto/modelos';
+const RUTA_COMBINACIONES = '/app/ingenieria-producto/combinaciones';
+const SEGMENTO_FICHA_TECNICA = 'ficha-tecnica';
 const PASO_DETALLE = 5;
 
 @Component({
@@ -64,6 +66,10 @@ export class CombinacionesPagina {
 
   protected abrirEnFicha(fila: IFilaCombinacion): void {
     void this.router.navigate([RUTA_MODELOS, fila.idModelo], { queryParams: { paso: PASO_DETALLE, combinacion: fila.combinacion.id } });
+  }
+
+  protected abrirFichaTecnica(fila: IFilaCombinacion): void {
+    void this.router.navigate([RUTA_COMBINACIONES, fila.idModelo, fila.combinacion.id, SEGMENTO_FICHA_TECNICA]);
   }
 
   protected eliminar(fila: IFilaCombinacion): void {

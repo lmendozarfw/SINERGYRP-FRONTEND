@@ -1,0 +1,44 @@
+<div class="flex flex-col gap-6">
+  <app-encabezado-pagina eyebrow="Ingeniería de producto" titulo="Ficha técnica"
+    descripcion="Vista previa con el formato del PDF: cabecera, lista de materiales con precosto, consumo por talla e historial de versiones.">
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" pButton variant="outlined" (click)="volver()">
+        <svg pIcon="arrow-left" [size]="16"></svg>
+        {{ desdeFicha ? 'Volver a la ficha' : 'Volver a combinaciones' }}
+      </button>
+      <button type="button" pButton (click)="descargarPdf()" [loading]="store.generandoPdf()" [disabled]="!store.ficha()">
+        <svg pIcon="file-pdf" [size]="16"></svg>
+        Descargar PDF
+      </button>
+    </div>
+  </app-encabezado-pagina>
+
+  @if (store.error()) {
+    <div class="ds-card flex flex-col items-center gap-3 py-10 text-center" role="alert">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-danger-soft text-ds-danger">
+        <svg pIcon="exclamation-triangle" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">No fue posible abrir la ficha técnica</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">{{ store.error() }}</p>
+      <button type="button" pButton (click)="cargar()">
+        <svg pIcon="refresh" [size]="16"></svg>
+        Reintentar
+      </button>
+    </div>
+  } @else if (store.ficha(); as ficha) {
+    <article class="ds-card mx-auto flex w-full max-w-[1120px] flex-col gap-8 p-8! max-sm:p-4!" aria-label="Vista previa de la ficha técnica">
+      <app-cabecera-ficha-tecnica [cabecera]="ficha.cabecera" [generadaEn]="generadaEn" />
+      <app-materiales-ficha-tecnica [renglones]="ficha.materiales" [precosto]="ficha.precosto" />
+      <app-consumo-talla-ficha-tecnica [consumo]="ficha.consumo" />
+      <app-historial-ficha-tecnica [versiones]="ficha.versiones" />
+    </article>
+  } @else {
+    <section class="ds-card mx-auto flex w-full max-w-[1120px] flex-col gap-5 p-8!" aria-busy="true" aria-label="Cargando ficha técnica">
+      <p-skeleton width="30%" height="14px" />
+      <p-skeleton width="55%" height="28px" />
+      <p-skeleton height="72px" borderRadius="8px" />
+      <p-skeleton height="220px" borderRadius="8px" />
+      <p-skeleton height="140px" borderRadius="8px" />
+    </section>
+  }
+</div>

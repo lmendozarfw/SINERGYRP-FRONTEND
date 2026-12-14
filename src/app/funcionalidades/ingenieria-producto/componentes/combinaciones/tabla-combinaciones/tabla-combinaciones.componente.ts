@@ -26,6 +26,7 @@ export class TablaCombinacionesComponente {
 
   readonly seleccionar = output<IFilaCombinacion>();
   readonly abrir = output<IFilaCombinacion>();
+  readonly fichaTecnica = output<IFilaCombinacion>();
   readonly eliminar = output<IFilaCombinacion>();
 
   protected etiquetaEstado(fila: IFilaCombinacion): string {

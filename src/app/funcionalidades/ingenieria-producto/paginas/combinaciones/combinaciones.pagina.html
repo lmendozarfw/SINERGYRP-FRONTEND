@@ -71,9 +71,16 @@
     </div>
   } @else {
     <app-tabla-combinaciones [filas]="store.filasFiltradas()" [seleccionada]="store.seleccionada()" [cargando]="store.cargando()" [procesando]="store.procesando()"
-      (seleccionar)="store.seleccionar($event.clave)" (abrir)="abrirEnFicha($event)" (eliminar)="eliminar($event)" />
+      (seleccionar)="store.seleccionar($event.clave)" (abrir)="abrirEnFicha($event)" (fichaTecnica)="abrirFichaTecnica($event)" (eliminar)="eliminar($event)" />
 
     @if (store.seleccionada(); as fila) {
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="text-sm text-ds-muted">Combinación seleccionada: <span class="font-mono font-semibold text-ds-ink">{{ fila.codigoConGuiones }}</span></span>
+        <button type="button" pButton variant="outlined" size="small" (click)="abrirFichaTecnica(fila)">
+          <svg pIcon="file-pdf" [size]="14"></svg>
+          Ficha técnica
+        </button>
+      </div>
       <app-lista-materiales-combinacion [codigo]="fila.codigoConGuiones" [renglones]="store.listaMateriales()" />
       @if (store.consumoPorTalla(); as consumo) {
         <app-consumo-talla-combinacion [consumo]="consumo" />

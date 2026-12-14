@@ -1,0 +1,59 @@
+<header class="flex flex-col gap-5 border-b border-ds-line pb-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex min-w-0 flex-col gap-1">
+      <p class="ds-meta m-0 uppercase tracking-widest">Ficha técnica de combinación</p>
+      <h3 class="m-0 break-all font-mono text-2xl font-semibold tracking-[0.04em] text-ds-ink">{{ cabecera().codigoConGuiones }}</h3>
+      <p class="ds-body m-0 text-ds-ink-soft">{{ cabecera().codigoModelo }} · {{ cabecera().descripcionModelo }}</p>
+    </div>
+    <div class="flex flex-col items-end gap-1">
+      <p-tag [value]="etiquetasEstado[cabecera().estado]" [severity]="severidadEstado[cabecera().estado]" />
+      <span class="text-xs text-ds-muted">Generada el {{ generadaEn() | date: 'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+  </div>
+
+  @if (cabecera().estado === 'borrador') {
+    <div class="ds-alert ds-alert--warning" role="status">
+      <svg pIcon="exclamation-triangle" [size]="16" class="shrink-0"></svg>
+      <span class="text-sm">
+        <span class="font-semibold">Borrador · sin liberar.</span>
+        {{ cabecera().versionLiberada ? 'Muestra el detalle actual, con cambios aún no liberados sobre la V' + cabecera().versionLiberada + '.' : 'La combinación nunca se ha liberado; el detalle todavía puede cambiar.' }}
+      </span>
+    </div>
+  } @else if (cabecera().estado === 'obsoleta') {
+    <div class="ds-alert ds-alert--info" role="status">
+      <svg pIcon="info-circle" [size]="16" class="shrink-0"></svg>
+      <span class="text-sm"><span class="font-semibold">Combinación obsoleta.</span> Se conserva como referencia; no está vigente.</span>
+    </div>
+  }
+
+  <dl class="m-0 grid grid-cols-4 gap-x-6 gap-y-4 max-md:grid-cols-2">
+    <div class="flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Versión</dt>
+      <dd class="m-0 text-sm font-semibold tabular-nums text-ds-ink">{{ cabecera().versionLiberada ? 'V' + cabecera().versionLiberada : 'Sin liberar' }}</dd>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Vigencia</dt>
+      <dd class="m-0 text-sm tabular-nums text-ds-ink">{{ cabecera().fechaVigencia ? (cabecera().fechaVigencia | date: 'dd/MM/yyyy') : '—' }}</dd>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Versión del modelo</dt>
+      <dd class="m-0 text-sm tabular-nums text-ds-ink">{{ cabecera().versionModelo ? 'V' + cabecera().versionModelo : 'Sin autorizar' }}</dd>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Material base</dt>
+      <dd class="m-0 text-sm text-ds-ink">{{ cabecera().materialBase }}</dd>
+    </div>
+    <div class="col-span-2 flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Corrida</dt>
+      <dd class="m-0 text-sm text-ds-ink">{{ cabecera().corrida }}</dd>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Talla base</dt>
+      <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().tallaBase }}</dd>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Tallas a procesar</dt>
+      <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().tallasProcesadas.length ? cabecera().tallasProcesadas.join(', ') : 'Sin tallas a procesar' }}</dd>
+    </div>
+  </dl>
+</header>

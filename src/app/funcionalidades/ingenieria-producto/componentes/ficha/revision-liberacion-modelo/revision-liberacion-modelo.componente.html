@@ -119,7 +119,7 @@
             <th class="px-4 py-3">Estado</th>
             <th class="px-4 py-3">Materiales</th>
             <th class="px-4 py-3">Historial de versiones</th>
-            <th class="px-4 py-3 text-right">Acción</th>
+            <th class="px-4 py-3 text-right">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -152,16 +152,20 @@
                 </ul>
               </td>
               <td class="px-4 py-3 text-right">
-                @if (puedeLiberar() && combinacion.estado === 'borrador') {
-                  <button pButton type="button" size="small" (click)="liberar.emit(combinacion.id)"
-                    [disabled]="modelo().estadoRevision !== 'autorizado' || !materialesCompletos().get(combinacion.id) || procesando()"
-                    [title]="modelo().estadoRevision !== 'autorizado' ? 'Primero autoriza el modelo' : !materialesCompletos().get(combinacion.id) ? 'Faltan materiales' : 'Liberar combinación'">
-                    <svg pIcon="check-circle" [size]="15"></svg>
-                    Liberar
+                <span class="inline-flex items-center justify-end gap-2">
+                  <button type="button" class="ds-icon-button" (click)="fichaTecnica.emit(combinacion.id)"
+                    [attr.aria-label]="'Ficha técnica de ' + codigosConGuiones().get(combinacion.id)" title="Ficha técnica">
+                    <svg pIcon="file-pdf" [size]="15"></svg>
                   </button>
-                } @else {
-                  <span class="text-xs text-ds-muted">—</span>
-                }
+                  @if (puedeLiberar() && combinacion.estado === 'borrador') {
+                    <button pButton type="button" size="small" (click)="liberar.emit(combinacion.id)"
+                      [disabled]="modelo().estadoRevision !== 'autorizado' || !materialesCompletos().get(combinacion.id) || procesando()"
+                      [title]="modelo().estadoRevision !== 'autorizado' ? 'Primero autoriza el modelo' : !materialesCompletos().get(combinacion.id) ? 'Faltan materiales' : 'Liberar combinación'">
+                      <svg pIcon="check-circle" [size]="15"></svg>
+                      Liberar
+                    </button>
+                  }
+                </span>
               </td>
             </tr>
           } @empty {

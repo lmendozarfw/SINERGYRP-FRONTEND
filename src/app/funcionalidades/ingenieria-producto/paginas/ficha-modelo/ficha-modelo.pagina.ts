@@ -28,6 +28,8 @@ import { RevisionLiberacionModeloComponente } from '../../componentes/ficha/revi
 import { IGuardarSku, SkuCombinacionComponente } from '../../componentes/ficha/sku-combinacion/sku-combinacion.componente';
 
 const RUTA_LISTADO = '/app/ingenieria-producto/modelos';
+const RUTA_COMBINACIONES = '/app/ingenieria-producto/combinaciones';
+const SEGMENTO_FICHA_TECNICA = 'ficha-tecnica';
 
 const PASOS: (IPasoAsistente & { descripcion: string })[] = [
   { id: 1, titulo: 'Datos generales', descripcion: 'Datos del modelo. Son de solo consulta: vienen de PDP o de la migración.' },
@@ -261,6 +263,10 @@ export class FichaModeloPagina {
       textoCancelar: 'Cancelar',
       alConfirmar: () => this.notificar(this.store.nuevaVersion(), 'Modelo en edición', 'Haz los cambios y vuelve a enviarlo a revisión.'),
     });
+  }
+
+  protected abrirFichaTecnica(idCombinacion: number): void {
+    void this.router.navigate([RUTA_COMBINACIONES, this.store.modelo()!.id, idCombinacion, SEGMENTO_FICHA_TECNICA], { queryParams: { origen: 'ficha' } });
   }
 
   protected liberar(idCombinacion: number): void {
