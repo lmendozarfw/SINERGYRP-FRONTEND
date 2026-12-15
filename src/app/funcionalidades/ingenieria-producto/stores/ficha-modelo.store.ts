@@ -22,7 +22,7 @@ import {
   segmentosCodigo,
   skuDuplicados,
 } from '../utilidades/combinacion.utilidades';
-import { claveTalla, generarTallas } from '../utilidades/corrida.utilidades';
+import { tallasCorrida } from '../utilidades/corrida.utilidades';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
 import { contextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
@@ -54,11 +54,11 @@ export const FichaModeloStore = signalStore(
     return {
       editable: computed(() => store.modelo()?.estadoRevision === 'en-edicion'),
       corrida,
-      tallas: computed(() => generarTallas(corrida())),
-      tallaBase: computed(() => (corrida() ? claveTalla(corrida()!.tallaBase) : '')),
+      tallas: computed(() => tallasCorrida(corrida())),
+      tallaBase: computed(() => (corrida() ? corrida()!.tallaBase : '')),
       tallasProcesadas: computed(() => {
         const procesadas = new Set(store.modelo()?.tallasProcesadas ?? []);
-        return generarTallas(corrida()).filter((talla) => procesadas.has(talla));
+        return tallasCorrida(corrida()).filter((talla) => procesadas.has(talla));
       }),
       puedeAutorizar: computed(() => permisos().has(PERMISOS_INGENIERIA.autorizarModelo)),
       puedeLiberar: computed(() => permisos().has(PERMISOS_INGENIERIA.liberarCombinacion)),
@@ -167,7 +167,7 @@ export const FichaModeloStore = signalStore(
       },
 
       guardarCorrida(idCorrida: number): Promise<boolean> {
-        const tallas = generarTallas(catalogos.corridas().find((item) => item.id === idCorrida));
+        const tallas = tallasCorrida(catalogos.corridas().find((item) => item.id === idCorrida));
         return procesar(async () => modelosServicio.guardarCorrida(exigirEdicion().id, idCorrida, tallas));
       },
 

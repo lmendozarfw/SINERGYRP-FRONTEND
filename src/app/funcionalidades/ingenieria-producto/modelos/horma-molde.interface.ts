@@ -1,13 +1,14 @@
+import { Genero } from './genero.interface';
+
 export type TipoHormaMolde = 'horma' | 'molde';
 
-export type GeneroHorma = 'H' | 'M' | 'U';
 
 export interface IDatosHormaMolde {
   codigo: string;
   descripcion: string;
   idCorrida: number | null;
   activo: boolean;
-  genero: GeneroHorma;
+  genero: Genero;
   tipo: string;
   familia: string;
   paresDia: number;
@@ -24,7 +25,7 @@ export interface IMolde {
 }
 
 export interface IHorma extends IMolde {
-  genero: GeneroHorma;
+  genero: Genero;
   tipo: string;
   familia: string;
   paresDia: number;

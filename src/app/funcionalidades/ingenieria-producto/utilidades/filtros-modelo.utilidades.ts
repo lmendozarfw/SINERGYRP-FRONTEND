@@ -1,3 +1,4 @@
+import { ETIQUETAS_GENERO } from '../constantes/ingenieria-producto.constantes';
 import { ClaveCatalogoSimple, IRegistroBasico, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
 import { CampoFiltroModelo, IFiltroModelo } from '../modelos/filtro-modelo.interface';
@@ -82,7 +83,7 @@ export function valoresFiltroModelo(modelo: IModelo, contexto: IContextoFiltroMo
   return {
     marca: registroPorId(contexto, 'marcas', modelo.idMarca, false),
     linea: registroPorId(contexto, 'lineas', modelo.idLinea, false),
-    genero: texto(modelo.genero),
+    genero: modelo.genero ? [ETIQUETAS_GENERO[modelo.genero]] : [],
     horma: hormaPorId(contexto, modelo.idHorma),
     corrida: corrida(modelo, contexto),
     construccion: texto(modelo.construccion),

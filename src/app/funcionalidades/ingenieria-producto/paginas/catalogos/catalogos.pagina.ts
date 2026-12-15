@@ -21,7 +21,7 @@ interface IPestanaCatalogo {
 }
 
 const PESTANAS: IPestanaCatalogo[] = [
-  { valor: 'corridas', titulo: 'Corridas', descripcion: 'Corridas de modelo y de material: rango de tallas (hasta 30 puntos, medios puntos), talla base y equivalencias libres.' },
+  { valor: 'corridas', titulo: 'Corridas', descripcion: 'Corridas de modelo y de material: tallas generadas con inicial, final e intervalo y editables talla por talla (hasta 30 puntos), talla base y equivalencias libres.' },
   { valor: 'hormas', titulo: 'Hormas', descripcion: 'Hormas de los modelos: corrida, género, tipo, familia, capacidad en pares por día y existencia por talla.' },
   { valor: 'moldes', titulo: 'Moldes', descripcion: 'Moldes de suela o inyección con su corrida y existencia por talla.' },
   { valor: 'piezas', titulo: 'Piezas', descripcion: 'Piezas y conceptos que forman los modelos, con su unidad, departamento, consumo y opciones.' },

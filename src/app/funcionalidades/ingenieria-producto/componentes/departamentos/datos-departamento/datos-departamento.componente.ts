@@ -32,6 +32,10 @@ export class DatosDepartamentoComponente {
     { etiqueta: 'Sí', valor: true },
     { etiqueta: 'No', valor: false },
   ];
+  protected readonly opcionesEstado = [
+    { etiqueta: 'Activo', valor: true },
+    { etiqueta: 'Inactivo', valor: false },
+  ];
   protected readonly maximoDias = MAXIMO_DIAS_PROCESO;
   protected readonly maximoUtilidad = MAXIMO_UTILIDAD_DEPARTAMENTO;
   protected readonly tiposUtilidad = (Object.keys(ETIQUETAS_TIPO_UTILIDAD) as TipoUtilidadDepartamento[]).map((valor) => ({ etiqueta: ETIQUETAS_TIPO_UTILIDAD[valor], valor }));

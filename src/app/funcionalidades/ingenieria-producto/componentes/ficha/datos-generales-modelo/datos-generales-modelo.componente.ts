@@ -10,7 +10,8 @@ import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, SelectorImag
 import {
   ETIQUETAS_ORIGEN_MODELO,
   ETIQUETAS_REVISION_MODELO,
-  GENEROS_MODELO,
+  ETIQUETAS_GENERO,
+  OPCIONES_GENERO,
   SEVERIDAD_REVISION_MODELO,
 } from '../../../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
@@ -45,7 +46,7 @@ export class DatosGeneralesModeloComponente {
 
   readonly crear = output<IDatosAltaModelo>();
 
-  protected readonly generos = GENEROS_MODELO;
+  protected readonly generos = OPCIONES_GENERO;
   protected readonly etiquetasRevision = ETIQUETAS_REVISION_MODELO;
   protected readonly severidadRevision = SEVERIDAD_REVISION_MODELO;
   protected readonly etiquetasOrigen = ETIQUETAS_ORIGEN_MODELO;
@@ -84,7 +85,7 @@ export class DatosGeneralesModeloComponente {
         { etiqueta: 'Categoría', valor: nombre(opciones.categorias, modelo.idCategoria) },
         { etiqueta: 'Marca', valor: nombre(opciones.marcas, modelo.idMarca) },
         { etiqueta: 'Línea', valor: nombre(opciones.lineas, modelo.idLinea) },
-        { etiqueta: 'Género', valor: modelo.genero || '—' },
+        { etiqueta: 'Género', valor: modelo.genero ? ETIQUETAS_GENERO[modelo.genero] : '—' },
       ],
       construccion: [
         { etiqueta: 'Horma', valor: nombre(opciones.hormas, modelo.idHorma) + (corridaDe(horma) ? ' · corrida ' + corridaDe(horma) : '') },

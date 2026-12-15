@@ -1,52 +1,82 @@
-import { PUNTOS_MAXIMOS_CORRIDA } from '../constantes/ingenieria-producto.constantes';
+import { LARGO_MAXIMO_TALLA, PUNTOS_MAXIMOS_CORRIDA } from '../constantes/ingenieria-producto.constantes';
 import { ICorrida } from '../modelos/corrida.interface';
 
 export function claveTalla(talla: number): string {
   return Number.isInteger(talla) ? String(talla) : talla.toFixed(1);
 }
 
-export function generarTallas(corrida: Pick<ICorrida, 'tallaInicial' | 'tallaFinal' | 'intervalo'> | null | undefined): string[] {
-  if (!corrida || corrida.intervalo <= 0 || corrida.tallaFinal < corrida.tallaInicial) {
+export function generarTallas(rango: Pick<ICorrida, 'tallaInicial' | 'tallaFinal' | 'intervalo'>): string[] {
+  if (rango.intervalo <= 0 || rango.tallaFinal < rango.tallaInicial) {
     return [];
   }
   const tallas: string[] = [];
-  const pasos = Math.round((corrida.tallaFinal - corrida.tallaInicial) / corrida.intervalo);
+  const pasos = Math.round((rango.tallaFinal - rango.tallaInicial) / rango.intervalo);
   for (let paso = 0; paso <= pasos && tallas.length < PUNTOS_MAXIMOS_CORRIDA; paso++) {
-    tallas.push(claveTalla(corrida.tallaInicial + paso * corrida.intervalo));
+    tallas.push(claveTalla(rango.tallaInicial + paso * rango.intervalo));
   }
   return tallas;
 }
 
-export function totalPuntos(corrida: Pick<ICorrida, 'tallaInicial' | 'tallaFinal' | 'intervalo'>): number {
-  if (corrida.intervalo <= 0 || corrida.tallaFinal < corrida.tallaInicial) {
-    return 0;
-  }
-  return Math.round((corrida.tallaFinal - corrida.tallaInicial) / corrida.intervalo) + 1;
+export function tallasCorrida(corrida: Pick<ICorrida, 'tallas'> | null | undefined): string[] {
+  return corrida ? [...corrida.tallas] : [];
 }
 
-export function rangoCorrida(corrida: Pick<ICorrida, 'tallaInicial' | 'tallaFinal' | 'intervalo'>): string {
-  return claveTalla(corrida.tallaInicial) + ' a ' + claveTalla(corrida.tallaFinal) + ' · ' + totalPuntos(corrida) + ' puntos';
+export function rangoCorrida(corrida: Pick<ICorrida, 'tallas'>): string {
+  if (!corrida.tallas.length) {
+    return 'Sin tallas';
+  }
+  const puntos = corrida.tallas.length + (corrida.tallas.length === 1 ? ' punto' : ' puntos');
+  return corrida.tallas[0] + ' a ' + corrida.tallas[corrida.tallas.length - 1] + ' · ' + puntos;
+}
+
+export function erroresRangoCorrida(rango: Pick<ICorrida, 'tallaInicial' | 'tallaFinal' | 'intervalo'>): string[] {
+  const errores: string[] = [];
+  if (rango.intervalo !== 0.5 && rango.intervalo !== 1) {
+    errores.push('El intervalo debe ser 0.5 o 1.');
+  }
+  if (rango.tallaFinal < rango.tallaInicial) {
+    errores.push('La talla final debe ser mayor o igual a la inicial.');
+  }
+  const puntos = rango.intervalo > 0 ? Math.round((rango.tallaFinal - rango.tallaInicial) / rango.intervalo) + 1 : 0;
+  if (puntos > PUNTOS_MAXIMOS_CORRIDA) {
+    errores.push('El rango da ' + puntos + ' puntos; el máximo es ' + PUNTOS_MAXIMOS_CORRIDA + '.');
+  }
+  return errores;
+}
+
+export function erroresTallas(tallas: string[]): string[] {
+  const errores: string[] = [];
+  if (!tallas.length) {
+    errores.push('Genera las tallas de la corrida.');
+  }
+  if (tallas.length > PUNTOS_MAXIMOS_CORRIDA) {
+    errores.push('La corrida tiene ' + tallas.length + ' puntos; el máximo es ' + PUNTOS_MAXIMOS_CORRIDA + '.');
+  }
+  const vacias = tallas.filter((talla) => !talla.trim()).length;
+  if (vacias) {
+    errores.push(vacias === 1 ? 'Hay un punto sin talla.' : 'Hay ' + vacias + ' puntos sin talla.');
+  }
+  if (tallas.some((talla) => talla.trim().length > LARGO_MAXIMO_TALLA)) {
+    errores.push('Cada talla lleva máximo ' + LARGO_MAXIMO_TALLA + ' caracteres.');
+  }
+  const repetidas = [...new Set(tallas.map((talla) => talla.trim()).filter((talla, indice, lista) => talla && lista.indexOf(talla) !== indice))];
+  if (repetidas.length) {
+    errores.push('Tallas repetidas: ' + repetidas.join(', ') + '.');
+  }
+  return errores;
 }
 
 export function erroresCorrida(corrida: ICorrida): string[] {
-  const errores: string[] = [];
-  const puntos = totalPuntos(corrida);
-  if (corrida.intervalo !== 0.5 && corrida.intervalo !== 1) {
-    errores.push('El intervalo debe ser 0.5 o 1.');
-  }
-  if (corrida.tallaFinal < corrida.tallaInicial) {
-    errores.push('La talla final debe ser mayor o igual a la inicial.');
-  }
-  if (puntos > PUNTOS_MAXIMOS_CORRIDA) {
-    errores.push('La corrida tiene ' + puntos + ' puntos; el máximo es ' + PUNTOS_MAXIMOS_CORRIDA + '.');
-  }
-  const pasosBase = (corrida.tallaBase - corrida.tallaInicial) / corrida.intervalo;
-  if (corrida.tallaBase < corrida.tallaInicial || corrida.tallaBase > corrida.tallaFinal || !Number.isInteger(Math.round(pasosBase * 1000) / 1000)) {
+  const errores = erroresTallas(corrida.tallas);
+  if (!corrida.tallas.includes(corrida.tallaBase)) {
     errores.push('La talla base debe ser una de las tallas de la corrida.');
   }
   return errores;
 }
 
 export function aplicarDiferencia(tallas: string[], diferencia: number): Record<string, string> {
-  return Object.fromEntries(tallas.map((talla) => [talla, claveTalla(Number(talla) + diferencia)]));
+  return Object.fromEntries(tallas.map((talla) => {
+    const numero = Number(talla);
+    return [talla, Number.isFinite(numero) && talla.trim() ? claveTalla(numero + diferencia) : ''];
+  }));
 }

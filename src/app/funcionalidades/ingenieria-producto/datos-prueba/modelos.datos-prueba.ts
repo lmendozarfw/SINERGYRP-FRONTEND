@@ -2,7 +2,7 @@ import { ICombinacion, IDetalleCombinacion, IValoresCombinacion, VALORES_COMBINA
 import { IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { aplicarPorcentajeCentral, codigoCombinacion, segmentosCodigo } from '../utilidades/combinacion.utilidades';
-import { generarTallas } from '../utilidades/corrida.utilidades';
+import { tallasCorrida } from '../utilidades/corrida.utilidades';
 import { fotoModelo } from '../utilidades/version-modelo.utilidades';
 import { CORRIDAS_PRUEBA, PARAMETROS_COMBINACION_PRUEBA, PIEZAS_PRUEBA, REGISTROS_CATALOGO_PRUEBA } from './catalogos.datos-prueba';
 
@@ -99,8 +99,8 @@ const MATERIALES_RDX: Record<number, string> = {
   954: 'CAJA01006',
 };
 
-const TALLAS_C1 = generarTallas(CORRIDAS_PRUEBA[0]);
-const TALLAS_C2 = generarTallas(CORRIDAS_PRUEBA[1]);
+const TALLAS_C1 = tallasCorrida(CORRIDAS_PRUEBA[0]);
+const TALLAS_C2 = tallasCorrida(CORRIDAS_PRUEBA[1]);
 
 const PIEZAS_RDX = piezasModelo(101, 1, [1, 201, 350, 400, 450, 651, 655, 851, 853, 855, 856, 954, 1002, 1011]);
 const PIEZAS_GSX = piezasModelo(102, 1, [1, 4, 201, 204, 352, 451, 653, 851, 853, 855, 856, 952, 954, 1004]);
@@ -113,7 +113,7 @@ const DETALLE_RDX_V1 = { ...DETALLE_RDX, piezas: DETALLE_RDX.piezas.map((pieza) 
 const SKU_RDX = Object.fromEntries(TALLAS_C1.slice(8, 20).map((talla, indice) => [talla, 'R' + String(101 + indice)]));
 
 function tallasDeCorrida(idCorrida: number, sinExtremos = false): string[] {
-  const tallas = generarTallas(CORRIDAS_PRUEBA.find((corrida) => corrida.id === idCorrida));
+  const tallas = tallasCorrida(CORRIDAS_PRUEBA.find((corrida) => corrida.id === idCorrida));
   return sinExtremos ? tallas.slice(1, -1) : tallas;
 }
 
@@ -129,7 +129,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idCategoria: 1,
     idMarca: 1,
     idLinea: 1,
-    genero: 'Caballero',
+    genero: 'H',
     idHorma: 1,
     idMolde: 1,
     construccion: 'Inyección directa PU',
@@ -182,7 +182,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idCategoria: 2,
     idMarca: 1,
     idLinea: 1,
-    genero: 'Caballero',
+    genero: 'H',
     idHorma: 1,
     idMolde: 1,
     construccion: 'Pegado',
@@ -220,7 +220,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idCategoria: 1,
     idMarca: 2,
     idLinea: 1,
-    genero: 'Caballero',
+    genero: 'H',
     idHorma: 1,
     idMolde: 1,
     construccion: 'Inyección directa PU',
@@ -258,7 +258,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idCategoria: 3,
     idMarca: 1,
     idLinea: 2,
-    genero: 'Dama',
+    genero: 'M',
     idHorma: 2,
     idMolde: 2,
     construccion: 'Vulcanizado',
@@ -288,7 +288,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idCategoria: 2,
     idMarca: 1,
     idLinea: 2,
-    genero: 'Dama',
+    genero: 'M',
     idHorma: 2,
     idMolde: 2,
     construccion: 'Pegado',

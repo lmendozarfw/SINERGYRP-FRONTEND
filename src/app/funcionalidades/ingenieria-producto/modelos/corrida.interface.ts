@@ -16,7 +16,8 @@ export interface ICorrida {
   tallaInicial: number;
   tallaFinal: number;
   intervalo: number;
-  tallaBase: number;
+  tallas: string[];
+  tallaBase: string;
   activo: boolean;
   equivalencias: IEquivalenciaCorrida[];
 }
@@ -28,7 +29,8 @@ export const CORRIDA_VACIA: ICorrida = {
   tallaInicial: 22,
   tallaFinal: 29,
   intervalo: 1,
-  tallaBase: 25,
+  tallas: ['22', '23', '24', '25', '26', '27', '28', '29'],
+  tallaBase: '25',
   activo: true,
   equivalencias: [],
 };

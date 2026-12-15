@@ -8,7 +8,7 @@ import { IParametroCombinacion } from '../modelos/parametro-combinacion.interfac
 import { IPrecostoCombinacion } from '../modelos/precosto.interface';
 import { IPieza } from '../modelos/pieza.interface';
 import { consumoTalla, piezasConMaterial, piezasSinMaterial, valoresEfectivos } from './combinacion.utilidades';
-import { claveTalla, generarTallas } from './corrida.utilidades';
+import { tallasCorrida } from './corrida.utilidades';
 import { precostoPiezas } from './precosto.utilidades';
 
 export interface IContextoListaCombinaciones {
@@ -57,7 +57,7 @@ export function materialBase(combinacion: ICombinacion, parametros: IParametroCo
 
 export function tallasProcesadasModelo(modelo: IModelo, corridas: ICorrida[]): string[] {
   const procesadas = new Set(modelo.tallasProcesadas);
-  return generarTallas(corridas.find((item) => item.id === modelo.idCorrida)).filter((talla) => procesadas.has(talla));
+  return tallasCorrida(corridas.find((item) => item.id === modelo.idCorrida)).filter((talla) => procesadas.has(talla));
 }
 
 export function listaMateriales(modelo: IModelo, combinacion: ICombinacion, contexto: IContextoListaCombinaciones): IRenglonListaMateriales[] {
@@ -106,7 +106,7 @@ export function precostoListaMateriales(renglones: IRenglonListaMateriales[], ma
 
 export function consumoPorTalla(modelo: IModelo, combinacion: ICombinacion, contexto: IContextoListaCombinaciones): IConsumoPorTalla {
   const corrida = contexto.corridas.find((item) => item.id === modelo.idCorrida);
-  const tallaBase = corrida ? claveTalla(corrida.tallaBase) : '';
+  const tallaBase = corrida ? corrida.tallaBase : '';
   const procesadas = new Set(modelo.tallasProcesadas);
   const catalogo = new Map(contexto.piezas.map((pieza) => [pieza.id, pieza]));
   const detalles = new Map(combinacion.detalle.piezas.map((pieza) => [pieza.idPiezaModelo, pieza]));
@@ -119,7 +119,7 @@ export function consumoPorTalla(modelo: IModelo, combinacion: ICombinacion, cont
       llevaPorcentajePunto: detalles.get(piezaModelo.id)?.llevaPorcentajePunto ?? pieza?.llevaPorcentajePunto ?? false,
     };
   });
-  const filas = generarTallas(corrida).map((talla) => ({
+  const filas = tallasCorrida(corrida).map((talla) => ({
     talla,
     esBase: talla === tallaBase,
     seProcesa: procesadas.has(talla),

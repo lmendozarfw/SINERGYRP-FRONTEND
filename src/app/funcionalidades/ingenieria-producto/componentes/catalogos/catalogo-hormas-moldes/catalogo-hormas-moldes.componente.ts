@@ -9,7 +9,7 @@ import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, IslaNotificacionesServicio } from '@compartido/componentes';
-import { ETIQUETAS_GENERO_HORMA, ETIQUETAS_HORMA_MOLDE } from '../../../constantes/ingenieria-producto.constantes';
+import { ETIQUETAS_GENERO, ETIQUETAS_HORMA_MOLDE } from '../../../constantes/ingenieria-producto.constantes';
 import { IHorma, IMolde, TipoHormaMolde } from '../../../modelos/horma-molde.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
 import { totalExistencia } from '../../../utilidades/horma-molde.utilidades';
@@ -29,7 +29,7 @@ export class CatalogoHormasMoldesComponente implements OnInit {
 
   protected readonly etiquetas = computed(() => ETIQUETAS_HORMA_MOLDE[this.tipo()]);
   protected readonly esHorma = computed(() => this.tipo() === 'horma');
-  protected readonly generos = ETIQUETAS_GENERO_HORMA;
+  protected readonly generos = ETIQUETAS_GENERO;
   protected readonly busqueda = signal('');
   protected readonly primeraFila = signal(0);
   protected readonly registrosPorPagina = signal(10);

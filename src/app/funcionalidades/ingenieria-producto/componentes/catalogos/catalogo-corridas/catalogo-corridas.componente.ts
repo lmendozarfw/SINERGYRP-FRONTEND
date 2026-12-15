@@ -10,12 +10,14 @@ import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente } from '@compartido/componentes';
-import { PUNTOS_MAXIMOS_CORRIDA } from '../../../constantes/ingenieria-producto.constantes';
+import { LARGO_MAXIMO_TALLA, PUNTOS_MAXIMOS_CORRIDA } from '../../../constantes/ingenieria-producto.constantes';
 import { CORRIDA_VACIA, ICorrida, IEquivalenciaCorrida } from '../../../modelos/corrida.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
-import { aplicarDiferencia, claveTalla, erroresCorrida, generarTallas, rangoCorrida } from '../../../utilidades/corrida.utilidades';
+import { aplicarDiferencia, erroresCorrida, erroresRangoCorrida, generarTallas, rangoCorrida } from '../../../utilidades/corrida.utilidades';
 
-type DatosCorrida = Omit<ICorrida, 'equivalencias'>;
+type DatosCorrida = Omit<ICorrida, 'equivalencias' | 'tallas' | 'tallaBase'>;
+
+type IEquivalenciaEdicion = Omit<IEquivalenciaCorrida, 'valores'> & { valores: string[] };
 
 @Component({
   selector: 'app-catalogo-corridas',
@@ -29,8 +31,8 @@ export class CatalogoCorridasComponente implements OnInit {
   protected readonly store = inject(CatalogosIngenieriaStore);
 
   protected readonly rango = rangoCorrida;
-  protected readonly claveTalla = claveTalla;
   protected readonly puntosMaximos = PUNTOS_MAXIMOS_CORRIDA;
+  protected readonly largoTalla = LARGO_MAXIMO_TALLA;
   protected readonly opcionesUtilizado = [
     { etiqueta: 'Modelo', valor: 'modelo' },
     { etiqueta: 'Material', valor: 'material' },
@@ -43,7 +45,10 @@ export class CatalogoCorridasComponente implements OnInit {
   protected readonly drawerVisible = signal(false);
   protected readonly intentoGuardar = signal(false);
   private readonly datos = signal<DatosCorrida>(this.sinEquivalencias(CORRIDA_VACIA));
-  protected readonly equivalencias = signal<IEquivalenciaCorrida[]>([]);
+  protected readonly tallas = signal<string[]>([]);
+  protected readonly indiceBase = signal(0);
+  protected readonly equivalencias = signal<IEquivalenciaEdicion[]>([]);
+  protected readonly erroresRango = signal<string[]>([]);
   protected readonly nuevaEquivalencia = signal({ codigo: '', descripcion: '', diferencia: null as number | null });
 
   protected readonly formulario = form(this.datos, (campo) => {
@@ -52,13 +57,11 @@ export class CatalogoCorridasComponente implements OnInit {
     required(campo.descripcion, { message: 'La descripción es obligatoria.' });
     required(campo.tallaInicial, { message: 'Captura la talla inicial.' });
     required(campo.tallaFinal, { message: 'Captura la talla final.' });
-    required(campo.tallaBase, { message: 'Captura la talla base.' });
     min(campo.tallaInicial, 0, { message: 'No puede ser negativa.' });
   }, { injector: this.injector });
 
-  protected readonly tallas = computed(() => generarTallas(this.datos()));
-  protected readonly errores = computed(() => erroresCorrida({ ...this.datos(), equivalencias: [] }));
-  protected readonly tallaBase = computed(() => claveTalla(this.datos().tallaBase));
+  protected readonly errores = computed(() => erroresCorrida({ ...this.datos(), tallas: this.tallas().map((talla) => talla.trim()), tallaBase: this.tallas()[this.indiceBase()]?.trim() ?? '', equivalencias: [] }));
+  protected readonly opcionesBase = computed(() => this.tallas().map((talla, indice) => ({ etiqueta: talla.trim() || 'Punto ' + (indice + 1) + ' sin talla', valor: indice })));
   protected readonly datosId = computed(() => this.datos().id);
   protected readonly codigoEquivalencia = (equivalencia: IEquivalenciaCorrida) => equivalencia.codigo;
   protected readonly opcionesEstado = [
@@ -73,7 +76,10 @@ export class CatalogoCorridasComponente implements OnInit {
   protected abrir(corrida?: ICorrida): void {
     const base = corrida ?? CORRIDA_VACIA;
     this.datos.set(this.sinEquivalencias(base));
-    this.equivalencias.set(structuredClone(base.equivalencias));
+    this.tallas.set([...base.tallas]);
+    this.indiceBase.set(Math.max(0, base.tallas.indexOf(base.tallaBase)));
+    this.equivalencias.set(base.equivalencias.map((item) => ({ ...item, valores: base.tallas.map((talla) => item.valores[talla] ?? '') })));
+    this.erroresRango.set([]);
     this.nuevaEquivalencia.set({ codigo: '', descripcion: '', diferencia: null });
     this.formulario().reset();
     this.intentoGuardar.set(false);
@@ -92,7 +98,7 @@ export class CatalogoCorridasComponente implements OnInit {
       codigo: nueva.codigo.trim().toUpperCase(),
       descripcion: nueva.descripcion.trim(),
       diferencia: nueva.diferencia,
-      valores: nueva.diferencia === null ? {} : aplicarDiferencia(this.tallas(), nueva.diferencia),
+      valores: this.valoresPorDiferencia(nueva.diferencia),
     }]);
     this.nuevaEquivalencia.set({ codigo: '', descripcion: '', diferencia: null });
   }
@@ -101,8 +107,65 @@ export class CatalogoCorridasComponente implements OnInit {
     this.equivalencias.update((lista) => lista.filter((item) => item.id !== id));
   }
 
-  protected fijarValor(id: number, talla: string, valor: string): void {
-    this.equivalencias.update((lista) => lista.map((item) => (item.id === id ? { ...item, valores: { ...item.valores, [talla]: valor } } : item)));
+  protected fijarValor(id: number, indice: number, valor: string): void {
+    this.equivalencias.update((lista) => lista.map((item) => (item.id === id ? { ...item, valores: item.valores.map((actual, posicion) => (posicion === indice ? valor : actual)) } : item)));
+  }
+
+  protected solicitarGenerar(): void {
+    const errores = erroresRangoCorrida(this.datos());
+    this.erroresRango.set(errores);
+    if (errores.length) {
+      return;
+    }
+    const nuevas = generarTallas(this.datos());
+    if (!this.tallas().length || this.tallas().join('|') === nuevas.join('|')) {
+      this.generar(nuevas);
+      return;
+    }
+    this.confirmacion.mostrar({
+      titulo: '¿Volver a generar las tallas?',
+      mensaje: 'Se reemplazan las ' + this.tallas().length + ' tallas actuales por ' + nuevas.length + ' tallas de ' + nuevas[0] + ' a ' + nuevas[nuevas.length - 1] + '. Las equivalencias con diferencia se recalculan; las demás conservan el valor de las tallas que se repiten.',
+      tipo: 'advertencia',
+      textoAceptar: 'Generar',
+      textoCancelar: 'Cancelar',
+      alConfirmar: () => this.generar(nuevas),
+    });
+  }
+
+  protected fijarTalla(indice: number, valor: string): void {
+    this.tallas.update((lista) => lista.map((talla, posicion) => (posicion === indice ? valor : talla)));
+  }
+
+  protected agregarPunto(): void {
+    if (this.tallas().length >= PUNTOS_MAXIMOS_CORRIDA) {
+      return;
+    }
+    this.tallas.update((lista) => [...lista, '']);
+    this.equivalencias.update((lista) => lista.map((item) => ({ ...item, valores: [...item.valores, ''] })));
+  }
+
+  protected quitarPunto(indice: number): void {
+    this.tallas.update((lista) => lista.filter((_, posicion) => posicion !== indice));
+    this.equivalencias.update((lista) => lista.map((item) => ({ ...item, valores: item.valores.filter((_, posicion) => posicion !== indice) })));
+    this.indiceBase.update((base) => (base > indice ? base - 1 : base === indice ? 0 : base));
+  }
+
+  private generar(nuevas: string[]): void {
+    const anteriores = this.tallas();
+    const base = anteriores[this.indiceBase()];
+    this.tallas.set(nuevas);
+    this.equivalencias.update((lista) => lista.map((item) => ({
+      ...item,
+      valores: item.diferencia === null
+        ? nuevas.map((talla) => item.valores[anteriores.indexOf(talla)] ?? '')
+        : this.valoresPorDiferencia(item.diferencia),
+    })));
+    this.indiceBase.set(nuevas.includes(base) ? nuevas.indexOf(base) : Math.floor(nuevas.length / 2));
+  }
+
+  private valoresPorDiferencia(diferencia: number | null): string[] {
+    const valores = diferencia === null ? {} : aplicarDiferencia(this.tallas(), diferencia);
+    return this.tallas().map((talla) => valores[talla] ?? '');
   }
 
   protected fijarNueva(campo: 'codigo' | 'descripcion' | 'diferencia', valor: string | number | null): void {
@@ -115,14 +178,16 @@ export class CatalogoCorridasComponente implements OnInit {
     if (this.formulario().invalid() || this.errores().length) {
       return;
     }
-    const tallas = new Set(this.tallas());
+    const tallas = this.tallas().map((talla) => talla.trim());
     const corrida: ICorrida = {
       ...this.datos(),
       codigo: this.datos().codigo.trim().toUpperCase(),
       descripcion: this.datos().descripcion.trim(),
+      tallas,
+      tallaBase: tallas[this.indiceBase()],
       equivalencias: this.equivalencias().map((item) => ({
         ...item,
-        valores: Object.fromEntries(Object.entries(item.valores).filter(([talla]) => tallas.has(talla))),
+        valores: Object.fromEntries(tallas.map((talla, indice) => [talla, item.valores[indice]?.trim() ?? ''])),
       })),
     };
     try {
@@ -153,7 +218,7 @@ export class CatalogoCorridasComponente implements OnInit {
   }
 
   private sinEquivalencias(corrida: ICorrida): DatosCorrida {
-    const { equivalencias, ...datos } = corrida;
+    const { equivalencias, tallas, tallaBase, ...datos } = corrida;
     return { ...datos };
   }
 }

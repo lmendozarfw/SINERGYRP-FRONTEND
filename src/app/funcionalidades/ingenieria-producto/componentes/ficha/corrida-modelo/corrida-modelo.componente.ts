@@ -6,7 +6,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Select } from 'primeng/select';
 import { EtiquetaFormularioComponente } from '@compartido/componentes';
 import { ICorrida } from '../../../modelos/corrida.interface';
-import { claveTalla, generarTallas, rangoCorrida, totalPuntos } from '../../../utilidades/corrida.utilidades';
+import { claveTalla, tallasCorrida, rangoCorrida } from '../../../utilidades/corrida.utilidades';
 import { TablaEquivalenciasComponente } from '../../comunes/tabla-equivalencias/tabla-equivalencias.componente';
 
 @Component({
@@ -39,13 +39,13 @@ export class CorridaModeloComponente {
     return [
       { etiqueta: 'Rango', valor: rangoCorrida(corrida) },
       { etiqueta: 'Intervalo', valor: claveTalla(corrida.intervalo) },
-      { etiqueta: 'Talla base', valor: claveTalla(corrida.tallaBase) },
+      { etiqueta: 'Talla base', valor: corrida.tallaBase },
       { etiqueta: 'Equivalencias', valor: String(corrida.equivalencias.length) },
-      { etiqueta: 'Puntos', valor: String(totalPuntos(corrida)) },
+      { etiqueta: 'Puntos', valor: String(corrida.tallas.length) },
     ];
   });
 
-  protected readonly tallas = computed(() => generarTallas(this.corrida()));
+  protected readonly tallas = computed(() => tallasCorrida(this.corrida()));
   protected readonly procesadas = linkedSignal(() => [...this.tallasProcesadas()]);
   protected readonly resumenProcesadas = computed(() => {
     const procesadas = this.tallas().filter((talla) => this.procesadas().includes(talla));

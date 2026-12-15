@@ -1,4 +1,5 @@
 import { ICombinacion } from './combinacion.interface';
+import { Genero } from './genero.interface';
 import { IPiezaModelo } from './pieza-modelo.interface';
 
 export type EstadoRevisionModelo = 'en-edicion' | 'en-revision' | 'autorizado';
@@ -23,7 +24,7 @@ export interface IDatosGeneralesModelo {
   idCategoria: number | null;
   idMarca: number | null;
   idLinea: number | null;
-  genero: string;
+  genero: Genero | null;
   idHorma: number | null;
   idMolde: number | null;
   construccion: string;
@@ -37,7 +38,7 @@ export const DATOS_GENERALES_VACIOS: IDatosGeneralesModelo = {
   idCategoria: null,
   idMarca: null,
   idLinea: null,
-  genero: '',
+  genero: null,
   idHorma: null,
   idMolde: null,
   construccion: '',

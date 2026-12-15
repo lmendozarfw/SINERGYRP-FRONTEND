@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Checkbox } from 'primeng/checkbox';
 import { Tag } from 'primeng/tag';
 import { ICorrida } from '../../../modelos/corrida.interface';
-import { claveTalla, generarTallas } from '../../../utilidades/corrida.utilidades';
+import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
 
 @Component({
   selector: 'app-tabla-equivalencias',
@@ -18,8 +18,8 @@ export class TablaEquivalenciasComponente {
 
   readonly alternar = output<string>();
 
-  protected readonly tallas = computed(() => generarTallas(this.corrida()));
-  protected readonly tallaBase = computed(() => claveTalla(this.corrida().tallaBase));
+  protected readonly tallas = computed(() => tallasCorrida(this.corrida()));
+  protected readonly tallaBase = computed(() => this.corrida().tallaBase);
   protected readonly conProcesar = computed(() => this.procesadas() !== null);
   protected readonly conjuntoProcesadas = computed(() => new Set(this.procesadas() ?? []));
 

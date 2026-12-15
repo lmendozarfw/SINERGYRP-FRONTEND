@@ -34,7 +34,7 @@ import {
   materialesPermitidos,
   porcentajesBase,
 } from '../../../utilidades/combinacion.utilidades';
-import { generarTallas } from '../../../utilidades/corrida.utilidades';
+import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
 import { avisosPrecosto, precostoPiezas, textoCosto, textoPrecio, textoTotalPrecosto } from '../../../utilidades/precosto.utilidades';
 import { IRenglonPrecosto } from '../../../modelos/precosto.interface';
 import { AlternarPrecostoComponente } from '../../comunes/alternar-precosto/alternar-precosto.componente';
@@ -180,7 +180,7 @@ export class DetalleCombinacionComponente {
         nombre: this.nombrePieza(tamano.idPiezaModelo),
         material: codigo,
         corrida: corrida?.codigo ?? null,
-        tallasMaterial: generarTallas(corrida).map((talla) => ({ etiqueta: talla, valor: Number(talla) })),
+        tallasMaterial: tallasCorrida(corrida).map((talla) => ({ etiqueta: talla, valor: Number(talla) })),
       };
     });
   });

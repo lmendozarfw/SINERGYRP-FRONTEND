@@ -12,7 +12,10 @@ export type ClaveCatalogoSimple =
   | 'suajes'
   | 'centros-costos'
   | 'centros-trabajo'
-  | 'unidades-medida';
+  | 'unidades-medida'
+  | 'colecciones';
+
+export type TipoUnidadMedida = 'longitud' | 'superficie' | 'peso' | 'volumen' | 'pieza';
 
 export type OrigenRelacionCatalogo = ClaveCatalogoSimple | 'corridas';
 
@@ -44,7 +47,15 @@ export interface IDefinicionCatalogo {
   largoDescripcion: number;
   ejemploCodigo: string;
   ejemploDescripcion: string;
-  extra?: { etiqueta: string; ayuda: string; largo: number; numerico?: boolean };
+  extra?: {
+    etiqueta: string;
+    ayuda: string;
+    largo: number;
+    numerico?: boolean;
+    obligatorio?: boolean;
+    rango?: [number, number];
+    opciones?: { etiqueta: string; valor: string }[];
+  };
   relacion?: { etiqueta: string; origen: OrigenRelacionCatalogo };
 }
 

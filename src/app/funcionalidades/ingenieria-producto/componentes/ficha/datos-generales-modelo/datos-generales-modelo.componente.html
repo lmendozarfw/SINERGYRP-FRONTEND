@@ -113,7 +113,7 @@
         </div>
         <div class="ds-field">
           <app-etiqueta-formulario para="alta-genero" [obligatorio]="true">Género</app-etiqueta-formulario>
-          <p-select inputId="alta-genero" appendTo="body" [formField]="formulario.genero" [options]="generos" placeholder="Selecciona" [invalid]="errorGenero.errorVisible()" fluid />
+          <p-select inputId="alta-genero" appendTo="body" [formField]="formulario.genero" [options]="generos" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorGenero.errorVisible()" fluid />
           <app-mensaje-ayuda-error #errorGenero [campo]="formulario.genero" />
         </div>
         <div class="ds-field">

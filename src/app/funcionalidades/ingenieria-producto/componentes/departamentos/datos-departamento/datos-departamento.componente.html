@@ -52,6 +52,11 @@
     </div>
 
     <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-activo">Estado</app-etiqueta-formulario>
+      <p-select inputId="departamento-activo" appendTo="body" [formField]="formulario().activo" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor" fluid />
+      <app-mensaje-ayuda-error [campo]="formulario().activo" mensajeAyuda="Un departamento inactivo ya no se ofrece al dar de alta piezas." />
+    </div>
+    <div class="ds-field">
       <app-etiqueta-formulario para="departamento-genera">Genera utilidad</app-etiqueta-formulario>
       <p-select inputId="departamento-genera" appendTo="body" [formField]="formulario().generaUtilidad" [options]="opcionesSiNo" optionLabel="etiqueta" optionValue="valor" fluid />
     </div>

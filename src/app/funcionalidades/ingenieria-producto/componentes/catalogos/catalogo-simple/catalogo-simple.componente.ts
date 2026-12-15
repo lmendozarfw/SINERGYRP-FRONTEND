@@ -55,6 +55,11 @@ export class CatalogoSimpleComponente extends CatalogoCrudComponente<IRegistroCa
     return this.store.registrosDe(relacion.origen).map((registro) => ({ etiqueta: registro.codigo + ' · ' + registro.descripcion, valor: registro.id }));
   }
 
+  protected etiquetaExtra(valor: string): string {
+    const opciones = this.definicion().extra?.opciones;
+    return (opciones ? opciones.find((opcion) => opcion.valor === valor)?.etiqueta : valor) || '—';
+  }
+
   protected etiquetaRelacion(id: number | null): string {
     return this.opcionesRelacion().find((opcion) => opcion.valor === id)?.etiqueta ?? '—';
   }
@@ -131,8 +136,17 @@ export class CatalogoSimpleComponente extends CatalogoCrudComponente<IRegistroCa
       validate(campo.valorExtra, ({ value }) => {
         const extra = this.definicion().extra;
         const texto = String(value() ?? '').trim();
+        if (extra?.obligatorio && !texto) {
+          return { kind: 'requerido', message: extra.opciones ? 'Elige ' + extra.etiqueta.toLowerCase() + '.' : 'Captura ' + extra.etiqueta.toLowerCase() + '.' };
+        }
         if (extra?.numerico && texto && !/^\d+$/.test(texto)) {
           return { kind: 'numero', message: 'Escribe un número entero.' };
+        }
+        if (extra?.rango && texto && (Number(texto) < extra.rango[0] || Number(texto) > extra.rango[1])) {
+          return { kind: 'rango', message: 'Escribe un valor de ' + extra.rango[0] + ' a ' + extra.rango[1] + '.' };
+        }
+        if (extra?.opciones && texto && !extra.opciones.some((opcion) => opcion.valor === texto)) {
+          return { kind: 'opcion', message: 'Elige una opción de la lista.' };
         }
         if (extra && texto.length > extra.largo) {
           return { kind: 'largo', message: 'Usa máximo ' + extra.largo + ' caracteres.' };

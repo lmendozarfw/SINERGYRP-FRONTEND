@@ -45,7 +45,11 @@
           </td>
           @if (definicion().extra; as extra) {
             <td class="h-[60px] px-4 py-3 align-middle">
-              <input pInputText [formField]="fila.formulario.valorExtra" [class.p-invalid]="extraError.errorVisible()" [placeholder]="extra.ayuda" [attr.aria-label]="extra.etiqueta" fluid />
+              @if (extra.opciones) {
+                <p-select appendTo="body" [formField]="fila.formulario.valorExtra" [options]="extra.opciones" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [ariaLabel]="extra.etiqueta" [invalid]="extraError.errorVisible()" fluid />
+              } @else {
+                <input pInputText [formField]="fila.formulario.valorExtra" [class.p-invalid]="extraError.errorVisible()" [placeholder]="extra.ayuda" [attr.aria-label]="extra.etiqueta" fluid />
+              }
               <app-mensaje-ayuda-error #extraError [campo]="fila.formulario.valorExtra" />
             </td>
           }
@@ -83,10 +87,14 @@
             <td [pEditableColumn]="fila" pEditableColumnField="valorExtra" class="h-[60px] cursor-text px-4 py-3 align-middle">
               <p-cell-editor>
                 <ng-template #input>
-                  <input pInputText [formField]="fila.formulario.valorExtra" [class.p-invalid]="extraEdicionError.errorVisible()" [attr.aria-label]="extra.etiqueta" fluid />
+                  @if (extra.opciones) {
+                    <p-select appendTo="body" [formField]="fila.formulario.valorExtra" [options]="extra.opciones" optionLabel="etiqueta" optionValue="valor" [ariaLabel]="extra.etiqueta" [invalid]="extraEdicionError.errorVisible()" fluid />
+                  } @else {
+                    <input pInputText [formField]="fila.formulario.valorExtra" [class.p-invalid]="extraEdicionError.errorVisible()" [attr.aria-label]="extra.etiqueta" fluid />
+                  }
                   <app-mensaje-ayuda-error #extraEdicionError [campo]="fila.formulario.valorExtra" />
                 </ng-template>
-                <ng-template #output><span class="text-ds-ink-soft">{{ fila.formulario.valorExtra().value() || '—' }}</span></ng-template>
+                <ng-template #output><span class="text-ds-ink-soft">{{ etiquetaExtra(fila.formulario.valorExtra().value()) }}</span></ng-template>
               </p-cell-editor>
             </td>
           }

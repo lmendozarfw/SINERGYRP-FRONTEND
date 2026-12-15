@@ -9,7 +9,7 @@ import { Tag } from 'primeng/tag';
 import { EncabezadoPaginaComponente, IslaNotificacionesServicio } from '@compartido/componentes';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import {
-  ETIQUETAS_GENERO_HORMA,
+  ETIQUETAS_GENERO,
   ETIQUETAS_HORMA_MOLDE,
   LARGO_CODIGO_HORMA_MOLDE,
   LARGO_DESCRIPCION_HORMA_MOLDE,
@@ -20,7 +20,7 @@ import {
 } from '../../constantes/ingenieria-producto.constantes';
 import { DATOS_HORMA_MOLDE_VACIOS, IDatosHormaMolde, IHorma, IModeloUso, TipoHormaMolde } from '../../modelos/horma-molde.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
-import { claveTalla, generarTallas } from '../../utilidades/corrida.utilidades';
+import { tallasCorrida } from '../../utilidades/corrida.utilidades';
 import { ajustarExistencias, construirRegistro, datosDeRegistro, tallasConError, totalExistencia } from '../../utilidades/horma-molde.utilidades';
 import { DatosHormaMoldeComponente, IOpcionCorridaHormaMolde } from '../../componentes/hormas-moldes/datos-horma-molde/datos-horma-molde.componente';
 import { ExistenciasHormaMoldeComponente } from '../../componentes/hormas-moldes/existencias-horma-molde/existencias-horma-molde.componente';
@@ -87,10 +87,10 @@ export class FichaHormaMoldePagina implements OnInit {
   }, { injector: this.injector });
 
   protected readonly corrida = computed(() => this.catalogos.corridas().find((item) => item.id === this.datos().idCorrida) ?? null);
-  protected readonly tallas = computed(() => generarTallas(this.corrida()));
+  protected readonly tallas = computed(() => tallasCorrida(this.corrida()));
   protected readonly tallaBase = computed(() => {
     const corrida = this.corrida();
-    return corrida ? claveTalla(corrida.tallaBase) : null;
+    return corrida ? corrida.tallaBase : null;
   });
   protected readonly existencias = computed(() => ajustarExistencias(this.existenciasCapturadas(), this.tallas().length));
   protected readonly total = computed(() => totalExistencia(this.existencias()));
@@ -105,7 +105,7 @@ export class FichaHormaMoldePagina implements OnInit {
       'Corrida ' + (this.corrida()?.codigo ?? 'sin elegir'),
     ];
     if (this.esHorma) {
-      partes.push(ETIQUETAS_GENERO_HORMA[datos.genero], (datos.paresDia || 0) + ' pares por día');
+      partes.push(ETIQUETAS_GENERO[datos.genero], (datos.paresDia || 0) + ' pares por día');
     }
     partes.push('existencia ' + this.total() + ' pares');
     return partes.join(' · ');

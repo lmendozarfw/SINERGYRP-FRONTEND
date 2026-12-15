@@ -79,7 +79,9 @@ export class CatalogoPiezasComponente implements OnInit {
   }
 
   protected departamentos(): { etiqueta: string; valor: number | undefined }[] {
-    return this.store.departamentos().map((departamento) => ({ etiqueta: departamento.codigo + ' · ' + departamento.descripcion, valor: departamento.id }));
+    return this.store.departamentos()
+      .filter((departamento) => departamento.activo || departamento.id === this.datos().idDepartamento)
+      .map((departamento) => ({ etiqueta: departamento.codigo + ' · ' + departamento.descripcion + (departamento.activo ? '' : ' (inactivo)'), valor: departamento.id }));
   }
 
   protected departamento(id: number | null): string {

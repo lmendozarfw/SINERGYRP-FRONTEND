@@ -5,13 +5,13 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
 import {
-  ETIQUETAS_GENERO_HORMA,
+  OPCIONES_GENERO,
   ETIQUETAS_HORMA_MOLDE,
   LARGO_CODIGO_HORMA_MOLDE,
   MAXIMO_MINUTOS_VUELTA_HORMA,
   MAXIMO_PARES_DIA_HORMA,
 } from '../../../constantes/ingenieria-producto.constantes';
-import { GeneroHorma, IDatosHormaMolde, TipoHormaMolde } from '../../../modelos/horma-molde.interface';
+import { IDatosHormaMolde, TipoHormaMolde } from '../../../modelos/horma-molde.interface';
 
 export interface IOpcionCorridaHormaMolde {
   etiqueta: string;
@@ -40,5 +40,5 @@ export class DatosHormaMoldeComponente {
     { etiqueta: 'Activo', valor: true },
     { etiqueta: 'Inactivo', valor: false },
   ];
-  protected readonly generos = (Object.keys(ETIQUETAS_GENERO_HORMA) as GeneroHorma[]).map((valor) => ({ etiqueta: ETIQUETAS_GENERO_HORMA[valor], valor }));
+  protected readonly generos = OPCIONES_GENERO;
 }

@@ -3,7 +3,7 @@ import { ICombinacion } from '../modelos/combinacion.interface';
 import { ICabeceraFichaTecnica, IFichaTecnica } from '../modelos/ficha-tecnica.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { codigoConGuiones, segmentosCodigo } from './combinacion.utilidades';
-import { claveTalla, rangoCorrida } from './corrida.utilidades';
+import { rangoCorrida } from './corrida.utilidades';
 import {
   consumoPorTalla,
   IContextoListaCombinaciones,
@@ -30,7 +30,7 @@ export function cabeceraFichaTecnica(
     versionLiberada: combinacion.versiones.length ? combinacion.version : null,
     fechaVigencia: combinacion.fechaVigencia,
     corrida: corrida ? corrida.codigo + ' · ' + corrida.descripcion + ' · ' + rangoCorrida(corrida) : '—',
-    tallaBase: corrida ? claveTalla(corrida.tallaBase) : '—',
+    tallaBase: corrida ? corrida.tallaBase : '—',
     tallasProcesadas: tallasProcesadasModelo(modelo, contexto.corridas),
   };
 }

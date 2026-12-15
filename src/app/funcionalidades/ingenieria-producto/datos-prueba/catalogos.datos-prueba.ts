@@ -48,16 +48,17 @@ export const REGISTROS_CATALOGO_PRUEBA: Record<ClaveCatalogoSimple, IRegistroCat
     [6, '06', 'Acabado y empaque', 'ACA'],
   ]),
   'unidades-medida': registros([
-    [1, 'PZA', 'Pieza'],
-    [2, 'PAR', 'Par'],
-    [3, 'PRS', 'Pares'],
-    [4, 'MTL', 'Metro lineal'],
-    [5, 'M', 'Metro'],
-    [6, 'M2', 'Metro cuadrado'],
-    [7, 'DM2', 'Decímetro cuadrado'],
-    [8, 'LAM', 'Lámina'],
-    [9, 'KG', 'Kilogramo'],
+    [1, 'PZA', 'Pieza', 'pieza'],
+    [2, 'PAR', 'Par', 'pieza'],
+    [3, 'PRS', 'Pares', 'pieza'],
+    [4, 'MTL', 'Metro lineal', 'longitud'],
+    [5, 'M', 'Metro', 'longitud'],
+    [6, 'M2', 'Metro cuadrado', 'superficie'],
+    [7, 'DM2', 'Decímetro cuadrado', 'superficie'],
+    [8, 'LAM', 'Lámina', 'pieza'],
+    [9, 'KG', 'Kilogramo', 'peso'],
   ]),
+  colecciones: registros([[1, '001', 'Primavera-verano', '2026'], [2, '002', 'Otoño-invierno', '2026'], [3, '003', 'Primavera-verano', '2027']]),
 };
 
 function departamento(id: number, codigo: string, descripcion: string, nombreCorto: string, idCentroTrabajo: number, opciones: Partial<IDepartamento> = {}): IDepartamento {
@@ -73,6 +74,7 @@ function departamento(id: number, codigo: string, descripcion: string, nombreCor
     generaUtilidad: false,
     tipoUtilidad: 'porcentaje',
     utilidad: 0,
+    activo: true,
     subdepartamentos: [],
     exclusiones: [],
     centrosTrabajo: [{ idCentroTrabajo, porcentaje: 100, pares: 0 }],
@@ -130,6 +132,7 @@ export const MOLDES_PRUEBA: IMolde[] = [
 
 const TALLAS_C1 = generarTallas({ tallaInicial: 21, tallaFinal: 34.5, intervalo: 0.5 });
 const TALLAS_C2 = generarTallas({ tallaInicial: 22, tallaFinal: 27, intervalo: 0.5 });
+const TALLAS_CS1 = generarTallas({ tallaInicial: 1, tallaFinal: 8, intervalo: 1 });
 
 export const CORRIDAS_PRUEBA: ICorrida[] = [
   {
@@ -140,7 +143,8 @@ export const CORRIDAS_PRUEBA: ICorrida[] = [
     tallaInicial: 21,
     tallaFinal: 34.5,
     intervalo: 0.5,
-    tallaBase: 27,
+    tallas: TALLAS_C1,
+    tallaBase: '27',
     activo: true,
     equivalencias: [
       { id: 1, codigo: 'USA', descripcion: 'Estados Unidos', diferencia: -18, valores: aplicarDiferencia(TALLAS_C1, -18) },
@@ -155,7 +159,8 @@ export const CORRIDAS_PRUEBA: ICorrida[] = [
     tallaInicial: 22,
     tallaFinal: 27,
     intervalo: 0.5,
-    tallaBase: 24,
+    tallas: TALLAS_C2,
+    tallaBase: '24',
     activo: true,
     equivalencias: [
       { id: 3, codigo: 'USA', descripcion: 'Estados Unidos', diferencia: -17, valores: aplicarDiferencia(TALLAS_C2, -17) },
@@ -169,7 +174,8 @@ export const CORRIDAS_PRUEBA: ICorrida[] = [
     tallaInicial: 1,
     tallaFinal: 8,
     intervalo: 1,
-    tallaBase: 4,
+    tallas: TALLAS_CS1,
+    tallaBase: '4',
     activo: true,
     equivalencias: [],
   },
