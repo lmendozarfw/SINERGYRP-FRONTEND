@@ -6,6 +6,12 @@ export interface IFormaPagoSat {
     activo: boolean;
 }
 
+export interface IFormaPagoSatSelector {
+    id: number;
+    codigo: string;
+    descripcion: string;
+}
+
 export const FORMA_PAGO_SAT_VACIO: IFormaPagoSat = {
     codigo: '',
     descripcion: '',

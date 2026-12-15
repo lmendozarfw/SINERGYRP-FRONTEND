@@ -1,13 +1,13 @@
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
-import { IFormaPagoSat } from "../modelos/forma-pago-sat.interface";
+import { IFormaPagoSat, IFormaPagoSatSelector } from "../modelos/forma-pago-sat.interface";
 import { FormaPagoSatServicio } from "../servicios/forma-pago-sat.servicio";
 import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type Estado = {
     items: IFormaPagoSat[];
-    itemsSelector: any[]; // Cambiar por la interface de selector
+    itemsSelector: IFormaPagoSatSelector[];
     cargando: boolean;
     paginacion: IDatosPaginacion | null;
     pagina: number;
