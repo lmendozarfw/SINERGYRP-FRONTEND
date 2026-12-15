@@ -6,6 +6,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Drawer } from 'primeng/drawer';
 import { InputNumber } from 'primeng/inputnumber';
+import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
@@ -48,7 +49,7 @@ const PIEZA_MODELO_VACIA: IPiezaModelo = {
 @Component({
   selector: 'app-piezas-modelo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe, FormField, PIcon, ButtonDirective, Checkbox, Drawer, InputNumber, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
+  imports: [DecimalPipe, FormField, PIcon, ButtonDirective, Checkbox, Drawer, InputNumber, InputText, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
   templateUrl: './piezas-modelo.componente.html',
 })
 export class PiezasModeloComponente {
@@ -92,6 +93,12 @@ export class PiezasModeloComponente {
     return this.opciones().piezas
       .filter((pieza) => pieza.activo && !usadas.has(pieza.id!))
       .map((pieza) => ({ etiqueta: pieza.codigo + ' · ' + pieza.descripcion + (pieza.tipo === 'concepto' ? ' (concepto)' : ''), valor: pieza.id }));
+  });
+
+  protected readonly unidadCatalogo = computed(() => {
+    const pieza = this.opciones().piezas.find((item) => item.id === this.datos().idPieza);
+    const unidad = this.opciones().unidades.find((item) => item.id === pieza?.idUnidadMedida);
+    return unidad ? unidad.codigo + ' · ' + unidad.descripcion : pieza ? 'Sin unidad en el catálogo' : 'Elige la pieza';
   });
 
   protected readonly esConcepto = computed(() => this.opciones().piezas.find((pieza) => pieza.id === this.datos().idPieza)?.tipo === 'concepto');
@@ -145,7 +152,8 @@ export class PiezasModeloComponente {
     if (this.formulario().invalid()) {
       return;
     }
-    const pieza = this.datos();
+    const catalogo = this.opciones().piezas.find((item) => item.id === this.datos().idPieza);
+    const pieza = { ...this.datos(), idUnidadMedida: catalogo?.idUnidadMedida ?? null };
     const id = this.editando();
     const piezas = id
       ? this.piezas().map((item) => (item.id === id ? { ...pieza, id } : item))

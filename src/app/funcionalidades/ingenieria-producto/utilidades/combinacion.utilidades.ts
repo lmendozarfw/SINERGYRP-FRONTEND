@@ -105,6 +105,12 @@ export function materialesPermitidos(
   );
 }
 
+export function materialGeneral(idsPiezaModelo: number[], detalle: IDetalleCombinacion): string | null {
+  const ids = new Set(idsPiezaModelo);
+  const codigos = new Set(detalle.piezas.filter((pieza) => ids.has(pieza.idPiezaModelo)).map((pieza) => pieza.codigoMaterial));
+  return codigos.size === 1 ? [...codigos][0] : null;
+}
+
 export function piezasConMaterial(piezasModelo: IPiezaModelo[], catalogoPiezas: IPieza[]): IPiezaModelo[] {
   const tipos = new Map(catalogoPiezas.map((pieza) => [pieza.id, pieza.tipo]));
   return piezasModelo.filter((pieza) => tipos.get(pieza.idPieza) !== 'concepto');
@@ -185,7 +191,6 @@ export function copiarDetalle(origen: IDetalleCombinacion, piezasModelo: IPiezaM
   const copia = structuredClone(origen);
   return {
     detalle: {
-      materialesGenerales: copia.materialesGenerales,
       piezas: copia.piezas.filter((pieza) => ids.has(pieza.idPiezaModelo)),
       conceptos: copia.conceptos.filter((concepto) => idsPieza.has(concepto.idPieza)),
       tamanos: copia.tamanos.filter((tamano) => ids.has(tamano.idPiezaModelo)),

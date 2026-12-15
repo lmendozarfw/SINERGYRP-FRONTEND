@@ -69,19 +69,22 @@
       <p-tabpanels>
         <p-tabpanel value="materiales">
           <div class="flex flex-col gap-4">
-            <p class="ds-body m-0 text-ds-muted">Elige el material general por departamento y unidad; se aplica a sus piezas. Cambia una pieza para dejarla como excepción. Solo se listan materiales con la misma unidad y del centro de trabajo del departamento.</p>
+            <p class="ds-body m-0 text-ds-muted">Elige el material general por departamento y unidad para aplicarlo a todas sus piezas; después puedes cambiar cualquier pieza en su renglón. Si las piezas tienen materiales distintos, el general muestra «Varios materiales». Solo se listan materiales con la misma unidad y de los centros de trabajo del departamento.</p>
             @for (grupo of grupos(); track grupo.clave) {
               <section class="rounded-lg border border-ds-line bg-ds-surface" [attr.aria-label]="grupo.titulo">
                 <header class="flex flex-wrap items-end justify-between gap-3 border-b border-ds-line bg-ds-canvas-strong px-4 py-3">
                   <div class="flex flex-col">
                     <span class="text-sm font-semibold text-ds-ink">{{ grupo.titulo }}</span>
                     <span class="text-xs text-ds-muted">{{ asignadasEnGrupo(grupo.piezas) }} de {{ grupo.piezas.length }} piezas con material</span>
+                    @if (grupo.aviso) {
+                      <span class="mt-1 flex items-center gap-1.5 text-xs text-ds-warning"><svg pIcon="exclamation-triangle" [size]="12"></svg>{{ grupo.aviso }}</span>
+                    }
                   </div>
                   <div class="w-full max-w-md">
-                    <p-select appendTo="body" [options]="grupo.permitidos" optionLabel="etiqueta" optionValue="valor" [ngModel]="detalle().materialesGenerales[grupo.clave]"
-                      (ngModelChange)="fijarMaterialGeneral(grupo.clave, grupo.piezas, $event)" [disabled]="!editable()" [showClear]="true"
-                      [filter]="true" filterBy="etiqueta" placeholder="Material general" [ariaLabel]="'Material general de ' + grupo.titulo"
-                      [emptyMessage]="'No hay materiales permitidos: revisa la unidad de la pieza o el centro de trabajo del material.'" fluid />
+                    <p-select appendTo="body" [options]="grupo.permitidos" optionLabel="etiqueta" optionValue="valor" [ngModel]="materialGeneral(grupo.piezas)"
+                      (ngModelChange)="fijarMaterialGeneral(grupo.piezas, $event)" [disabled]="!editable()" [showClear]="true"
+                      [filter]="true" filterBy="etiqueta" [placeholder]="variosMateriales(grupo.piezas) ? 'Varios materiales' : 'Material general'" [ariaLabel]="'Material general de ' + grupo.titulo"
+                      [emptyMessage]="grupo.aviso ?? 'No hay materiales permitidos.'" fluid />
                   </div>
                 </header>
                 <ul class="m-0 flex list-none flex-col divide-y divide-ds-line p-0">
@@ -90,9 +93,6 @@
                       <span class="flex flex-col gap-0.5">
                         <span class="flex items-center gap-2 text-sm text-ds-ink">
                           {{ nombrePieza(pieza.id) }}
-                          @if (esExcepcion(grupo.clave, pieza.id)) {
-                            <p-tag value="Excepción" severity="info" />
-                          }
                           @if (!detallePieza(pieza.id)?.codigoMaterial) {
                             <p-tag value="Sin material" severity="warn" />
                           }
@@ -150,7 +150,7 @@
                 <h4 id="titulo-conceptos" class="m-0 text-sm font-semibold text-ds-ink">Conceptos</h4>
                 @for (concepto of detalle().conceptos; track concepto.idPieza) {
                   <div class="ds-field">
-                    <app-etiqueta-formulario [para]="'concepto-' + concepto.idPieza">{{ concepto.idPieza }} · {{ descripcionPieza(concepto.idPieza) }}</app-etiqueta-formulario>
+                    <app-etiqueta-formulario [para]="'concepto-' + concepto.idPieza">{{ etiquetaConcepto(concepto.idPieza) }}</app-etiqueta-formulario>
                     <input pInputText [id]="'concepto-' + concepto.idPieza" [ngModel]="concepto.texto" (ngModelChange)="actualizarConcepto(concepto.idPieza, $event)" [disabled]="!editable()" placeholder="Texto del concepto" fluid />
                   </div>
                 }

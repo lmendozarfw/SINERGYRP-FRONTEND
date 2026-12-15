@@ -15,7 +15,6 @@
         <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
           <th class="px-4 py-3">Pieza</th>
           <th class="px-4 py-3">Tipo</th>
-          <th class="px-4 py-3">Familia</th>
           <th class="px-4 py-3">Unidad</th>
           <th class="px-4 py-3">Departamento</th>
           <th class="px-4 py-3 text-right">Consumo</th>
@@ -27,7 +26,6 @@
         <tr class="border-b border-ds-line last:border-b-0 hover:bg-ds-canvas">
           <td class="px-4 py-3"><span class="font-mono font-semibold text-ds-ink">{{ pieza.codigo }}</span> · {{ pieza.descripcion }}</td>
           <td class="px-4 py-3"><p-tag [value]="pieza.tipo === 'pieza' ? 'Pieza' : 'Concepto'" [severity]="pieza.tipo === 'pieza' ? 'info' : 'secondary'" /></td>
-          <td class="px-4 py-3 text-ds-ink-soft">{{ pieza.familia || '—' }}</td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ nombre('unidades-medida', pieza.idUnidadMedida) }}</td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ departamento(pieza.idDepartamento) }}</td>
           <td class="px-4 py-3 text-right font-mono tabular-nums">{{ pieza.consumo | number: '1.0-4' }}</td>
@@ -41,7 +39,7 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="8" class="px-4 py-8 text-center text-sm text-ds-muted">No hay piezas que coincidan.</td></tr>
+        <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-ds-muted">No hay piezas que coincidan.</td></tr>
       </ng-template>
     </p-table>
     @if (piezasFiltradas().length) {
@@ -58,14 +56,10 @@
         <app-etiqueta-formulario para="pieza-tipo" [obligatorio]="true">Tipo</app-etiqueta-formulario>
         <p-select inputId="pieza-tipo" appendTo="body" [formField]="formulario.tipo" [options]="opcionesTipo" optionLabel="etiqueta" optionValue="valor" fluid />
       </div>
-      <div class="ds-field">
+      <div class="ds-field sm:col-span-2">
         <app-etiqueta-formulario para="pieza-codigo" [obligatorio]="true">Número</app-etiqueta-formulario>
-        <input pInputText id="pieza-codigo" [formField]="formulario.codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. 201" fluid />
-        <app-mensaje-ayuda-error #errorCodigo [campo]="formulario.codigo" />
-      </div>
-      <div class="ds-field">
-        <app-etiqueta-formulario para="pieza-familia">Familia</app-etiqueta-formulario>
-        <p-select inputId="pieza-familia" appendTo="body" [formField]="formulario.familia" [options]="familias()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [showClear]="true" fluid />
+        <input pInputText id="pieza-codigo" inputmode="numeric" [formField]="formulario.codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. 201" fluid />
+        <app-mensaje-ayuda-error #errorCodigo [campo]="formulario.codigo" [mensajeAyuda]="'Solo números, hasta ' + largoNumero + ' dígitos.'" />
       </div>
       <div class="ds-field sm:col-span-3">
         <app-etiqueta-formulario para="pieza-descripcion" [obligatorio]="true">Descripción</app-etiqueta-formulario>
@@ -74,8 +68,9 @@
       </div>
       @if (!esConcepto()) {
         <div class="ds-field">
-          <app-etiqueta-formulario para="pieza-unidad">Unidad</app-etiqueta-formulario>
-          <p-select inputId="pieza-unidad" appendTo="body" [formField]="formulario.idUnidadMedida" [options]="registros('unidades-medida')" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" fluid />
+          <app-etiqueta-formulario para="pieza-unidad" [obligatorio]="true">Unidad</app-etiqueta-formulario>
+          <p-select inputId="pieza-unidad" appendTo="body" [formField]="formulario.idUnidadMedida" [options]="registros('unidades-medida')" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorUnidad.errorVisible()" fluid />
+          <app-mensaje-ayuda-error #errorUnidad [campo]="formulario.idUnidadMedida" mensajeAyuda="Los materiales permitidos en la combinación se filtran por esta unidad." />
         </div>
         <div class="ds-field sm:col-span-2">
           <app-etiqueta-formulario para="pieza-departamento">Departamento</app-etiqueta-formulario>

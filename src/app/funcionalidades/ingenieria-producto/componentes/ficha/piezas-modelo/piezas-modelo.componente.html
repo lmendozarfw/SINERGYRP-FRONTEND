@@ -78,13 +78,14 @@
       <app-etiqueta-formulario para="pieza-id" [obligatorio]="true">Pieza</app-etiqueta-formulario>
       <p-select inputId="pieza-id" appendTo="body" [formField]="formulario.idPieza" [options]="opcionesPieza()" optionLabel="etiqueta" optionValue="valor"
         [filter]="true" filterBy="etiqueta" placeholder="Busca por número o nombre" (onChange)="alElegirPieza($event.value)" [invalid]="errorPieza.errorVisible()" fluid />
-      <app-mensaje-ayuda-error #errorPieza [campo]="formulario.idPieza" mensajeAyuda="Al elegirla se copian unidad, departamento y consumo del catálogo." />
+      <app-mensaje-ayuda-error #errorPieza [campo]="formulario.idPieza" mensajeAyuda="Al elegirla se copian unidad, departamento y consumo del catálogo. La unidad no se cambia por modelo." />
     </div>
     @if (!esConcepto()) {
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="ds-field">
           <app-etiqueta-formulario para="pieza-unidad">Unidad</app-etiqueta-formulario>
-          <p-select inputId="pieza-unidad" appendTo="body" [formField]="formulario.idUnidadMedida" [options]="registros(opciones().unidades)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" fluid />
+          <input pInputText id="pieza-unidad" [value]="unidadCatalogo()" readonly aria-describedby="ayuda-pieza-unidad" fluid />
+          <p id="ayuda-pieza-unidad" class="m-0 text-xs text-ds-muted">Sale del catálogo de piezas; se cambia ahí.</p>
         </div>
         <div class="ds-field">
           <app-etiqueta-formulario para="pieza-departamento">Departamento</app-etiqueta-formulario>

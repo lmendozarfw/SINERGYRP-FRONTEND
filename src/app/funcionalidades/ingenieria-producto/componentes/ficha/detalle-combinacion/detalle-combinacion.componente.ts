@@ -31,6 +31,7 @@ import {
   consumoTalla,
   copiarDetalle,
   grupoPieza,
+  materialGeneral,
   materialesPermitidos,
   porcentajesBase,
 } from '../../../utilidades/combinacion.utilidades';
@@ -127,17 +128,19 @@ export class DetalleCombinacionComponente {
 
   protected readonly grupos = computed(() => {
     const opciones = this.opciones();
-    const grupos = new Map<string, { clave: string; titulo: string; piezas: IPiezaModelo[]; permitidos: IOpcionMaterial[] }>();
+    const grupos = new Map<string, { clave: string; titulo: string; piezas: IPiezaModelo[]; permitidos: IOpcionMaterial[]; aviso: string | null }>();
     for (const pieza of this.piezasMaterial()) {
       const clave = grupoPieza(pieza);
       if (!grupos.has(clave)) {
-        const departamento = opciones.departamentos.find((item) => item.id === pieza.idDepartamento)?.descripcion ?? 'Sin departamento';
+        const departamento = opciones.departamentos.find((item) => item.id === pieza.idDepartamento);
         const unidad = opciones.unidades.find((item) => item.id === pieza.idUnidadMedida)?.codigo ?? 'sin unidad';
+        const permitidos = materialesPermitidos(pieza, opciones.materiales, opciones.departamentos).map((material) => ({ etiqueta: material.codigo + ' · ' + material.descripcion, valor: material.codigo }));
         grupos.set(clave, {
           clave,
-          titulo: departamento + ' · ' + unidad,
+          titulo: (departamento?.descripcion ?? 'Sin departamento') + ' · ' + unidad,
           piezas: [],
-          permitidos: materialesPermitidos(pieza, opciones.materiales, opciones.departamentos).map((material) => ({ etiqueta: material.codigo + ' · ' + material.descripcion, valor: material.codigo })),
+          permitidos,
+          aviso: this.avisoGrupo(departamento, pieza.idUnidadMedida, permitidos.length),
         });
       }
       grupos.get(clave)!.piezas.push(pieza);
@@ -210,8 +213,9 @@ export class DetalleCombinacionComponente {
     return this.tallasProcesadas().includes(talla);
   }
 
-  protected descripcionPieza(idPieza: number): string {
-    return this.catalogoPiezas().get(idPieza)?.descripcion ?? '';
+  protected etiquetaConcepto(idPieza: number): string {
+    const pieza = this.catalogoPiezas().get(idPieza);
+    return pieza ? pieza.codigo + ' · ' + pieza.descripcion : 'Concepto ' + idPieza;
   }
 
   protected detallePieza(idPiezaModelo: number): IDetallePiezaCombinacion | undefined {
@@ -222,24 +226,33 @@ export class DetalleCombinacionComponente {
     return piezas.filter((pieza) => this.detallePieza(pieza.id)?.codigoMaterial).length;
   }
 
-  protected esExcepcion(clave: string, idPiezaModelo: number): boolean {
-    const general = this.detalle().materialesGenerales[clave];
-    const material = this.detallePieza(idPiezaModelo)?.codigoMaterial;
-    return !!general && !!material && material !== general;
+  protected materialGeneral(piezas: IPiezaModelo[]): string | null {
+    return materialGeneral(piezas.map((pieza) => pieza.id), this.detalle());
   }
 
-  protected fijarMaterialGeneral(clave: string, piezas: IPiezaModelo[], codigo: string | null): void {
-    this.detalle.update((detalle) => {
-      const anterior = detalle.materialesGenerales[clave] ?? null;
-      const ids = new Set(piezas.map((pieza) => pieza.id));
-      return {
-        ...detalle,
-        materialesGenerales: { ...detalle.materialesGenerales, [clave]: codigo },
-        piezas: detalle.piezas.map((pieza) =>
-          ids.has(pieza.idPiezaModelo) && (!pieza.codigoMaterial || pieza.codigoMaterial === anterior) ? { ...pieza, codigoMaterial: codigo } : pieza,
-        ),
-      };
-    });
+  protected variosMateriales(piezas: IPiezaModelo[]): boolean {
+    return new Set(piezas.map((pieza) => this.detallePieza(pieza.id)?.codigoMaterial ?? null)).size > 1;
+  }
+
+  protected fijarMaterialGeneral(piezas: IPiezaModelo[], codigo: string | null): void {
+    const ids = new Set(piezas.map((pieza) => pieza.id));
+    this.detalle.update((detalle) => ({
+      ...detalle,
+      piezas: detalle.piezas.map((pieza) => (ids.has(pieza.idPiezaModelo) ? { ...pieza, codigoMaterial: codigo } : pieza)),
+    }));
+  }
+
+  private avisoGrupo(departamento: IDepartamento | undefined, idUnidadMedida: number | null, permitidos: number): string | null {
+    if (!departamento) {
+      return 'Las piezas no tienen departamento: asígnalo en el catálogo de piezas.';
+    }
+    if (!departamento.centrosTrabajo.length) {
+      return 'El departamento ' + departamento.descripcion + ' no tiene centros de trabajo; agrégalos en Catálogos › Departamentos.';
+    }
+    if (idUnidadMedida === null) {
+      return 'Las piezas no tienen unidad: asígnala en el catálogo de piezas.';
+    }
+    return permitidos ? null : 'No hay materiales con esta unidad en los centros de trabajo del departamento.';
   }
 
   protected actualizarPieza(idPiezaModelo: number, cambios: Partial<IDetallePiezaCombinacion>): void {
@@ -320,7 +333,6 @@ export class DetalleCombinacionComponente {
     const textos = new Map((detalle?.conceptos ?? []).map((concepto) => [concepto.idPieza, concepto.texto]));
     const tamanos = new Map((detalle?.tamanos ?? []).map((tamano) => [tamano.idPiezaModelo, tamano.tallas]));
     return {
-      materialesGenerales: { ...(detalle?.materialesGenerales ?? {}) },
       piezas: piezas
         .filter((pieza) => catalogo.get(pieza.idPieza)?.tipo !== 'concepto')
         .map((pieza) => previas.get(pieza.id) ?? {

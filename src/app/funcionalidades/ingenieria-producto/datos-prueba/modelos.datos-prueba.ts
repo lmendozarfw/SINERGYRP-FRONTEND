@@ -40,7 +40,6 @@ function detalle(
   const catalogo = new Map(PIEZAS_PRUEBA.map((pieza) => [pieza.id, pieza]));
   const conMaterial = piezas.filter((pieza) => catalogo.get(pieza.idPieza)?.tipo === 'pieza');
   return {
-    materialesGenerales: {},
     piezas: conMaterial.map((pieza) => {
       const base = catalogo.get(pieza.idPieza)!;
       return {

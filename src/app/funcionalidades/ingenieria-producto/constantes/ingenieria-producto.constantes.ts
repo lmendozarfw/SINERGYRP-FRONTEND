@@ -10,6 +10,7 @@ import { CampoFiltroModelo } from '../modelos/filtro-modelo.interface';
 
 export const LARGO_MAXIMO_SKU = 4;
 export const LARGO_MAXIMO_CODIGO_MODELO = 15;
+export const LARGO_MAXIMO_NUMERO_PIEZA = 5;
 export const FORMATOS_FOTO = 'image/png,image/jpeg,image/webp';
 export const TAMANIO_MAXIMO_FOTO_MB = 5;
 export const FORMATOS_VIDEO = 'video/mp4,video/webm,video/quicktime';

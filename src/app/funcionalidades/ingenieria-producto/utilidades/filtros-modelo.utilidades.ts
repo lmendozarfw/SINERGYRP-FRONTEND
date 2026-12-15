@@ -61,7 +61,6 @@ function colores(modelo: IModelo, contexto: IContextoFiltroModelo): string[] {
 function materiales(modelo: IModelo, contexto: IContextoFiltroModelo): string[] {
   const codigos = modelo.combinaciones.flatMap((combinacion) => [
     combinacion.valores.material ?? '',
-    ...Object.values(combinacion.detalle.materialesGenerales).map((codigo) => codigo ?? ''),
     ...combinacion.detalle.piezas.map((pieza) => pieza.codigoMaterial ?? ''),
   ]);
   return sinRepetir(codigos)

@@ -27,7 +27,6 @@ export interface IAsignacionTamano {
 }
 
 export interface IDetalleCombinacion {
-  materialesGenerales: Record<string, string | null>;
   piezas: IDetallePiezaCombinacion[];
   conceptos: IConceptoCombinacion[];
   tamanos: IAsignacionTamano[];

@@ -5,7 +5,6 @@ export interface IPieza {
   codigo: string;
   descripcion: string;
   tipo: TipoPieza;
-  familia: string;
   idUnidadMedida: number | null;
   idDepartamento: number | null;
   consumo: number;
@@ -22,7 +21,6 @@ export const PIEZA_VACIA: IPieza = {
   codigo: '',
   descripcion: '',
   tipo: 'pieza',
-  familia: '',
   idUnidadMedida: null,
   idDepartamento: null,
   consumo: 0,

@@ -14,6 +14,7 @@ import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente } from '@compartido/componentes';
+import { LARGO_MAXIMO_NUMERO_PIEZA } from '../../../constantes/ingenieria-producto.constantes';
 import { ClaveCatalogoSimple } from '../../../modelos/catalogo.interface';
 import { IPieza, PIEZA_VACIA } from '../../../modelos/pieza.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
@@ -36,13 +37,15 @@ export class CatalogoPiezasComponente implements OnInit {
   private readonly datos = signal<IPieza>({ ...PIEZA_VACIA });
   protected readonly formulario = form(this.datos, (campo) => {
     required(campo.codigo, { message: 'El número es obligatorio.' });
-    pattern(campo.codigo, /^\d{1,10}$/, { message: 'Solo números, máximo 10 dígitos.' });
+    pattern(campo.codigo, new RegExp('^\\d{1,' + LARGO_MAXIMO_NUMERO_PIEZA + '}$'), { message: 'Solo números, máximo ' + LARGO_MAXIMO_NUMERO_PIEZA + ' dígitos.' });
     required(campo.descripcion, { message: 'La descripción es obligatoria.' });
     maxLength(campo.descripcion, 60, { message: 'Usa máximo 60 caracteres.' });
+    required(campo.idUnidadMedida, { when: ({ valueOf }) => valueOf(campo.tipo) === 'pieza', message: 'Elige la unidad.' });
     min(campo.consumo, 0, { message: 'No puede ser negativo.' });
     min(campo.rendimiento, 0, { message: 'No puede ser negativo.' });
   }, { injector: this.injector });
 
+  protected readonly largoNumero = LARGO_MAXIMO_NUMERO_PIEZA;
   protected readonly opcionesTipo = [
     { etiqueta: 'Pieza', valor: 'pieza' },
     { etiqueta: 'Concepto', valor: 'concepto' },
@@ -68,7 +71,6 @@ export class CatalogoPiezasComponente implements OnInit {
   async ngOnInit(): Promise<void> {
     await Promise.all([
       this.store.listarPiezas(),
-      this.store.listarMateriales(),
       this.store.listarRegistros('unidades-medida'),
       this.store.listarDepartamentos(),
     ]);
@@ -86,10 +88,6 @@ export class CatalogoPiezasComponente implements OnInit {
 
   protected departamento(id: number | null): string {
     return this.store.departamentos().find((departamento) => departamento.id === id)?.codigo ?? '—';
-  }
-
-  protected familias(): { etiqueta: string; valor: string }[] {
-    return this.store.familias().map((familia) => ({ etiqueta: familia.codigo + ' · ' + familia.descripcion, valor: familia.codigo }));
   }
 
   protected nombre(clave: ClaveCatalogoSimple, id: number | null): string {
@@ -122,7 +120,8 @@ export class CatalogoPiezasComponente implements OnInit {
     if (this.formulario().invalid()) {
       return;
     }
-    const pieza = { ...this.datos(), descripcion: this.datos().descripcion.trim().toUpperCase() };
+    const datos = this.datos();
+    const pieza = { ...datos, codigo: datos.codigo.trim(), descripcion: datos.descripcion.trim().toUpperCase() };
     try {
       await this.store.guardarPieza(pieza);
       this.isla.exito('Pieza guardada', pieza.codigo + ' · ' + pieza.descripcion);

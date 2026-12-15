@@ -255,7 +255,7 @@ export const FichaModeloStore = signalStore(
             estado: 'borrador',
             version: 1,
             fechaVigencia: null,
-            detalle: { materialesGenerales: {}, piezas: [], conceptos: [], tamanos: [], porcentajes: {} },
+            detalle: { piezas: [], conceptos: [], tamanos: [], porcentajes: {} },
             sku: {},
             versiones: [],
             detalleLiberado: null,
