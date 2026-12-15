@@ -12,6 +12,7 @@ import { CatalogoRegimenesFiscalesComponente } from "../componentes/catalogo-reg
 import { CatalogoProductosServiciosComponente } from "../componentes/catalogo-productos-servicios/catalogo-productos-servicios.componente";
 import { CatalogoUsosCfdiComponente } from "../componentes/catalogo-usos-cfdi/catalogo-usos-cfdi.componente";
 import { CatalogoTipoIvaComponente } from "../componentes/catalogo-tipo-iva/catalogo-tipo-iva.componente";
+import { CatalogoTipoCambioComponente } from "../componentes/catalogo-tipo-cambio/catalogo-tipo-cambio.componente";
 import { IPestanaComponente } from "@compartido/interfaces/pestana-componente.interface";
 import { MonedaStore } from "../stores/moneda.store";
 import { MetodoPagoSatStore } from "../stores/metodo-pago-sat.store";
@@ -23,6 +24,7 @@ import { RegimenFiscalSatStore } from "../stores/regimen-fiscal-sat.store";
 import { ProductoServicioSatStore } from "../stores/producto-servicio-sat.store";
 import { UsoCfdiSatStore } from "../stores/uso-cfdi-sat.store";
 import { TipoIvaStore } from "../stores/tipo-iva.store";
+import { TipoCambioStore } from "../stores/tipo-cambio.store";
 
 @Component({
     selector: 'app-catalogo-pagina',
@@ -39,7 +41,8 @@ import { TipoIvaStore } from "../stores/tipo-iva.store";
         CatalogoRegimenesFiscalesComponente,
         CatalogoProductosServiciosComponente,
         CatalogoUsosCfdiComponente,
-        CatalogoTipoIvaComponente
+        CatalogoTipoIvaComponente,
+        CatalogoTipoCambioComponente
     ]
 })
 export class CatalogoPagina implements OnDestroy {
@@ -55,6 +58,7 @@ export class CatalogoPagina implements OnDestroy {
     private readonly productoServicioSatStore = inject(ProductoServicioSatStore);
     private readonly usoCfdiSatStore = inject(UsoCfdiSatStore);
     private readonly tipoIvaStore = inject(TipoIvaStore);
+    private readonly tipoCambioStore = inject(TipoCambioStore);
 
     readonly catalogos: IPestanaComponente[] = [
         { valor: '0', titulo: 'Monedas', descripcion: 'Administra las divisas disponibles para operaciones de tesorería, su número de decimales y su vigencia.' },
@@ -67,6 +71,7 @@ export class CatalogoPagina implements OnDestroy {
         { valor: '7', titulo: 'Productos y servicios del SAT', descripcion: 'Administra los códigos de productos y servicios utilizados en la facturación electrónica.' },
         { valor: '8', titulo: 'Usos de CFDI del SAT', descripcion: 'Administra los usos de CFDI permitidos en la facturación electrónica.' },
         { valor: '9', titulo: 'Tipos de IVA', descripcion: 'Configura las tasas de IVA disponibles y su vigencia para la facturación y la tesorería.' },
+        { valor: '10', titulo: 'Tipos de cambio', descripcion: 'Administra los tipos de cambio entre monedas y su fecha de vigencia.' },
     ];
 
     readonly pestanaActiva = signal('0');
@@ -97,6 +102,7 @@ export class CatalogoPagina implements OnDestroy {
         this.productoServicioSatStore.reiniciar();
         this.usoCfdiSatStore.reiniciar();
         this.tipoIvaStore.reiniciar();
+        this.tipoCambioStore.reiniciar();
     }
 
     cambiarPestana(valor: string | number | undefined): void {

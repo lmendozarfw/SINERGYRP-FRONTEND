@@ -6,6 +6,12 @@
     activo: boolean;
 }
 
+export interface IMonedaSelector {
+    id: number;
+    codigo: string;
+    nombre: string;
+}
+
 export const MONEDA_VACIA: IMoneda = {
     codigo: '',
     nombre: '',

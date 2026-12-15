@@ -1,0 +1,153 @@
+﻿<div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <p-table [value]="filas()" dataKey="id" [unstyled]="true"
+        tableStyleClass="w-full min-w-[900px] border-collapse text-sm">
+        <ng-template #header>
+            <tr class="border-b border-ds-line bg-ds-canvas-strong">
+                <th class="w-[240px] px-4 py-3 align-middle text-left">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Moneda origen</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Moneda base</span>
+                </th>
+                <th class="w-[240px] px-4 py-3 align-middle text-left">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Moneda destino</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Moneda a convertir</span>
+                </th>
+                <th class="w-[180px] px-4 py-3 align-middle text-left">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Fecha</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Fecha de vigencia</span>
+                </th>
+                <th class="w-[160px] px-4 py-3 align-middle text-left">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Tipo de cambio</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Valor &gt; 0</span>
+                </th>
+                <th class="w-[160px] px-4 py-3 align-middle text-right">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Acciones</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Guarda o elimina</span>
+                </th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-fila>
+            @if (fila.esNueva) {
+            <tr class="border-b border-ds-line bg-ds-canvas-strong">
+                <td class="h-[60px] px-4 py-3 align-middle">
+                    <p-select appendTo="body" [formField]="fila.formulario.idMonedaOrigen"
+                        [invalid]="origenError.errorVisible()" fluid [options]="monedaStore.monedasSelector()"
+                        optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda origen" />
+                    <app-mensaje-ayuda-error #origenError [campo]="fila.formulario.idMonedaOrigen"></app-mensaje-ayuda-error>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle">
+                    <p-select appendTo="body" [formField]="fila.formulario.idMonedaDestino"
+                        [invalid]="destinoError.errorVisible()" fluid [options]="monedaStore.monedasSelector()"
+                        optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda destino" />
+                    <app-mensaje-ayuda-error #destinoError [campo]="fila.formulario.idMonedaDestino"></app-mensaje-ayuda-error>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle">
+                    <p-datepicker appendTo="body" [formField]="fila.formulario.fecha"
+                        [invalid]="fechaError.errorVisible()" fluid dateFormat="dd/mm/yy" [showIcon]="true"
+                        iconDisplay="input" placeholder="dd/mm/aaaa" />
+                    <app-mensaje-ayuda-error #fechaError [campo]="fila.formulario.fecha"></app-mensaje-ayuda-error>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle">
+                    <p-inputnumber [formField]="fila.formulario.tipoCambio" [invalid]="tipoCambioError.errorVisible()"
+                        fluid placeholder="Ej. 17.25" [min]="0" [minFractionDigits]="2" [maxFractionDigits]="6" />
+                    <app-mensaje-ayuda-error #tipoCambioError [campo]="fila.formulario.tipoCambio"></app-mensaje-ayuda-error>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <button pButton type="button" fluid (click)="guardarNuevo()">Guardar tipo de cambio</button>
+                    </div>
+                </td>
+            </tr>
+            } @else {
+            <tr class="border-b border-ds-line transition-colors last:border-b-0 hover:bg-ds-canvas">
+                <td [pEditableColumn]="fila" pEditableColumnField="idMonedaOrigen"
+                    class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <p-cell-editor>
+                        <ng-template #input>
+                            <p-select appendTo="body" [formField]="fila.formulario.idMonedaOrigen"
+                                [invalid]="origenEdicionError.errorVisible()" fluid [options]="monedaStore.monedasSelector()"
+                                optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda origen" />
+                            <app-mensaje-ayuda-error #origenEdicionError
+                                [campo]="fila.formulario.idMonedaOrigen"></app-mensaje-ayuda-error>
+                        </ng-template>
+                        <ng-template #output>
+                            <span class="font-medium text-ds-ink">{{ obtenerNombreMoneda(fila.formulario.idMonedaOrigen().value()) }}</span>
+                        </ng-template>
+                    </p-cell-editor>
+                </td>
+                <td [pEditableColumn]="fila" pEditableColumnField="idMonedaDestino"
+                    class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <p-cell-editor>
+                        <ng-template #input>
+                            <p-select appendTo="body" [formField]="fila.formulario.idMonedaDestino"
+                                [invalid]="destinoEdicionError.errorVisible()" fluid [options]="monedaStore.monedasSelector()"
+                                optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda destino" />
+                            <app-mensaje-ayuda-error #destinoEdicionError
+                                [campo]="fila.formulario.idMonedaDestino"></app-mensaje-ayuda-error>
+                        </ng-template>
+                        <ng-template #output>
+                            <span class="text-ds-ink">{{ obtenerNombreMoneda(fila.formulario.idMonedaDestino().value()) }}</span>
+                        </ng-template>
+                    </p-cell-editor>
+                </td>
+                <td [pEditableColumn]="fila" pEditableColumnField="fecha"
+                    class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <p-cell-editor>
+                        <ng-template #input>
+                            <p-datepicker appendTo="body" [formField]="fila.formulario.fecha"
+                                [invalid]="fechaEdicionError.errorVisible()" fluid dateFormat="dd/mm/yy"
+                                [showIcon]="true" iconDisplay="input" placeholder="dd/mm/aaaa" />
+                            <app-mensaje-ayuda-error #fechaEdicionError
+                                [campo]="fila.formulario.fecha"></app-mensaje-ayuda-error>
+                        </ng-template>
+                        <ng-template #output>
+                            <span class="text-ds-ink-soft">{{ formatearFecha(fila.formulario.fecha().value()) }}</span>
+                        </ng-template>
+                    </p-cell-editor>
+                </td>
+                <td [pEditableColumn]="fila" pEditableColumnField="tipoCambio"
+                    class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <p-cell-editor>
+                        <ng-template #input>
+                            <p-inputnumber [formField]="fila.formulario.tipoCambio"
+                                [invalid]="tipoCambioEdicionError.errorVisible()" fluid [min]="0"
+                                [minFractionDigits]="2" [maxFractionDigits]="6" />
+                            <app-mensaje-ayuda-error #tipoCambioEdicionError
+                                [campo]="fila.formulario.tipoCambio"></app-mensaje-ayuda-error>
+                        </ng-template>
+                        <ng-template #output>
+                            <span class="text-ds-ink-soft">{{ fila.formulario.tipoCambio().value() }}</span>
+                        </ng-template>
+                    </p-cell-editor>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle text-right">
+                    <div class="flex justify-end gap-1">
+                        <button type="button"
+                            class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-primary-soft hover:bg-ds-primary-soft hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none"
+                            [attr.aria-label]="'Guardar cambios de tipo de cambio ' + fila.id"
+                            (click)="guardarCambios(fila)">
+                            <svg pIcon="check" [size]="15"></svg>
+                        </button>
+                        <button type="button"
+                            class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
+                            [attr.aria-label]="'Eliminar tipo de cambio ' + fila.id"
+                            (click)="confirmarEliminar(fila)">
+                            <svg pIcon="trash" [size]="15"></svg>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            }
+        </ng-template>
+    </p-table>
+
+    @if (tipoCambioStore.tiposCambio().length) {
+    <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
+        [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
+    }
+
+    @if (!tipoCambioStore.tiposCambio().length) {
+    <div class="border-t border-ds-line p-4">
+        <app-catalogo-vacio titulo="tipos de cambio" descripcion="Usa la primera fila para agregar un registro." />
+    </div>
+    }
+</div>
