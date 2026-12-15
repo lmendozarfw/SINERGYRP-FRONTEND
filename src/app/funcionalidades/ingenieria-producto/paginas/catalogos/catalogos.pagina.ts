@@ -7,6 +7,7 @@ import { DEFINICIONES_CATALOGO } from '../../constantes/ingenieria-producto.cons
 import { IDefinicionCatalogo } from '../../modelos/catalogo.interface';
 import { CatalogoDepartamentosComponente } from '../../componentes/catalogos/catalogo-departamentos/catalogo-departamentos.componente';
 import { CatalogoCorridasComponente } from '../../componentes/catalogos/catalogo-corridas/catalogo-corridas.componente';
+import { CatalogoHormasMoldesComponente } from '../../componentes/catalogos/catalogo-hormas-moldes/catalogo-hormas-moldes.componente';
 import { CatalogoMaterialesComponente } from '../../componentes/catalogos/catalogo-materiales/catalogo-materiales.componente';
 import { CatalogoParametrosCombinacionComponente } from '../../componentes/catalogos/catalogo-parametros-combinacion/catalogo-parametros-combinacion.componente';
 import { CatalogoPiezasComponente } from '../../componentes/catalogos/catalogo-piezas/catalogo-piezas.componente';
@@ -21,6 +22,8 @@ interface IPestanaCatalogo {
 
 const PESTANAS: IPestanaCatalogo[] = [
   { valor: 'corridas', titulo: 'Corridas', descripcion: 'Corridas de modelo y de material: rango de tallas (hasta 30 puntos, medios puntos), talla base y equivalencias libres.' },
+  { valor: 'hormas', titulo: 'Hormas', descripcion: 'Hormas de los modelos: corrida, género, tipo, familia, capacidad en pares por día y existencia por talla.' },
+  { valor: 'moldes', titulo: 'Moldes', descripcion: 'Moldes de suela o inyección con su corrida y existencia por talla.' },
   { valor: 'piezas', titulo: 'Piezas', descripcion: 'Piezas y conceptos que forman los modelos, con su unidad, departamento, consumo y opciones.' },
   { valor: 'departamentos', titulo: 'Departamentos de producción', descripcion: 'Departamentos que procesan las piezas: unidad de negocio, utilidad, subdepartamentos, exclusiones del avance y centros de trabajo que definen qué materiales se permiten.' },
   { valor: 'materiales', titulo: 'Materiales', descripcion: 'Materiales con su unidad, familia, corrida de material y los centros de trabajo donde se permiten.' },
@@ -36,6 +39,7 @@ const PESTANAS: IPestanaCatalogo[] = [
     EncabezadoPaginaComponente,
     CatalogoCorridasComponente,
     CatalogoDepartamentosComponente,
+    CatalogoHormasMoldesComponente,
     CatalogoMaterialesComponente,
     CatalogoParametrosCombinacionComponente,
     CatalogoPiezasComponente,

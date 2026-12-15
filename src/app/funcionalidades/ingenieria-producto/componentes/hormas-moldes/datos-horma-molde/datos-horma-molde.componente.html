@@ -1,0 +1,57 @@
+<section class="ds-card flex flex-col gap-5" aria-labelledby="titulo-datos-horma-molde">
+  <header class="flex flex-col gap-0.5">
+    <h3 id="titulo-datos-horma-molde" class="m-0 text-base font-semibold text-ds-ink">{{ titulo() }}</h3>
+    <span class="text-xs text-ds-muted">El código no cambia después de guardar. Al cambiar la corrida, la existencia se conserva por posición de talla.</span>
+  </header>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="ds-field">
+      <app-etiqueta-formulario para="horma-molde-codigo" [obligatorio]="true">Código</app-etiqueta-formulario>
+      <input pInputText id="horma-molde-codigo" [formField]="formulario().codigo" [class.p-invalid]="errorCodigo.errorVisible()" [placeholder]="esHorma() ? 'Ej. 03' : 'Ej. M01'" fluid />
+      <app-mensaje-ayuda-error #errorCodigo [campo]="formulario().codigo" [mensajeAyuda]="ayudaCodigo()" />
+    </div>
+    <div class="ds-field sm:col-span-2">
+      <app-etiqueta-formulario para="horma-molde-descripcion" [obligatorio]="true">Descripción</app-etiqueta-formulario>
+      <input pInputText id="horma-molde-descripcion" [formField]="formulario().descripcion" [class.p-invalid]="errorDescripcion.errorVisible()" [placeholder]="esHorma() ? 'Ej. POLI INDUSTRIAL' : 'Ej. MOLDE INDUSTRIAL PU'" fluid />
+      <app-mensaje-ayuda-error #errorDescripcion [campo]="formulario().descripcion" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="horma-molde-estado">Estado</app-etiqueta-formulario>
+      <p-select inputId="horma-molde-estado" appendTo="body" [formField]="formulario().activo" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor" fluid />
+    </div>
+
+    <div class="ds-field">
+      <app-etiqueta-formulario para="horma-molde-corrida" [obligatorio]="true">Corrida</app-etiqueta-formulario>
+      <p-select inputId="horma-molde-corrida" appendTo="body" [formField]="formulario().idCorrida" [options]="corridas()" optionLabel="etiqueta" optionValue="valor"
+        placeholder="Selecciona" [filter]="corridas().length > 8" filterBy="etiqueta" [invalid]="errorCorrida.errorVisible()" fluid />
+      <app-mensaje-ayuda-error #errorCorrida [campo]="formulario().idCorrida" [mensajeAyuda]="ayudaCorrida()" />
+    </div>
+
+    @if (esHorma()) {
+      <div class="ds-field">
+        <app-etiqueta-formulario para="horma-genero">Género</app-etiqueta-formulario>
+        <p-select inputId="horma-genero" appendTo="body" [formField]="formulario().genero" [options]="generos" optionLabel="etiqueta" optionValue="valor" fluid />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="horma-tipo">Tipo</app-etiqueta-formulario>
+        <input pInputText id="horma-tipo" [formField]="formulario().tipo" [class.p-invalid]="errorTipo.errorVisible()" placeholder="Ej. Industrial" fluid />
+        <app-mensaje-ayuda-error #errorTipo [campo]="formulario().tipo" />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="horma-familia">Familia</app-etiqueta-formulario>
+        <input pInputText id="horma-familia" [formField]="formulario().familia" [class.p-invalid]="errorFamilia.errorVisible()" placeholder="Ej. Poli" fluid />
+        <app-mensaje-ayuda-error #errorFamilia [campo]="formulario().familia" />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="horma-pares-dia">Pares por día</app-etiqueta-formulario>
+        <p-inputnumber inputId="horma-pares-dia" [formField]="formulario().paresDia" [min]="0" [max]="maximoPares" [maxFractionDigits]="0" [invalid]="errorPares.errorVisible()" fluid />
+        <app-mensaje-ayuda-error #errorPares [campo]="formulario().paresDia" mensajeAyuda="Capacidad, de 0 a 999." />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="horma-minutos">Minutos por vuelta</app-etiqueta-formulario>
+        <p-inputnumber inputId="horma-minutos" [formField]="formulario().minutosVuelta" [min]="0" [max]="maximoMinutos" [maxFractionDigits]="0" [invalid]="errorMinutos.errorVisible()" fluid />
+        <app-mensaje-ayuda-error #errorMinutos [campo]="formulario().minutosVuelta" mensajeAyuda="De 0 a 999." />
+      </div>
+    }
+  </div>
+</section>

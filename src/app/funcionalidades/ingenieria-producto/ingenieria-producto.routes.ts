@@ -10,6 +10,10 @@ export const RUTAS_INGENIERIA_PRODUCTO: Routes = [
   { path: 'versiones', loadComponent: () => import('./paginas/versiones/versiones.pagina').then((m) => m.VersionesPagina) },
   { path: 'departamentos/nuevo', loadComponent: () => import('./paginas/ficha-departamento/ficha-departamento.pagina').then((m) => m.FichaDepartamentoPagina) },
   { path: 'departamentos/:id', loadComponent: () => import('./paginas/ficha-departamento/ficha-departamento.pagina').then((m) => m.FichaDepartamentoPagina) },
+  { path: 'hormas/nuevo', data: { tipo: 'horma' }, loadComponent: () => import('./paginas/ficha-horma-molde/ficha-horma-molde.pagina').then((m) => m.FichaHormaMoldePagina) },
+  { path: 'hormas/:id', data: { tipo: 'horma' }, loadComponent: () => import('./paginas/ficha-horma-molde/ficha-horma-molde.pagina').then((m) => m.FichaHormaMoldePagina) },
+  { path: 'moldes/nuevo', data: { tipo: 'molde' }, loadComponent: () => import('./paginas/ficha-horma-molde/ficha-horma-molde.pagina').then((m) => m.FichaHormaMoldePagina) },
+  { path: 'moldes/:id', data: { tipo: 'molde' }, loadComponent: () => import('./paginas/ficha-horma-molde/ficha-horma-molde.pagina').then((m) => m.FichaHormaMoldePagina) },
   { path: 'catalogos', loadComponent: () => import('./paginas/catalogos/catalogos.pagina').then((m) => m.CatalogosPagina) },
   { path: 'nuevo-producto', redirectTo: 'modelos/nuevo' },
 ];

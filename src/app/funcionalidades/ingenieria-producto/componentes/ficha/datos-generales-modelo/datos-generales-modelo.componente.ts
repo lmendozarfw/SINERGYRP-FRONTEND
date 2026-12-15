@@ -15,14 +15,17 @@ import {
 } from '../../../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
 import { ICorrida } from '../../../modelos/corrida.interface';
+import { IMolde } from '../../../modelos/horma-molde.interface';
 import { DATOS_GENERALES_VACIOS, IDatosAltaModelo, IDatosGeneralesModelo, IModelo } from '../../../modelos/modelo.interface';
+
+type IOpcionRegistro = Pick<IRegistroCatalogo, 'id' | 'codigo' | 'descripcion' | 'activo'>;
 
 export interface IOpcionesDatosGenerales {
   categorias: IRegistroCatalogo[];
   marcas: IRegistroCatalogo[];
   lineas: IRegistroCatalogo[];
-  hormas: IRegistroCatalogo[];
-  moldes: IRegistroCatalogo[];
+  hormas: IMolde[];
+  moldes: IMolde[];
   fracciones: IRegistroCatalogo[];
   corridas: ICorrida[];
 }
@@ -67,13 +70,13 @@ export class DatosGeneralesModeloComponente {
     if (!modelo) {
       return null;
     }
-    const nombre = (lista: IRegistroCatalogo[], id: number | null) => {
+    const nombre = (lista: IOpcionRegistro[], id: number | null) => {
       const registro = lista.find((item) => item.id === id);
       return registro ? registro.codigo + ' · ' + registro.descripcion : '—';
     };
     const horma = opciones.hormas.find((item) => item.id === modelo.idHorma);
     const molde = opciones.moldes.find((item) => item.id === modelo.idMolde);
-    const corridaDe = (registro?: IRegistroCatalogo) => opciones.corridas.find((corrida) => corrida.id === registro?.idRelacion)?.codigo;
+    const corridaDe = (registro?: IMolde) => opciones.corridas.find((corrida) => corrida.id === registro?.idCorrida)?.codigo;
     return {
       identificacion: [
         { etiqueta: 'Código', valor: modelo.codigo },
@@ -96,7 +99,7 @@ export class DatosGeneralesModeloComponente {
     };
   });
 
-  protected opcionesSelect(lista: IRegistroCatalogo[]): { etiqueta: string; valor: number | undefined }[] {
+  protected opcionesSelect(lista: IOpcionRegistro[]): { etiqueta: string; valor: number | undefined }[] {
     return lista.filter((item) => item.activo).map((item) => ({ etiqueta: item.codigo + ' · ' + item.descripcion, valor: item.id }));
   }
 

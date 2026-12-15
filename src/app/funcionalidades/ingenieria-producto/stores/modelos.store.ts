@@ -38,7 +38,7 @@ export const ModelosStore = signalStore(
   withState(estadoInicial),
   withComputed(({ modelos }, catalogos = inject(CatalogosIngenieriaStore)) => ({
     valoresPorModelo: computed(() => {
-      const contexto = { registros: catalogos.registros(), corridas: catalogos.corridas(), piezas: catalogos.piezas(), materiales: catalogos.materiales() };
+      const contexto = { registros: catalogos.registros(), hormas: catalogos.hormas(), corridas: catalogos.corridas(), piezas: catalogos.piezas(), materiales: catalogos.materiales() };
       return new Map(modelos().map((modelo) => [modelo.id, valoresFiltroModelo(modelo, contexto)]));
     }),
   })),

@@ -1,4 +1,5 @@
 import { TipoExclusionAvance, TipoUtilidadDepartamento } from '../modelos/departamento.interface';
+import { GeneroHorma, TipoHormaMolde } from '../modelos/horma-molde.interface';
 import { ClaveCatalogoSimple, IDefinicionCatalogo } from '../modelos/catalogo.interface';
 import { EstadoCombinacion } from '../modelos/combinacion.interface';
 import { EstadoRevisionModelo, TipoEventoModelo } from '../modelos/modelo.interface';
@@ -98,8 +99,6 @@ export const ETIQUETAS_ORIGEN_MODELO = {
 } as const;
 
 export const DEFINICIONES_CATALOGO: IDefinicionCatalogo[] = [
-  { clave: 'hormas', titulo: 'Hormas', descripcion: 'Hormas disponibles para los modelos y la corrida con la que se fabrican.', largoCodigo: 15, largoDescripcion: 50, ejemploCodigo: '03', ejemploDescripcion: 'POLI INDUSTRIAL', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
-  { clave: 'moldes', titulo: 'Moldes', descripcion: 'Moldes de suela o inyección y la corrida que cubren.', largoCodigo: 15, largoDescripcion: 50, ejemploCodigo: 'M01', ejemploDescripcion: 'Molde industrial', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
   { clave: 'colores', titulo: 'Colores', descripcion: 'Colores que pueden formar parte del código de combinación.', largoCodigo: 3, largoDescripcion: 50, ejemploCodigo: 'NEG', ejemploDescripcion: 'Negro' },
   { clave: 'marcas', titulo: 'Marcas', descripcion: 'Marcas comerciales de los modelos y combinaciones.', largoCodigo: 3, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '001', ejemploDescripcion: 'Raudal' },
   { clave: 'categorias', titulo: 'Categorías de modelos', descripcion: 'Agrupación comercial de los modelos.', largoCodigo: 2, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '01', ejemploDescripcion: 'Bota' },
@@ -140,6 +139,17 @@ export const LARGO_NOMBRE_CORTO_SUBDEPARTAMENTO = 6;
 export const LARGO_NOMBRE_SUBDEPARTAMENTO = 30;
 export const LARGO_CUENTA_DEPARTAMENTO = 20;
 export const MAXIMO_DIAS_PROCESO = 99;
+export const LARGO_CODIGO_HORMA_MOLDE = 15;
+export const LARGO_DESCRIPCION_HORMA_MOLDE = 50;
+export const LARGO_TIPO_FAMILIA_HORMA = 30;
+export const MAXIMO_PARES_DIA_HORMA = 999;
+export const MAXIMO_MINUTOS_VUELTA_HORMA = 999;
+export const MAXIMO_EXISTENCIA_TALLA = 999;
+export const ETIQUETAS_GENERO_HORMA: Record<GeneroHorma, string> = { H: 'Hombre', M: 'Mujer', U: 'Unisex' };
+export const ETIQUETAS_HORMA_MOLDE: Record<TipoHormaMolde, { singular: string; plural: string; articulo: string; ruta: string }> = {
+  horma: { singular: 'horma', plural: 'hormas', articulo: 'la', ruta: 'hormas' },
+  molde: { singular: 'molde', plural: 'moldes', articulo: 'el', ruta: 'moldes' },
+};
 export const MAXIMO_PARES_CENTRO_TRABAJO = 99999;
 export const MAXIMO_UTILIDAD_DEPARTAMENTO = 9999999.99;
 

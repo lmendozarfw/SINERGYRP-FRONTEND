@@ -4,6 +4,7 @@ import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { ClaveCatalogoSimple, IFamiliaMaterial, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
 import { IDepartamento } from '../modelos/departamento.interface';
+import { IHorma, IModeloUso, IMolde } from '../modelos/horma-molde.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPieza } from '../modelos/pieza.interface';
@@ -11,6 +12,8 @@ import { DEFINICIONES_CATALOGO } from '../constantes/ingenieria-producto.constan
 import { CatalogosIngenieriaServicio } from '../servicios/catalogos-ingenieria.servicio';
 import { CorridasServicio } from '../servicios/corridas.servicio';
 import { DepartamentosServicio } from '../servicios/departamentos.servicio';
+import { HormasServicio } from '../servicios/hormas.servicio';
+import { MoldesServicio } from '../servicios/moldes.servicio';
 import { MaterialesServicio } from '../servicios/materiales.servicio';
 import { ParametrosCombinacionServicio } from '../servicios/parametros-combinacion.servicio';
 import { PiezasServicio } from '../servicios/piezas.servicio';
@@ -20,6 +23,8 @@ type EstadoCatalogosIngenieria = {
   registros: Partial<Record<ClaveCatalogoSimple, IRegistroCatalogo[]>>;
   corridas: ICorrida[];
   departamentos: IDepartamento[];
+  hormas: IHorma[];
+  moldes: IMolde[];
   piezas: IPieza[];
   materiales: IMaterial[];
   familias: IFamiliaMaterial[];
@@ -33,6 +38,8 @@ const estadoInicial: EstadoCatalogosIngenieria = {
   registros: {},
   corridas: [],
   departamentos: [],
+  hormas: [],
+  moldes: [],
   piezas: [],
   materiales: [],
   familias: [],
@@ -53,6 +60,8 @@ export const CatalogosIngenieriaStore = signalStore(
     materialesServicio = inject(MaterialesServicio),
     parametrosServicio = inject(ParametrosCombinacionServicio),
     departamentosServicio = inject(DepartamentosServicio),
+    hormasServicio = inject(HormasServicio),
+    moldesServicio = inject(MoldesServicio),
     manejadorErrores = inject(ManejadorErroresServicio),
   ) => {
     async function ejecutar<T>(operacion: () => Promise<T>, relanzar = true): Promise<T | undefined> {
@@ -141,6 +150,58 @@ export const CatalogosIngenieriaStore = signalStore(
         patchState(store, { departamentos: store.departamentos().filter((departamento) => departamento.id !== id) });
       },
 
+      async listarHormas(): Promise<void> {
+        const hormas = await ejecutar(() => hormasServicio.listar(), false);
+        if (hormas) {
+          patchState(store, { hormas });
+        }
+      },
+
+      async obtenerHorma(id: number): Promise<IHorma> {
+        return (await ejecutar(() => hormasServicio.obtener(id)))!;
+      },
+
+      async guardarHorma(horma: IHorma): Promise<IHorma> {
+        const guardada = (await ejecutar(() => (horma.id ? hormasServicio.actualizar(horma) : hormasServicio.crear(horma))))!;
+        patchState(store, { hormas: await hormasServicio.listar() });
+        return guardada;
+      },
+
+      async eliminarHorma(id: number): Promise<void> {
+        await ejecutar(() => hormasServicio.eliminar(id));
+        patchState(store, { hormas: store.hormas().filter((horma) => horma.id !== id) });
+      },
+
+      modelosConHorma(id: number): Promise<IModeloUso[]> {
+        return hormasServicio.modelosQueUsan(id);
+      },
+
+      async listarMoldes(): Promise<void> {
+        const moldes = await ejecutar(() => moldesServicio.listar(), false);
+        if (moldes) {
+          patchState(store, { moldes });
+        }
+      },
+
+      async obtenerMolde(id: number): Promise<IMolde> {
+        return (await ejecutar(() => moldesServicio.obtener(id)))!;
+      },
+
+      async guardarMolde(molde: IMolde): Promise<IMolde> {
+        const guardado = (await ejecutar(() => (molde.id ? moldesServicio.actualizar(molde) : moldesServicio.crear(molde))))!;
+        patchState(store, { moldes: await moldesServicio.listar() });
+        return guardado;
+      },
+
+      async eliminarMolde(id: number): Promise<void> {
+        await ejecutar(() => moldesServicio.eliminar(id));
+        patchState(store, { moldes: store.moldes().filter((molde) => molde.id !== id) });
+      },
+
+      modelosConMolde(id: number): Promise<IModeloUso[]> {
+        return moldesServicio.modelosQueUsan(id);
+      },
+
       async listarPiezas(): Promise<void> {
         const piezas = await ejecutar(() => piezasServicio.listar(), false);
         if (piezas) {
@@ -195,6 +256,8 @@ export const CatalogosIngenieriaStore = signalStore(
           Promise.all(DEFINICIONES_CATALOGO.map((definicion) => catalogosServicio.listar(definicion.clave))),
           corridasServicio.listar(),
           departamentosServicio.listar(),
+          hormasServicio.listar(),
+          moldesServicio.listar(),
           piezasServicio.listar(),
           materialesServicio.listar(),
           materialesServicio.listarFamilias(),
@@ -203,9 +266,9 @@ export const CatalogosIngenieriaStore = signalStore(
         if (!resultado) {
           return;
         }
-        const [listas, corridas, departamentos, piezas, materiales, familias, parametros] = resultado;
+        const [listas, corridas, departamentos, hormas, moldes, piezas, materiales, familias, parametros] = resultado;
         const registros = Object.fromEntries(DEFINICIONES_CATALOGO.map((definicion, indice) => [definicion.clave, listas[indice]]));
-        patchState(store, { registros, corridas, departamentos, piezas, materiales, familias, parametros, cargadoCompleto: true });
+        patchState(store, { registros, corridas, departamentos, hormas, moldes, piezas, materiales, familias, parametros, cargadoCompleto: true });
       },
     };
   }),

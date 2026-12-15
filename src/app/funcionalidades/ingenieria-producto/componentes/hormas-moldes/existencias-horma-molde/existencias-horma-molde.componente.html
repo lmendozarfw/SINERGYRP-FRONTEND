@@ -1,0 +1,34 @@
+<section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-existencias">
+  <header class="flex flex-col gap-0.5">
+    <h3 id="titulo-existencias" class="m-0 text-base font-semibold text-ds-ink">Existencia por talla</h3>
+    <span class="text-xs text-ds-muted">{{ resumen() }}. Pares de 0 a {{ maximo }} por talla; la talla base va resaltada.</span>
+  </header>
+
+  @if (!tallas().length) {
+    <div class="ds-alert ds-alert--info" role="status">
+      <svg pIcon="info-circle" [size]="18" class="shrink-0"></svg>
+      <span class="text-sm">Elige la corrida en la pestaña de datos para capturar la existencia por talla.</span>
+    </div>
+  } @else {
+    <div class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10">
+      @for (talla of tallas(); track talla; let indice = $index) {
+        <div class="flex flex-col gap-1 rounded-lg border p-2"
+          [class.border-ds-primary]="talla === tallaBase() && !(mostrarErrores() && !valida(indice))" [class.bg-ds-primary-soft]="talla === tallaBase()"
+          [class.border-ds-line]="talla !== tallaBase() && !(mostrarErrores() && !valida(indice))" [class.border-ds-danger]="mostrarErrores() && !valida(indice)">
+          <label class="text-center font-mono text-xs font-semibold text-ds-ink" [for]="'existencia-' + indice">
+            {{ talla }}
+            @if (talla === tallaBase()) {
+              <span class="block text-[10px] font-medium uppercase tracking-wide text-ds-primary">Base</span>
+            }
+          </label>
+          <p-inputnumber [inputId]="'existencia-' + indice" [min]="0" [max]="maximo" [maxFractionDigits]="0" fluid
+            inputStyleClass="text-center font-mono tabular-nums" [ariaLabel]="'Existencia de la talla ' + talla"
+            [ngModel]="existencias()[indice]" (ngModelChange)="actualizar(indice, $event)" />
+        </div>
+      }
+    </div>
+    <div class="flex justify-end border-t border-ds-line pt-3 text-sm">
+      <span class="font-semibold text-ds-ink">Total <span class="font-mono tabular-nums">{{ total() }}</span> pares</span>
+    </div>
+  }
+</section>

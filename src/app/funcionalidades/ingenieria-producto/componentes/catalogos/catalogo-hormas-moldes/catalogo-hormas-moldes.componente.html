@@ -1,0 +1,59 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p-iconfield iconPosition="left" class="w-auto min-w-[220px] max-w-md grow">
+      <p-inputicon><svg pIcon="search" [size]="16"></svg></p-inputicon>
+      <input pInputText type="text" placeholder="Buscar por código o descripción" [attr.aria-label]="'Buscar ' + etiquetas().plural" [value]="busqueda()" (input)="buscar($any($event.target).value)" />
+    </p-iconfield>
+    <button pButton type="button" (click)="nuevo()">
+      <svg pIcon="plus" [size]="16"></svg>
+      {{ esHorma() ? 'Nueva horma' : 'Nuevo molde' }}
+    </button>
+  </div>
+  <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <p-table [value]="pagina()" dataKey="id" [unstyled]="true" [loading]="store.cargando()" [tableStyleClass]="'w-full border-collapse text-sm ' + (esHorma() ? 'min-w-[980px]' : 'min-w-[720px]')">
+      <ng-template #header>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="px-4 py-3">{{ esHorma() ? 'Horma' : 'Molde' }}</th>
+          <th class="px-4 py-3">Corrida</th>
+          @if (esHorma()) {
+            <th class="px-4 py-3">Género</th>
+            <th class="px-4 py-3">Tipo · familia</th>
+            <th class="px-4 py-3 text-right">Pares por día</th>
+          }
+          <th class="px-4 py-3 text-right">Existencia</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-registro>
+        <tr class="cursor-pointer border-b border-ds-line last:border-b-0 hover:bg-ds-canvas" (dblclick)="abrir(registro)">
+          <td class="px-4 py-3">
+            <span class="block font-mono font-semibold text-ds-ink">{{ registro.codigo }}</span>
+            <span class="text-xs text-ds-muted">{{ registro.descripcion }}</span>
+          </td>
+          <td class="px-4 py-3 font-mono text-ds-ink-soft">{{ corrida(registro.idCorrida) }}</td>
+          @if (esHorma()) {
+            <td class="px-4 py-3 text-ds-ink-soft">{{ generos[horma(registro).genero] }}</td>
+            <td class="px-4 py-3 text-ds-ink-soft">{{ horma(registro).tipo || '—' }} · {{ horma(registro).familia || '—' }}</td>
+            <td class="px-4 py-3 text-right font-mono tabular-nums text-ds-ink-soft">{{ horma(registro).paresDia }}</td>
+          }
+          <td class="px-4 py-3 text-right font-mono tabular-nums text-ds-ink-soft">{{ total(registro) }} pares</td>
+          <td class="px-4 py-3"><p-tag [value]="registro.activo ? 'Activo' : 'Inactivo'" [severity]="registro.activo ? 'success' : 'danger'" /></td>
+          <td class="px-4 py-3">
+            <div class="flex justify-end gap-1">
+              <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + registro.codigo" (click)="abrir(registro)"><svg pIcon="pencil" [size]="15"></svg></button>
+              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + registro.codigo" (click)="confirmarEliminar(registro)"><svg pIcon="trash" [size]="15"></svg></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td [attr.colspan]="columnas()" class="px-4 py-8 text-center text-sm text-ds-muted">No hay {{ etiquetas().plural }} que coincidan.</td></tr>
+      </ng-template>
+    </p-table>
+    @if (filtrados().length) {
+      <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="filtrados().length"
+        [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
+    }
+  </div>
+</div>

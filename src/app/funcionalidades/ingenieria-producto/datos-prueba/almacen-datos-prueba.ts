@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { ClaveCatalogoSimple, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
 import { IDepartamento } from '../modelos/departamento.interface';
+import { IHorma, IMolde } from '../modelos/horma-molde.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
@@ -10,7 +11,9 @@ import {
   CORRIDAS_PRUEBA,
   DEPARTAMENTOS_PRUEBA,
   FAMILIAS_MATERIAL_PRUEBA,
+  HORMAS_PRUEBA,
   MATERIALES_PRUEBA,
+  MOLDES_PRUEBA,
   PARAMETROS_COMBINACION_PRUEBA,
   PIEZAS_PRUEBA,
   REGISTROS_CATALOGO_PRUEBA,
@@ -23,6 +26,8 @@ export class AlmacenDatosPrueba {
   readonly registros: Record<ClaveCatalogoSimple, IRegistroCatalogo[]> = structuredClone(REGISTROS_CATALOGO_PRUEBA);
   corridas: ICorrida[] = structuredClone(CORRIDAS_PRUEBA);
   departamentos: IDepartamento[] = structuredClone(DEPARTAMENTOS_PRUEBA);
+  hormas: IHorma[] = structuredClone(HORMAS_PRUEBA);
+  moldes: IMolde[] = structuredClone(MOLDES_PRUEBA);
   piezas: IPieza[] = structuredClone(PIEZAS_PRUEBA);
   materiales: IMaterial[] = structuredClone(MATERIALES_PRUEBA);
   readonly familias = structuredClone(FAMILIAS_MATERIAL_PRUEBA);

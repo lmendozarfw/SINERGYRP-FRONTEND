@@ -1,0 +1,49 @@
+<section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-modelos-uso">
+  <header class="flex flex-col gap-0.5">
+    <h3 id="titulo-modelos-uso" class="m-0 text-base font-semibold text-ds-ink">Modelos que {{ texto() }}</h3>
+    <span class="text-xs text-ds-muted">Solo consulta. Mientras haya modelos en esta lista no se podrá eliminar.</span>
+  </header>
+
+  @if (esNuevo()) {
+    <div class="ds-alert ds-alert--info" role="status">
+      <svg pIcon="info-circle" [size]="18" class="shrink-0"></svg>
+      <span class="text-sm">Todavía no hay modelos: primero hay que guardar.</span>
+    </div>
+  } @else if (error()) {
+    <div class="ds-alert ds-alert--error" role="alert">
+      <svg pIcon="exclamation-triangle" [size]="18" class="shrink-0"></svg>
+      <span class="text-sm">{{ error() }}</span>
+      <button type="button" pButton variant="text" size="small" (click)="reintentar.emit()">
+        <svg pIcon="refresh" [size]="13"></svg>
+        Reintentar
+      </button>
+    </div>
+  } @else {
+    <div class="overflow-x-auto rounded-lg border border-ds-line">
+      <table class="w-full min-w-[560px] border-collapse text-sm" [attr.aria-busy]="cargando()">
+        <thead>
+          <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+            <th class="px-4 py-3">Modelo</th>
+            <th class="px-4 py-3">Descripción</th>
+            <th class="px-4 py-3">Estatus</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (cargando()) {
+            <tr><td colspan="3" class="px-4 py-8 text-center text-sm text-ds-muted">Buscando modelos…</td></tr>
+          } @else {
+            @for (modelo of modelos(); track modelo.id) {
+              <tr class="border-b border-ds-line last:border-b-0">
+                <td class="px-4 py-3"><a class="font-mono font-semibold text-ds-primary hover:underline" [routerLink]="['/app/ingenieria-producto/modelos', modelo.id]">{{ modelo.codigo }}</a></td>
+                <td class="px-4 py-3 text-ds-ink-soft">{{ modelo.descripcion }}</td>
+                <td class="px-4 py-3"><p-tag [value]="modelo.activo ? 'Activo' : 'Inactivo'" [severity]="modelo.activo ? 'success' : 'danger'" /></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="px-4 py-8 text-center text-sm text-ds-muted">Sin modelos asignados todavía.</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

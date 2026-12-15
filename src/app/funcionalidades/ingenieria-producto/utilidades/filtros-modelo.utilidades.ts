@@ -1,4 +1,4 @@
-import { ClaveCatalogoSimple, IRegistroCatalogo } from '../modelos/catalogo.interface';
+import { ClaveCatalogoSimple, IRegistroBasico, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
 import { CampoFiltroModelo, IFiltroModelo } from '../modelos/filtro-modelo.interface';
 import { IMaterial } from '../modelos/material.interface';
@@ -7,6 +7,7 @@ import { IPieza } from '../modelos/pieza.interface';
 
 export interface IContextoFiltroModelo {
   registros: Partial<Record<ClaveCatalogoSimple, IRegistroCatalogo[]>>;
+  hormas: IRegistroBasico[];
   corridas: ICorrida[];
   piezas: IPieza[];
   materiales: IMaterial[];
@@ -24,6 +25,11 @@ function registroPorId(contexto: IContextoFiltroModelo, clave: ClaveCatalogoSimp
     return [];
   }
   return [conClave ? conCodigo(registro.codigo, registro.descripcion) : registro.descripcion];
+}
+
+function hormaPorId(contexto: IContextoFiltroModelo, id: number | null): string[] {
+  const horma = contexto.hormas.find((item) => item.id === id);
+  return horma ? [conCodigo(horma.codigo, horma.descripcion)] : [];
 }
 
 function texto(valor: string): string[] {
@@ -77,7 +83,7 @@ export function valoresFiltroModelo(modelo: IModelo, contexto: IContextoFiltroMo
     marca: registroPorId(contexto, 'marcas', modelo.idMarca, false),
     linea: registroPorId(contexto, 'lineas', modelo.idLinea, false),
     genero: texto(modelo.genero),
-    horma: registroPorId(contexto, 'hormas', modelo.idHorma, true),
+    horma: hormaPorId(contexto, modelo.idHorma),
     corrida: corrida(modelo, contexto),
     construccion: texto(modelo.construccion),
     recio: texto(modelo.recio),

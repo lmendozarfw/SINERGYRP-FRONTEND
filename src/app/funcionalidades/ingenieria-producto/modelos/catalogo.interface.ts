@@ -1,6 +1,4 @@
 export type ClaveCatalogoSimple =
-  | 'hormas'
-  | 'moldes'
   | 'colores'
   | 'marcas'
   | 'categorias'

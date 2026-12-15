@@ -1,0 +1,76 @@
+<div class="flex flex-col gap-6">
+  <app-encabezado-pagina [eyebrow]="'Catálogos · ' + (esHorma ? 'Hormas' : 'Moldes')" [titulo]="titulo()" [descripcion]="subtitulo()">
+    <div class="flex flex-wrap items-center gap-2">
+      <p-tag [value]="datos().activo ? 'Activo' : 'Inactivo'" [severity]="datos().activo ? 'success' : 'danger'" />
+      @if (id) {
+        <span class="text-xs font-semibold text-ds-muted">{{ (esHorma ? 'Usada por ' : 'Usado por ') + modelosUso().length + (modelosUso().length === 1 ? ' modelo' : ' modelos') }}</span>
+      }
+      <button type="button" pButton variant="outlined" (click)="volver()">
+        <svg pIcon="arrow-left" [size]="16"></svg>
+        Volver a catálogos
+      </button>
+    </div>
+  </app-encabezado-pagina>
+
+  @if (cargando()) {
+    <div class="flex flex-col gap-6" aria-busy="true" [attr.aria-label]="'Cargando ' + etiquetas.singular">
+      <p-skeleton height="48px" borderRadius="12px" />
+      <div class="ds-card flex flex-col gap-4">
+        <p-skeleton width="40%" height="20px" />
+        <p-skeleton height="40px" />
+        <p-skeleton height="96px" />
+      </div>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="ds-card flex flex-col items-center gap-3 py-10 text-center" role="alert">
+      <span class="flex size-11 items-center justify-center rounded-full bg-ds-danger-soft text-ds-danger">
+        <svg pIcon="exclamation-triangle" [size]="20"></svg>
+      </span>
+      <h3 class="ds-title-card">No fue posible cargar {{ etiquetas.articulo }} {{ etiquetas.singular }}</h3>
+      <p class="ds-body m-0 max-w-md text-ds-muted">{{ errorCarga() }}</p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" pButton variant="outlined" (click)="volver()">Volver a catálogos</button>
+        <button type="button" pButton (click)="cargar()">
+          <svg pIcon="refresh" [size]="16"></svg>
+          Reintentar
+        </button>
+      </div>
+    </div>
+  } @else {
+    <p-tabs [value]="pestana()" (valueChange)="cambiarPestana($event)">
+      <p-tablist>
+        <p-tab value="datos">1. {{ esHorma ? 'Datos de la horma' : 'Datos del molde' }}</p-tab>
+        <p-tab value="existencia">
+          2. Existencia por talla ({{ total() }})
+          @if (intentoGuardar() && erroresExistencia().length) {
+            <span class="ml-1 inline-block size-2 rounded-full bg-ds-danger" aria-label="Con errores"></span>
+          }
+        </p-tab>
+        <p-tab value="modelos">3. {{ esHorma ? 'Modelos que la usan' : 'Modelos que lo usan' }} ({{ modelosUso().length }})</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel value="datos">
+          <app-datos-horma-molde [formulario]="formulario" [tipo]="tipo" [corridas]="opcionesCorridas()" [esNuevo]="!id" />
+        </p-tabpanel>
+        <p-tabpanel value="existencia">
+          <app-existencias-horma-molde [tallas]="tallas()" [existencias]="existencias()" [tallaBase]="tallaBase()" [codigoCorrida]="corrida()?.codigo ?? null"
+            [mostrarErrores]="intentoGuardar()" (cambiar)="cambiarExistencias($event)" />
+        </p-tabpanel>
+        <p-tabpanel value="modelos">
+          <app-modelos-uso-horma-molde [modelos]="modelosUso()" [cargando]="cargandoModelos()" [error]="errorModelos()" [esNuevo]="!id" [texto]="textoUso"
+            (reintentar)="cargarModelos()" />
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+
+    <footer class="ds-card flex flex-wrap items-center justify-between gap-3">
+      <span class="text-xs text-ds-muted">
+        {{ id ? (esHorma ? 'Horma ' : 'Molde ') + datos().codigo + ' · edición' : (esHorma ? 'Horma nueva' : 'Molde nuevo') }} · los datos y la existencia se guardan juntos.
+      </span>
+      <div class="flex gap-2">
+        <button type="button" pButton variant="outlined" severity="secondary" [disabled]="guardando()" (click)="volver()">Cancelar</button>
+        <button type="button" pButton [loading]="guardando()" (click)="guardar()">{{ esHorma ? 'Guardar horma' : 'Guardar molde' }}</button>
+      </div>
+    </footer>
+  }
+</div>

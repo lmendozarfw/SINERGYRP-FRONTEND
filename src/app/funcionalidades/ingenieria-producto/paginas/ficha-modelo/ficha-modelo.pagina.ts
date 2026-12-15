@@ -97,8 +97,8 @@ export class FichaModeloPagina {
     categorias: this.catalogos.registrosDe('categorias'),
     marcas: this.catalogos.registrosDe('marcas'),
     lineas: this.catalogos.registrosDe('lineas'),
-    hormas: this.catalogos.registrosDe('hormas'),
-    moldes: this.catalogos.registrosDe('moldes'),
+    hormas: this.catalogos.hormas(),
+    moldes: this.catalogos.moldes(),
     fracciones: this.catalogos.registrosDe('fracciones-arancelarias'),
     corridas: this.catalogos.corridas(),
   }));
