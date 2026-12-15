@@ -1,7 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios/api.servicio";
-import { IActualizarMoneda, ICrearMoneda, IMoneda } from "../modelos/moneda.interface";
+import { IActualizarMoneda, ICrearMoneda, IMoneda, IMonedaSelector } from "../modelos/moneda.interface";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
 
@@ -21,6 +21,10 @@ export class MonedaServicio {
 
     async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IMoneda>> {
         return await firstValueFrom(this.api.get<IPaginacion<IMoneda>>(`${this.urlBase}`, { pagina, registros }, contexto));
+    }
+
+    async obtenerParaSelector(contexto?: HttpContext): Promise<IMonedaSelector[]> {
+        return await firstValueFrom(this.api.get<IMonedaSelector[]>(`${this.urlBase}/selector`, undefined, contexto));
     }
 
     async eliminar(idMoneda: number): Promise<number> {

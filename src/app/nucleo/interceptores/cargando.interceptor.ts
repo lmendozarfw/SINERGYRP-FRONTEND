@@ -13,5 +13,9 @@ export const interceptorCargando: HttpInterceptorFn = (request, next) => {
 
   mensajeCarga.mostrar();
 
-  return next(request).pipe(finalize(() => mensajeCarga.cerrar()));
+  return next(request).pipe(finalize(() => {
+    setTimeout(() => {
+      mensajeCarga.cerrar();
+    }, 500);
+  }));
 };

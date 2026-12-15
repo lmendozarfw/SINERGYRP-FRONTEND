@@ -8,6 +8,14 @@ export interface IRegimenFiscalSat {
     activo: boolean;
 }
 
+export interface IRegimenFiscalSatSelector {
+    id: number;
+    codigo: string;
+    descripcion: string;
+    aplicaPersonaFisica: boolean;
+    aplicaPersonaMoral: boolean;
+}
+
 export const REGIMEN_FISCAL_SAT_VACIO: IRegimenFiscalSat = {
     codigo: '',
     descripcion: '',

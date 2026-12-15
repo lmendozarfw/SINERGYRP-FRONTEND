@@ -1,10 +1,11 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, inject, OnInit, signal } from "@angular/core";
 import { FieldTree, FormField, form } from "@angular/forms/signals";
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
 import { Select } from "primeng/select";
 import { EtiquetaFormularioComponente } from "@compartido/componentes";
 import { IOpcionSelector } from "@compartido/interfaces/selector.interface";
+import { RegimenFiscalSatStore } from "@funcionalidades/tesoreria/catalogos/stores/regimen-fiscal-sat.store";
 
 interface IInformacionFiscalClienteForm {
     idRegimenFiscal: string;
@@ -25,7 +26,8 @@ const INFORMACION_FISCAL_VACIO: IInformacionFiscalClienteForm = {
     templateUrl: './informacion-fiscal-cliente.componente.html',
     imports: [ButtonDirective, EtiquetaFormularioComponente, FormField, InputText, Select]
 })
-export class InformacionFiscalClienteComponente {
+export class InformacionFiscalClienteComponente implements OnInit {
+    protected readonly regimenfiscalStore = inject(RegimenFiscalSatStore);
     readonly opcionesRegimen: IOpcionSelector[] = [
         { etiqueta: '601 · General de Ley Personas Morales', valor: '601 · General' },
         { etiqueta: '612 · Personas Físicas con Actividades Empresariales', valor: '612 · PFAE' },
@@ -44,6 +46,10 @@ export class InformacionFiscalClienteComponente {
 
     protected readonly formulario: FieldTree<IInformacionFiscalClienteForm> = this.crearFormulario();
     readonly tieneInformacionPendiente = computed(() => this.formulario().dirty());
+
+    ngOnInit(): void {
+        this.regimenfiscalStore.obtenerParaSelector();
+    }
 
     guardar(): void {
         this.formulario().reset({

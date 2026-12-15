@@ -47,6 +47,14 @@ export const routes: Routes = [
                 loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/crear-factura/crear-factura-cxc.pagina').then(p => p.CrearFacturaCxcPagina)
               },
               {
+                path: 'documentos/nueva-nota-cargo',
+                loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/crear-nota-cargo/crear-nota-cargo-cxc.pagina').then(p => p.CrearNotaCargoCxcPagina)
+              },
+              {
+                path: 'documentos/nueva-nota-credito',
+                loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/crear-nota-credito/crear-nota-credito-cxc.pagina').then(p => p.CrearNotaCreditoCxcPagina)
+              },
+              {
                 path: 'documentos',
                 loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/documentos/documentos-cxc.pagina').then(p => p.DocumentosCxcPagina)
               }

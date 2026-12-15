@@ -1,0 +1,154 @@
+<div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <p-table [value]="filas()" dataKey="id" [unstyled]="true"
+        tableStyleClass="w-full min-w-[760px] border-collapse text-sm">
+        <ng-template #header>
+            <tr class="border-b border-ds-line bg-ds-canvas-strong">
+                <th class="w-[200px] px-4 py-3 align-middle text-left">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Código</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Ej. IVA16</span>
+                </th>
+                <th class="w-[220px] px-4 py-3 align-middle text-left">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Nombre</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Ej. IVA
+                        general</span>
+                </th>
+                <th class="w-[160px] px-4 py-3 align-middle text-left">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Tasa</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">De 0 a 100 %</span>
+                </th>
+                <th class="w-[170px] px-4 py-3 align-middle text-left">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Activo</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Selecciona un
+                        estado</span>
+                </th>
+                <th class="w-[190px] px-4 py-3 align-middle text-right">
+                    <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Acciones</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Guarda o
+                        elimina</span>
+                </th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-fila>
+            @if (fila.esNueva) {
+            <tr class="border-b border-ds-line bg-ds-canvas-strong">
+                <td class="h-[60px] px-4 py-3 align-middle">
+                    <input pInputText [formField]="fila.formulario.codigo"
+                        [class.p-invalid]="codigoError.errorVisible()" type="text" placeholder="Ej. IVA16" fluid />
+                    <app-mensaje-ayuda-error #codigoError [campo]="fila.formulario.codigo"></app-mensaje-ayuda-error>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle">
+                    <input pInputText [formField]="fila.formulario.nombre"
+                        [class.p-invalid]="nombreError.errorVisible()" type="text" placeholder="Ej. IVA general"
+                        fluid />
+                    <app-mensaje-ayuda-error #nombreError [campo]="fila.formulario.nombre"></app-mensaje-ayuda-error>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle">
+                    <p-inputnumber [formField]="fila.formulario.tasa" [invalid]="tasaError.errorVisible()" fluid
+                        placeholder="Ej. 16" suffix="%" [min]="0" [max]="100" [maxFractionDigits]="2" />
+                    <app-mensaje-ayuda-error #tasaError [campo]="fila.formulario.tasa"></app-mensaje-ayuda-error>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle">
+                    <p-select appendTo="body" [formField]="fila.formulario.activo"
+                        [invalid]="activoError.errorVisible()" fluid [disabled]="true" [options]="estadosTipoIva"
+                        optionLabel="label" optionValue="value" placeholder="Selecciona un estado" />
+                    <app-mensaje-ayuda-error #activoError [campo]="fila.formulario.activo"></app-mensaje-ayuda-error>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <button pButton type="button" fluid (click)="guardarNuevo()">Guardar tipo de IVA</button>
+                    </div>
+                </td>
+            </tr>
+            } @else {
+            <tr class="border-b border-ds-line transition-colors last:border-b-0 hover:bg-ds-canvas">
+                <td [pEditableColumn]="fila" pEditableColumnField="codigo"
+                    class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <p-cell-editor>
+                        <ng-template #input>
+                            <input pInputText [formField]="fila.formulario.codigo"
+                                [class.p-invalid]="codigoEdicionError.errorVisible()" type="text" fluid />
+                            <app-mensaje-ayuda-error #codigoEdicionError
+                                [campo]="fila.formulario.codigo"></app-mensaje-ayuda-error>
+                        </ng-template>
+                        <ng-template #output>
+                            <span class="font-medium text-ds-ink">{{ fila.formulario.codigo().value() }}</span>
+                        </ng-template>
+                    </p-cell-editor>
+                </td>
+                <td [pEditableColumn]="fila" pEditableColumnField="nombre"
+                    class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <p-cell-editor>
+                        <ng-template #input>
+                            <input pInputText [formField]="fila.formulario.nombre"
+                                [class.p-invalid]="nombreEdicionError.errorVisible()" type="text" fluid />
+                            <app-mensaje-ayuda-error #nombreEdicionError
+                                [campo]="fila.formulario.nombre"></app-mensaje-ayuda-error>
+                        </ng-template>
+                        <ng-template #output>
+                            <span class="text-ds-ink">{{ fila.formulario.nombre().value() }}</span>
+                        </ng-template>
+                    </p-cell-editor>
+                </td>
+                <td [pEditableColumn]="fila" pEditableColumnField="tasa"
+                    class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <p-cell-editor>
+                        <ng-template #input>
+                            <p-inputnumber [formField]="fila.formulario.tasa"
+                                [invalid]="tasaEdicionError.errorVisible()" fluid suffix="%" [min]="0" [max]="100"
+                                [maxFractionDigits]="2" />
+                            <app-mensaje-ayuda-error #tasaEdicionError
+                                [campo]="fila.formulario.tasa"></app-mensaje-ayuda-error>
+                        </ng-template>
+                        <ng-template #output>
+                            <span class="text-ds-ink-soft">{{ fila.formulario.tasa().value() }}%</span>
+                        </ng-template>
+                    </p-cell-editor>
+                </td>
+                <td [pEditableColumn]="fila" pEditableColumnField="activo"
+                    class="h-[60px] cursor-text px-4 py-3 align-middle">
+                    <p-cell-editor>
+                        <ng-template #input>
+                            <p-select appendTo="body" [formField]="fila.formulario.activo"
+                                [invalid]="activoEdicionError.errorVisible()" fluid [options]="estadosTipoIva"
+                                optionLabel="label" optionValue="value" placeholder="Selecciona un estado" />
+                            <app-mensaje-ayuda-error #activoEdicionError
+                                [campo]="fila.formulario.activo"></app-mensaje-ayuda-error>
+                        </ng-template>
+                        <ng-template #output>
+                            <p-tag class="min-w-16" [value]="fila.formulario.activo().value() ? 'Sí' : 'No'"
+                                [severity]="fila.formulario.activo().value() ? 'success' : 'danger'" />
+                        </ng-template>
+                    </p-cell-editor>
+                </td>
+                <td class="h-[60px] px-4 py-3 align-middle text-right">
+                    <div class="flex justify-end gap-1">
+                        <button type="button"
+                            class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-primary-soft hover:bg-ds-primary-soft hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none"
+                            [attr.aria-label]="'Guardar cambios de ' + fila.formulario.codigo().value()"
+                            (click)="guardarCambios(fila)">
+                            <svg pIcon="check" [size]="15"></svg>
+                        </button>
+                        <button type="button"
+                            class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ds-muted transition-colors hover:border-ds-danger-line hover:bg-ds-danger-soft hover:text-ds-danger focus-visible:shadow-ds-focus focus-visible:outline-none"
+                            [attr.aria-label]="'Eliminar ' + fila.formulario.codigo().value()"
+                            (click)="confirmarEliminar(fila)">
+                            <svg pIcon="trash" [size]="15"></svg>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            }
+        </ng-template>
+    </p-table>
+
+    @if (tipoIvaStore.tiposIva().length) {
+    <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="totalRegistros()"
+        [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
+    }
+
+    @if (!tipoIvaStore.tiposIva().length) {
+    <div class="border-t border-ds-line p-4">
+        <app-catalogo-vacio titulo="tipos de IVA" descripcion="Usa la primera fila para agregar un registro." />
+    </div>
+    }
+</div>

@@ -1,0 +1,124 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Sol de verano animado</title>
+  <desc id="desc">Un sol amarillo sonriente que flota y gira suavemente.</desc>
+
+  <defs>
+    <radialGradient id="sun-gradient" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#FFF4A8"/>
+      <stop offset=".65" stop-color="#FFD54F"/>
+      <stop offset="1" stop-color="#F5A623"/>
+    </radialGradient>
+
+    <filter id="soft-shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.5"/>
+    </filter>
+  </defs>
+
+  <!-- Sombra -->
+  <ellipse cx="32" cy="56" rx="13" ry="2.5"
+           fill="#000" opacity=".13" filter="url(#soft-shadow)">
+    <animate attributeName="rx"
+             values="13;10;13"
+             dur="2.5s"
+             repeatCount="indefinite"/>
+    <animate attributeName="opacity"
+             values=".13;.06;.13"
+             dur="2.5s"
+             repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Rayos -->
+  <g transform="translate(32 30)">
+    <g>
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        values="0;15;0;-15;0"
+        dur="6s"
+        repeatCount="indefinite"/>
+
+      <g fill="#FFB72B" stroke="#F2A51F" stroke-width=".7">
+        <path d="M-3-20 Q-5-27 0-29 Q5-27 3-20Z"/>
+        <path d="M-3-20 Q-5-27 0-29 Q5-27 3-20Z" transform="rotate(45)"/>
+        <path d="M-3-20 Q-5-27 0-29 Q5-27 3-20Z" transform="rotate(90)"/>
+        <path d="M-3-20 Q-5-27 0-29 Q5-27 3-20Z" transform="rotate(135)"/>
+        <path d="M-3-20 Q-5-27 0-29 Q5-27 3-20Z" transform="rotate(180)"/>
+        <path d="M-3-20 Q-5-27 0-29 Q5-27 3-20Z" transform="rotate(225)"/>
+        <path d="M-3-20 Q-5-27 0-29 Q5-27 3-20Z" transform="rotate(270)"/>
+        <path d="M-3-20 Q-5-27 0-29 Q5-27 3-20Z" transform="rotate(315)"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Cuerpo del sol -->
+  <g>
+    <animateTransform
+      attributeName="transform"
+      type="translate"
+      values="0 1;0 -2;0 1"
+      dur="2.5s"
+      repeatCount="indefinite"/>
+
+    <circle cx="32" cy="30" r="17"
+            fill="url(#sun-gradient)"
+            stroke="#E9A126"
+            stroke-width="1.2"/>
+
+    <!-- Brillito -->
+    <path d="M21 23 Q23 18 28 17"
+          fill="none"
+          stroke="#FFF9D6"
+          stroke-width="2"
+          stroke-linecap="round"
+          opacity=".8"/>
+
+    <!-- Mejillas -->
+    <g fill="#F28B75" opacity=".8">
+      <ellipse cx="22" cy="34" rx="3" ry="1.8"/>
+      <ellipse cx="42" cy="34" rx="3" ry="1.8"/>
+    </g>
+
+    <!-- Ojos -->
+    <g fill="#5B3825">
+      <ellipse cx="26" cy="29" rx="1.6" ry="2.5">
+        <animate attributeName="ry"
+                 values="2.5;2.5;.2;2.5;2.5"
+                 keyTimes="0;.42;.46;.50;1"
+                 dur="3.5s"
+                 repeatCount="indefinite"/>
+      </ellipse>
+      <ellipse cx="38" cy="29" rx="1.6" ry="2.5">
+        <animate attributeName="ry"
+                 values="2.5;2.5;.2;2.5;2.5"
+                 keyTimes="0;.42;.46;.50;1"
+                 dur="3.5s"
+                 repeatCount="indefinite"/>
+      </ellipse>
+    </g>
+
+    <!-- Sonrisa -->
+    <path d="M27 35 Q32 40 37 35"
+          fill="none"
+          stroke="#7A4329"
+          stroke-width="1.8"
+          stroke-linecap="round"/>
+  </g>
+
+  <!-- Destellos -->
+  <g fill="#F5B52E">
+    <path d="M8 18l1.2 3.2 3.2 1.2-3.2 1.2L8 28l-1.2-2.4-3.2-1.2 3.2-1.2Z">
+      <animate attributeName="opacity"
+               values=".2;1;.2"
+               dur="2s"
+               repeatCount="indefinite"/>
+    </path>
+
+    <path d="M54 40l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z">
+      <animate attributeName="opacity"
+               values="1;.2;1"
+               dur="2.4s"
+               repeatCount="indefinite"/>
+    </path>
+  </g>
+</svg>

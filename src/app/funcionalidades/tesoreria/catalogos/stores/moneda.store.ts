@@ -1,5 +1,5 @@
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
-import { IActualizarMoneda, ICrearMoneda, IMoneda } from "../modelos/moneda.interface";
+import { IActualizarMoneda, ICrearMoneda, IMoneda, IMonedaSelector } from "../modelos/moneda.interface";
 import { inject } from "@angular/core";
 import { MonedaServicio } from "../servicios/moneda.servicio";
 import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
@@ -7,6 +7,7 @@ import { IDatosPaginacion } from "@nucleo/interfaces";
 
 type MonedaState = {
     monedas: IMoneda[];
+    monedasSelector: IMonedaSelector[];
     ultimoIdCreado?: number;
     cargando: boolean;
     filter?: Record<string, string | number | boolean>;
@@ -17,6 +18,7 @@ type MonedaState = {
 
 const estadoInicial = (): MonedaState => ({
     monedas: [],
+    monedasSelector: [],
     cargando: false,
     paginacion: null,
     pagina: 1,
@@ -74,6 +76,14 @@ export const MonedaStore = signalStore(
                 });
             } catch {
                 patchState(store, { cargando: false });
+            }
+        },
+        async obtenerParaSelector(): Promise<void> {
+            try {
+                const respuesta = await monedaServicio.obtenerParaSelector(CONTEXTO_SIN_CARGA);
+                patchState(store, { monedasSelector: respuesta ?? [] });
+            } catch {
+                patchState(store, { monedasSelector: [] });
             }
         },
         async eliminar(idMoneda: number): Promise<boolean> {

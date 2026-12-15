@@ -1,0 +1,133 @@
+<section class="ds-card p-6">
+  <header>
+    <p class="ds-meta uppercase tracking-widest">1 · Identificación</p>
+    <h2 class="font-[var(--ds-font-display)] text-[18px] font-semibold leading-[26px] text-ds-ink">
+      Datos generales
+    </h2>
+    <p class="max-w-[620px] text-[13px] leading-5 text-ds-muted">
+      Selecciona el cliente, el concepto del cargo y la moneda del documento.
+    </p>
+  </header>
+
+  <div class="mt-6 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
+    <div class="ds-field md:col-span-2 lg:col-span-2">
+      <app-etiqueta-formulario para="nota-cargo-cliente" [obligatorio]="true">
+        Cliente
+      </app-etiqueta-formulario>
+      <p-select
+        appendTo="body"
+        inputId="nota-cargo-cliente"
+        class="h-ds-control w-full"
+        [options]="clientes()"
+        optionLabel="etiqueta"
+        optionValue="valor"
+        placeholder="Selecciona un cliente"
+        [ngModel]="datos().idCliente"
+        (ngModelChange)="clienteChange.emit($event)"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+
+    <div class="ds-field">
+      <app-etiqueta-formulario [obligatorio]="true">Serie y folio</app-etiqueta-formulario>
+      <div class="flex h-ds-control items-center rounded-ds-input bg-ds-canvas-strong p-1">
+        <app-copiar-texto [valor]="datos().serie + ' ' + datos().folio" etiqueta="Serie y folio" />
+      </div>
+    </div>
+
+    <div class="ds-field md:col-span-2 lg:col-span-2">
+      <app-etiqueta-formulario para="nota-cargo-concepto" [obligatorio]="true">
+        Concepto de movimiento
+      </app-etiqueta-formulario>
+      <p-select
+        appendTo="body"
+        inputId="nota-cargo-concepto"
+        class="w-full"
+        [options]="opcionesConceptoMovimiento()"
+        optionLabel="etiqueta"
+        optionValue="valor"
+        placeholder="Selecciona un concepto"
+        [ngModel]="datos().idConceptoMovimiento"
+        (ngModelChange)="conceptoMovimientoChange.emit($event)"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+
+    <div class="ds-field">
+      <app-etiqueta-formulario para="nota-cargo-fecha" [obligatorio]="true">
+        Fecha del documento
+      </app-etiqueta-formulario>
+      <p-datepicker
+        appendTo="body"
+        inputId="nota-cargo-fecha"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        iconDisplay="input"
+        [ngModel]="datos().fechaDocumento"
+        (ngModelChange)="fechaDocumentoChange.emit($event)"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+
+    <div class="ds-field">
+      <app-etiqueta-formulario para="nota-cargo-vencimiento">Vencimiento</app-etiqueta-formulario>
+      <p-datepicker
+        appendTo="body"
+        inputId="nota-cargo-vencimiento"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        iconDisplay="input"
+        [ngModel]="datos().fechaVencimiento"
+        (ngModelChange)="fechaVencimientoChange.emit($event)"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+
+    <div class="ds-field">
+      <app-etiqueta-formulario para="nota-cargo-moneda" [obligatorio]="true">Moneda</app-etiqueta-formulario>
+      <p-select
+        appendTo="body"
+        inputId="nota-cargo-moneda"
+        class="w-full"
+        [options]="opcionesMoneda()"
+        optionLabel="etiqueta"
+        optionValue="valor"
+        [ngModel]="datos().moneda"
+        (ngModelChange)="monedaChange.emit($event)"
+        [ngModelOptions]="{ standalone: true }"
+      />
+    </div>
+
+    <div class="ds-field">
+      <app-etiqueta-formulario para="nota-cargo-tipo-cambio">Tipo de cambio</app-etiqueta-formulario>
+      <p-inputnumber
+        inputId="nota-cargo-tipo-cambio"
+        mode="decimal"
+        [minFractionDigits]="4"
+        [maxFractionDigits]="4"
+        [min]="0"
+        [disabled]="datos().moneda === 'MXN'"
+        [ngModel]="datos().tipoCambio"
+        (ngModelChange)="tipoCambioChange.emit($event ?? 1)"
+        [ngModelOptions]="{ standalone: true }"
+      />
+      <span class="ds-field-help">
+        {{ datos().moneda === 'MXN' ? 'La moneda base es MXN.' : 'Se usa para convertir al importe en moneda base.' }}
+      </span>
+    </div>
+
+    <div class="ds-field md:col-span-2 lg:col-span-3">
+      <app-etiqueta-formulario para="nota-cargo-observaciones">Observaciones</app-etiqueta-formulario>
+      <textarea
+        id="nota-cargo-observaciones"
+        pTextarea
+        rows="2"
+        class="ds-input min-h-20! resize-y"
+        placeholder="Motivo del cargo o instrucciones internas"
+        [ngModel]="datos().observaciones"
+        (ngModelChange)="observacionesChange.emit($event)"
+        [ngModelOptions]="{ standalone: true }"
+      ></textarea>
+    </div>
+  </div>
+</section>
