@@ -1,7 +1,7 @@
-import { FieldTree } from "@angular/forms/signals";
-
+﻿/** Respuesta del API para un emisor fiscal. */
 export interface IEmisorFiscal {
-    idOrganizacion: number | null;
+    id: number;
+    idOrganizacion: number;
     idUnidadNegocio: number | null;
     idRegimenFiscal: number | null;
     rfc: string;
@@ -10,8 +10,17 @@ export interface IEmisorFiscal {
     activo: boolean;
 }
 
-export const EMISOR_FISCAL_VACIO: IEmisorFiscal = {
-    idOrganizacion: null,
+/** Modelo del formulario en UI. */
+export interface IEmisorFiscalRegistro {
+    idUnidadNegocio: number | null;
+    idRegimenFiscal: number | null;
+    rfc: string;
+    razonSocial: string;
+    codigoPostalExpedicion: string;
+    activo: boolean;
+}
+
+export const EMISOR_FISCAL_VACIO: IEmisorFiscalRegistro = {
     idUnidadNegocio: null,
     idRegimenFiscal: null,
     rfc: '',
@@ -20,10 +29,7 @@ export const EMISOR_FISCAL_VACIO: IEmisorFiscal = {
     activo: true
 };
 
-export interface IEmisorFiscalRegistro extends IEmisorFiscal {
-    id: number;
-}
-
+/** Payload para crear un emisor fiscal. */
 export interface ICrearEmisorFiscal {
     idUnidadNegocio: number | null;
     idRegimenFiscal: number | null;
@@ -33,6 +39,7 @@ export interface ICrearEmisorFiscal {
     activo: boolean;
 }
 
+/** Payload para actualizar un emisor fiscal. */
 export interface IActualizarEmisorFiscal {
     idUnidadNegocio: number | null;
     idRegimenFiscal: number | null;
@@ -40,12 +47,4 @@ export interface IActualizarEmisorFiscal {
     razonSocial: string;
     codigoPostalExpedicion: string;
     activo: boolean;
-}
-
-export interface IFilaEmisorFiscal extends IEmisorFiscalRegistro {
-    formulario: FieldTree<IEmisorFiscal>;
-}
-
-export interface IFilaVistaEmisorFiscal extends IFilaEmisorFiscal {
-    esNueva: boolean;
 }

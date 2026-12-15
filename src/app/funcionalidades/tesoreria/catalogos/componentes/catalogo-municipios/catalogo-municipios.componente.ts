@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from "@angular/core";
+﻿import { Component, computed, inject, OnInit, signal } from "@angular/core";
 import { FieldTree, form, FormField, maxLength, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -10,9 +10,10 @@ import { IDatosPaginacion } from "@nucleo/interfaces";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
-import { IMunicipio, IMunicipioRegistro, MUNICIPIO_VACIO } from "../../modelos/municipio.interface";
+import { IActualizarMunicipio, ICrearMunicipio, IMunicipio, IMunicipioRegistro, MUNICIPIO_VACIO } from "../../modelos/municipio.interface";
 import { MunicipioStore } from "../../stores/municipio.store";
 import { EstadoStore } from "../../stores/estado.store";
+import { NormalizacionServicio } from "@compartido/servicios";
 
 @Component({
     selector: 'app-catalogo-municipios',
@@ -31,7 +32,7 @@ import { EstadoStore } from "../../stores/estado.store";
         Table
     ]
 })
-export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunicipio, IMunicipioRegistro> implements OnInit {
+export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunicipioRegistro, IMunicipio, ICrearMunicipio, IActualizarMunicipio> implements OnInit {
     protected readonly nombreSingular = 'Municipio';
     protected readonly nombrePlural = 'municipios';
     protected readonly valorVacio = MUNICIPIO_VACIO;
@@ -39,20 +40,19 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
 
     protected readonly municipioStore = inject(MunicipioStore);
     protected readonly estadoStore = inject(EstadoStore);
-    protected override readonly formulario: FieldTree<IMunicipio> = this.construirFormulario();
+    private readonly normalizacion = inject(NormalizacionServicio);
+    protected override readonly formulario: FieldTree<IMunicipioRegistro> = this.construirFormulario();
 
-    estadosPorId = computed(() => {
+    readonly estadosPorId = computed(() => {
         const estados = this.estadoStore.estadosSelector();
-        return new Map(
-            estados.map(estado => [estado.id, estado.nombre])
-        );
+        return new Map(estados.map(estado => [estado.id, estado.nombre]));
     });
 
     override async ngOnInit(): Promise<void> {
         await super.ngOnInit();
     }
 
-    protected obtenerItems(): IMunicipioRegistro[] {
+    protected obtenerItems(): IMunicipio[] {
         return this.municipioStore.municipios() ?? [];
     }
 
@@ -69,20 +69,20 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
         await this.municipioStore.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<boolean> {
-        return this.municipioStore.crear(datos as any);
+    protected async crear(datos: ICrearMunicipio): Promise<boolean> {
+        return this.municipioStore.crear(datos);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
-        return this.municipioStore.actualizar(id, datos as any);
+    protected async actualizar(id: number, datos: IActualizarMunicipio): Promise<boolean> {
+        return this.municipioStore.actualizar(id, datos);
     }
 
     protected async eliminar(id: number): Promise<boolean> {
         return this.municipioStore.eliminar(id);
     }
 
-    protected construirFormulario(municipio?: IMunicipio): FieldTree<IMunicipio> {
-        const modelo = signal<IMunicipio>({ ...MUNICIPIO_VACIO, ...municipio });
+    protected construirFormulario(municipio?: IMunicipioRegistro): FieldTree<IMunicipioRegistro> {
+        const modelo = signal<IMunicipioRegistro>(this.aRegistro(municipio));
         return form(modelo, (campo) => {
             required(campo.idEstado, { message: 'Selecciona un estado.' });
             required(campo.codigo, { message: 'El código de municipio es obligatorio.' });
@@ -93,25 +93,55 @@ export class CatalogoMunicipiosComponente extends CatalogoCrudComponente<IMunici
         }, { injector: this.injector });
     }
 
-    protected obtenerValores(formulario: FieldTree<IMunicipio>): IMunicipio {
-        const idEstado = formulario.idEstado().value();
+    protected obtenerValores(formulario: FieldTree<IMunicipioRegistro>): IMunicipioRegistro {
         return {
-            idEstado: typeof idEstado === 'number' ? idEstado : (idEstado == null ? null : Number(idEstado)),
+            idEstado: this.normalizacion.aNumero(formulario.idEstado().value()),
             codigo: String(formulario.codigo().value() ?? '').trim(),
             nombre: String(formulario.nombre().value() ?? '').trim()
         };
     }
 
-    protected valoresCrear(valores: IMunicipio) {
-        return { idEstado: valores.idEstado, codigo: valores.codigo, nombre: valores.nombre };
+    protected valoresCrear(valores: IMunicipioRegistro): ICrearMunicipio {
+        return this.aPayload(valores);
     }
 
-    protected valoresActualizar(valores: IMunicipio) {
-        return { idEstado: valores.idEstado, codigo: valores.codigo, nombre: valores.nombre };
+    protected valoresActualizar(valores: IMunicipioRegistro): IActualizarMunicipio {
+        return this.aPayload(valores);
+    }
+
+    protected override crearFila(id: number, valor: IMunicipio): { id: number; formulario: FieldTree<IMunicipioRegistro> } {
+        return { id, formulario: this.construirFormulario(this.aRegistro(valor)) };
+    }
+
+    protected override sincronizarFilas(): void {
+        const existentes = new Map(this.filasEdicion().map((fila) => [fila.id, fila]));
+        this.filasEdicion.set(
+            this.obtenerItems()
+                .filter((item): item is IMunicipio & { id: number } => item.id != null)
+                .map((item) => {
+                    const fila = existentes.get(item.id);
+                    if (!fila) return this.crearFila(item.id, item);
+                    fila.formulario().reset(this.aRegistro(item) as any);
+                    return fila;
+                })
+        );
+    }
+
+    private aRegistro(municipio?: IMunicipio | IMunicipioRegistro): IMunicipioRegistro {
+        if (!municipio) return { ...MUNICIPIO_VACIO };
+        return {
+            idEstado: municipio.idEstado ?? null,
+            codigo: municipio.codigo ?? '',
+            nombre: municipio.nombre ?? '',
+        };
+    }
+
+    private aPayload(valores: IMunicipioRegistro): ICrearMunicipio {
+        return { idEstado: valores.idEstado!, codigo: valores.codigo, nombre: valores.nombre };
     }
 
     obtenerNombreEstado(idEstado: number | null): string {
-        if (idEstado === null) return 'Sin estado';
+        if (idEstado == null) return 'Sin estado';
         return this.estadosPorId().get(idEstado) ?? 'Sin estado';
     }
 }

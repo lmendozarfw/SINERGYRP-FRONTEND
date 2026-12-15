@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+﻿import { Component, inject, OnInit, signal } from "@angular/core";
 import { FieldTree, form, FormField, required, pattern } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -11,7 +11,7 @@ import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/co
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
 import { IDatosPaginacion } from "@nucleo/interfaces";
-import { EMISOR_FISCAL_VACIO, IEmisorFiscal, IEmisorFiscalRegistro } from "@funcionalidades/configuracion/modelos/emisor-fiscal.interface";
+import { EMISOR_FISCAL_VACIO, IActualizarEmisorFiscal, ICrearEmisorFiscal, IEmisorFiscal, IEmisorFiscalRegistro } from "@funcionalidades/configuracion/modelos/emisor-fiscal.interface";
 import { EmisorFiscalStore } from "@funcionalidades/configuracion/stores/emisor-fiscal.store";
 import { EXPRESION_REGULAR_RFC } from "@compartido/constantes/expresion-regular-rfc";
 import { UnidadNegocioStore } from "@funcionalidades/configuracion/stores/unidad-negocio.store";
@@ -36,37 +36,33 @@ import { InputHacerMayusculas } from "@compartido/directivas";
     InputHacerMayusculas
 ]
 })
-export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<IEmisorFiscalRegistro, IEmisorFiscalRegistro> implements OnInit {
+export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<IEmisorFiscalRegistro, IEmisorFiscal, ICrearEmisorFiscal, IActualizarEmisorFiscal> implements OnInit {
     protected readonly unidadNegocioStore = inject(UnidadNegocioStore);
     protected readonly store = inject(EmisorFiscalStore);
 
     protected readonly nombreSingular = 'Emisor fiscal';
     protected readonly nombrePlural = 'emisores fiscales';
-    protected readonly valorVacio = { ...EMISOR_FISCAL_VACIO, idOrganizacion: 0 } as IEmisorFiscalRegistro;
+    protected readonly valorVacio = EMISOR_FISCAL_VACIO;
     protected readonly articulo = 'el';
 
     readonly estadosEmisor = [
         { label: 'Activo', value: true },
         { label: 'Inactivo', value: false }
     ];
-    readonly unidadesNegocioOpciones = [
-        { label: 'Manufactura', value: 1 },
-        { label: 'Comercialización', value: 2 },
-        { label: 'Servicios', value: 3 }
-    ];
     readonly regimenesFiscales = [
-        { label: '601 · General de Ley Personas Morales', value: 1 },
-        { label: '612 · Personas Físicas con Actividades Empresariales', value: 2 },
-        { label: '616 · Sin obligaciones fiscales', value: 3 }
+        { label: '601 - General de Ley Personas Morales', value: 1 },
+        { label: '612 - Personas Físicas con Actividades Empresariales', value: 2 },
+        { label: '616 - Sin obligaciones fiscales', value: 3 }
     ];
 
     protected override readonly formulario: FieldTree<IEmisorFiscalRegistro> = this.construirFormulario();
 
     override async ngOnInit(): Promise<void> {
         await this.unidadNegocioStore.obtenerParaSelector();
+        await super.ngOnInit();
     }
 
-    protected obtenerItems(): IEmisorFiscalRegistro[] {
+    protected obtenerItems(): IEmisorFiscal[] {
         return this.store.emisores() ?? [];
     }
 
@@ -82,12 +78,12 @@ export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<I
         await this.store.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<boolean> {
-        return this.store.crear(datos as any);
+    protected async crear(datos: ICrearEmisorFiscal): Promise<boolean> {
+        return this.store.crear(datos);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
-        return this.store.actualizar(id, datos as any);
+    protected async actualizar(id: number, datos: IActualizarEmisorFiscal): Promise<boolean> {
+        return this.store.actualizar(id, datos);
     }
 
     protected async eliminar(id: number): Promise<boolean> {
@@ -95,13 +91,7 @@ export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<I
     }
 
     protected construirFormulario(valor?: IEmisorFiscalRegistro): FieldTree<IEmisorFiscalRegistro> {
-        const base: IEmisorFiscalRegistro = {
-            id: 0,
-            ...EMISOR_FISCAL_VACIO,
-            idOrganizacion: 0,
-            ...valor
-        };
-        const modelo = signal<IEmisorFiscalRegistro>(base);
+        const modelo = signal<IEmisorFiscalRegistro>(this.aRegistro(valor));
         return form(modelo, (campo) => {
             required(campo.idUnidadNegocio, { message: 'La unidad de negocio es obligatoria.' });
             required(campo.idRegimenFiscal, { message: 'El régimen fiscal es obligatorio.' });
@@ -109,35 +99,59 @@ export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<I
             pattern(campo.rfc, EXPRESION_REGULAR_RFC, { message: 'Debe ser un RFC válido.' });
             required(campo.razonSocial, { message: 'La razón social es obligatoria.' });
             required(campo.codigoPostalExpedicion, { message: 'El código postal es obligatorio.' });
-            
         }, { injector: this.injector });
     }
 
     protected obtenerValores(formulario: FieldTree<IEmisorFiscalRegistro>): IEmisorFiscalRegistro {
         return {
-            id: Number((formulario as any).id?.().value?.() ?? 0),
-            idOrganizacion: Number((formulario as any).idOrganizacion?.().value?.() ?? 0),
             idUnidadNegocio: formulario.idUnidadNegocio().value() ?? null,
             idRegimenFiscal: formulario.idRegimenFiscal().value() ?? null,
-            rfc: String(formulario.rfc().value() ?? '').trim(),
+            rfc: String(formulario.rfc().value() ?? '').trim().toUpperCase(),
             razonSocial: String(formulario.razonSocial().value() ?? '').trim(),
             codigoPostalExpedicion: String(formulario.codigoPostalExpedicion().value() ?? '').trim(),
             activo: formulario.activo().value() === true
         };
     }
 
-    protected valoresCrear(valores: IEmisorFiscalRegistro) {
+    protected valoresCrear(valores: IEmisorFiscalRegistro): ICrearEmisorFiscal {
+        return this.aPayload(valores);
+    }
+
+    protected valoresActualizar(valores: IEmisorFiscalRegistro): IActualizarEmisorFiscal {
+        return this.aPayload(valores);
+    }
+
+    protected override crearFila(id: number, valor: IEmisorFiscal): { id: number; formulario: FieldTree<IEmisorFiscalRegistro> } {
+        return { id, formulario: this.construirFormulario(this.aRegistro(valor)) };
+    }
+
+    protected override sincronizarFilas(): void {
+        const existentes = new Map(this.filasEdicion().map((fila) => [fila.id, fila]));
+        this.filasEdicion.set(
+            this.obtenerItems()
+                .filter((item): item is IEmisorFiscal & { id: number } => item.id != null)
+                .map((item) => {
+                    const fila = existentes.get(item.id);
+                    if (!fila) return this.crearFila(item.id, item);
+                    fila.formulario().reset(this.aRegistro(item) as any);
+                    return fila;
+                })
+        );
+    }
+
+    private aRegistro(valor?: IEmisorFiscal | IEmisorFiscalRegistro): IEmisorFiscalRegistro {
+        if (!valor) return { ...EMISOR_FISCAL_VACIO };
         return {
-            idUnidadNegocio: valores.idUnidadNegocio,
-            idRegimenFiscal: valores.idRegimenFiscal,
-            rfc: valores.rfc,
-            razonSocial: valores.razonSocial,
-            codigoPostalExpedicion: valores.codigoPostalExpedicion,
-            activo: valores.activo
+            idUnidadNegocio: valor.idUnidadNegocio ?? null,
+            idRegimenFiscal: valor.idRegimenFiscal ?? null,
+            rfc: valor.rfc ?? '',
+            razonSocial: valor.razonSocial ?? '',
+            codigoPostalExpedicion: valor.codigoPostalExpedicion ?? '',
+            activo: valor.activo ?? true,
         };
     }
 
-    protected valoresActualizar(valores: IEmisorFiscalRegistro) {
+    private aPayload(valores: IEmisorFiscalRegistro): ICrearEmisorFiscal {
         return {
             idUnidadNegocio: valores.idUnidadNegocio,
             idRegimenFiscal: valores.idRegimenFiscal,
@@ -149,10 +163,12 @@ export class CatalogoEmisoresFiscalesComponente extends CatalogoCrudComponente<I
     }
 
     obtenerNombreUnidadNegocio(idUnidadNegocio: number | null): string {
-        return this.unidadesNegocioOpciones.find(opcion => opcion.value === idUnidadNegocio)?.label ?? 'Sin unidad';
+        if (idUnidadNegocio == null) return 'Sin unidad';
+        const unidad = (this.unidadNegocioStore.unidadesNegocioSelector() ?? []).find((item) => item.id === idUnidadNegocio);
+        return unidad?.nombre ?? 'Sin unidad';
     }
 
     obtenerNombreRegimenFiscal(idRegimenFiscal: number | null): string {
-        return this.regimenesFiscales.find(opcion => opcion.value === idRegimenFiscal)?.label ?? 'Sin régimen';
+        return this.regimenesFiscales.find((opcion) => opcion.value === idRegimenFiscal)?.label ?? 'Sin régimen';
     }
 }

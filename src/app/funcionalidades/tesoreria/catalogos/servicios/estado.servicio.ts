@@ -3,7 +3,7 @@ import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios/api.servicio";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
-import { IActualizarEstado, ICrearEstado, IEstadoRegistro, IEstadoSelector } from "../modelos/estado.interface";
+import { IActualizarEstado, ICrearEstado, IEstado, IEstadoSelector } from "../modelos/estado.interface";
 
 @Injectable({ providedIn: 'root' })
 export class EstadoServicio {
@@ -18,8 +18,8 @@ export class EstadoServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${id}`, datos));
     }
 
-    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IEstadoRegistro>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IEstadoRegistro>>(`${this.urlBase}`, { pagina, registros }, contexto));
+    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IEstado>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IEstado>>(`${this.urlBase}`, { pagina, registros }, contexto));
     }
 
     async obtenerParaSelector(paisId?: number, contexto?: HttpContext): Promise<IEstadoSelector[]> {

@@ -6,7 +6,7 @@ import { IslaNotificacionesServicio } from "../isla-notificaciones/isla-notifica
 import { DialogoConfirmacionServicio } from "../confirmacion/confirmacion.servicio";
 
 @Directive()
-export abstract class CatalogoCrudComponente<TForm, TRespuestaEntidad extends { id?: number }> implements OnInit, OnDestroy {
+export abstract class CatalogoCrudComponente<TForm, TRespuestaEntidad extends { id?: number }, TCrear = unknown, TActualizar = unknown> implements OnInit, OnDestroy {
     protected readonly isla = inject(IslaNotificacionesServicio);
     protected readonly confirmacion = inject(DialogoConfirmacionServicio);
     protected readonly injector = inject(Injector);
@@ -17,13 +17,13 @@ export abstract class CatalogoCrudComponente<TForm, TRespuestaEntidad extends { 
 
     protected abstract obtenerItems(): TRespuestaEntidad[];
     protected abstract listar(pagina?: number, registros?: number): Promise<void>;
-    protected abstract crear(datos: unknown): Promise<boolean>;
-    protected abstract actualizar(id: number, datos: unknown): Promise<boolean>;
+    protected abstract crear(datos: TCrear): Promise<boolean>;
+    protected abstract actualizar(id: number, datos: TActualizar): Promise<boolean>;
     protected abstract eliminar(id: number): Promise<boolean>;
     protected abstract construirFormulario(valor?: TForm): FieldTree<TForm>;
     protected abstract obtenerValores(formulario: FieldTree<TForm>): TForm;
-    protected abstract valoresCrear(valores: TForm): unknown;
-    protected abstract valoresActualizar(valores: TForm): unknown;
+    protected abstract valoresCrear(valores: TForm): TCrear;
+    protected abstract valoresActualizar(valores: TForm): TActualizar;
     protected abstract obtenerPaginacion(): IDatosPaginacion | null;
     protected abstract reiniciarStore(): void;
 

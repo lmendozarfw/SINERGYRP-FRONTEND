@@ -6,7 +6,7 @@ import { IPaginacion } from '@nucleo/interfaces';
 import {
   IActualizarMunicipio,
   ICrearMunicipio,
-  IMunicipioRegistro,
+  IMunicipio,
   IMunicipioSelector,
 } from '../modelos/municipio.interface';
 
@@ -23,8 +23,8 @@ export class MunicipioServicio {
     return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${id}`, datos));
   }
 
-  async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IMunicipioRegistro>> {
-    return await firstValueFrom(this.api.get<IPaginacion<IMunicipioRegistro>>(`${this.urlBase}`, { pagina, registros }, contexto));
+  async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IMunicipio>> {
+    return await firstValueFrom(this.api.get<IPaginacion<IMunicipio>>(`${this.urlBase}`, { pagina, registros }, contexto));
   }
 
   async obtenerParaSelector(estadoId?: number, contexto?: HttpContext): Promise<IMunicipioSelector[]> {

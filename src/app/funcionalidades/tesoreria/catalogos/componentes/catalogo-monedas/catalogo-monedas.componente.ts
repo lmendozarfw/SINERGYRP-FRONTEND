@@ -10,10 +10,11 @@ import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
-import { IMoneda, MONEDA_VACIA } from "../../modelos/moneda.interface";
+import { IActualizarMoneda, ICrearMoneda, IMoneda, IMonedaRegistro, MONEDA_VACIA } from "../../modelos/moneda.interface";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { MonedaStore } from "../../stores/moneda.store";
 import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
+import { NormalizacionServicio } from "@compartido/servicios";
 
 @Component({
     selector: 'app-catalogo-monedas',
@@ -34,14 +35,15 @@ import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalog
         Tag
     ]
 })
-export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda, IMoneda> {
+export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMonedaRegistro, IMoneda, ICrearMoneda, IActualizarMoneda> {
     protected readonly nombreSingular = 'Moneda';
     protected readonly nombrePlural = 'monedas';
     protected readonly valorVacio = MONEDA_VACIA;
     protected readonly articulo = 'la';
 
     protected readonly monedaStore = inject(MonedaStore);
-    protected override readonly formulario: FieldTree<IMoneda> = this.construirFormulario();
+    private readonly normalizacion = inject(NormalizacionServicio);
+    protected override readonly formulario: FieldTree<IMonedaRegistro> = this.construirFormulario();
 
     readonly estadosMoneda = [
         { label: 'Activo', value: true },
@@ -64,20 +66,20 @@ export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda, I
         await this.monedaStore.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<boolean> {
-        return this.monedaStore.crear(datos as any);
+    protected async crear(datos: ICrearMoneda): Promise<boolean> {
+        return this.monedaStore.crear(datos);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
-        return this.monedaStore.actualizar(id, datos as any);
+    protected async actualizar(id: number, datos: IActualizarMoneda): Promise<boolean> {
+        return this.monedaStore.actualizar(id, datos);
     }
 
     protected async eliminar(id: number): Promise<boolean> {
         return this.monedaStore.eliminar(id);
     }
 
-    protected construirFormulario(moneda?: IMoneda): FieldTree<IMoneda> {
-        const modelo = signal<IMoneda>({ ...MONEDA_VACIA, ...moneda });
+    protected construirFormulario(moneda?: IMonedaRegistro): FieldTree<IMonedaRegistro> {
+        const modelo = signal<IMonedaRegistro>(this.aRegistro(moneda));
         return form(modelo, (campo) => {
             required(campo.codigo, { message: 'El código es obligatorio.' });
             minLength(campo.codigo, 2, { message: 'Usa al menos 2 letras.' });
@@ -91,20 +93,48 @@ export class CatalogoMonedasComponente extends CatalogoCrudComponente<IMoneda, I
         }, { injector: this.injector });
     }
 
-    protected obtenerValores(formulario: FieldTree<IMoneda>): IMoneda {
+    protected obtenerValores(formulario: FieldTree<IMonedaRegistro>): IMonedaRegistro {
         return {
             codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
             nombre: String(formulario.nombre().value() ?? '').trim(),
-            decimales: Number(formulario.decimales().value() ?? 0),
+            decimales: this.normalizacion.aNumero(formulario.decimales().value()),
             activo: formulario.activo().value() === true
         };
     }
 
-    protected valoresCrear(valores: IMoneda) {
+    protected valoresCrear(valores: IMonedaRegistro): ICrearMoneda {
         return { codigo: valores.codigo, nombre: valores.nombre, decimales: valores.decimales ?? 0 };
     }
 
-    protected valoresActualizar(valores: IMoneda) {
+    protected valoresActualizar(valores: IMonedaRegistro): IActualizarMoneda {
         return { codigo: valores.codigo, nombre: valores.nombre, decimales: valores.decimales ?? 0, activo: valores.activo };
+    }
+
+    protected override crearFila(id: number, valor: IMoneda): { id: number; formulario: FieldTree<IMonedaRegistro> } {
+        return { id, formulario: this.construirFormulario(this.aRegistro(valor)) };
+    }
+
+    protected override sincronizarFilas(): void {
+        const existentes = new Map(this.filasEdicion().map((fila) => [fila.id, fila]));
+        this.filasEdicion.set(
+            this.obtenerItems()
+                .filter((item): item is IMoneda & { id: number } => item.id != null)
+                .map((item) => {
+                    const fila = existentes.get(item.id);
+                    if (!fila) return this.crearFila(item.id, item);
+                    fila.formulario().reset(this.aRegistro(item) as any);
+                    return fila;
+                })
+        );
+    }
+
+    private aRegistro(moneda?: IMoneda | IMonedaRegistro): IMonedaRegistro {
+        if (!moneda) return { ...MONEDA_VACIA };
+        return {
+            codigo: moneda.codigo ?? '',
+            nombre: moneda.nombre ?? '',
+            decimales: moneda.decimales ?? null,
+            activo: moneda.activo ?? true,
+        };
     }
 }

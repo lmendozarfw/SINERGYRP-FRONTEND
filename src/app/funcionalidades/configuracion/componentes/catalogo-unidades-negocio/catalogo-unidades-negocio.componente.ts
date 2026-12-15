@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+﻿import { Component, inject, signal } from "@angular/core";
 import { FieldTree, form, FormField, maxLength, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -32,10 +32,10 @@ import { Paginator } from "primeng/paginator";
     Paginator
 ]
 })
-export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IUnidadNegocio, IUnidadNegocioRegistro> {
+export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IUnidadNegocioRegistro, IUnidadNegocio, ICrearUnidadNegocio, IActualizarUnidadNegocio> {
     protected readonly nombreSingular = 'Unidad de negocio';
     protected readonly nombrePlural = 'unidades de negocio';
-    protected readonly valorVacio = { ...UNIDAD_NEGOCIO_VACIA };
+    protected readonly valorVacio = UNIDAD_NEGOCIO_VACIA;
     protected readonly articulo = 'la';
 
     readonly estadosUnidad = [
@@ -44,9 +44,9 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
     ];
 
     protected readonly store = inject(UnidadNegocioStore);
-    protected override readonly formulario: FieldTree<IUnidadNegocio> = this.construirFormulario();
+    protected override readonly formulario: FieldTree<IUnidadNegocioRegistro> = this.construirFormulario();
 
-    protected obtenerItems(): IUnidadNegocioRegistro[] {
+    protected obtenerItems(): IUnidadNegocio[] {
         return this.store.unidadesNegocio() ?? [];
     }
 
@@ -62,23 +62,19 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
     }
 
     protected async crear(datos: ICrearUnidadNegocio): Promise<boolean> {
-        return this.store.crear(datos as any);
+        return this.store.crear(datos);
     }
 
     protected async actualizar(id: number, datos: IActualizarUnidadNegocio): Promise<boolean> {
-        return this.store.actualizar(id, datos as any);
+        return this.store.actualizar(id, datos);
     }
 
     protected async eliminar(id: number): Promise<boolean> {
         return this.store.eliminar(id);
     }
 
-    protected construirFormulario(valor?: IUnidadNegocio): FieldTree<IUnidadNegocio> {
-        const base: IUnidadNegocio = {
-            ...UNIDAD_NEGOCIO_VACIA,
-            ...valor
-        };
-        const modelo = signal<IUnidadNegocio>(base);
+    protected construirFormulario(valor?: IUnidadNegocioRegistro): FieldTree<IUnidadNegocioRegistro> {
+        const modelo = signal<IUnidadNegocioRegistro>(this.aRegistro(valor));
         return form(modelo, (campo) => {
             required(campo.codigo, { message: 'El código es obligatorio.' });
             minLength(campo.codigo, 2, { message: 'Escribe al menos 2 caracteres.' });
@@ -90,7 +86,7 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
         }, { injector: this.injector });
     }
 
-    protected obtenerValores(formulario: FieldTree<IUnidadNegocio>): IUnidadNegocio {
+    protected obtenerValores(formulario: FieldTree<IUnidadNegocioRegistro>): IUnidadNegocioRegistro {
         return {
             codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
             nombre: String(formulario.nombre().value() ?? '').trim(),
@@ -98,18 +94,38 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
         };
     }
 
-    protected valoresCrear(valores: IUnidadNegocio) {
-        return {
-            codigo: valores.codigo,
-            nombre: valores.nombre,
-        };
+    protected valoresCrear(valores: IUnidadNegocioRegistro): ICrearUnidadNegocio {
+        return { codigo: valores.codigo, nombre: valores.nombre };
     }
 
-    protected valoresActualizar(valores: IUnidadNegocio) {
+    protected valoresActualizar(valores: IUnidadNegocioRegistro): IActualizarUnidadNegocio {
+        return { codigo: valores.codigo, nombre: valores.nombre, activo: valores.activo };
+    }
+
+    protected override crearFila(id: number, valor: IUnidadNegocio): { id: number; formulario: FieldTree<IUnidadNegocioRegistro> } {
+        return { id, formulario: this.construirFormulario(this.aRegistro(valor)) };
+    }
+
+    protected override sincronizarFilas(): void {
+        const existentes = new Map(this.filasEdicion().map((fila) => [fila.id, fila]));
+        this.filasEdicion.set(
+            this.obtenerItems()
+                .filter((item): item is IUnidadNegocio & { id: number } => item.id != null)
+                .map((item) => {
+                    const fila = existentes.get(item.id);
+                    if (!fila) return this.crearFila(item.id, item);
+                    fila.formulario().reset(this.aRegistro(item) as any);
+                    return fila;
+                })
+        );
+    }
+
+    private aRegistro(valor?: IUnidadNegocio | IUnidadNegocioRegistro): IUnidadNegocioRegistro {
+        if (!valor) return { ...UNIDAD_NEGOCIO_VACIA };
         return {
-            codigo: valores.codigo,
-            nombre: valores.nombre,
-            activo: valores.activo
+            codigo: valor.codigo ?? '',
+            nombre: valor.nombre ?? '',
+            activo: valor.activo ?? true,
         };
     }
 }

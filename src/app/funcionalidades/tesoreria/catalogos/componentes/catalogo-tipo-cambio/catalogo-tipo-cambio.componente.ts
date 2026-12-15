@@ -35,7 +35,7 @@ import { IActualizarTipoCambio, ICrearTipoCambio, ITipoCambio, ITipoCambioRegist
         Table
     ]
 })
-export class CatalogoTipoCambioComponente extends CatalogoCrudComponente<ITipoCambioRegistro, ITipoCambio> {
+export class CatalogoTipoCambioComponente extends CatalogoCrudComponente<ITipoCambioRegistro, ITipoCambio, ICrearTipoCambio, IActualizarTipoCambio> {
     protected readonly nombreSingular = 'Tipo de cambio';
     protected readonly nombrePlural = 'tipos de cambio';
     protected readonly valorVacio = TIPO_CAMBIO_VACIO;
@@ -67,12 +67,12 @@ export class CatalogoTipoCambioComponente extends CatalogoCrudComponente<ITipoCa
         await this.tipoCambioStore.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<boolean> {
-        return this.tipoCambioStore.crear(datos as ICrearTipoCambio);
+    protected async crear(datos: ICrearTipoCambio): Promise<boolean> {
+        return this.tipoCambioStore.crear(datos);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
-        return this.tipoCambioStore.actualizar(id, datos as IActualizarTipoCambio);
+    protected async actualizar(id: number, datos: IActualizarTipoCambio): Promise<boolean> {
+        return this.tipoCambioStore.actualizar(id, datos);
     }
 
     protected async eliminar(id: number): Promise<boolean> {

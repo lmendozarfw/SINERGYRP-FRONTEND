@@ -1,12 +1,19 @@
-export interface ITipoIva {
-    id?: number;
+﻿export interface ITipoIva {
+    id: number;
+    codigo: string;
+    nombre: string;
+    tasa: number;
+    activo: boolean;
+}
+
+export interface ITipoIvaRegistro {
     codigo: string;
     nombre: string;
     tasa: number | null;
     activo: boolean;
 }
 
-export const TIPO_IVA_VACIO: ITipoIva = {
+export const TIPO_IVA_VACIO: ITipoIvaRegistro = {
     codigo: '',
     nombre: '',
     tasa: null,
@@ -19,6 +26,9 @@ export interface ICrearTipoIva {
     tasa: number;
 }
 
-export interface IActualizarTipoIva extends ICrearTipoIva {
+export interface IActualizarTipoIva {
+    codigo: string;
+    nombre: string;
+    tasa: number;
     activo: boolean;
 }

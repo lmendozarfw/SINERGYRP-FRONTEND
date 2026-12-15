@@ -1,6 +1,5 @@
 ﻿import { FieldTree } from "@angular/forms/signals";
 
-/** Respuesta del API para un tipo de cambio (fecha DateOnly: "YYYY-MM-DD"). */
 export interface ITipoCambio {
     id: number;
     idMonedaOrigen: number;
@@ -12,7 +11,6 @@ export interface ITipoCambio {
     fuente: string;
 }
 
-/** Modelo del formulario en UI (incluye nombres para mostrar en tabla sin consultas extra). */
 export interface ITipoCambioRegistro {
     idMonedaOrigen: number | null;
     idMonedaDestino: number | null;
@@ -23,7 +21,6 @@ export interface ITipoCambioRegistro {
     fuente: string;
 }
 
-/** Payload para crear un tipo de cambio. */
 export interface ICrearTipoCambio {
     idMonedaOrigen: number;
     idMonedaDestino: number;
@@ -31,7 +28,6 @@ export interface ICrearTipoCambio {
     tipoCambio: number;
 }
 
-/** Payload para actualizar un tipo de cambio. */
 export interface IActualizarTipoCambio {
     idMonedaOrigen: number;
     idMonedaDestino: number;
@@ -39,7 +35,6 @@ export interface IActualizarTipoCambio {
     tipoCambio: number;
 }
 
-/** Opción para selector de tipos de cambio. */
 export interface ITipoCambioSelector {
     id: number;
     monedaOrigen: string;
