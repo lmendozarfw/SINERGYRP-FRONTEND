@@ -106,7 +106,7 @@ export class FichaModeloPagina {
   protected readonly opcionesPiezas = computed<IOpcionesPiezasModelo>(() => ({
     piezas: this.catalogos.piezas(),
     unidades: this.catalogos.registrosDe('unidades-medida'),
-    departamentos: this.catalogos.registrosDe('departamentos'),
+    departamentos: this.catalogos.departamentos(),
     suajes: this.catalogos.registrosDe('suajes'),
     corridas: this.catalogos.corridas(),
   }));
@@ -114,7 +114,7 @@ export class FichaModeloPagina {
   protected readonly opcionesDetalle = computed<IOpcionesDetalleCombinacion>(() => ({
     piezas: this.catalogos.piezas(),
     materiales: this.catalogos.materiales(),
-    departamentos: this.catalogos.registrosDe('departamentos'),
+    departamentos: this.catalogos.departamentos(),
     unidades: this.catalogos.registrosDe('unidades-medida'),
     corridas: this.catalogos.corridas(),
   }));

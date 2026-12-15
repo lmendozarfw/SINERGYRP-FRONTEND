@@ -3,7 +3,6 @@ import { FieldTree, form, FormField, maxLength, minLength, pattern, required } f
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
 import { InputText } from "primeng/inputtext";
-import { Select } from "primeng/select";
 import { CellEditor, EditableColumn, Table } from "primeng/table";
 import { Tag } from "primeng/tag";
 import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/componentes/catalogo-vacio/catalogo-vacio.componente";
@@ -26,7 +25,6 @@ import { Paginator } from "primeng/paginator";
     InputText,
     MensajeAyudaErrorComponente,
     PIcon,
-    Select,
     Table,
     Tag,
     Paginator
@@ -37,11 +35,6 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
     protected readonly nombrePlural = 'unidades de negocio';
     protected readonly valorVacio = { ...UNIDAD_NEGOCIO_VACIA };
     protected readonly articulo = 'la';
-
-    readonly estadosUnidad = [
-        { label: 'Activo', value: true },
-        { label: 'Inactivo', value: false }
-    ];
 
     protected readonly store = inject(UnidadNegocioStore);
     protected override readonly formulario: FieldTree<IUnidadNegocio> = this.construirFormulario();
@@ -108,8 +101,7 @@ export class CatalogoUnidadesNegocioComponente extends CatalogoCrudComponente<IU
     protected valoresActualizar(valores: IUnidadNegocio) {
         return {
             codigo: valores.codigo,
-            nombre: valores.nombre,
-            activo: valores.activo
+            nombre: valores.nombre
         };
     }
 }

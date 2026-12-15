@@ -22,6 +22,7 @@ import {
 import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
 import { ICombinacion, IDetalleCombinacion, IDetallePiezaCombinacion } from '../../../modelos/combinacion.interface';
 import { ICorrida } from '../../../modelos/corrida.interface';
+import { IDepartamento } from '../../../modelos/departamento.interface';
 import { IMaterial } from '../../../modelos/material.interface';
 import { IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
 import { IPieza } from '../../../modelos/pieza.interface';
@@ -41,7 +42,7 @@ import { AlternarPrecostoComponente } from '../../comunes/alternar-precosto/alte
 export interface IOpcionesDetalleCombinacion {
   piezas: IPieza[];
   materiales: IMaterial[];
-  departamentos: IRegistroCatalogo[];
+  departamentos: IDepartamento[];
   unidades: IRegistroCatalogo[];
   corridas: ICorrida[];
 }

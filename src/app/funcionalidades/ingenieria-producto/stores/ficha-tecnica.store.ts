@@ -39,7 +39,7 @@ export const FichaTecnicaStore = signalStore(
         piezas: catalogos.piezas(),
         materiales: catalogos.materiales(),
         corridas: catalogos.corridas(),
-        departamentos: catalogos.registrosDe('departamentos'),
+        departamentos: catalogos.departamentos(),
         unidades: catalogos.registrosDe('unidades-medida'),
         parametros: catalogos.parametros(),
       };

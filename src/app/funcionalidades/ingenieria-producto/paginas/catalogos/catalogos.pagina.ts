@@ -5,6 +5,7 @@ import { EncabezadoPaginaComponente } from '@compartido/componentes';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { DEFINICIONES_CATALOGO } from '../../constantes/ingenieria-producto.constantes';
 import { IDefinicionCatalogo } from '../../modelos/catalogo.interface';
+import { CatalogoDepartamentosComponente } from '../../componentes/catalogos/catalogo-departamentos/catalogo-departamentos.componente';
 import { CatalogoCorridasComponente } from '../../componentes/catalogos/catalogo-corridas/catalogo-corridas.componente';
 import { CatalogoMaterialesComponente } from '../../componentes/catalogos/catalogo-materiales/catalogo-materiales.componente';
 import { CatalogoParametrosCombinacionComponente } from '../../componentes/catalogos/catalogo-parametros-combinacion/catalogo-parametros-combinacion.componente';
@@ -21,6 +22,7 @@ interface IPestanaCatalogo {
 const PESTANAS: IPestanaCatalogo[] = [
   { valor: 'corridas', titulo: 'Corridas', descripcion: 'Corridas de modelo y de material: rango de tallas (hasta 30 puntos, medios puntos), talla base y equivalencias libres.' },
   { valor: 'piezas', titulo: 'Piezas', descripcion: 'Piezas y conceptos que forman los modelos, con su unidad, departamento, consumo y opciones.' },
+  { valor: 'departamentos', titulo: 'Departamentos de producción', descripcion: 'Departamentos que procesan las piezas: unidad de negocio, utilidad, subdepartamentos, exclusiones del avance y centros de trabajo que definen qué materiales se permiten.' },
   { valor: 'materiales', titulo: 'Materiales', descripcion: 'Materiales con su unidad, familia, corrida de material y los centros de trabajo donde se permiten.' },
   { valor: 'parametros-combinacion', titulo: 'Parámetros de combinación', descripcion: 'Qué conceptos forman el código de combinación y si llevan un valor fijo.' },
   ...DEFINICIONES_CATALOGO.map((definicion) => ({ valor: definicion.clave, titulo: definicion.titulo, descripcion: definicion.descripcion, definicion })),
@@ -33,6 +35,7 @@ const PESTANAS: IPestanaCatalogo[] = [
     TabsModule,
     EncabezadoPaginaComponente,
     CatalogoCorridasComponente,
+    CatalogoDepartamentosComponente,
     CatalogoMaterialesComponente,
     CatalogoParametrosCombinacionComponente,
     CatalogoPiezasComponente,

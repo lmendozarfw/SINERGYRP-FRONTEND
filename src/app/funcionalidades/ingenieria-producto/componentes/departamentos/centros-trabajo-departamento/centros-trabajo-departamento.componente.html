@@ -1,0 +1,84 @@
+<section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-centros-departamento">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-0.5">
+      <h3 id="titulo-centros-departamento" class="m-0 text-base font-semibold text-ds-ink">Centros de trabajo</h3>
+      <span class="text-xs text-ds-muted">{{ resumen() }}. Las piezas de este departamento solo aceptan materiales de estos centros.</span>
+    </div>
+    <div class="flex items-end gap-2">
+      <div class="ds-field w-[260px] max-sm:w-full">
+        <label class="text-xs font-medium text-ds-muted" for="agregar-centro">Centro de trabajo</label>
+        <p-select inputId="agregar-centro" appendTo="body" [options]="disponibles()" optionLabel="etiqueta" optionValue="valor" fluid
+          [placeholder]="disponibles().length ? 'Selecciona' : 'Ya están todos'" [disabled]="!disponibles().length"
+          [ngModel]="centroElegido()" (ngModelChange)="centroElegido.set($event)" />
+      </div>
+      <button type="button" pButton variant="outlined" [disabled]="centroElegido() === null" (click)="agregar()">
+        <svg pIcon="plus" [size]="14"></svg>
+        Agregar centro
+      </button>
+    </div>
+  </header>
+
+  @if (!centros().length) {
+    <div class="ds-alert ds-alert--warning" role="status">
+      <svg pIcon="exclamation-triangle" [size]="18" class="shrink-0"></svg>
+      <span class="text-sm">Sin centros de trabajo, las piezas de este departamento no tendrán materiales permitidos en el detalle de combinación.</span>
+    </div>
+  }
+
+  <div class="overflow-x-auto rounded-lg border border-ds-line">
+    <table class="w-full min-w-[600px] border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="px-4 py-3">Centro de trabajo</th>
+          <th class="w-[180px] px-4 py-3">Porcentaje</th>
+          <th class="w-[160px] px-4 py-3">Pares</th>
+          <th class="w-[64px] px-4 py-3"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (centro of centros(); track centro.idCentroTrabajo) {
+          <tr class="border-b border-ds-line align-top last:border-b-0">
+            <td class="px-4 py-3 text-ds-ink">
+              {{ nombre(centro.idCentroTrabajo) }}
+              @if (mostrarErrores() && errores().get(centro.idCentroTrabajo)?.length) {
+                <ul class="m-0 mt-1 flex list-none flex-col gap-0.5 p-0" role="alert">
+                  @for (error of errores().get(centro.idCentroTrabajo); track error) {
+                    <li class="text-xs text-ds-danger">{{ error }}</li>
+                  }
+                </ul>
+              }
+            </td>
+            <td class="px-4 py-2">
+              <p-inputnumber [inputId]="'centro-porcentaje-' + centro.idCentroTrabajo" [min]="0" [max]="100" [minFractionDigits]="0" [maxFractionDigits]="2" suffix=" %" fluid
+                [ariaLabel]="'Porcentaje de ' + nombre(centro.idCentroTrabajo)"
+                [ngModel]="centro.porcentaje" (ngModelChange)="actualizar(centro.idCentroTrabajo, { porcentaje: $event ?? 0 })" />
+            </td>
+            <td class="px-4 py-2">
+              <p-inputnumber [inputId]="'centro-pares-' + centro.idCentroTrabajo" [min]="0" [maxFractionDigits]="0" fluid
+                [ariaLabel]="'Pares de ' + nombre(centro.idCentroTrabajo)"
+                [ngModel]="centro.pares" (ngModelChange)="actualizar(centro.idCentroTrabajo, { pares: $event ?? 0 })" />
+            </td>
+            <td class="px-4 py-2 text-right">
+              <button type="button" pButton variant="text" size="small" severity="danger" title="Quitar centro" [attr.aria-label]="'Quitar ' + nombre(centro.idCentroTrabajo)" (click)="quitar(centro.idCentroTrabajo)">
+                <svg pIcon="trash" [size]="15"></svg>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="px-4 py-8 text-center text-sm text-ds-muted">Agrega al menos un centro de trabajo.</td>
+          </tr>
+        }
+      </tbody>
+      @if (centros().length) {
+        <tfoot>
+          <tr class="border-t border-ds-line bg-ds-canvas text-sm">
+            <td class="px-4 py-3 font-semibold text-ds-ink">Total</td>
+            <td class="px-4 py-3 font-mono tabular-nums" [class.text-ds-ink]="asignado() === 100" [class.text-ds-warning]="asignado() !== 100">{{ asignado() }} %</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      }
+    </table>
+  </div>
+</section>

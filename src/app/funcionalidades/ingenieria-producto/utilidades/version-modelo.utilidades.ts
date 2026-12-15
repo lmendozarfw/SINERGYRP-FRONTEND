@@ -1,4 +1,4 @@
-import { IRegistroCatalogo } from '../modelos/catalogo.interface';
+import { IRegistroBasico, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
 import { IFotoModelo, IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
@@ -9,7 +9,8 @@ export const MAXIMO_CAMBIOS_RESUMEN = 8;
 export interface IFuenteCatalogosCambios {
   piezas(): IPieza[];
   corridas(): ICorrida[];
-  registrosDe(clave: 'unidades-medida' | 'departamentos' | 'suajes'): IRegistroCatalogo[];
+  departamentos(): IRegistroBasico[];
+  registrosDe(clave: 'unidades-medida' | 'suajes'): IRegistroCatalogo[];
 }
 
 export function contextoCambiosModelo(catalogos: IFuenteCatalogosCambios): IContextoCambiosModelo {
@@ -17,7 +18,7 @@ export function contextoCambiosModelo(catalogos: IFuenteCatalogosCambios): ICont
     piezas: catalogos.piezas(),
     corridas: catalogos.corridas(),
     unidades: catalogos.registrosDe('unidades-medida'),
-    departamentos: catalogos.registrosDe('departamentos'),
+    departamentos: catalogos.departamentos(),
     suajes: catalogos.registrosDe('suajes'),
   };
 }
@@ -26,7 +27,7 @@ export interface IContextoCambiosModelo {
   piezas: IPieza[];
   corridas: ICorrida[];
   unidades: IRegistroCatalogo[];
-  departamentos: IRegistroCatalogo[];
+  departamentos: IRegistroBasico[];
   suajes: IRegistroCatalogo[];
 }
 
@@ -57,7 +58,7 @@ export function cambiosModelo(foto: IFotoModelo, modelo: IModelo, contexto: ICon
     cambios.push('Tallas a procesar · quitadas: ' + quitadas.join(', '));
   }
   const nombrePieza = (pieza: IPiezaModelo) => 'Pieza ' + (contexto.piezas.find((item) => item.id === pieza.idPieza)?.descripcion ?? pieza.idPieza);
-  const registro = (registros: IRegistroCatalogo[], id: number | null, campo: 'codigo' | 'descripcion') =>
+  const registro = (registros: IRegistroBasico[], id: number | null, campo: 'codigo' | 'descripcion') =>
     registros.find((item) => item.id === id)?.[campo] ?? vacio(id);
   const campos: [CampoPieza, string, (valor: IPiezaModelo) => string][] = [
     ['idPieza', 'pieza', (pieza) => contexto.piezas.find((item) => item.id === pieza.idPieza)?.descripcion ?? String(pieza.idPieza)],

@@ -1,3 +1,4 @@
+import { TipoExclusionAvance, TipoUtilidadDepartamento } from '../modelos/departamento.interface';
 import { ClaveCatalogoSimple, IDefinicionCatalogo } from '../modelos/catalogo.interface';
 import { EstadoCombinacion } from '../modelos/combinacion.interface';
 import { EstadoRevisionModelo, TipoEventoModelo } from '../modelos/modelo.interface';
@@ -99,7 +100,6 @@ export const ETIQUETAS_ORIGEN_MODELO = {
 export const DEFINICIONES_CATALOGO: IDefinicionCatalogo[] = [
   { clave: 'hormas', titulo: 'Hormas', descripcion: 'Hormas disponibles para los modelos y la corrida con la que se fabrican.', largoCodigo: 10, ejemploCodigo: '03', ejemploDescripcion: 'POLI INDUSTRIAL', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
   { clave: 'moldes', titulo: 'Moldes', descripcion: 'Moldes de suela o inyección y la corrida que cubren.', largoCodigo: 10, ejemploCodigo: 'M01', ejemploDescripcion: 'Molde industrial', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
-  { clave: 'departamentos', titulo: 'Departamentos de producción', descripcion: 'Departamentos que procesan las piezas. Su centro de trabajo define qué materiales se permiten.', largoCodigo: 10, ejemploCodigo: '01', ejemploDescripcion: 'Corte', extra: { etiqueta: 'Nombre corto', ayuda: 'Ej. COR' }, relacion: { etiqueta: 'Centro de trabajo', origen: 'centros-trabajo' } },
   { clave: 'colores', titulo: 'Colores', descripcion: 'Colores que pueden formar parte del código de combinación.', largoCodigo: 3, ejemploCodigo: 'NEG', ejemploDescripcion: 'Negro' },
   { clave: 'marcas', titulo: 'Marcas', descripcion: 'Marcas comerciales de los modelos y combinaciones.', largoCodigo: 3, ejemploCodigo: 'RDL', ejemploDescripcion: 'Raudal' },
   { clave: 'categorias', titulo: 'Categorías de modelos', descripcion: 'Agrupación comercial de los modelos.', largoCodigo: 2, ejemploCodigo: 'BO', ejemploDescripcion: 'Bota' },
@@ -131,3 +131,21 @@ export const CAMPOS_FILTRO_MODELO: { campo: CampoFiltroModelo; etiqueta: string 
   { campo: 'suaje', etiqueta: 'Suaje' },
   { campo: 'pieza', etiqueta: 'Pieza' },
 ];
+
+export const LARGO_CODIGO_DEPARTAMENTO = 2;
+export const LARGO_NOMBRE_DEPARTAMENTO = 30;
+export const LARGO_NOMBRE_CORTO_DEPARTAMENTO = 6;
+export const LARGO_CODIGO_SUBDEPARTAMENTO = 2;
+export const LARGO_NOMBRE_CORTO_SUBDEPARTAMENTO = 6;
+export const LARGO_NOMBRE_SUBDEPARTAMENTO = 30;
+export const LARGO_CUENTA_DEPARTAMENTO = 30;
+
+export const ETIQUETAS_TIPO_UTILIDAD: Record<TipoUtilidadDepartamento, string> = {
+  porcentaje: 'Porcentaje',
+  importe: 'Importe',
+};
+
+export const ETIQUETAS_TIPO_EXCLUSION: Record<TipoExclusionAvance, string> = {
+  linea: 'Línea',
+  modelo: 'Modelo',
+};

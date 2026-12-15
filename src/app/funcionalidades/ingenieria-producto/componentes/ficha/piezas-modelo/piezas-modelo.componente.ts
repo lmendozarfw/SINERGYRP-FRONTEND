@@ -10,7 +10,7 @@ import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
-import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
+import { IRegistroBasico, IRegistroCatalogo } from '../../../modelos/catalogo.interface';
 import { ICorrida } from '../../../modelos/corrida.interface';
 import { IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
 import { IPieza } from '../../../modelos/pieza.interface';
@@ -18,7 +18,7 @@ import { IPieza } from '../../../modelos/pieza.interface';
 export interface IOpcionesPiezasModelo {
   piezas: IPieza[];
   unidades: IRegistroCatalogo[];
-  departamentos: IRegistroCatalogo[];
+  departamentos: IRegistroBasico[];
   suajes: IRegistroCatalogo[];
   corridas: ICorrida[];
 }
@@ -75,7 +75,7 @@ export class PiezasModeloComponente {
 
   protected readonly filas = computed<IFilaPieza[]>(() => {
     const opciones = this.opciones();
-    const etiqueta = (lista: IRegistroCatalogo[], id: number | null) => lista.find((item) => item.id === id)?.codigo ?? '—';
+    const etiqueta = (lista: IRegistroBasico[], id: number | null) => lista.find((item) => item.id === id)?.codigo ?? '—';
     return this.piezas().map((piezaModelo) => ({
       piezaModelo,
       pieza: opciones.piezas.find((pieza) => pieza.id === piezaModelo.idPieza),
@@ -96,7 +96,7 @@ export class PiezasModeloComponente {
 
   protected readonly esConcepto = computed(() => this.opciones().piezas.find((pieza) => pieza.id === this.datos().idPieza)?.tipo === 'concepto');
 
-  protected registros(lista: IRegistroCatalogo[]): { etiqueta: string; valor: number | undefined }[] {
+  protected registros(lista: IRegistroBasico[]): { etiqueta: string; valor: number | undefined }[] {
     return lista.map((item) => ({ etiqueta: item.codigo + ' · ' + item.descripcion, valor: item.id }));
   }
 

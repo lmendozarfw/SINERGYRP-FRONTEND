@@ -1,0 +1,59 @@
+<section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-subdepartamentos">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-col gap-0.5">
+      <h3 id="titulo-subdepartamentos" class="m-0 text-base font-semibold text-ds-ink">Subdepartamentos</h3>
+      <span class="text-xs text-ds-muted">{{ resumen() }} · código de máximo {{ largoCodigo }} y nombre corto de máximo {{ largoCorto }} caracteres.</span>
+    </div>
+    <button type="button" pButton variant="outlined" size="small" (click)="agregar()">
+      <svg pIcon="plus" [size]="14"></svg>
+      Agregar subdepartamento
+    </button>
+  </header>
+
+  <div class="overflow-x-auto rounded-lg border border-ds-line">
+    <table class="w-full min-w-[640px] border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="w-[120px] px-4 py-3">Código</th>
+          <th class="w-[160px] px-4 py-3">Nombre corto</th>
+          <th class="px-4 py-3">Nombre</th>
+          <th class="w-[64px] px-4 py-3"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (subdepartamento of subdepartamentos(); track subdepartamento.id; let indice = $index) {
+          <tr class="border-b border-ds-line align-top last:border-b-0">
+            <td class="px-4 py-2">
+              <input pInputText [maxlength]="largoCodigo" placeholder="01" fluid [attr.aria-label]="'Código del subdepartamento ' + (indice + 1)"
+                [ngModel]="subdepartamento.codigo" (ngModelChange)="actualizar(subdepartamento.id, { codigo: $event })" />
+            </td>
+            <td class="px-4 py-2">
+              <input pInputText [maxlength]="largoCorto" placeholder="CPI" fluid [attr.aria-label]="'Nombre corto del subdepartamento ' + (indice + 1)"
+                [ngModel]="subdepartamento.nombreCorto" (ngModelChange)="actualizar(subdepartamento.id, { nombreCorto: $event })" />
+            </td>
+            <td class="px-4 py-2">
+              <input pInputText [maxlength]="largoNombre" placeholder="Corte de piel" fluid [attr.aria-label]="'Nombre del subdepartamento ' + (indice + 1)"
+                [ngModel]="subdepartamento.nombre" (ngModelChange)="actualizar(subdepartamento.id, { nombre: $event })" />
+              @if (mostrarErrores() && errores().get(subdepartamento.id)?.length) {
+                <ul class="m-0 mt-1 flex list-none flex-col gap-0.5 p-0" role="alert">
+                  @for (error of errores().get(subdepartamento.id); track error) {
+                    <li class="text-xs text-ds-danger">{{ error }}</li>
+                  }
+                </ul>
+              }
+            </td>
+            <td class="px-4 py-2 text-right">
+              <button type="button" pButton variant="text" size="small" severity="danger" title="Quitar subdepartamento" [attr.aria-label]="'Quitar subdepartamento ' + (subdepartamento.nombre || indice + 1)" (click)="quitar(subdepartamento.id)">
+                <svg pIcon="trash" [size]="15"></svg>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="px-4 py-8 text-center text-sm text-ds-muted">Sin subdepartamentos. Agrega uno si el departamento se divide en áreas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

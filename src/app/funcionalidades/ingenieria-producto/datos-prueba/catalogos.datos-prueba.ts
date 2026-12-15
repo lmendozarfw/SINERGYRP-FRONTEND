@@ -1,5 +1,6 @@
 import { ClaveCatalogoSimple, IFamiliaMaterial, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
+import { IDepartamento } from '../modelos/departamento.interface';
 import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPieza, TipoPieza } from '../modelos/pieza.interface';
@@ -19,13 +20,6 @@ function registros(filas: [number, string, string, string?, number?][]): IRegist
 export const REGISTROS_CATALOGO_PRUEBA: Record<ClaveCatalogoSimple, IRegistroCatalogo[]> = {
   hormas: registros([[1, '03', 'POLI INDUSTRIAL', '', 1], [2, '07', 'DAMA CONFORT', '', 2]]),
   moldes: registros([[1, 'M01', 'MOLDE INDUSTRIAL PU', '', 1], [2, 'M02', 'MOLDE DAMA TR', '', 2]]),
-  departamentos: registros([
-    [1, '01', 'Corte', 'COR', 1],
-    [2, '02', 'Pespunte', 'PES', 3],
-    [3, '03', 'Montado', 'MON', 4],
-    [4, '04', 'Ensuelado', 'ENS', 5],
-    [5, '05', 'Acabado', 'ACA', 6],
-  ]),
   colores: registros([[1, 'NEG', 'Negro'], [2, 'CAF', 'Café'], [3, 'MIE', 'Miel'], [4, 'GRI', 'Gris']]),
   marcas: registros([[1, 'RDL', 'Raudal'], [2, 'RDX', 'Raudal Xtreme']]),
   categorias: registros([[1, 'BO', 'Bota'], [2, 'ZA', 'Zapato'], [3, 'BT', 'Botín']]),
@@ -66,6 +60,41 @@ export const REGISTROS_CATALOGO_PRUEBA: Record<ClaveCatalogoSimple, IRegistroCat
     [9, 'KG', 'Kilogramo', 'Peso'],
   ]),
 };
+
+function departamento(id: number, codigo: string, descripcion: string, nombreCorto: string, idCentroTrabajo: number, opciones: Partial<IDepartamento> = {}): IDepartamento {
+  return {
+    id,
+    codigo,
+    descripcion,
+    nombreCorto,
+    diasProceso: 0,
+    cuentaContable: '',
+    cuentaManoObra: '',
+    idUnidadNegocio: null,
+    generaUtilidad: false,
+    tipoUtilidad: 'porcentaje',
+    utilidad: 0,
+    activo: true,
+    subdepartamentos: [],
+    exclusiones: [],
+    centrosTrabajo: [{ idCentroTrabajo, porcentaje: 100, pares: 0 }],
+    ...opciones,
+  };
+}
+
+export const DEPARTAMENTOS_PRUEBA: IDepartamento[] = [
+  departamento(1, '01', 'Corte', 'COR', 1, {
+    diasProceso: 1,
+    subdepartamentos: [
+      { id: 1, codigo: '01', nombreCorto: 'CPI', nombre: 'Corte de piel' },
+      { id: 2, codigo: '02', nombreCorto: 'CFO', nombre: 'Corte de forros' },
+    ],
+  }),
+  departamento(2, '02', 'Pespunte', 'PES', 3, { diasProceso: 2 }),
+  departamento(3, '03', 'Montado', 'MON', 4, { diasProceso: 1, exclusiones: [{ tipo: 'linea', idReferencia: 2 }] }),
+  departamento(4, '04', 'Ensuelado', 'ENS', 5, { diasProceso: 1 }),
+  departamento(5, '05', 'Acabado', 'ACA', 6, { diasProceso: 1, generaUtilidad: true, tipoUtilidad: 'porcentaje', utilidad: 10 }),
+];
 
 const TALLAS_C1 = generarTallas({ tallaInicial: 21, tallaFinal: 34.5, intervalo: 0.5 });
 const TALLAS_C2 = generarTallas({ tallaInicial: 22, tallaFinal: 27, intervalo: 0.5 });

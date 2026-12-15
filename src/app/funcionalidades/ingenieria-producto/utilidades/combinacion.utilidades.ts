@@ -10,6 +10,7 @@ import {
 } from '../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICombinacion, IDetalleCombinacion, IValoresCombinacion } from '../modelos/combinacion.interface';
+import { IDepartamento } from '../modelos/departamento.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
@@ -94,14 +95,13 @@ export function grupoPieza(pieza: IPiezaModelo): string {
 export function materialesPermitidos(
   pieza: Pick<IPiezaModelo, 'idUnidadMedida' | 'idDepartamento'>,
   materiales: IMaterial[],
-  departamentos: IRegistroCatalogo[],
+  departamentos: Pick<IDepartamento, 'id' | 'centrosTrabajo'>[],
 ): IMaterial[] {
-  const centro = departamentos.find((departamento) => departamento.id === pieza.idDepartamento)?.idRelacion ?? null;
+  const centros = departamentos.find((departamento) => departamento.id === pieza.idDepartamento)?.centrosTrabajo.map((centro) => centro.idCentroTrabajo) ?? [];
   return materiales.filter((material) =>
     material.activo
     && material.idUnidadMedida === pieza.idUnidadMedida
-    && centro !== null
-    && material.idsCentrosTrabajo.includes(centro),
+    && material.idsCentrosTrabajo.some((idCentro) => centros.includes(idCentro)),
   );
 }
 

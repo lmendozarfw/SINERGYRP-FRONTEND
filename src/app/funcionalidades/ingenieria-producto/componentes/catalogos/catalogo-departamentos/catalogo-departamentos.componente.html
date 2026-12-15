@@ -1,0 +1,57 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p-iconfield iconPosition="left" class="w-auto min-w-[220px] max-w-md grow">
+      <p-inputicon><svg pIcon="search" [size]="16"></svg></p-inputicon>
+      <input pInputText type="text" placeholder="Buscar por código, nombre o nombre corto" aria-label="Buscar departamentos" [value]="busqueda()" (input)="buscar($any($event.target).value)" />
+    </p-iconfield>
+    <button pButton type="button" (click)="nuevo()">
+      <svg pIcon="plus" [size]="16"></svg>
+      Nuevo departamento
+    </button>
+  </div>
+  <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+    <p-table [value]="departamentosPagina()" dataKey="id" [unstyled]="true" [loading]="store.cargando()" tableStyleClass="w-full min-w-[1080px] border-collapse text-sm">
+      <ng-template #header>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="px-4 py-3">Departamento</th>
+          <th class="px-4 py-3">Nombre corto</th>
+          <th class="px-4 py-3">Unidad de negocio</th>
+          <th class="px-4 py-3 text-right">Días de proceso</th>
+          <th class="px-4 py-3">Centros de trabajo</th>
+          <th class="px-4 py-3 text-right">Subdepartamentos</th>
+          <th class="px-4 py-3">Utilidad</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-departamento>
+        <tr class="cursor-pointer border-b border-ds-line last:border-b-0 hover:bg-ds-canvas" (dblclick)="abrir(departamento)">
+          <td class="px-4 py-3">
+            <span class="block font-mono font-semibold text-ds-ink">{{ departamento.codigo }}</span>
+            <span class="text-xs text-ds-muted">{{ departamento.descripcion }}</span>
+          </td>
+          <td class="px-4 py-3 font-mono text-ds-ink-soft">{{ departamento.nombreCorto }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ unidadNegocio(departamento.idUnidadNegocio) }}</td>
+          <td class="px-4 py-3 text-right font-mono tabular-nums text-ds-ink-soft">{{ departamento.diasProceso }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ centrosTexto(departamento) }}</td>
+          <td class="px-4 py-3 text-right font-mono tabular-nums text-ds-ink-soft">{{ departamento.subdepartamentos.length }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ utilidadTexto(departamento) }}</td>
+          <td class="px-4 py-3"><p-tag [value]="departamento.activo ? 'Activo' : 'Inactivo'" [severity]="departamento.activo ? 'success' : 'danger'" /></td>
+          <td class="px-4 py-3">
+            <div class="flex justify-end gap-1">
+              <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + departamento.codigo" (click)="abrir(departamento)"><svg pIcon="pencil" [size]="15"></svg></button>
+              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + departamento.codigo" (click)="confirmarEliminar(departamento)"><svg pIcon="trash" [size]="15"></svg></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="9" class="px-4 py-8 text-center text-sm text-ds-muted">No hay departamentos que coincidan.</td></tr>
+      </ng-template>
+    </p-table>
+    @if (departamentosFiltrados().length) {
+      <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()" [totalRecords]="departamentosFiltrados().length"
+        [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="cambiarPagina($event)" />
+    }
+  </div>
+</div>

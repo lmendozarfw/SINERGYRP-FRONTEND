@@ -70,12 +70,20 @@ export class CatalogoPiezasComponente implements OnInit {
       this.store.listarPiezas(),
       this.store.listarMateriales(),
       this.store.listarRegistros('unidades-medida'),
-      this.store.listarRegistros('departamentos'),
+      this.store.listarDepartamentos(),
     ]);
   }
 
   protected registros(clave: ClaveCatalogoSimple): { etiqueta: string; valor: number | undefined }[] {
     return this.store.registrosDe(clave).map((registro) => ({ etiqueta: registro.codigo + ' · ' + registro.descripcion, valor: registro.id }));
+  }
+
+  protected departamentos(): { etiqueta: string; valor: number | undefined }[] {
+    return this.store.departamentos().map((departamento) => ({ etiqueta: departamento.codigo + ' · ' + departamento.descripcion, valor: departamento.id }));
+  }
+
+  protected departamento(id: number | null): string {
+    return this.store.departamentos().find((departamento) => departamento.id === id)?.codigo ?? '—';
   }
 
   protected familias(): { etiqueta: string; valor: string }[] {

@@ -1,4 +1,4 @@
-import { IRegistroCatalogo } from '../modelos/catalogo.interface';
+import { IRegistroBasico, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICombinacion } from '../modelos/combinacion.interface';
 import { ICorrida } from '../modelos/corrida.interface';
 import { IConsumoPorTalla, IRenglonListaMateriales, IResumenCaptura } from '../modelos/lista-combinaciones.interface';
@@ -15,7 +15,7 @@ export interface IContextoListaCombinaciones {
   piezas: IPieza[];
   materiales: IMaterial[];
   corridas: ICorrida[];
-  departamentos: IRegistroCatalogo[];
+  departamentos: IRegistroBasico[];
   unidades: IRegistroCatalogo[];
   parametros: IParametroCombinacion[];
 }

@@ -29,7 +29,7 @@
           <td class="px-4 py-3"><p-tag [value]="pieza.tipo === 'pieza' ? 'Pieza' : 'Concepto'" [severity]="pieza.tipo === 'pieza' ? 'info' : 'secondary'" /></td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ pieza.familia || '—' }}</td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ nombre('unidades-medida', pieza.idUnidadMedida) }}</td>
-          <td class="px-4 py-3 text-ds-ink-soft">{{ nombre('departamentos', pieza.idDepartamento) }}</td>
+          <td class="px-4 py-3 text-ds-ink-soft">{{ departamento(pieza.idDepartamento) }}</td>
           <td class="px-4 py-3 text-right font-mono tabular-nums">{{ pieza.consumo | number: '1.0-4' }}</td>
           <td class="px-4 py-3 text-xs text-ds-muted">{{ opciones(pieza) }}</td>
           <td class="px-4 py-3">
@@ -79,7 +79,7 @@
         </div>
         <div class="ds-field sm:col-span-2">
           <app-etiqueta-formulario para="pieza-departamento">Departamento</app-etiqueta-formulario>
-          <p-select inputId="pieza-departamento" appendTo="body" [formField]="formulario.idDepartamento" [options]="registros('departamentos')" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" fluid />
+          <p-select inputId="pieza-departamento" appendTo="body" [formField]="formulario.idDepartamento" [options]="departamentos()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" fluid />
         </div>
         <div class="ds-field">
           <app-etiqueta-formulario para="pieza-consumo">Consumo</app-etiqueta-formulario>

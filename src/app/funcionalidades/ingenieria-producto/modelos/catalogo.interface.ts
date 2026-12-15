@@ -1,7 +1,6 @@
 export type ClaveCatalogoSimple =
   | 'hormas'
   | 'moldes'
-  | 'departamentos'
   | 'colores'
   | 'marcas'
   | 'categorias'
@@ -27,6 +26,8 @@ export interface IRegistroCatalogo {
   idRelacion: number | null;
   activo: boolean;
 }
+
+export type IRegistroBasico = Pick<IRegistroCatalogo, 'id' | 'codigo' | 'descripcion'>;
 
 export const REGISTRO_CATALOGO_VACIO: IRegistroCatalogo = {
   codigo: '',

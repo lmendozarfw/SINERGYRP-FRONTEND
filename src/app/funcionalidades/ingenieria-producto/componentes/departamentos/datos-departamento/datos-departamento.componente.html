@@ -1,0 +1,72 @@
+<section class="ds-card flex flex-col gap-5" aria-labelledby="titulo-datos-departamento">
+  <header class="flex flex-col gap-0.5">
+    <h3 id="titulo-datos-departamento" class="m-0 text-base font-semibold text-ds-ink">Datos del departamento</h3>
+    <span class="text-xs text-ds-muted">El código no cambia después de guardar. La unidad de negocio sale del catálogo de Configuración.</span>
+  </header>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-codigo" [obligatorio]="true">Código</app-etiqueta-formulario>
+      <input pInputText id="departamento-codigo" [formField]="formulario().codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. 01" fluid />
+      <app-mensaje-ayuda-error #errorCodigo [campo]="formulario().codigo" [mensajeAyuda]="esNuevo() ? 'Máximo 2 caracteres.' : 'Solo lectura.'" />
+    </div>
+    <div class="ds-field sm:col-span-2">
+      <app-etiqueta-formulario para="departamento-descripcion" [obligatorio]="true">Nombre</app-etiqueta-formulario>
+      <input pInputText id="departamento-descripcion" [formField]="formulario().descripcion" [class.p-invalid]="errorDescripcion.errorVisible()" placeholder="Ej. Corte" fluid />
+      <app-mensaje-ayuda-error #errorDescripcion [campo]="formulario().descripcion" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-corto" [obligatorio]="true">Nombre corto</app-etiqueta-formulario>
+      <input pInputText id="departamento-corto" [formField]="formulario().nombreCorto" [class.p-invalid]="errorCorto.errorVisible()" placeholder="Ej. COR" fluid />
+      <app-mensaje-ayuda-error #errorCorto [campo]="formulario().nombreCorto" />
+    </div>
+
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-dias">Días de proceso</app-etiqueta-formulario>
+      <p-inputnumber inputId="departamento-dias" [formField]="formulario().diasProceso" [min]="0" [maxFractionDigits]="0" [invalid]="errorDias.errorVisible()" fluid />
+      <app-mensaje-ayuda-error #errorDias [campo]="formulario().diasProceso" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-cuenta">Cuenta contable</app-etiqueta-formulario>
+      <input pInputText id="departamento-cuenta" [formField]="formulario().cuentaContable" [class.p-invalid]="errorCuenta.errorVisible()" placeholder="Ej. 5101-001" fluid />
+      <app-mensaje-ayuda-error #errorCuenta [campo]="formulario().cuentaContable" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-cuenta-mo">Cuenta de mano de obra</app-etiqueta-formulario>
+      <input pInputText id="departamento-cuenta-mo" [formField]="formulario().cuentaManoObra" [class.p-invalid]="errorCuentaMo.errorVisible()" placeholder="Ej. 5102-001" fluid />
+      <app-mensaje-ayuda-error #errorCuentaMo [campo]="formulario().cuentaManoObra" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-unidad">Unidad de negocio</app-etiqueta-formulario>
+      <p-select inputId="departamento-unidad" appendTo="body" [formField]="formulario().idUnidadNegocio" [options]="unidadesNegocio()" optionLabel="etiqueta" optionValue="valor"
+        placeholder="Sin unidad" [showClear]="true" [filter]="unidadesNegocio().length > 8" filterBy="etiqueta" fluid />
+      @if (errorUnidades(); as error) {
+        <span class="flex items-center gap-1 text-xs text-ds-danger" role="alert">
+          {{ error }}
+          <button type="button" pButton variant="text" size="small" (click)="reintentarUnidades.emit()">
+            <svg pIcon="refresh" [size]="13"></svg>
+            Reintentar
+          </button>
+        </span>
+      }
+    </div>
+
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-genera">Genera utilidad</app-etiqueta-formulario>
+      <p-select inputId="departamento-genera" appendTo="body" [formField]="formulario().generaUtilidad" [options]="opcionesSiNo" optionLabel="etiqueta" optionValue="valor" fluid />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-tipo-utilidad">Tipo de utilidad</app-etiqueta-formulario>
+      <p-select inputId="departamento-tipo-utilidad" appendTo="body" [formField]="formulario().tipoUtilidad" [options]="tiposUtilidad" optionLabel="etiqueta" optionValue="valor" fluid />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-utilidad">{{ formulario().tipoUtilidad().value() === 'importe' ? 'Utilidad ($)' : 'Utilidad (%)' }}</app-etiqueta-formulario>
+      <p-inputnumber inputId="departamento-utilidad" [formField]="formulario().utilidad" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="2" [invalid]="errorUtilidad.errorVisible()" fluid />
+      <app-mensaje-ayuda-error #errorUtilidad [campo]="formulario().utilidad" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="departamento-activo">Estado</app-etiqueta-formulario>
+      <p-select inputId="departamento-activo" appendTo="body" [formField]="formulario().activo" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor" fluid />
+    </div>
+  </div>
+</section>

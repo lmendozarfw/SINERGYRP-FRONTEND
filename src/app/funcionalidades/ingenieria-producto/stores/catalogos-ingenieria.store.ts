@@ -3,12 +3,14 @@ import { ManejadorErroresServicio } from '@nucleo/servicios';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { ClaveCatalogoSimple, IFamiliaMaterial, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
+import { IDepartamento } from '../modelos/departamento.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPieza } from '../modelos/pieza.interface';
 import { DEFINICIONES_CATALOGO } from '../constantes/ingenieria-producto.constantes';
 import { CatalogosIngenieriaServicio } from '../servicios/catalogos-ingenieria.servicio';
 import { CorridasServicio } from '../servicios/corridas.servicio';
+import { DepartamentosServicio } from '../servicios/departamentos.servicio';
 import { MaterialesServicio } from '../servicios/materiales.servicio';
 import { ParametrosCombinacionServicio } from '../servicios/parametros-combinacion.servicio';
 import { PiezasServicio } from '../servicios/piezas.servicio';
@@ -17,6 +19,7 @@ import { mensajeDeError } from '../utilidades/errores.utilidades';
 type EstadoCatalogosIngenieria = {
   registros: Partial<Record<ClaveCatalogoSimple, IRegistroCatalogo[]>>;
   corridas: ICorrida[];
+  departamentos: IDepartamento[];
   piezas: IPieza[];
   materiales: IMaterial[];
   familias: IFamiliaMaterial[];
@@ -29,6 +32,7 @@ type EstadoCatalogosIngenieria = {
 const estadoInicial: EstadoCatalogosIngenieria = {
   registros: {},
   corridas: [],
+  departamentos: [],
   piezas: [],
   materiales: [],
   familias: [],
@@ -48,6 +52,7 @@ export const CatalogosIngenieriaStore = signalStore(
     piezasServicio = inject(PiezasServicio),
     materialesServicio = inject(MaterialesServicio),
     parametrosServicio = inject(ParametrosCombinacionServicio),
+    departamentosServicio = inject(DepartamentosServicio),
     manejadorErrores = inject(ManejadorErroresServicio),
   ) => {
     async function ejecutar<T>(operacion: () => Promise<T>, relanzar = true): Promise<T | undefined> {
@@ -114,6 +119,28 @@ export const CatalogosIngenieriaStore = signalStore(
         patchState(store, { corridas: store.corridas().filter((corrida) => corrida.id !== id) });
       },
 
+      async listarDepartamentos(): Promise<void> {
+        const departamentos = await ejecutar(() => departamentosServicio.listar(), false);
+        if (departamentos) {
+          patchState(store, { departamentos });
+        }
+      },
+
+      async obtenerDepartamento(id: number): Promise<IDepartamento> {
+        return (await ejecutar(() => departamentosServicio.obtener(id)))!;
+      },
+
+      async guardarDepartamento(departamento: IDepartamento): Promise<IDepartamento> {
+        const guardado = (await ejecutar(() => (departamento.id ? departamentosServicio.actualizar(departamento) : departamentosServicio.crear(departamento))))!;
+        patchState(store, { departamentos: await departamentosServicio.listar() });
+        return guardado;
+      },
+
+      async eliminarDepartamento(id: number): Promise<void> {
+        await ejecutar(() => departamentosServicio.eliminar(id));
+        patchState(store, { departamentos: store.departamentos().filter((departamento) => departamento.id !== id) });
+      },
+
       async listarPiezas(): Promise<void> {
         const piezas = await ejecutar(() => piezasServicio.listar(), false);
         if (piezas) {
@@ -167,6 +194,7 @@ export const CatalogosIngenieriaStore = signalStore(
         const resultado = await ejecutar(() => Promise.all([
           Promise.all(DEFINICIONES_CATALOGO.map((definicion) => catalogosServicio.listar(definicion.clave))),
           corridasServicio.listar(),
+          departamentosServicio.listar(),
           piezasServicio.listar(),
           materialesServicio.listar(),
           materialesServicio.listarFamilias(),
@@ -175,9 +203,9 @@ export const CatalogosIngenieriaStore = signalStore(
         if (!resultado) {
           return;
         }
-        const [listas, corridas, piezas, materiales, familias, parametros] = resultado;
+        const [listas, corridas, departamentos, piezas, materiales, familias, parametros] = resultado;
         const registros = Object.fromEntries(DEFINICIONES_CATALOGO.map((definicion, indice) => [definicion.clave, listas[indice]]));
-        patchState(store, { registros, corridas, piezas, materiales, familias, parametros, cargadoCompleto: true });
+        patchState(store, { registros, corridas, departamentos, piezas, materiales, familias, parametros, cargadoCompleto: true });
       },
     };
   }),

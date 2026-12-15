@@ -30,7 +30,6 @@ export interface ICrearUnidadNegocio {
 export interface IActualizarUnidadNegocio {
     codigo: string;
     nombre: string;
-    activo: boolean;
 }
 
 export interface IFilaUnidadNegocio extends IUnidadNegocioRegistro {

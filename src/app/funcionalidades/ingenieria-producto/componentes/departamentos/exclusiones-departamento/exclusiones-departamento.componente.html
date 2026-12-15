@@ -1,0 +1,58 @@
+<section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-exclusiones">
+  <header class="flex flex-col gap-0.5">
+    <h3 id="titulo-exclusiones" class="m-0 text-base font-semibold text-ds-ink">Exclusiones del avance</h3>
+    <span class="text-xs text-ds-muted">{{ resumen() }}</span>
+  </header>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div class="flex items-end gap-2">
+      <div class="ds-field min-w-0 flex-1">
+        <label class="text-xs font-medium text-ds-muted" for="excluir-linea">Línea de producción</label>
+        <p-select inputId="excluir-linea" appendTo="body" [options]="lineasDisponibles()" optionLabel="etiqueta" optionValue="valor" fluid
+          [placeholder]="lineasDisponibles().length ? 'Selecciona una línea' : 'No queda nada por excluir'" [disabled]="!lineasDisponibles().length"
+          [ngModel]="lineaElegida()" (ngModelChange)="lineaElegida.set($event)" />
+      </div>
+      <button type="button" pButton variant="outlined" [disabled]="lineaElegida() === null" (click)="excluir('linea')">Excluir línea</button>
+    </div>
+    <div class="flex items-end gap-2">
+      <div class="ds-field min-w-0 flex-1">
+        <label class="text-xs font-medium text-ds-muted" for="excluir-modelo">Modelo</label>
+        <p-select inputId="excluir-modelo" appendTo="body" [options]="modelosDisponibles()" optionLabel="etiqueta" optionValue="valor" fluid [filter]="true" filterBy="etiqueta"
+          [placeholder]="modelosDisponibles().length ? 'Selecciona un modelo' : 'No queda nada por excluir'" [disabled]="!modelosDisponibles().length"
+          [ngModel]="modeloElegido()" (ngModelChange)="modeloElegido.set($event)" />
+      </div>
+      <button type="button" pButton variant="outlined" [disabled]="modeloElegido() === null" (click)="excluir('modelo')">Excluir modelo</button>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto rounded-lg border border-ds-line">
+    <table class="w-full min-w-[560px] border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+          <th class="w-[120px] px-4 py-3">Tipo</th>
+          <th class="w-[160px] px-4 py-3">Código</th>
+          <th class="px-4 py-3">Descripción</th>
+          <th class="w-[64px] px-4 py-3"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filas(); track fila.tipo + fila.idReferencia) {
+          <tr class="border-b border-ds-line last:border-b-0 hover:bg-ds-canvas">
+            <td class="px-4 py-3"><p-tag [value]="etiquetas[fila.tipo]" [severity]="fila.tipo === 'linea' ? 'info' : 'secondary'" /></td>
+            <td class="px-4 py-3 font-mono font-semibold text-ds-ink">{{ fila.codigo }}</td>
+            <td class="px-4 py-3 text-ds-ink-soft">{{ fila.descripcion }}</td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" pButton variant="text" size="small" severity="danger" title="Quitar exclusión" [attr.aria-label]="'Quitar exclusión de ' + fila.codigo" (click)="quitar(fila)">
+                <svg pIcon="trash" [size]="15"></svg>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="px-4 py-8 text-center text-sm text-ds-muted">Sin exclusiones: todas las líneas y modelos cuentan en el avance.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
