@@ -9,7 +9,7 @@ import { IPrecostoCombinacion } from '../modelos/precosto.interface';
 import { IPieza } from '../modelos/pieza.interface';
 import { consumoTalla, piezasConMaterial, piezasSinMaterial, valoresEfectivos } from './combinacion.utilidades';
 import { tallasCorrida, tallasDePuntos } from './corrida.utilidades';
-import { precostoPiezas } from './precosto.utilidades';
+import { precostoPiezas, renglonesImporte } from './precosto.utilidades';
 
 export interface IContextoListaCombinaciones {
   piezas: IPieza[];
@@ -18,6 +18,8 @@ export interface IContextoListaCombinaciones {
   departamentos: IRegistroBasico[];
   unidades: IRegistroCatalogo[];
   parametros: IParametroCombinacion[];
+  centrosCostos: IRegistroCatalogo[];
+  fracciones: IRegistroCatalogo[];
 }
 
 export function resumenMateriales(combinacion: ICombinacion, modelo: IModelo, catalogoPiezas: IPieza[]): IResumenCaptura {
@@ -32,18 +34,18 @@ export function resumenMateriales(combinacion: ICombinacion, modelo: IModelo, ca
   return { estado: 'parcial', texto: 'Faltan ' + faltan };
 }
 
-export function resumenSku(combinacion: ICombinacion, tallasProcesadas: string[]): IResumenCaptura {
-  if (!tallasProcesadas.length) {
+export function resumenSku(combinacion: ICombinacion, puntosProcesados: number[]): IResumenCaptura {
+  if (!puntosProcesados.length) {
     return { estado: 'sin-capturar', texto: 'Sin tallas a procesar' };
   }
-  const capturados = tallasProcesadas.filter((talla) => combinacion.sku[talla]?.trim()).length;
+  const capturados = puntosProcesados.filter((punto) => combinacion.sku[punto]?.trim()).length;
   if (capturados === 0) {
     return { estado: 'sin-capturar', texto: 'Sin capturar' };
   }
-  if (capturados >= tallasProcesadas.length) {
+  if (capturados >= puntosProcesados.length) {
     return { estado: 'completo', texto: 'Completos' };
   }
-  return { estado: 'parcial', texto: capturados + ' de ' + tallasProcesadas.length };
+  return { estado: 'parcial', texto: capturados + ' de ' + puntosProcesados.length };
 }
 
 export function materialBase(combinacion: ICombinacion, parametros: IParametroCombinacion[], materiales: IMaterial[]): string {
@@ -94,12 +96,13 @@ export function listaMateriales(modelo: IModelo, combinacion: ICombinacion, cont
   });
 }
 
-export function precostoListaMateriales(renglones: IRenglonListaMateriales[], materiales: IMaterial[]): IPrecostoCombinacion {
+export function precostoListaMateriales(renglones: IRenglonListaMateriales[], combinacion: ICombinacion, contexto: IContextoListaCombinaciones): IPrecostoCombinacion {
   return precostoPiezas(
     renglones
       .filter((renglon) => renglon.tipo === 'pieza')
       .map((renglon) => ({ idPiezaModelo: renglon.idPiezaModelo, codigoMaterial: renglon.codigoMaterial, consumo: renglon.consumo ?? 0 })),
-    materiales,
+    contexto.materiales,
+    renglonesImporte(combinacion.detalle.importes ?? [], contexto.departamentos, contexto.centrosCostos),
   );
 }
 
@@ -118,12 +121,12 @@ export function consumoPorTalla(modelo: IModelo, combinacion: ICombinacion, cont
       llevaPorcentajePunto: detalles.get(piezaModelo.id)?.llevaPorcentajePunto ?? pieza?.llevaPorcentajePunto ?? false,
     };
   });
-  const filas = tallasCorrida(corrida).map((talla, indice) => ({
+  const filas = tallasCorrida(corrida).map((talla, indiceTalla) => ({
     talla,
     esBase: talla === tallaBase,
-    seProcesa: procesados.has(indice + 1),
+    seProcesa: procesados.has(indiceTalla + 1),
     consumos: piezas.map((piezaModelo, indice) => (columnas[indice].llevaPorcentajePunto
-      ? consumoTalla(piezaModelo.consumo, combinacion.detalle.porcentajes[talla])
+      ? consumoTalla(piezaModelo.consumo, combinacion.detalle.porcentajes[indiceTalla + 1])
       : piezaModelo.consumo)),
   }));
   return { tallaBase, columnas, filas };

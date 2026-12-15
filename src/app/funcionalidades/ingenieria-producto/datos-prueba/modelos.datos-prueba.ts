@@ -1,8 +1,16 @@
-import { ICombinacion, IDetalleCombinacion, IValoresCombinacion, VALORES_COMBINACION_VACIOS } from '../modelos/combinacion.interface';
+import {
+  DATOS_OTRAS_AREAS_VACIOS,
+  ICombinacion,
+  IDetalleCombinacion,
+  IEquivalenciaCombinacion,
+  IImporteCombinacion,
+  IValoresCombinacion,
+  VALORES_COMBINACION_VACIOS,
+} from '../modelos/combinacion.interface';
 import { IFotoArchivo } from '../modelos/foto-archivo.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
-import { aplicarPorcentajeCentral, codigoCombinacion, segmentosCodigo } from '../utilidades/combinacion.utilidades';
+import { aplicarPorcentajeCentral, codigoCombinacion, segmentosCodigo, valoresEquivalencia } from '../utilidades/combinacion.utilidades';
 import { puntosCorrida, tallasCorrida } from '../utilidades/corrida.utilidades';
 import { fotoModelo } from '../utilidades/version-modelo.utilidades';
 import { CORRIDAS_PRUEBA, PARAMETROS_COMBINACION_PRUEBA, PIEZAS_PRUEBA, REGISTROS_CATALOGO_PRUEBA } from './catalogos.datos-prueba';
@@ -26,9 +34,21 @@ function piezasModelo(idModelo: number, idCorrida: number, idsPieza: number[]): 
   });
 }
 
-function tamanosMaterial(tallas: string[]): Record<string, number | null> {
-  return Object.fromEntries(tallas.map((talla, indice) => [talla, Math.min(8, Math.floor(indice / 4) + 1)]));
+function tamanosMaterial(tallas: string[]): Record<number, string | null> {
+  return Object.fromEntries(tallas.map((_, indice) => [indice + 1, String(Math.min(8, Math.floor(indice / 4) + 1))]));
 }
+
+function equivalenciaCorrida(idCorrida: number, idSistema: number): IEquivalenciaCombinacion {
+  const corrida = CORRIDAS_PRUEBA.find((item) => item.id === idCorrida)!;
+  const sistema = corrida.equivalencias.find((item) => item.id === idSistema)!;
+  return { tipo: 'equivalencia', idPiezaModelo: null, idSistemaCorrida: idSistema, valores: valoresEquivalencia(tallasCorrida(corrida), sistema.valores) };
+}
+
+const IMPORTES_RDX: IImporteCombinacion[] = [
+  { idDepartamento: 1, idCentroCosto: 1, importe: 38.5 },
+  { idDepartamento: 2, idCentroCosto: 2, importe: 42 },
+  { idDepartamento: 3, idCentroCosto: 3, importe: 25.75 },
+];
 
 function detalle(
   piezas: IPiezaModelo[],
@@ -36,6 +56,7 @@ function detalle(
   tallas: string[],
   tallaBase: string,
   textos: Record<number, string> = {},
+  extra: Pick<Partial<IDetalleCombinacion>, 'importes'> & { equivalencia?: IEquivalenciaCombinacion } = {},
 ): IDetalleCombinacion {
   const catalogo = new Map(PIEZAS_PRUEBA.map((pieza) => [pieza.id, pieza]));
   const conMaterial = piezas.filter((pieza) => catalogo.get(pieza.idPieza)?.tipo === 'pieza');
@@ -55,7 +76,11 @@ function detalle(
     conceptos: piezas
       .filter((pieza) => catalogo.get(pieza.idPieza)?.tipo === 'concepto')
       .map((pieza) => ({ idPieza: pieza.idPieza, texto: textos[pieza.idPieza] ?? '' })),
-    tamanos: piezas.filter((pieza) => pieza.desglose).map((pieza) => ({ idPiezaModelo: pieza.id, tallas: tamanosMaterial(tallas) })),
+    equivalencias: [
+      ...piezas.filter((pieza) => pieza.desglose).map((pieza): IEquivalenciaCombinacion => ({ tipo: 'tamano', idPiezaModelo: pieza.id, idSistemaCorrida: null, valores: tamanosMaterial(tallas) })),
+      ...(extra.equivalencia ? [extra.equivalencia] : []),
+    ],
+    importes: extra.importes ?? [],
     porcentajes: aplicarPorcentajeCentral(tallas, tallaBase, 2, 2),
   };
 }
@@ -76,8 +101,11 @@ function combinacion(
     estado: 'borrador',
     version: 1,
     fechaVigencia: null,
+    motivoObsoleta: null,
     detalle: detalleCombinacion,
     sku: {},
+    fotos: [],
+    ...DATOS_OTRAS_AREAS_VACIOS,
     versiones: [],
     detalleLiberado: null,
     ...extra,
@@ -107,10 +135,13 @@ const PIEZAS_GSX = piezasModelo(102, 1, [1, 4, 201, 204, 352, 451, 653, 851, 853
 const PIEZAS_PWR = piezasModelo(103, 1, [1, 17, 201, 400, 453, 651, 655, 851, 853, 855, 856, 954, 1006]);
 const PIEZAS_VLT = piezasModelo(105, 2, [1, 200, 351, 451, 653, 853, 855, 952, 954]);
 
-const DETALLE_RDX = detalle(PIEZAS_RDX, MATERIALES_RDX, TALLAS_C1, '27', { 1002: 'Corte láser en chinela', 1011: 'Doble costura en talón' });
-const DETALLE_RDX_V1 = { ...DETALLE_RDX, piezas: DETALLE_RDX.piezas.map((pieza) => pieza.idPiezaModelo === 10101 ? { ...pieza, codigoMaterial: 'PIEL02007' } : pieza) };
+const DETALLE_RDX = detalle(PIEZAS_RDX, MATERIALES_RDX, TALLAS_C1, '27', { 1002: 'Corte láser en chinela', 1011: 'Doble costura en talón' }, {
+  importes: IMPORTES_RDX,
+  equivalencia: equivalenciaCorrida(1, 1),
+});
+const DETALLE_RDX_V1 = { ...DETALLE_RDX, importes: IMPORTES_RDX.slice(0, 2), piezas: DETALLE_RDX.piezas.map((pieza) => pieza.idPiezaModelo === 10101 ? { ...pieza, codigoMaterial: 'PIEL02007' } : pieza) };
 
-const SKU_RDX = Object.fromEntries(TALLAS_C1.slice(8, 20).map((talla, indice) => [talla, 'R' + String(101 + indice)]));
+const SKU_RDX: Record<number, string> = Object.fromEntries(TALLAS_C1.slice(8, 20).map((_, indice) => [indice + 9, 'R' + String(101 + indice)]));
 
 function puntosDeCorrida(idCorrida: number, sinExtremos = false): number[] {
   const puntos = puntosCorrida(CORRIDAS_PRUEBA.find((corrida) => corrida.id === idCorrida));
@@ -146,7 +177,6 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     fotos: [foto(1, 'assets/mock/ingenieria-producto/modelo-rdx.jpg')],
     rutaFichaTecnica: null,
     rutaVideo: null,
-    idFraccionArancelaria: 1,
     claveSat: '53111600',
     idCorrida: 1,
     puntosProcesados: puntosDeCorrida(1, true),
@@ -157,6 +187,12 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
         version: 2,
         fechaVigencia: fecha('2026-11-28T16:20:00'),
         sku: SKU_RDX,
+        fotos: [foto(11, 'assets/mock/ingenieria-producto/modelo-rdx.jpg')],
+        idFraccionArancelaria: 1,
+        leyendaFacturacion: 'BOTA INDUSTRIAL CON CASQUILLO DIELÉCTRICO',
+        leyendaAdicional: 'HECHO EN MÉXICO',
+        unidadAduana: 1,
+        pesoCaja: 1.85,
         detalleLiberado: DETALLE_RDX,
         versiones: [
           { numero: 1, estado: 'obsoleta', fechaLiberacion: fecha('2026-06-10T12:00:00'), usuario: 'ingenieria', cambios: [] },
@@ -202,7 +238,6 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     fotos: [foto(2, 'assets/mock/ingenieria-producto/modelo-gsx.webp')],
     rutaFichaTecnica: null,
     rutaVideo: null,
-    idFraccionArancelaria: 2,
     claveSat: '53111600',
     idCorrida: 1,
     puntosProcesados: puntosDeCorrida(1),
@@ -211,7 +246,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
       combinacion(3, 'GSX', { color: 'NEG', casco: 'C', accesorios: ['R'], material: 'PIEL02041' }, detalle(PIEZAS_GSX, {
         1: 'PIEL02041', 4: 'PIEL02041', 201: 'SINT02005', 204: 'SINT02005', 352: 'SINT03003', 451: 'SINT01024', 653: 'ACCE04016',
         851: 'CASC01062', 853: 'PLAN01006', 855: 'SUEL01141', 856: 'CORD02008', 952: 'PLAN02071', 954: 'CAJA01006',
-      }, TALLAS_C1, '27', { 1004: 'Logotipo en lengüeta' })),
+      }, TALLAS_C1, '27', { 1004: 'Logotipo en lengüeta' }), { idFraccionArancelaria: 2 }),
     ],
     estadoRevision: 'en-revision',
     motivoRechazo: null,
@@ -243,7 +278,6 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     fotos: [foto(3, 'assets/mock/ingenieria-producto/modelo-pwr.jpg')],
     rutaFichaTecnica: null,
     rutaVideo: null,
-    idFraccionArancelaria: 1,
     claveSat: '53111600',
     idCorrida: 1,
     puntosProcesados: puntosDeCorrida(1),
@@ -251,7 +285,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     combinaciones: [
       combinacion(4, 'PWR', { color: 'MIE', casco: 'C', accesorios: ['D'], material: 'PIEL02007' }, detalle(PIEZAS_PWR, {
         1: 'PIEL02007', 17: 'PIEL02007', 201: 'SINT02005', 400: 'SINT03026', 851: 'CASC01062',
-      }, TALLAS_C1, '27')),
+      }, TALLAS_C1, '27'), { idFraccionArancelaria: 1 }),
     ],
     estadoRevision: 'en-edicion',
     motivoRechazo: 'Falta capturar materiales de la combinación MIE y revisar el consumo de la chinela.',
@@ -284,7 +318,6 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     fotos: [],
     rutaFichaTecnica: null,
     rutaVideo: null,
-    idFraccionArancelaria: null,
     claveSat: '',
     idCorrida: null,
     puntosProcesados: [],
@@ -317,7 +350,6 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     fotos: [],
     rutaFichaTecnica: null,
     rutaVideo: null,
-    idFraccionArancelaria: 2,
     claveSat: '53111600',
     idCorrida: 2,
     puntosProcesados: puntosDeCorrida(2),
@@ -329,6 +361,8 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
         estado: 'liberada',
         version: 1,
         fechaVigencia: fecha('2025-03-01T09:00:00'),
+        idFraccionArancelaria: 2,
+        leyendaFacturacion: 'ZAPATO DE DAMA',
         versiones: [{ numero: 1, estado: 'liberada', fechaLiberacion: fecha('2025-03-01T09:00:00'), usuario: 'ingenieria', cambios: [] }],
       }),
     ],

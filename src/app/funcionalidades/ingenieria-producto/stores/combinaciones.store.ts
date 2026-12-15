@@ -16,7 +16,6 @@ import {
   precostoListaMateriales,
   resumenMateriales,
   resumenSku,
-  tallasProcesadasModelo,
 } from '../utilidades/lista-combinaciones.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
 
@@ -55,6 +54,8 @@ export const CombinacionesStore = signalStore(
       departamentos: catalogos.departamentos(),
       unidades: catalogos.registrosDe('unidades-medida'),
       parametros: catalogos.parametros(),
+      centrosCostos: catalogos.registrosDe('centros-costos'),
+      fracciones: catalogos.registrosDe('fracciones-arancelarias'),
     }));
     return {
       contexto,
@@ -62,7 +63,6 @@ export const CombinacionesStore = signalStore(
         const datos = contexto();
         const accesorios = catalogos.registrosDe('accesorios');
         return modelos().flatMap((modelo) => {
-          const tallas = tallasProcesadasModelo(modelo, datos.corridas);
           return modelo.combinaciones.map((combinacion) => {
             const bloqueoEliminar = EliminarCombinacionCasoUso.bloqueo({ modelo, idCombinacion: combinacion.id });
             return {
@@ -74,7 +74,7 @@ export const CombinacionesStore = signalStore(
               codigoConGuiones: codigoConGuiones(segmentosCodigo(modelo.codigo, combinacion.valores, datos.parametros, accesorios)),
               materialBase: materialBase(combinacion, datos.parametros, datos.materiales),
               materiales: resumenMateriales(combinacion, modelo, datos.piezas),
-              sku: resumenSku(combinacion, tallas),
+              sku: resumenSku(combinacion, modelo.puntosProcesados),
               bloqueoEliminar,
               editable: modelo.estadoRevision === 'en-edicion' && combinacion.estado === 'borrador',
             };
@@ -120,7 +120,10 @@ export const CombinacionesStore = signalStore(
     return {
       seleccionada,
       listaMateriales: lista,
-      precosto: computed(() => precostoListaMateriales(lista(), contexto().materiales)),
+      precosto: computed(() => {
+        const fila = seleccionada();
+        return fila ? precostoListaMateriales(lista(), fila.combinacion, contexto()) : null;
+      }),
       consumoPorTalla: computed(() => {
         const fila = seleccionada();
         const modelo = modeloSeleccionado();

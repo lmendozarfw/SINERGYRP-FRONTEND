@@ -1,3 +1,4 @@
+import { IFotoArchivo } from './foto-archivo.interface';
 import { ConceptoCombinacion } from './parametro-combinacion.interface';
 
 export type EstadoCombinacion = 'borrador' | 'liberada' | 'obsoleta';
@@ -21,17 +22,36 @@ export interface IConceptoCombinacion {
   texto: string;
 }
 
-export interface IAsignacionTamano {
-  idPiezaModelo: number;
-  tallas: Record<string, number | null>;
+export type TipoEquivalenciaCombinacion = 'equivalencia' | 'tamano';
+
+export interface IEquivalenciaCombinacion {
+  tipo: TipoEquivalenciaCombinacion;
+  idPiezaModelo: number | null;
+  idSistemaCorrida: number | null;
+  valores: Record<number, string | null>;
+}
+
+export interface IImporteCombinacion {
+  idDepartamento: number;
+  idCentroCosto: number;
+  importe: number;
 }
 
 export interface IDetalleCombinacion {
   piezas: IDetallePiezaCombinacion[];
   conceptos: IConceptoCombinacion[];
-  tamanos: IAsignacionTamano[];
-  porcentajes: Record<string, number>;
+  equivalencias: IEquivalenciaCombinacion[];
+  importes: IImporteCombinacion[];
+  porcentajes: Record<number, number>;
 }
+
+export const DETALLE_COMBINACION_VACIO: IDetalleCombinacion = {
+  piezas: [],
+  conceptos: [],
+  equivalencias: [],
+  importes: [],
+  porcentajes: {},
+};
 
 export interface IVersionCombinacion {
   numero: number;
@@ -50,11 +70,28 @@ export interface ICombinacion {
   estado: EstadoCombinacion;
   version: number;
   fechaVigencia: Date | null;
+  motivoObsoleta: string | null;
   detalle: IDetalleCombinacion;
-  sku: Record<string, string>;
+  sku: Record<number, string>;
+  fotos: IFotoArchivo[];
+  idFraccionArancelaria: number | null;
+  leyendaFacturacion: string | null;
+  leyendaAdicional: string | null;
+  unidadAduana: number | null;
+  pesoCaja: number | null;
   versiones: IVersionCombinacion[];
   detalleLiberado: IDetalleCombinacion | null;
 }
+
+export type IDatosOtrasAreasCombinacion = Pick<ICombinacion, 'idFraccionArancelaria' | 'leyendaFacturacion' | 'leyendaAdicional' | 'unidadAduana' | 'pesoCaja'>;
+
+export const DATOS_OTRAS_AREAS_VACIOS: IDatosOtrasAreasCombinacion = {
+  idFraccionArancelaria: null,
+  leyendaFacturacion: null,
+  leyendaAdicional: null,
+  unidadAduana: null,
+  pesoCaja: null,
+};
 
 export const VALORES_COMBINACION_VACIOS: IValoresCombinacion = {
   generacion: null,

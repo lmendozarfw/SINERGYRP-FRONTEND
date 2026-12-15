@@ -21,7 +21,13 @@ import { TipoVersion } from '../../modelos/version.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
 import { FichaModeloStore } from '../../stores/ficha-modelo.store';
 import { PreferenciasIngenieriaStore } from '../../stores/preferencias-ingenieria.store';
-import { CombinacionesModeloComponente, ICopiaCombinacion, OpcionesConceptos } from '../../componentes/ficha/combinaciones-modelo/combinaciones-modelo.componente';
+import {
+  CombinacionesModeloComponente,
+  IAgregarFotosCombinacion,
+  ICopiaCombinacion,
+  IFotoCombinacion,
+  OpcionesConceptos,
+} from '../../componentes/ficha/combinaciones-modelo/combinaciones-modelo.componente';
 import { CorridaModeloComponente } from '../../componentes/ficha/corrida-modelo/corrida-modelo.componente';
 import { DatosGeneralesModeloComponente, IOpcionesDatosGenerales } from '../../componentes/ficha/datos-generales-modelo/datos-generales-modelo.componente';
 import { DetalleCombinacionComponente, IGuardarDetalle, IOpcionesDetalleCombinacion } from '../../componentes/ficha/detalle-combinacion/detalle-combinacion.componente';
@@ -41,8 +47,8 @@ const PASOS: (IPasoAsistente & { descripcion: string })[] = [
   { id: 2, titulo: 'Corrida', descripcion: 'Corrida del modelo y sus equivalencias, tomadas del catálogo de corridas.' },
   { id: 3, titulo: 'Piezas', descripcion: 'Piezas del modelo con unidad, departamento, corrida, suaje, consumo y rendimiento.' },
   { id: 4, titulo: 'Combinaciones', descripcion: 'Combinaciones del modelo y su código. Copia, elimina o pasa a borrador.' },
-  { id: 5, titulo: 'Detalle de combinación', descripcion: 'Materiales, datos técnicos, tamaños de material y consumos por punto.' },
-  { id: 6, titulo: 'SKU', descripcion: 'SKU por talla de cada combinación. Captura manual y opcional.' },
+  { id: 5, titulo: 'Detalle de combinación', descripcion: 'Materiales, datos técnicos, tamaños de material, consumos por punto e importes por departamento.' },
+  { id: 6, titulo: 'SKU y equivalencias', descripcion: 'SKU y equivalencia por talla de cada combinación. Captura manual y opcional.' },
   { id: 7, titulo: 'Revisión y liberación', descripcion: 'Enviar a revisión, autorizar o rechazar, versiones y liberación por combinación.' },
 ];
 
@@ -99,7 +105,6 @@ export class FichaModeloPagina {
     lineas: this.catalogos.registrosDe('lineas'),
     hormas: this.catalogos.hormas(),
     moldes: this.catalogos.moldes(),
-    fracciones: this.catalogos.registrosDe('fracciones-arancelarias'),
     colecciones: this.catalogos.registrosDe('colecciones'),
     corridas: this.catalogos.corridas(),
     piezas: this.catalogos.piezas(),
@@ -119,7 +124,10 @@ export class FichaModeloPagina {
     departamentos: this.catalogos.departamentos(),
     unidades: this.catalogos.registrosDe('unidades-medida'),
     corridas: this.catalogos.corridas(),
+    centrosCostos: this.catalogos.registrosDe('centros-costos'),
   }));
+
+  protected readonly fraccionesArancelarias = computed(() => this.catalogos.registrosDe('fracciones-arancelarias'));
 
   protected readonly opcionesConceptos = computed<OpcionesConceptos>(() => ({
     generacion: this.catalogos.registrosDe('generaciones'),
@@ -241,7 +249,7 @@ export class FichaModeloPagina {
   }
 
   protected copiarCombinacion(copia: ICopiaCombinacion): void {
-    void this.notificar(this.store.copiarCombinacion(copia.idOrigen, copia.valores), 'Combinación copiada', 'Nace en borrador con el detalle de la original y sin SKU.');
+    void this.notificar(this.store.copiarCombinacion(copia.idOrigen, copia.valores), 'Combinación copiada', 'Nace en borrador con el detalle de la original, sin SKU ni fotos.');
   }
 
   protected eliminarCombinacion(combinacion: ICombinacion): void {
@@ -274,8 +282,28 @@ export class FichaModeloPagina {
     void this.notificar(this.store.guardarDetalle(idCombinacion, detalle), 'Detalle guardado');
   }
 
-  protected guardarSku({ idCombinacion, sku }: IGuardarSku): void {
-    void this.notificar(this.store.guardarSku(idCombinacion, sku), 'SKU guardados');
+  protected guardarSku({ idCombinacion, sku, equivalencia }: IGuardarSku): void {
+    void this.notificar(this.store.guardarSku(idCombinacion, sku, equivalencia), 'SKU y equivalencia guardados');
+  }
+
+  protected agregarFotosCombinacion({ idCombinacion, archivos }: IAgregarFotosCombinacion): void {
+    void this.notificar(this.store.agregarFotosCombinacion(idCombinacion, archivos), archivos.length === 1 ? 'Foto agregada' : 'Fotos agregadas');
+  }
+
+  protected marcarFotoPrincipalCombinacion({ idCombinacion, idFoto }: IFotoCombinacion): void {
+    void this.notificar(this.store.marcarFotoPrincipalCombinacion(idCombinacion, idFoto), 'Foto principal actualizada');
+  }
+
+  protected quitarFotoCombinacion({ idCombinacion, idFoto }: IFotoCombinacion): void {
+    const foto = this.store.modelo()?.combinaciones.find((item) => item.id === idCombinacion)?.fotos.find((item) => item.id === idFoto);
+    this.confirmacion.mostrar({
+      titulo: '¿Quitar foto?',
+      mensaje: foto?.principal ? 'Es la foto principal: la siguiente foto pasará a ser la principal.' : 'La foto se quitará de la combinación.',
+      tipo: 'peligro',
+      textoAceptar: 'Quitar',
+      textoCancelar: 'Cancelar',
+      alConfirmar: () => this.notificar(this.store.quitarFotoCombinacion(idCombinacion, idFoto), 'Foto quitada'),
+    });
   }
 
   protected enviarARevision(): void {

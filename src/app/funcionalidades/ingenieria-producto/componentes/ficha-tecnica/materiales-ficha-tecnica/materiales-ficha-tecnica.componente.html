@@ -73,8 +73,23 @@
         </tbody>
         @if (mostrarPrecosto()) {
           <tfoot>
+            <tr class="border-t border-ds-line">
+              <th scope="row" colspan="10" class="px-3 py-1.5 text-right text-xs font-normal text-ds-ink-soft">Materiales por par</th>
+              <td class="px-3 py-2 text-right font-mono text-sm tabular-nums text-ds-ink">{{ materiales() }}</td>
+            </tr>
+            @for (importe of importes(); track importe.idDepartamento + '-' + importe.idCentroCosto) {
+              <tr>
+                <th scope="row" colspan="10" class="px-3 py-1.5 text-right text-xs font-normal text-ds-ink-soft">{{ importe.departamento }} · {{ importe.centroCosto }}</th>
+                <td class="px-3 py-1.5 text-right font-mono text-sm tabular-nums text-ds-ink">{{ textoMonto(importe.importe) }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <th scope="row" colspan="10" class="px-3 py-1.5 text-right text-xs font-normal text-ds-ink-soft">Importes por departamento</th>
+                <td class="px-3 py-1.5 text-right font-mono text-sm tabular-nums text-ds-muted">Sin importes</td>
+              </tr>
+            }
             <tr class="border-t border-ds-line bg-ds-canvas-strong">
-              <th scope="row" colspan="10" class="px-3 py-2 text-right text-xs font-semibold text-ds-ink">Precosto de materiales por par</th>
+              <th scope="row" colspan="10" class="px-3 py-2 text-right text-xs font-semibold text-ds-ink">Precosto por par</th>
               <td class="px-3 py-2 text-right font-mono text-sm font-semibold tabular-nums text-ds-ink">{{ total() }}</td>
             </tr>
           </tfoot>
@@ -83,7 +98,7 @@
     </div>
     @if (mostrarPrecosto()) {
       <p class="m-0 text-xs text-ds-muted">
-        Precio del proveedor principal de cada material por el consumo por par, sin convertir unidades (provisional).
+        Precio del proveedor principal de cada material por el consumo por par, sin convertir unidades (provisional), más los importes por departamento y centro de costos.
         @if (avisos().length) { Pendiente: {{ avisos().join(' · ') }}. }
       </p>
     }

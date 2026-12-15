@@ -38,7 +38,6 @@ export class ModelosServicioPrueba implements ModelosServicio {
       fechaAlta: ahora,
       actualizadoEn: ahora,
       origen: 'ingenieria',
-      idFraccionArancelaria: null,
       claveSat: '',
       idCorrida: null,
       puntosProcesados: [],
@@ -95,6 +94,19 @@ export class ModelosServicioPrueba implements ModelosServicio {
           : [...modelo.combinaciones, nueva],
       };
     });
+  }
+
+  agregarFotosCombinacion(idModelo: number, idCombinacion: number, fotos: INuevaFoto[]): Promise<IModelo> {
+    const primerId = this.siguienteIdFoto();
+    return this.modificarCombinacion(idModelo, idCombinacion, (combinacion) => ({ ...combinacion, fotos: agregarFotos(combinacion.fotos, fotos, primerId) }));
+  }
+
+  quitarFotoCombinacion(idModelo: number, idCombinacion: number, idFoto: number): Promise<IModelo> {
+    return this.modificarCombinacion(idModelo, idCombinacion, (combinacion) => ({ ...combinacion, fotos: quitarFoto(combinacion.fotos, idFoto) }));
+  }
+
+  marcarFotoPrincipalCombinacion(idModelo: number, idCombinacion: number, idFoto: number): Promise<IModelo> {
+    return this.modificarCombinacion(idModelo, idCombinacion, (combinacion) => ({ ...combinacion, fotos: marcarFotoPrincipal(combinacion.fotos, idFoto) }));
   }
 
   eliminarCombinacion(idModelo: number, idCombinacion: number): Promise<IModelo> {
@@ -158,7 +170,7 @@ export class ModelosServicioPrueba implements ModelosServicio {
   marcarCombinacionObsoleta(idModelo: number, idCombinacion: number, motivo: string | null): Promise<IModelo> {
     return this.modificar(idModelo, (modelo) => {
       const combinaciones = modelo.combinaciones.map((combinacion): ICombinacion => (combinacion.id === idCombinacion
-        ? { ...combinacion, estado: 'obsoleta', versiones: combinacion.versiones.map((item) => ({ ...item, estado: 'obsoleta' as const })) }
+        ? { ...combinacion, estado: 'obsoleta', motivoObsoleta: motivo, versiones: combinacion.versiones.map((item) => ({ ...item, estado: 'obsoleta' as const })) }
         : combinacion));
       const codigo = combinaciones.find((item) => item.id === idCombinacion)?.codigo ?? '';
       return this.conEvento({ ...modelo, combinaciones }, 'combinacion-obsoleta', codigo + (motivo ? ' · ' + motivo : ''));
@@ -197,6 +209,7 @@ export class ModelosServicioPrueba implements ModelosServicio {
         return {
           ...combinacion,
           estado: 'liberada',
+          motivoObsoleta: null,
           version: numero,
           fechaVigencia: new Date(),
           detalle: structuredClone(detalle),
@@ -233,13 +246,22 @@ export class ModelosServicioPrueba implements ModelosServicio {
     return this.datos.responder(modificado);
   }
 
+  private modificarCombinacion(idModelo: number, idCombinacion: number, cambio: (combinacion: ICombinacion) => ICombinacion): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => {
+      if (!modelo.combinaciones.some((item) => item.id === idCombinacion)) {
+        throw new Error('La combinación ya no existe.');
+      }
+      return { ...modelo, combinaciones: modelo.combinaciones.map((item) => (item.id === idCombinacion ? cambio(item) : item)) };
+    });
+  }
+
   private conEvento(modelo: IModelo, tipo: TipoEventoModelo, comentario: string | null): IModelo {
     const id = modelo.historial.reduce((mayor, evento) => Math.max(mayor, evento.id), 0) + 1;
     return { ...modelo, historial: [...modelo.historial, { id, fecha: new Date(), usuario: this.usuario, tipo, comentario }] };
   }
 
   private siguienteIdFoto(): number {
-    return this.datos.modelos.flatMap((modelo) => modelo.fotos).reduce((mayor, item) => Math.max(mayor, item.id), 0) + 1;
+    return this.datos.modelos.flatMap((modelo) => [...modelo.fotos, ...modelo.combinaciones.flatMap((combinacion) => combinacion.fotos)]).reduce((mayor, item) => Math.max(mayor, item.id), 0) + 1;
   }
 
   private siguienteIdCombinacion(): number {

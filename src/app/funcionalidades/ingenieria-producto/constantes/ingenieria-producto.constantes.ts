@@ -9,6 +9,8 @@ import { ConceptoCombinacion } from '../modelos/parametro-combinacion.interface'
 import { CampoFiltroModelo } from '../modelos/filtro-modelo.interface';
 
 export const LARGO_MAXIMO_SKU = 4;
+export const LARGO_MAXIMO_EQUIVALENCIA = 4;
+export const IMPORTE_MAXIMO_COMBINACION = 999999.99;
 export const LARGO_MAXIMO_CODIGO_MODELO = 15;
 export const LARGO_MAXIMO_NUMERO_PIEZA = 5;
 export const FORMATOS_FOTO = 'image/png,image/jpeg,image/webp';

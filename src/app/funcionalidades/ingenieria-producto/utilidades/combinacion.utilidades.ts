@@ -9,7 +9,7 @@ import {
   PORCENTAJE_PUNTO_MINIMO,
 } from '../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../modelos/catalogo.interface';
-import { ICombinacion, IDetalleCombinacion, IValoresCombinacion } from '../modelos/combinacion.interface';
+import { ICombinacion, IDetalleCombinacion, IEquivalenciaCombinacion, IImporteCombinacion, IValoresCombinacion, TipoEquivalenciaCombinacion } from '../modelos/combinacion.interface';
 import { IDepartamento } from '../modelos/departamento.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
@@ -161,8 +161,14 @@ export function cambiosDetalle(anterior: IDetalleCombinacion | null, actual: IDe
   if (JSON.stringify(anterior.porcentajes) !== JSON.stringify(actual.porcentajes)) {
     cambios.push('% por punto de la corrida');
   }
-  if (JSON.stringify(anterior.tamanos) !== JSON.stringify(actual.tamanos)) {
+  if (JSON.stringify(equivalenciasDe(anterior, 'tamano')) !== JSON.stringify(equivalenciasDe(actual, 'tamano'))) {
     cambios.push('Tamaños de material por talla');
+  }
+  if (JSON.stringify(equivalenciasDe(anterior, 'equivalencia')) !== JSON.stringify(equivalenciasDe(actual, 'equivalencia'))) {
+    cambios.push('Equivalencia por talla');
+  }
+  if (JSON.stringify(ordenarImportes(anterior.importes ?? [])) !== JSON.stringify(ordenarImportes(actual.importes ?? []))) {
+    cambios.push('Importes por departamento y centro de costos');
   }
   if (JSON.stringify(anterior.conceptos) !== JSON.stringify(actual.conceptos)) {
     cambios.push('Texto de conceptos');
@@ -193,18 +199,19 @@ export function copiarDetalle(origen: IDetalleCombinacion, piezasModelo: IPiezaM
     detalle: {
       piezas: copia.piezas.filter((pieza) => ids.has(pieza.idPiezaModelo)),
       conceptos: copia.conceptos.filter((concepto) => idsPieza.has(concepto.idPieza)),
-      tamanos: copia.tamanos.filter((tamano) => ids.has(tamano.idPiezaModelo)),
+      equivalencias: (copia.equivalencias ?? []).filter((item) => item.tipo === 'equivalencia' || (item.idPiezaModelo !== null && ids.has(item.idPiezaModelo))),
+      importes: copia.importes ?? [],
       porcentajes: copia.porcentajes,
     },
     omitidas: origen.piezas.filter((pieza) => !ids.has(pieza.idPiezaModelo)).length,
   };
 }
 
-export function porcentajesBase(tallas: string[], anteriores: Record<string, number> = {}): Record<string, number> {
-  return Object.fromEntries(tallas.map((talla) => [talla, anteriores[talla] ?? 100]));
+export function porcentajesBase(puntos: number, anteriores: Record<number, number> = {}): Record<number, number> {
+  return Object.fromEntries(Array.from({ length: puntos }, (_, indice) => [indice + 1, anteriores[indice + 1] ?? 100]));
 }
 
-export function aplicarPorcentajeCentral(tallas: string[], tallaBase: string, porcentaje: number, intervalo: number): Record<string, number> {
+export function aplicarPorcentajeCentral(tallas: string[], tallaBase: string, porcentaje: number, intervalo: number): Record<number, number> {
   if (porcentaje <= 0 || porcentaje > PORCENTAJE_CENTRAL_MAXIMO) {
     throw new RangeError('El % que sube o baja va de 0 a ' + PORCENTAJE_CENTRAL_MAXIMO + '.');
   }
@@ -218,7 +225,7 @@ export function aplicarPorcentajeCentral(tallas: string[], tallaBase: string, po
   return Object.fromEntries(tallas.map((talla, indice) => {
     const pasos = Math.trunc(Math.abs(indice - base) / intervalo) * (indice < base ? -1 : 1);
     const valor = Math.min(PORCENTAJE_PUNTO_MAXIMO, Math.max(PORCENTAJE_PUNTO_MINIMO, 100 + pasos * porcentaje));
-    return [talla, valor];
+    return [indice + 1, valor];
   }));
 }
 
@@ -226,7 +233,7 @@ export function consumoTalla(consumo: number, porcentaje: number | undefined): n
   return Math.round(consumo * (porcentaje ?? 100)) / 100;
 }
 
-export function skuDuplicados(combinaciones: ICombinacion[], idCombinacion: number, sku: Record<string, string>): string[] {
+export function skuDuplicados(combinaciones: ICombinacion[], idCombinacion: number, sku: Record<number, string>): string[] {
   const usados = new Map<string, string>();
   for (const combinacion of combinaciones) {
     if (combinacion.id === idCombinacion) {
@@ -241,4 +248,49 @@ export function skuDuplicados(combinaciones: ICombinacion[], idCombinacion: numb
   const propios = Object.values(sku).filter(Boolean).map((valor) => valor.toUpperCase());
   const repetidos = propios.filter((valor, indice) => propios.indexOf(valor) !== indice || usados.has(valor));
   return [...new Set(repetidos)];
+}
+
+export function equivalenciasDe(detalle: IDetalleCombinacion, tipo: TipoEquivalenciaCombinacion): IEquivalenciaCombinacion[] {
+  return (detalle.equivalencias ?? []).filter((item) => item.tipo === tipo);
+}
+
+export function equivalenciaCombinacion(detalle: IDetalleCombinacion): IEquivalenciaCombinacion | null {
+  return equivalenciasDe(detalle, 'equivalencia')[0] ?? null;
+}
+
+export function conEquivalencia(detalle: IDetalleCombinacion, equivalencia: IEquivalenciaCombinacion | null): IDetalleCombinacion {
+  return { ...detalle, equivalencias: [...equivalenciasDe(detalle, 'tamano'), ...(equivalencia ? [equivalencia] : [])] };
+}
+
+export function claveImporte(importe: Pick<IImporteCombinacion, 'idDepartamento' | 'idCentroCosto'>): string {
+  return importe.idDepartamento + '/' + importe.idCentroCosto;
+}
+
+export function ordenarImportes(importes: IImporteCombinacion[]): IImporteCombinacion[] {
+  return [...importes].sort((a, b) => a.idDepartamento - b.idDepartamento || a.idCentroCosto - b.idCentroCosto);
+}
+
+export function erroresImportes(importes: IImporteCombinacion[]): string[] {
+  const errores: string[] = [];
+  const claves = importes.map(claveImporte);
+  if (claves.some((clave, indice) => claves.indexOf(clave) !== indice)) {
+    errores.push('No se puede repetir el mismo departamento con el mismo centro de costos.');
+  }
+  if (importes.some((item) => !(item.importe > 0))) {
+    errores.push('Cada importe debe ser mayor a 0.');
+  }
+  return errores;
+}
+
+export function limpiarSku(sku: Record<number, string>): Record<number, string> {
+  return Object.fromEntries(
+    Object.entries(sku)
+      .map(([punto, valor]) => [Number(punto), (valor ?? '').trim().toUpperCase()] as const)
+      .filter(([, valor]) => valor)
+      .sort(([a], [b]) => a - b),
+  );
+}
+
+export function valoresEquivalencia(tallas: string[], valoresPorTalla: Record<string, string>): Record<number, string | null> {
+  return Object.fromEntries(tallas.map((talla, indice) => [indice + 1, valoresPorTalla[talla] || null]));
 }

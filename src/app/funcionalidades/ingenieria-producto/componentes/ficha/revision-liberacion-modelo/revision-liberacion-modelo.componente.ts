@@ -15,6 +15,8 @@ import {
   SEVERIDAD_REVISION_MODELO,
 } from '../../../constantes/ingenieria-producto.constantes';
 import { IPrevisualizacionAutorizacion } from '../../../casos-uso/autorizar-modelo.caso-uso';
+import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
+import { ICombinacion } from '../../../modelos/combinacion.interface';
 import { EstadoRevisionModelo, IModelo } from '../../../modelos/modelo.interface';
 import { TipoVersion } from '../../../modelos/version.interface';
 import { resumenCambios } from '../../../utilidades/version-modelo.utilidades';
@@ -33,6 +35,7 @@ export class RevisionLiberacionModeloComponente {
   readonly puedeLiberar = input(false);
   readonly codigosConGuiones = input.required<Map<number, string>>();
   readonly materialesCompletos = input.required<Map<number, boolean>>();
+  readonly fracciones = input<IRegistroCatalogo[]>([]);
   readonly procesando = input(false);
 
   readonly enviar = output<void>();
@@ -68,6 +71,17 @@ export class RevisionLiberacionModeloComponente {
     return previa && !previa.primera && this.modelo().estadoRevision !== 'autorizado' ? previa : null;
   });
   protected readonly resumenPendientes = computed(() => resumenCambios(this.cambiosPendientes()?.cambios ?? []));
+
+  protected datosConsulta(combinacion: ICombinacion): string[] {
+    const fraccion = this.fracciones().find((item) => item.id === combinacion.idFraccionArancelaria);
+    return [
+      'Fracción ' + (fraccion ? fraccion.codigo : 'sin capturar'),
+      'Leyenda ' + (combinacion.leyendaFacturacion ?? 'sin capturar'),
+      ...(combinacion.leyendaAdicional ? ['Adicional ' + combinacion.leyendaAdicional] : []),
+      'Unidad aduana ' + (combinacion.unidadAduana ?? '—'),
+      'Peso de la caja ' + (combinacion.pesoCaja ?? '—'),
+    ];
+  }
 
   protected abrirRechazo(): void {
     this.motivo.set('');

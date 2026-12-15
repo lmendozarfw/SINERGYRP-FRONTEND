@@ -2,8 +2,8 @@ import { IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICombinacion } from '../modelos/combinacion.interface';
 import { ICabeceraFichaTecnica, IFichaTecnica } from '../modelos/ficha-tecnica.interface';
 import { IModelo } from '../modelos/modelo.interface';
-import { codigoConGuiones, segmentosCodigo } from './combinacion.utilidades';
-import { rangoCorrida } from './corrida.utilidades';
+import { codigoConGuiones, equivalenciaCombinacion, segmentosCodigo } from './combinacion.utilidades';
+import { rangoCorrida, tallasCorrida } from './corrida.utilidades';
 import {
   consumoPorTalla,
   IContextoListaCombinaciones,
@@ -20,6 +20,9 @@ export function cabeceraFichaTecnica(
   accesorios: IRegistroCatalogo[],
 ): ICabeceraFichaTecnica {
   const corrida = contexto.corridas.find((item) => item.id === modelo.idCorrida);
+  const fraccion = contexto.fracciones.find((item) => item.id === combinacion.idFraccionArancelaria);
+  const equivalencia = equivalenciaCombinacion(combinacion.detalle);
+  const sistema = corrida?.equivalencias.find((item) => item.id === equivalencia?.idSistemaCorrida);
   return {
     codigoConGuiones: codigoConGuiones(segmentosCodigo(modelo.codigo, combinacion.valores, contexto.parametros, accesorios)),
     codigoModelo: modelo.codigo,
@@ -32,6 +35,17 @@ export function cabeceraFichaTecnica(
     corrida: corrida ? corrida.codigo + ' · ' + corrida.descripcion + ' · ' + rangoCorrida(corrida) : '—',
     tallaBase: corrida ? corrida.tallaBase : '—',
     tallasProcesadas: tallasProcesadasModelo(modelo, contexto.corridas),
+    fraccionArancelaria: fraccion ? fraccion.codigo + ' · ' + fraccion.descripcion : null,
+    leyendaFacturacion: combinacion.leyendaFacturacion,
+    leyendaAdicional: combinacion.leyendaAdicional,
+    unidadAduana: combinacion.unidadAduana,
+    pesoCaja: combinacion.pesoCaja,
+    equivalencia: equivalencia
+      ? {
+        sistema: sistema ? sistema.codigo + ' · ' + sistema.descripcion : 'Captura manual',
+        valores: tallasCorrida(corrida).map((talla, indice) => ({ talla, valor: equivalencia.valores[indice + 1] ?? null })),
+      }
+      : null,
   };
 }
 
@@ -45,7 +59,7 @@ export function fichaTecnica(
   return {
     cabecera: cabeceraFichaTecnica(modelo, combinacion, contexto, accesorios),
     materiales,
-    precosto: precostoListaMateriales(materiales, contexto.materiales),
+    precosto: precostoListaMateriales(materiales, combinacion, contexto),
     consumo: consumoPorTalla(modelo, combinacion, contexto),
     versiones: [...combinacion.versiones].sort((a, b) => b.numero - a.numero),
   };

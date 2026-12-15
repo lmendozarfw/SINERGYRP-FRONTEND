@@ -10,7 +10,14 @@ import { IPrevisualizacionLiberacion, LiberarCombinacionCasoUso } from '../casos
 import { PERMISOS_INGENIERIA } from '../constantes/ingenieria-producto.constantes';
 import { PERMISOS_PRUEBA_INGENIERIA } from '../datos-prueba/catalogos.datos-prueba';
 import { ErrorReglaIngenieria } from '../modelos/error-regla';
-import { ICombinacion, IDetalleCombinacion, IValoresCombinacion } from '../modelos/combinacion.interface';
+import {
+  DATOS_OTRAS_AREAS_VACIOS,
+  DETALLE_COMBINACION_VACIO,
+  ICombinacion,
+  IDetalleCombinacion,
+  IEquivalenciaCombinacion,
+  IValoresCombinacion,
+} from '../modelos/combinacion.interface';
 import { IAltaModelo, IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { ArchivosServicio } from '../servicios/archivos.servicio';
@@ -18,7 +25,10 @@ import { ModelosServicio } from '../servicios/modelos.servicio';
 import {
   codigoCombinacion,
   codigoConGuiones,
+  conEquivalencia,
+  erroresImportes,
   erroresValoresCombinacion,
+  limpiarSku,
   materialesCompletos,
   segmentosCodigo,
   skuDuplicados,
@@ -255,8 +265,11 @@ export const FichaModeloStore = signalStore(
             estado: 'borrador',
             version: 1,
             fechaVigencia: null,
-            detalle: { piezas: [], conceptos: [], tamanos: [], porcentajes: {} },
+            motivoObsoleta: null,
+            detalle: structuredClone(DETALLE_COMBINACION_VACIO),
             sku: {},
+            fotos: [],
+            ...DATOS_OTRAS_AREAS_VACIOS,
             versiones: [],
             detalleLiberado: null,
           };
@@ -278,8 +291,11 @@ export const FichaModeloStore = signalStore(
             estado: 'borrador',
             version: 1,
             fechaVigencia: null,
+            motivoObsoleta: null,
             detalle: structuredClone(origen.detalle),
             sku: {},
+            fotos: [],
+            ...DATOS_OTRAS_AREAS_VACIOS,
             versiones: [],
             detalleLiberado: null,
           };
@@ -305,20 +321,40 @@ export const FichaModeloStore = signalStore(
       guardarDetalle(idCombinacion: number, detalle: IDetalleCombinacion): Promise<boolean> {
         return procesar(async () => {
           const combinacion = combinacionEditable(idCombinacion);
+          const errores = erroresImportes(detalle.importes);
+          if (errores.length) {
+            throw new ErrorReglaIngenieria(errores[0], errores);
+          }
           return modelosServicio.guardarCombinacion(modeloActual().id, { ...combinacion, detalle });
         });
       },
 
-      guardarSku(idCombinacion: number, sku: Record<string, string>): Promise<boolean> {
+      guardarSku(idCombinacion: number, sku: Record<number, string>, equivalencia: IEquivalenciaCombinacion | null): Promise<boolean> {
         return procesar(async () => {
           const combinacion = combinacionEditable(idCombinacion);
-          const limpio = Object.fromEntries(Object.entries(sku).map(([talla, valor]) => [talla, valor.trim().toUpperCase()]).filter(([, valor]) => valor));
+          const limpio = limpiarSku(sku);
           const repetidos = skuDuplicados(modeloActual().combinaciones, idCombinacion, limpio);
           if (repetidos.length) {
             throw new ErrorReglaIngenieria('El SKU ' + repetidos.join(', ') + ' ya se usa en este modelo.');
           }
-          return modelosServicio.guardarCombinacion(modeloActual().id, { ...combinacion, sku: limpio });
+          return modelosServicio.guardarCombinacion(modeloActual().id, { ...combinacion, sku: limpio, detalle: conEquivalencia(combinacion.detalle, equivalencia) });
         });
+      },
+
+      agregarFotosCombinacion(idCombinacion: number, archivos: File[]): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = modeloActual();
+          const rutas = await Promise.all(archivos.map((archivo) => archivosServicio.subir(archivo, 'fotos-combinaciones')));
+          return modelosServicio.agregarFotosCombinacion(modelo.id, idCombinacion, rutas.map((ruta) => ({ ruta, principal: false })));
+        });
+      },
+
+      quitarFotoCombinacion(idCombinacion: number, idFoto: number): Promise<boolean> {
+        return procesar(async () => modelosServicio.quitarFotoCombinacion(modeloActual().id, idCombinacion, idFoto));
+      },
+
+      marcarFotoPrincipalCombinacion(idCombinacion: number, idFoto: number): Promise<boolean> {
+        return procesar(async () => modelosServicio.marcarFotoPrincipalCombinacion(modeloActual().id, idCombinacion, idFoto));
       },
 
       enviarARevision(): Promise<boolean> {

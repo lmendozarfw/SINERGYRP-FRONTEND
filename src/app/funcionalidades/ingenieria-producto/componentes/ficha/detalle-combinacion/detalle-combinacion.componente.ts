@@ -13,6 +13,7 @@ import { Tag } from 'primeng/tag';
 import { EtiquetaFormularioComponente } from '@compartido/componentes';
 import {
   ETIQUETAS_ESTADO_COMBINACION,
+  IMPORTE_MAXIMO_COMBINACION,
   INTERVALO_CENTRAL_MAXIMO,
   PORCENTAJE_CENTRAL_MAXIMO,
   PORCENTAJE_PUNTO_MAXIMO,
@@ -20,7 +21,7 @@ import {
   SEVERIDAD_ESTADO_COMBINACION,
 } from '../../../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
-import { ICombinacion, IDetalleCombinacion, IDetallePiezaCombinacion } from '../../../modelos/combinacion.interface';
+import { ICombinacion, IDetalleCombinacion, IDetallePiezaCombinacion, IEquivalenciaCombinacion } from '../../../modelos/combinacion.interface';
 import { ICorrida } from '../../../modelos/corrida.interface';
 import { IDepartamento } from '../../../modelos/departamento.interface';
 import { IMaterial } from '../../../modelos/material.interface';
@@ -28,15 +29,27 @@ import { IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
 import { IPieza } from '../../../modelos/pieza.interface';
 import {
   aplicarPorcentajeCentral,
+  claveImporte,
   consumoTalla,
   copiarDetalle,
+  equivalenciasDe,
+  erroresImportes,
   grupoPieza,
   materialGeneral,
   materialesPermitidos,
   porcentajesBase,
 } from '../../../utilidades/combinacion.utilidades';
 import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
-import { avisosPrecosto, precostoPiezas, textoCosto, textoPrecio, textoTotalPrecosto } from '../../../utilidades/precosto.utilidades';
+import {
+  avisosPrecosto,
+  precostoPiezas,
+  renglonesImporte,
+  textoCosto,
+  textoImportesPrecosto,
+  textoMaterialesPrecosto,
+  textoPrecio,
+  textoTotalPrecosto,
+} from '../../../utilidades/precosto.utilidades';
 import { IRenglonPrecosto } from '../../../modelos/precosto.interface';
 import { AlternarPrecostoComponente } from '../../comunes/alternar-precosto/alternar-precosto.componente';
 
@@ -46,6 +59,7 @@ export interface IOpcionesDetalleCombinacion {
   departamentos: IDepartamento[];
   unidades: IRegistroCatalogo[];
   corridas: ICorrida[];
+  centrosCostos: IRegistroCatalogo[];
 }
 
 export interface IGuardarDetalle {
@@ -87,6 +101,12 @@ export class DetalleCombinacionComponente {
   protected readonly porcentajeMaximo = PORCENTAJE_PUNTO_MAXIMO;
   protected readonly porcentajeCentralMaximo = PORCENTAJE_CENTRAL_MAXIMO;
   protected readonly intervaloMaximo = INTERVALO_CENTRAL_MAXIMO;
+  protected readonly importeMaximo = IMPORTE_MAXIMO_COMBINACION;
+
+  protected readonly nuevoDepartamento = signal<number | null>(null);
+  protected readonly nuevoCentro = signal<number | null>(null);
+  protected readonly nuevoImporte = signal<number | null>(null);
+  protected readonly errorNuevoImporte = signal<string | null>(null);
 
   protected readonly subpaso = signal('materiales');
   protected readonly dialogoCentral = signal(false);
@@ -150,11 +170,27 @@ export class DetalleCombinacionComponente {
 
   protected readonly precosto = computed(() => {
     const consumos = new Map(this.piezasModelo().map((pieza) => [pieza.id, pieza.consumo]));
+    const opciones = this.opciones();
     return precostoPiezas(
       this.detalle().piezas.map((pieza) => ({ idPiezaModelo: pieza.idPiezaModelo, codigoMaterial: pieza.codigoMaterial, consumo: consumos.get(pieza.idPiezaModelo) ?? 0 })),
-      this.opciones().materiales,
+      opciones.materiales,
+      renglonesImporte(this.detalle().importes, opciones.departamentos, opciones.centrosCostos),
     );
   });
+  protected readonly materialesPrecosto = computed(() => textoMaterialesPrecosto(this.precosto()));
+  protected readonly importesPrecosto = computed(() => textoImportesPrecosto(this.precosto()));
+
+  protected readonly opcionesDepartamento = computed(() => this.opciones().departamentos
+    .filter((departamento) => departamento.activo && departamento.id !== undefined)
+    .map((departamento) => ({ etiqueta: departamento.codigo + ' · ' + departamento.descripcion, valor: departamento.id! })));
+  protected readonly opcionesCentroCosto = computed(() => this.opciones().centrosCostos
+    .filter((centro) => centro.activo && centro.id !== undefined)
+    .map((centro) => ({ etiqueta: centro.codigo + ' · ' + centro.descripcion, valor: centro.id! })));
+  protected readonly filasImporte = computed(() => {
+    const renglones = renglonesImporte(this.detalle().importes, this.opciones().departamentos, this.opciones().centrosCostos);
+    return renglones.map((renglon, indice) => ({ ...renglon, indice, clave: claveImporte(renglon) }));
+  });
+  protected readonly erroresImporte = computed(() => erroresImportes(this.detalle().importes));
   protected readonly preciosPieza = computed(() => new Map<number, IRenglonPrecosto>(this.precosto().renglones.map((renglon) => [renglon.idPiezaModelo, renglon])));
   protected readonly totalPrecosto = computed(() => textoTotalPrecosto(this.precosto()));
   protected readonly avisosPrecosto = computed(() => avisosPrecosto(this.precosto()));
@@ -174,16 +210,18 @@ export class DetalleCombinacionComponente {
 
   protected readonly filasTamanos = computed(() => {
     const opciones = this.opciones();
-    return this.detalle().tamanos.map((tamano) => {
-      const codigo = this.detallePieza(tamano.idPiezaModelo)?.codigoMaterial ?? null;
+    return equivalenciasDe(this.detalle(), 'tamano').map((tamano) => {
+      const idPiezaModelo = tamano.idPiezaModelo ?? 0;
+      const codigo = this.detallePieza(idPiezaModelo)?.codigoMaterial ?? null;
       const material = opciones.materiales.find((item) => item.codigo === codigo);
       const corrida = opciones.corridas.find((item) => item.id === material?.idCorrida);
       return {
-        tamano,
-        nombre: this.nombrePieza(tamano.idPiezaModelo),
+        idPiezaModelo,
+        valores: tamano.valores,
+        nombre: this.nombrePieza(idPiezaModelo),
         material: codigo,
         corrida: corrida?.codigo ?? null,
-        tallasMaterial: tallasCorrida(corrida).map((talla) => ({ etiqueta: talla, valor: Number(talla) })),
+        tallasMaterial: tallasCorrida(corrida).map((talla) => ({ etiqueta: talla, valor: talla })),
       };
     });
   });
@@ -198,7 +236,7 @@ export class DetalleCombinacionComponente {
         return {
           nombre: this.nombrePieza(pieza.idPiezaModelo),
           consumo,
-          tallas: this.tallas().map((talla) => consumoTalla(consumo, porcentajes[talla])),
+          tallas: this.tallas().map((_, indice) => consumoTalla(consumo, porcentajes[indice + 1])),
         };
       });
   });
@@ -269,16 +307,50 @@ export class DetalleCombinacionComponente {
     }));
   }
 
-  protected actualizarTamano(idPiezaModelo: number, talla: string, valor: number | null): void {
+  protected actualizarTamano(idPiezaModelo: number, punto: number, valor: string | null): void {
     this.detalle.update((detalle) => ({
       ...detalle,
-      tamanos: detalle.tamanos.map((tamano) => (tamano.idPiezaModelo === idPiezaModelo ? { ...tamano, tallas: { ...tamano.tallas, [talla]: valor } } : tamano)),
+      equivalencias: detalle.equivalencias.map((item) => (item.tipo === 'tamano' && item.idPiezaModelo === idPiezaModelo
+        ? { ...item, valores: { ...item.valores, [punto]: valor } }
+        : item)),
     }));
   }
 
-  protected actualizarPorcentaje(talla: string, valor: number | null): void {
+  protected actualizarPorcentaje(punto: number, valor: number | null): void {
     const porcentaje = Math.min(PORCENTAJE_PUNTO_MAXIMO, Math.max(PORCENTAJE_PUNTO_MINIMO, Number(valor ?? 100)));
-    this.detalle.update((detalle) => ({ ...detalle, porcentajes: { ...detalle.porcentajes, [talla]: porcentaje } }));
+    this.detalle.update((detalle) => ({ ...detalle, porcentajes: { ...detalle.porcentajes, [punto]: porcentaje } }));
+  }
+
+  protected agregarImporte(): void {
+    const idDepartamento = this.nuevoDepartamento();
+    const idCentroCosto = this.nuevoCentro();
+    const importe = Number(this.nuevoImporte());
+    if (idDepartamento === null || idCentroCosto === null) {
+      this.errorNuevoImporte.set('Elige el departamento y el centro de costos.');
+      return;
+    }
+    if (!(importe > 0)) {
+      this.errorNuevoImporte.set('El importe debe ser mayor a 0.');
+      return;
+    }
+    const clave = claveImporte({ idDepartamento, idCentroCosto });
+    if (this.detalle().importes.some((item) => claveImporte(item) === clave)) {
+      this.errorNuevoImporte.set('Ese departamento ya tiene importe con ese centro de costos; cambia el importe en su renglón.');
+      return;
+    }
+    this.detalle.update((detalle) => ({ ...detalle, importes: [...detalle.importes, { idDepartamento, idCentroCosto, importe: Math.round(importe * 100) / 100 }] }));
+    this.nuevoCentro.set(null);
+    this.nuevoImporte.set(null);
+    this.errorNuevoImporte.set(null);
+  }
+
+  protected actualizarImporte(indice: number, valor: number | null): void {
+    const importe = Math.round(Number(valor ?? 0) * 100) / 100;
+    this.detalle.update((detalle) => ({ ...detalle, importes: detalle.importes.map((item, posicion) => (posicion === indice ? { ...item, importe } : item)) }));
+  }
+
+  protected quitarImporte(indice: number): void {
+    this.detalle.update((detalle) => ({ ...detalle, importes: detalle.importes.filter((_, posicion) => posicion !== indice) }));
   }
 
   protected abrirCentral(): void {
@@ -321,7 +393,7 @@ export class DetalleCombinacionComponente {
 
   protected emitirGuardar(): void {
     const combinacion = this.combinacion();
-    if (combinacion) {
+    if (combinacion && !this.erroresImporte().length) {
       this.guardar.emit({ idCombinacion: combinacion.id, detalle: this.detalle() });
     }
   }
@@ -331,7 +403,8 @@ export class DetalleCombinacionComponente {
     const piezas = this.piezasModelo();
     const previas = new Map((detalle?.piezas ?? []).map((pieza) => [pieza.idPiezaModelo, pieza]));
     const textos = new Map((detalle?.conceptos ?? []).map((concepto) => [concepto.idPieza, concepto.texto]));
-    const tamanos = new Map((detalle?.tamanos ?? []).map((tamano) => [tamano.idPiezaModelo, tamano.tallas]));
+    const tamanos = new Map((detalle?.equivalencias ?? []).filter((item) => item.tipo === 'tamano').map((tamano) => [tamano.idPiezaModelo, tamano.valores]));
+    const puntos = this.tallas().length;
     return {
       piezas: piezas
         .filter((pieza) => catalogo.get(pieza.idPieza)?.tipo !== 'concepto')
@@ -347,13 +420,19 @@ export class DetalleCombinacionComponente {
       conceptos: piezas
         .filter((pieza) => catalogo.get(pieza.idPieza)?.tipo === 'concepto')
         .map((pieza) => ({ idPieza: pieza.idPieza, texto: textos.get(pieza.idPieza) ?? '' })),
-      tamanos: piezas
-        .filter((pieza) => pieza.desglose)
-        .map((pieza) => ({
-          idPiezaModelo: pieza.id,
-          tallas: Object.fromEntries(this.tallas().map((talla) => [talla, tamanos.get(pieza.id)?.[talla] ?? null])),
-        })),
-      porcentajes: porcentajesBase(this.tallas(), detalle?.porcentajes),
+      equivalencias: [
+        ...piezas
+          .filter((pieza) => pieza.desglose)
+          .map((pieza): IEquivalenciaCombinacion => ({
+            tipo: 'tamano',
+            idPiezaModelo: pieza.id,
+            idSistemaCorrida: null,
+            valores: Object.fromEntries(Array.from({ length: puntos }, (_, indice) => [indice + 1, tamanos.get(pieza.id)?.[indice + 1] ?? null])),
+          })),
+        ...(detalle ? equivalenciasDe(detalle, 'equivalencia') : []),
+      ],
+      importes: detalle?.importes ?? [],
+      porcentajes: porcentajesBase(puntos, detalle?.porcentajes),
     };
   }
 }

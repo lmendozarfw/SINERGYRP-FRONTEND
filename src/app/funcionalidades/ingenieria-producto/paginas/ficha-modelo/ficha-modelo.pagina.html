@@ -75,7 +75,8 @@
             [materialesCompletos]="store.materialesCompletosPorCombinacion()" [parametros]="catalogos.parametros()" [opcionesConceptos]="opcionesConceptos()"
             [previsualizar]="previsualizarCodigo" [editable]="store.editable()" [procesando]="store.procesando()"
             (agregar)="agregarCombinacion($event)" (copiar)="copiarCombinacion($event)" (eliminar)="eliminarCombinacion($event)"
-            (pasarABorrador)="pasarABorrador($event)" (abrirDetalle)="abrirDetalle($event)" />
+            (pasarABorrador)="pasarABorrador($event)" (abrirDetalle)="abrirDetalle($event)"
+            (agregarFotos)="agregarFotosCombinacion($event)" (quitarFoto)="quitarFotoCombinacion($event)" (marcarFotoPrincipal)="marcarFotoPrincipalCombinacion($event)" />
         }
         @case (5) {
           <app-detalle-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionDetalle()" [codigosConGuiones]="store.codigosConGuiones()"
@@ -85,14 +86,14 @@
         }
         @case (6) {
           <app-sku-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionSku()" [codigosConGuiones]="store.codigosConGuiones()"
-            [tallas]="store.tallas()" [tallaBase]="store.tallaBase()" [tallasProcesadas]="store.tallasProcesadas()" [modeloEditable]="store.editable()" [procesando]="store.procesando()"
+            [corrida]="store.corrida()" [puntosProcesados]="store.puntosProcesados()" [modeloEditable]="store.editable()" [procesando]="store.procesando()"
             (seleccionar)="store.seleccionarCombinacionSku($event)" (guardar)="guardarSku($event)" />
         }
         @case (7) {
           @if (store.modelo(); as modelo) {
             <app-revision-liberacion-modelo [modelo]="modelo" [faltantes]="store.faltantesRevision()" [previsualizacion]="store.previsualizacionAutorizacion()"
               [puedeAutorizar]="store.puedeAutorizar()" [puedeLiberar]="store.puedeLiberar()" [codigosConGuiones]="store.codigosConGuiones()"
-              [materialesCompletos]="store.materialesCompletosPorCombinacion()" [procesando]="store.procesando()"
+              [materialesCompletos]="store.materialesCompletosPorCombinacion()" [fracciones]="fraccionesArancelarias()" [procesando]="store.procesando()"
               (enviar)="enviarARevision()" (autorizar)="autorizar()" (rechazar)="rechazar($event)" (nuevaVersion)="nuevaVersion()" (liberar)="liberar($event)" (marcarObsoleta)="marcarObsoleta($event)" (verVersiones)="abrirVersiones($event)" (fichaTecnica)="abrirFichaTecnica($event)" />
           }
         }

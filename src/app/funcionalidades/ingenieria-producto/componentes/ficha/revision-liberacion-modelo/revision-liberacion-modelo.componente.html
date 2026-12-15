@@ -142,7 +142,7 @@
         <h3 id="titulo-liberacion" class="ds-title-card">Liberación de combinaciones</h3>
         <button pButton type="button" variant="link" size="small" (click)="verVersiones.emit('combinacion')">Cambiar versión vigente de una combinación</button>
       </div>
-      <p class="ds-body m-0 text-ds-muted">Se liberan una por una. Requiere el modelo autorizado y todos los materiales asignados; los SKU no son obligatorios. Si el detalle cambió contra la última liberada sube la versión y la anterior queda obsoleta. Una combinación liberada que ya no se usará se marca como obsoleta; su historial se conserva.</p>
+      <p class="ds-body m-0 text-ds-muted">Se liberan una por una. Requiere el modelo autorizado y todos los materiales asignados; los SKU no son obligatorios. Si el detalle cambió contra la última liberada sube la versión y la anterior queda obsoleta. Una combinación liberada que ya no se usará se marca como obsoleta; su historial se conserva. Leyendas, fracción arancelaria y datos de aduana son de consulta: los capturan Ventas y comercio exterior.</p>
     </div>
     <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
       <table class="w-full min-w-[860px] border-collapse text-sm">
@@ -165,6 +165,10 @@
                 } @else {
                   <span class="text-xs text-ds-muted">V{{ combinacion.version }}{{ combinacion.fechaVigencia ? ' · vigente desde ' + (combinacion.fechaVigencia | date: 'dd/MM/yyyy') : '' }}</span>
                 }
+                @if (combinacion.estado === 'obsoleta' && combinacion.motivoObsoleta) {
+                  <span class="block text-xs text-ds-ink-soft">Motivo de obsoleta: {{ combinacion.motivoObsoleta }}</span>
+                }
+                <span class="mt-1 block text-xs text-ds-muted" title="Datos de consulta: los capturan Ventas y comercio exterior">{{ datosConsulta(combinacion).join(' · ') }}</span>
               </td>
               <td class="px-4 py-3"><p-tag [value]="etiquetasEstado[combinacion.estado]" [severity]="severidadEstado[combinacion.estado]" /></td>
               <td class="px-4 py-3">

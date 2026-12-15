@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { PIcon } from '@primeicons/angular';
 import { Tag } from 'primeng/tag';
@@ -8,7 +8,7 @@ import { ICabeceraFichaTecnica } from '../../../modelos/ficha-tecnica.interface'
 @Component({
   selector: 'app-cabecera-ficha-tecnica',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, PIcon, Tag],
+  imports: [DatePipe, DecimalPipe, PIcon, Tag],
   templateUrl: './cabecera-ficha-tecnica.componente.html',
 })
 export class CabeceraFichaTecnicaComponente {

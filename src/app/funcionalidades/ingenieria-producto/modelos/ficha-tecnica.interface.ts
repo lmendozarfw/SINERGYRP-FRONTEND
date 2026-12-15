@@ -14,6 +14,17 @@ export interface ICabeceraFichaTecnica {
   corrida: string;
   tallaBase: string;
   tallasProcesadas: string[];
+  fraccionArancelaria: string | null;
+  leyendaFacturacion: string | null;
+  leyendaAdicional: string | null;
+  unidadAduana: number | null;
+  pesoCaja: number | null;
+  equivalencia: IEquivalenciaFichaTecnica | null;
+}
+
+export interface IEquivalenciaFichaTecnica {
+  sistema: string;
+  valores: { talla: string; valor: string | null }[];
 }
 
 export interface IFichaTecnica {

@@ -1,6 +1,8 @@
 import { MONEDA_PRECOSTO } from '../constantes/ingenieria-producto.constantes';
 import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
-import { IPiezaPrecosto, IPrecostoCombinacion, IRenglonPrecosto } from '../modelos/precosto.interface';
+import { IRegistroBasico } from '../modelos/catalogo.interface';
+import { IImporteCombinacion } from '../modelos/combinacion.interface';
+import { IPiezaPrecosto, IPrecostoCombinacion, IRenglonImportePrecosto, IRenglonPrecosto } from '../modelos/precosto.interface';
 import { proveedorVigente } from './proveedores.utilidades';
 
 const DECIMALES_PRECIO = { minimumFractionDigits: 2, maximumFractionDigits: 4 };
@@ -26,13 +28,33 @@ export function precioPieza(pieza: IPiezaPrecosto, materiales: Map<string, IMate
   };
 }
 
-export function precostoPiezas(piezas: IPiezaPrecosto[], materiales: IMaterial[]): IPrecostoCombinacion {
+export function renglonesImporte(
+  importes: IImporteCombinacion[],
+  departamentos: Pick<IRegistroBasico, 'id' | 'descripcion'>[],
+  centrosCostos: Pick<IRegistroBasico, 'id' | 'codigo' | 'descripcion'>[],
+): IRenglonImportePrecosto[] {
+  return importes.map((item) => {
+    const centro = centrosCostos.find((registro) => registro.id === item.idCentroCosto);
+    return {
+      ...item,
+      departamento: departamentos.find((registro) => registro.id === item.idDepartamento)?.descripcion ?? 'Departamento ' + item.idDepartamento,
+      centroCosto: centro ? centro.codigo + ' · ' + centro.descripcion : 'Centro ' + item.idCentroCosto,
+    };
+  });
+}
+
+export function precostoPiezas(piezas: IPiezaPrecosto[], materiales: IMaterial[], importes: IRenglonImportePrecosto[] = []): IPrecostoCombinacion {
   const porCodigo = new Map(materiales.map((material) => [material.codigo, material]));
   const renglones = piezas.map((pieza) => precioPieza(pieza, porCodigo));
   const calculados = renglones.filter((renglon) => renglon.estado === 'calculado');
+  const totalMateriales = calculados.length ? calculados.reduce((suma, renglon) => suma + (renglon.costo ?? 0), 0) : null;
+  const totalImportes = importes.reduce((suma, item) => suma + item.importe, 0);
   return {
     renglones,
-    total: calculados.length ? calculados.reduce((suma, renglon) => suma + (renglon.costo ?? 0), 0) : null,
+    totalMateriales,
+    importes,
+    totalImportes,
+    total: totalMateriales === null && !importes.length ? null : (totalMateriales ?? 0) + totalImportes,
     moneda: MONEDA_PRECOSTO,
     sinMaterial: renglones.filter((renglon) => renglon.estado === 'sin-material').length,
     sinPrecio: renglones.filter((renglon) => renglon.estado === 'sin-precio').length,
@@ -62,8 +84,20 @@ export function textoCosto(renglon: IRenglonPrecosto | undefined): string {
   return renglon.estado === 'otra-moneda' ? costo + ' ' + renglon.moneda + ' · no se suma' : costo;
 }
 
+export function textoMonto(monto: number | null, moneda = MONEDA_PRECOSTO): string {
+  return monto === null ? '—' : '$' + monto.toLocaleString('es-MX', DECIMALES_COSTO) + ' ' + moneda;
+}
+
 export function textoTotalPrecosto(precosto: IPrecostoCombinacion): string {
-  return precosto.total === null ? '—' : '$' + precosto.total.toLocaleString('es-MX', DECIMALES_COSTO) + ' ' + precosto.moneda;
+  return textoMonto(precosto.total, precosto.moneda);
+}
+
+export function textoMaterialesPrecosto(precosto: IPrecostoCombinacion): string {
+  return textoMonto(precosto.totalMateriales, precosto.moneda);
+}
+
+export function textoImportesPrecosto(precosto: IPrecostoCombinacion): string {
+  return precosto.importes.length ? textoMonto(precosto.totalImportes, precosto.moneda) : 'Sin importes';
 }
 
 export function avisosPrecosto(precosto: IPrecostoCombinacion): string[] {

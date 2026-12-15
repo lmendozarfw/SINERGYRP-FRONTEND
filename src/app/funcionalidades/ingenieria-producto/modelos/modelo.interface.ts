@@ -87,7 +87,6 @@ export interface IModelo extends IDatosGeneralesModelo {
   fotos: IFotoArchivo[];
   rutaFichaTecnica: string | null;
   rutaVideo: string | null;
-  idFraccionArancelaria: number | null;
   claveSat: string;
   idCorrida: number | null;
   puntosProcesados: number[];

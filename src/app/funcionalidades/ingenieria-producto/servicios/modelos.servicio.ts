@@ -17,6 +17,9 @@ export abstract class ModelosServicio {
   abstract guardarVideo(idModelo: number, rutaVideo: string | null): Promise<IModelo>;
   abstract guardarPiezas(idModelo: number, piezas: IPiezaModelo[]): Promise<IModelo>;
   abstract guardarCombinacion(idModelo: number, combinacion: ICombinacion): Promise<IModelo>;
+  abstract agregarFotosCombinacion(idModelo: number, idCombinacion: number, fotos: INuevaFoto[]): Promise<IModelo>;
+  abstract quitarFotoCombinacion(idModelo: number, idCombinacion: number, idFoto: number): Promise<IModelo>;
+  abstract marcarFotoPrincipalCombinacion(idModelo: number, idCombinacion: number, idFoto: number): Promise<IModelo>;
   abstract eliminarCombinacion(idModelo: number, idCombinacion: number): Promise<IModelo>;
   abstract enviarARevision(idModelo: number): Promise<IModelo>;
   abstract autorizar(idModelo: number, version: IVersionModelo | null): Promise<IModelo>;

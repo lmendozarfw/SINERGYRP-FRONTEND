@@ -16,8 +16,19 @@ export interface IRenglonPrecosto {
   costo: number | null;
 }
 
+export interface IRenglonImportePrecosto {
+  idDepartamento: number;
+  idCentroCosto: number;
+  departamento: string;
+  centroCosto: string;
+  importe: number;
+}
+
 export interface IPrecostoCombinacion {
   renglones: IRenglonPrecosto[];
+  totalMateriales: number | null;
+  importes: IRenglonImportePrecosto[];
+  totalImportes: number;
   total: number | null;
   moneda: string;
   sinMaterial: number;

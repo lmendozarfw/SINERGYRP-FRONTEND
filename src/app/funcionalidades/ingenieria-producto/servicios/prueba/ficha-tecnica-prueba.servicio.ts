@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ETIQUETAS_ESTADO_COMBINACION } from '../../constantes/ingenieria-producto.constantes';
-import { avisosPrecosto, precostoPiezas, textoCosto, textoPrecio, textoTotalPrecosto } from '../../utilidades/precosto.utilidades';
+import { avisosPrecosto, precostoPiezas, renglonesImporte, textoCosto, textoMaterialesPrecosto, textoMonto, textoPrecio, textoTotalPrecosto } from '../../utilidades/precosto.utilidades';
 import { AlmacenDatosPrueba } from '../../datos-prueba/almacen-datos-prueba';
 import type { FichaTecnicaServicio } from '../ficha-tecnica.servicio';
 
@@ -30,6 +30,7 @@ export class FichaTecnicaServicioPrueba implements FichaTecnicaServicio {
     const precosto = precostoPiezas(
       conMaterial.map((piezaModelo) => ({ idPiezaModelo: piezaModelo.id, codigoMaterial: detalles.get(piezaModelo.id) ?? null, consumo: piezaModelo.consumo })),
       this.datos.materiales,
+      renglonesImporte(combinacion.detalle.importes ?? [], this.datos.departamentos, this.datos.registros['centros-costos']),
     );
     const piezas = conMaterial.map((piezaModelo, indice) => {
       const pieza = this.datos.piezas.find((item) => item.id === piezaModelo.idPieza)!;
@@ -38,12 +39,19 @@ export class FichaTecnicaServicioPrueba implements FichaTecnicaServicio {
       return { texto: pieza.codigo + ' ' + pieza.descripcion + '  ·  ' + (detalles.get(piezaModelo.id) ?? 'sin material') + '  ·  consumo ' + piezaModelo.consumo + costo, tamano: 9 };
     });
     const resumen: ILineaPdf[] = incluirPrecosto
-      ? [{ texto: '', tamano: 9 }, { texto: 'Precosto de materiales por par: ' + textoTotalPrecosto(precosto) + (avisosPrecosto(precosto).length ? '  (' + avisosPrecosto(precosto).join(' · ') + ')' : ''), tamano: 11 }]
+      ? [
+        { texto: '', tamano: 9 },
+        { texto: 'Materiales por par: ' + textoMaterialesPrecosto(precosto) + (avisosPrecosto(precosto).length ? '  (' + avisosPrecosto(precosto).join(' · ') + ')' : ''), tamano: 9 },
+        ...precosto.importes.map((importe) => ({ texto: 'Importe ' + importe.departamento + ' · ' + importe.centroCosto + ': ' + textoMonto(importe.importe), tamano: 9 })),
+        { texto: 'Precosto por par: ' + textoTotalPrecosto(precosto), tamano: 11 },
+      ]
       : [];
+    const fraccion = this.datos.registros['fracciones-arancelarias'].find((item) => item.id === combinacion.idFraccionArancelaria);
     const lineas: ILineaPdf[] = [
       { texto: 'Ficha técnica de ejemplo', tamano: 18 },
       { texto: 'Modelo ' + modelo.codigo + ' · ' + modelo.descripcion, tamano: 11 },
       { texto: 'Combinación ' + combinacion.codigo + ' · ' + ETIQUETAS_ESTADO_COMBINACION[combinacion.estado] + ' · V' + combinacion.version, tamano: 11 },
+      { texto: 'Fracción arancelaria ' + (fraccion ? fraccion.codigo : 'sin capturar') + '  ·  Leyenda ' + (combinacion.leyendaFacturacion ?? 'sin capturar'), tamano: 9 },
       { texto: 'Generada el ' + new Date().toLocaleString('es-MX'), tamano: 9 },
       { texto: '', tamano: 9 },
       { texto: 'Lista de materiales', tamano: 12 },

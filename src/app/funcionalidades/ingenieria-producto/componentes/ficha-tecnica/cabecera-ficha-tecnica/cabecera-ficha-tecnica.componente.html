@@ -55,5 +55,36 @@
       <dt class="text-xs font-medium text-ds-muted">Tallas a procesar</dt>
       <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().tallasProcesadas.length ? cabecera().tallasProcesadas.join(', ') : 'Sin tallas a procesar' }}</dd>
     </div>
+    <div class="col-span-2 flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Leyenda de facturación</dt>
+      <dd class="m-0 text-sm text-ds-ink">{{ cabecera().leyendaFacturacion || 'Sin capturar por Ventas' }}</dd>
+    </div>
+    <div class="col-span-2 flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Leyenda adicional</dt>
+      <dd class="m-0 text-sm text-ds-ink">{{ cabecera().leyendaAdicional || 'Sin capturar por Ventas' }}</dd>
+    </div>
+    <div class="col-span-2 flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Fracción arancelaria</dt>
+      <dd class="m-0 text-sm text-ds-ink">{{ cabecera().fraccionArancelaria ?? 'Sin capturar' }}</dd>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Unidad aduana</dt>
+      <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().unidadAduana ?? '—' }}</dd>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <dt class="text-xs font-medium text-ds-muted">Peso de la caja</dt>
+      <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().pesoCaja !== null ? (cabecera().pesoCaja | number: '1.0-3') : '—' }}</dd>
+    </div>
+    @if (cabecera().equivalencia; as equivalencia) {
+      <div class="col-span-4 flex flex-col gap-0.5 max-md:col-span-2">
+        <dt class="text-xs font-medium text-ds-muted">Equivalencia por talla · {{ equivalencia.sistema }}</dt>
+        <dd class="m-0 flex flex-wrap gap-x-3 gap-y-1 font-mono text-sm tabular-nums text-ds-ink">
+          @for (item of equivalencia.valores; track item.talla) {
+            <span><span class="text-ds-muted">{{ item.talla }}</span> {{ item.valor ?? '—' }}</span>
+          }
+        </dd>
+      </div>
+    }
   </dl>
+  <p class="m-0 text-xs text-ds-muted">Leyendas, fracción arancelaria y datos de aduana son de consulta: los capturan Ventas y el área de comercio exterior.</p>
 </header>

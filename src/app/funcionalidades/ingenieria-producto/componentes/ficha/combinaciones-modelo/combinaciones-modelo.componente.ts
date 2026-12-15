@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { FormsModule } from '@angular/forms';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
 import { Drawer } from 'primeng/drawer';
 import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
@@ -18,6 +19,7 @@ import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
 import { ICombinacion, IValoresCombinacion, VALORES_COMBINACION_VACIOS } from '../../../modelos/combinacion.interface';
 import { IMaterial } from '../../../modelos/material.interface';
 import { ConceptoCombinacion, IParametroCombinacion } from '../../../modelos/parametro-combinacion.interface';
+import { GaleriaFotosComponente } from '../../comunes/galeria-fotos/galeria-fotos.componente';
 import { TablaAccesoriosComponente } from '../tabla-accesorios/tabla-accesorios.componente';
 
 export type OpcionesConceptos = Record<ConceptoCombinacion, IRegistroCatalogo[]>;
@@ -33,10 +35,20 @@ export interface ICopiaCombinacion {
   valores: IValoresCombinacion;
 }
 
+export interface IAgregarFotosCombinacion {
+  idCombinacion: number;
+  archivos: File[];
+}
+
+export interface IFotoCombinacion {
+  idCombinacion: number;
+  idFoto: number;
+}
+
 @Component({
   selector: 'app-combinaciones-modelo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, PIcon, ButtonDirective, Drawer, Select, Table, Tag, EtiquetaFormularioComponente, TablaAccesoriosComponente],
+  imports: [DatePipe, FormsModule, PIcon, ButtonDirective, Dialog, Drawer, Select, Table, Tag, EtiquetaFormularioComponente, GaleriaFotosComponente, TablaAccesoriosComponente],
   templateUrl: './combinaciones-modelo.componente.html',
 })
 export class CombinacionesModeloComponente {
@@ -54,6 +66,12 @@ export class CombinacionesModeloComponente {
   readonly eliminar = output<ICombinacion>();
   readonly pasarABorrador = output<ICombinacion>();
   readonly abrirDetalle = output<number>();
+  readonly agregarFotos = output<IAgregarFotosCombinacion>();
+  readonly quitarFoto = output<IFotoCombinacion>();
+  readonly marcarFotoPrincipal = output<IFotoCombinacion>();
+
+  protected readonly idCombinacionFotos = signal<number | null>(null);
+  protected readonly combinacionFotos = computed(() => this.combinaciones().find((combinacion) => combinacion.id === this.idCombinacionFotos()) ?? null);
 
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO_COMBINACION;
   protected readonly severidadEstado = SEVERIDAD_ESTADO_COMBINACION;

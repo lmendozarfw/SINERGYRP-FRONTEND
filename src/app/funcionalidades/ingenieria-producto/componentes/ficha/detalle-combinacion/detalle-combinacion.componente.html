@@ -29,9 +29,12 @@
       }
       @if (combinacion() && mostrarPrecosto()) {
         <div class="flex w-full flex-wrap items-baseline justify-between gap-2 border-t border-ds-line pt-3">
-          <span class="text-sm text-ds-ink">Precosto de materiales por par: <span class="font-mono font-semibold tabular-nums">{{ totalPrecosto() }}</span></span>
+          <span class="text-sm text-ds-ink">
+            Precosto por par: <span class="font-mono font-semibold tabular-nums">{{ totalPrecosto() }}</span>
+            <span class="text-ds-muted"> · materiales {{ materialesPrecosto() }} · importes {{ importesPrecosto() }}</span>
+          </span>
           <span class="text-xs text-ds-muted">
-            Proveedor principal × consumo por par, sin convertir unidades (provisional){{ avisosPrecosto().length ? ' · pendiente: ' + avisosPrecosto().join(' · ') : '' }}
+            Proveedor principal × consumo por par, sin convertir unidades (provisional), más importes por departamento{{ avisosPrecosto().length ? ' · pendiente: ' + avisosPrecosto().join(' · ') : '' }}
           </span>
         </div>
       }
@@ -65,6 +68,7 @@
         <p-tab value="tecnicos">2 · Datos técnicos</p-tab>
         <p-tab value="tamanos">3 · Tamaños de material</p-tab>
         <p-tab value="consumos">4 · Consumos por punto</p-tab>
+        <p-tab value="importes">5 · Importes por departamento</p-tab>
       </p-tablist>
       <p-tabpanels>
         <p-tabpanel value="materiales">
@@ -162,7 +166,7 @@
         <p-tabpanel value="tamanos">
           <div class="flex flex-col gap-4">
             <p class="ds-body m-0 text-ds-muted">Para las piezas con desglose, indica qué talla del material corresponde a cada talla del modelo. Es obligatorio para liberar.</p>
-            @for (fila of filasTamanos(); track fila.tamano.idPiezaModelo) {
+            @for (fila of filasTamanos(); track fila.idPiezaModelo) {
               <section class="flex flex-col gap-2 rounded-lg border border-ds-line bg-ds-surface p-4" [attr.aria-label]="fila.nombre">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-sm font-semibold text-ds-ink">{{ fila.nombre }}</span>
@@ -170,11 +174,11 @@
                 </div>
                 @if (fila.tallasMaterial.length) {
                   <div class="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2">
-                    @for (talla of tallas(); track talla) {
+                    @for (talla of tallas(); track talla; let indice = $index) {
                       <label class="flex flex-col gap-1 text-xs text-ds-muted">
                         <span [class.font-semibold]="talla === tallaBase()" [class.text-ds-ink]="talla === tallaBase()">{{ talla }}{{ talla === tallaBase() ? ' · base' : '' }}{{ seProcesa(talla) ? '' : ' · no se procesa' }}</span>
-                        <p-select appendTo="body" [options]="fila.tallasMaterial" optionLabel="etiqueta" optionValue="valor" [ngModel]="fila.tamano.tallas[talla]"
-                          (ngModelChange)="actualizarTamano(fila.tamano.idPiezaModelo, talla, $event)" [disabled]="!editable() || !seProcesa(talla)" placeholder="—" size="small" fluid />
+                        <p-select appendTo="body" [options]="fila.tallasMaterial" optionLabel="etiqueta" optionValue="valor" [ngModel]="fila.valores[indice + 1]"
+                          (ngModelChange)="actualizarTamano(fila.idPiezaModelo, indice + 1, $event)" [disabled]="!editable() || !seProcesa(talla)" placeholder="—" size="small" fluid />
                       </label>
                     }
                   </div>
@@ -215,9 +219,9 @@
                 <tbody>
                   <tr class="border-b border-ds-line">
                     <th scope="row" class="sticky left-0 z-10 bg-ds-surface px-4 py-2 text-left font-semibold text-ds-ink">% por punto</th>
-                    @for (talla of tallas(); track talla) {
+                    @for (talla of tallas(); track talla; let indice = $index) {
                       <td class="px-1 py-1.5" [class.bg-ds-primary-soft]="talla === tallaBase()">
-                        <p-inputnumber [ngModel]="detalle().porcentajes[talla]" (ngModelChange)="actualizarPorcentaje(talla, $event)" [min]="porcentajeMinimo" [max]="porcentajeMaximo"
+                        <p-inputnumber [ngModel]="detalle().porcentajes[indice + 1]" (ngModelChange)="actualizarPorcentaje(indice + 1, $event)" [min]="porcentajeMinimo" [max]="porcentajeMaximo"
                           [disabled]="!editable() || !seProcesa(talla)" [ariaLabel]="'% de la talla ' + talla" inputStyleClass="w-16 text-center tabular-nums" />
                       </td>
                     }
@@ -242,6 +246,96 @@
             </div>
           </div>
         </p-tabpanel>
+        <p-tabpanel value="importes">
+          <div class="flex flex-col gap-4">
+            <p class="ds-body m-0 max-w-3xl text-ds-muted">Gastos de cada departamento de producción en un centro de costos para esta combinación, por par y en MXN. Se suman al precosto y cuentan como cambio del detalle al liberar. No se repite la misma pareja departamento y centro de costos.</p>
+            @if (editable()) {
+              <div class="grid grid-cols-1 items-end gap-3 rounded-lg border border-dashed border-ds-line bg-ds-surface p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_160px_auto]">
+                <div class="ds-field">
+                  <app-etiqueta-formulario para="importe-departamento" [obligatorio]="true">Departamento</app-etiqueta-formulario>
+                  <p-select inputId="importe-departamento" appendTo="body" [options]="opcionesDepartamento()" optionLabel="etiqueta" optionValue="valor"
+                    [ngModel]="nuevoDepartamento()" (ngModelChange)="nuevoDepartamento.set($event)" [filter]="opcionesDepartamento().length > 8" filterBy="etiqueta" placeholder="Selecciona" fluid />
+                </div>
+                <div class="ds-field">
+                  <app-etiqueta-formulario para="importe-centro" [obligatorio]="true">Centro de costos</app-etiqueta-formulario>
+                  <p-select inputId="importe-centro" appendTo="body" [options]="opcionesCentroCosto()" optionLabel="etiqueta" optionValue="valor"
+                    [ngModel]="nuevoCentro()" (ngModelChange)="nuevoCentro.set($event)" [filter]="opcionesCentroCosto().length > 8" filterBy="etiqueta" placeholder="Selecciona" fluid />
+                </div>
+                <div class="ds-field">
+                  <app-etiqueta-formulario para="importe-nuevo" [obligatorio]="true">Importe por par</app-etiqueta-formulario>
+                  <p-inputnumber inputId="importe-nuevo" [ngModel]="nuevoImporte()" (ngModelChange)="nuevoImporte.set($event)" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2"
+                    [min]="0" [max]="importeMaximo" inputStyleClass="text-right tabular-nums" fluid />
+                </div>
+                <button pButton type="button" variant="outlined" (click)="agregarImporte()">
+                  <svg pIcon="plus" [size]="16"></svg>
+                  Agregar
+                </button>
+                @if (errorNuevoImporte()) {
+                  <p class="m-0 flex items-center gap-1.5 text-sm text-ds-danger md:col-span-4" role="alert"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ errorNuevoImporte() }}</p>
+                }
+              </div>
+            }
+            <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
+              <table class="w-full min-w-[640px] border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+                    <th scope="col" class="px-4 py-3">Departamento</th>
+                    <th scope="col" class="px-3 py-3">Centro de costos</th>
+                    <th scope="col" class="px-3 py-3 text-right">Importe por par</th>
+                    @if (editable()) {
+                      <th scope="col" class="w-14 px-3 py-3"><span class="sr-only">Acciones</span></th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fila of filasImporte(); track fila.clave) {
+                    <tr class="border-b border-ds-line last:border-b-0">
+                      <th scope="row" class="px-4 py-2 text-left font-normal text-ds-ink">{{ fila.departamento }}</th>
+                      <td class="px-3 py-2 text-ds-ink-soft">{{ fila.centroCosto }}</td>
+                      <td class="px-3 py-2 text-right">
+                        @if (editable()) {
+                          <p-inputnumber [ngModel]="fila.importe" (ngModelChange)="actualizarImporte(fila.indice, $event)" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2"
+                            [min]="0" [max]="importeMaximo" [invalid]="!(fila.importe > 0)" [ariaLabel]="'Importe de ' + fila.departamento + ' en ' + fila.centroCosto" inputStyleClass="w-32 text-right tabular-nums" />
+                        } @else {
+                          <span class="font-mono tabular-nums text-ds-ink">{{ fila.importe | number: '1.2-2' }}</span>
+                        }
+                      </td>
+                      @if (editable()) {
+                        <td class="px-3 py-2 text-right">
+                          <button type="button" class="ds-icon-button" (click)="quitarImporte(fila.indice)" [attr.aria-label]="'Quitar importe de ' + fila.departamento + ' en ' + fila.centroCosto" title="Quitar">
+                            <svg pIcon="trash" [size]="15"></svg>
+                          </button>
+                        </td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td [attr.colspan]="editable() ? 4 : 3" class="px-4 py-6 text-center text-sm text-ds-muted">Sin importes capturados: el precosto solo suma materiales.</td>
+                    </tr>
+                  }
+                </tbody>
+                @if (filasImporte().length) {
+                  <tfoot>
+                    <tr class="border-t border-ds-line bg-ds-canvas-strong">
+                      <th scope="row" colspan="2" class="px-4 py-3 text-right text-sm font-semibold text-ds-ink">Total de importes por par</th>
+                      <td class="px-3 py-3 text-right font-mono text-sm font-semibold tabular-nums text-ds-ink">{{ importesPrecosto() }}</td>
+                      @if (editable()) {
+                        <td></td>
+                      }
+                    </tr>
+                  </tfoot>
+                }
+              </table>
+            </div>
+            @if (erroresImporte().length) {
+              <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm text-ds-danger" role="alert">
+                @for (error of erroresImporte(); track error) {
+                  <li class="flex items-center gap-1.5"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
+                }
+              </ul>
+            }
+          </div>
+        </p-tabpanel>
       </p-tabpanels>
     </p-tabs>
 
@@ -251,7 +345,7 @@
           <span class="mr-auto text-sm text-ds-muted">Hay cambios sin guardar.</span>
         }
         <button pButton type="button" variant="outlined" severity="secondary" (click)="descartar()" [disabled]="!hayCambios() || procesando()">Descartar cambios</button>
-        <button pButton type="button" (click)="emitirGuardar()" [disabled]="!hayCambios()" [loading]="procesando()">
+        <button pButton type="button" (click)="emitirGuardar()" [disabled]="!hayCambios() || erroresImporte().length > 0" [loading]="procesando()">
           <svg pIcon="check" [size]="16"></svg>
           Guardar detalle
         </button>
@@ -286,8 +380,8 @@
 <p-dialog header="Copiar detalle de otra combinación" [visible]="dialogoCopia()" (visibleChange)="dialogoCopia.set($event)" [modal]="true" [style]="{ width: 'min(520px, 95vw)' }">
   <div class="flex flex-col gap-4">
     <p class="ds-body m-0 text-ds-muted">
-      Reemplaza el detalle de {{ combinacion() ? (codigosConGuiones().get(combinacion()!.id) ?? combinacion()!.codigo) : '' }}: materiales, datos técnicos, tamaños de material y % por punto.
-      No cambia su código, estado ni SKU, y la combinación origen queda igual. Los cambios quedan sin guardar para que los revises.
+      Reemplaza el detalle de {{ combinacion() ? (codigosConGuiones().get(combinacion()!.id) ?? combinacion()!.codigo) : '' }}: materiales, datos técnicos, tamaños de material, % por punto, importes y equivalencia.
+      No cambia su código, estado, SKU ni fotos, y la combinación origen queda igual. Los cambios quedan sin guardar para que los revises.
     </p>
     <div class="ds-field">
       <app-etiqueta-formulario para="origen-copia" [obligatorio]="true">Combinación origen</app-etiqueta-formulario>

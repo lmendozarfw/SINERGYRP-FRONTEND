@@ -1,7 +1,7 @@
 @if (!combinaciones().length) {
   <div class="ds-card flex flex-col items-center gap-2 py-10 text-center">
     <svg pIcon="tag" [size]="24" class="text-ds-muted"></svg>
-    <p class="ds-body m-0 text-ds-muted">Agrega una combinación en el paso 4 (y la corrida en el 2) para capturar sus SKU.</p>
+    <p class="ds-body m-0 text-ds-muted">Agrega una combinación en el paso 4 (y la corrida en el 2) para capturar sus SKU y su equivalencia.</p>
   </div>
 } @else {
   <div class="flex flex-col gap-5">
@@ -11,38 +11,78 @@
         <p-select inputId="sku-combinacion" appendTo="body" [options]="opcionesCombinacion()" optionLabel="etiqueta" optionValue="valor"
           [ngModel]="combinacion()?.id" (ngModelChange)="seleccionar.emit($event)" fluid />
       </div>
-      <span class="text-sm text-ds-muted">{{ capturados() }} de {{ tallasProcesadas().length }} tallas procesadas con SKU</span>
+      <span class="text-sm text-ds-muted">{{ capturados() }} de {{ puntosProcesados().length }} tallas procesadas con SKU</span>
     </section>
-
-    <p class="ds-body m-0 text-ds-muted">Un SKU por talla, captura manual. No es obligatorio para liberar y no se puede repetir dentro del modelo. Máximo {{ largoMaximo }} caracteres.</p>
 
     @if (!editable()) {
       <div class="ds-alert ds-alert--info" role="status">
         <svg pIcon="lock" [size]="16" class="shrink-0"></svg>
-        <span class="text-sm">Solo se capturan SKU de combinaciones en borrador con el modelo en edición.</span>
+        <span class="text-sm">Solo se capturan SKU y equivalencia de combinaciones en borrador con el modelo en edición.</span>
       </div>
     }
 
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
-      @for (talla of tallas(); track talla) {
-        <div class="flex flex-col gap-1 rounded-lg border p-3" [class.opacity-55]="!seProcesa(talla)" [class.border-ds-primary]="talla === tallaBase()" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.border-ds-line]="talla !== tallaBase()">
-          <label [for]="'sku-' + talla" class="text-xs font-semibold text-ds-muted">
-            Talla <span class="font-mono text-ds-ink">{{ talla }}</span>{{ talla === tallaBase() ? ' · base' : '' }}{{ seProcesa(talla) ? '' : ' · no se procesa' }}
-          </label>
-          <input pInputText [id]="'sku-' + talla" [ngModel]="sku()[talla] ?? ''" (ngModelChange)="fijar(talla, $event)" [maxlength]="largoMaximo"
-            [disabled]="!editable() || !seProcesa(talla)" [class.p-invalid]="repetido(talla)" class="font-mono uppercase" placeholder="—" fluid />
-          @if (repetido(talla)) {
-            <small class="text-xs text-ds-danger">Repetido en el modelo</small>
+    <section class="flex flex-col gap-3" aria-labelledby="titulo-sku">
+      <div class="flex flex-col gap-1">
+        <h3 id="titulo-sku" class="ds-title-card m-0">SKU por talla</h3>
+        <p class="ds-body m-0 text-ds-muted">Un SKU por talla, captura manual. No es obligatorio para liberar y no se puede repetir dentro del modelo. Máximo {{ largoMaximo }} caracteres.</p>
+      </div>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
+        @for (talla of tallas(); track talla; let indice = $index) {
+          <div class="flex flex-col gap-1 rounded-lg border p-3" [class.opacity-55]="!seProcesa(indice + 1)" [class.border-ds-primary]="talla === tallaBase()" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.border-ds-line]="talla !== tallaBase()">
+            <label [for]="'sku-' + (indice + 1)" class="text-xs font-semibold text-ds-muted">
+              Talla <span class="font-mono text-ds-ink">{{ talla }}</span>{{ talla === tallaBase() ? ' · base' : '' }}{{ seProcesa(indice + 1) ? '' : ' · no se procesa' }}
+            </label>
+            <input pInputText [id]="'sku-' + (indice + 1)" [ngModel]="sku()[indice + 1] ?? ''" (ngModelChange)="fijar(indice + 1, $event)" [maxlength]="largoMaximo"
+              [disabled]="!editable() || !seProcesa(indice + 1)" [class.p-invalid]="repetido(indice + 1)" class="font-mono uppercase" placeholder="—" fluid />
+            @if (repetido(indice + 1)) {
+              <small class="text-xs text-ds-danger">Repetido en el modelo</small>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-3 border-t border-ds-line pt-5" aria-labelledby="titulo-equivalencia">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex max-w-2xl flex-col gap-1">
+          <h3 id="titulo-equivalencia" class="ds-title-card m-0">Equivalencia por talla</h3>
+          <p class="ds-body m-0 text-ds-muted">La que se imprime o se usa en esta combinación (por ejemplo, la agujeta por talla). Elige un sistema de la corrida para proponer los valores y ajústalos talla por talla. Opcional, máximo {{ largoEquivalencia }} caracteres.</p>
+        </div>
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="ds-field min-w-64">
+            <app-etiqueta-formulario para="sistema-equivalencia">Proponer desde</app-etiqueta-formulario>
+            <p-select inputId="sistema-equivalencia" appendTo="body" [options]="opcionesSistema()" optionLabel="etiqueta" optionValue="valor"
+              [ngModel]="equivalencia()?.idSistemaCorrida ?? null" (ngModelChange)="elegirSistema($event)" [disabled]="!editable() || !opcionesSistema().length"
+              [placeholder]="opcionesSistema().length ? 'Sistema de la corrida' : 'La corrida no tiene equivalencias'" [showClear]="true" fluid />
+          </div>
+          @if (editable() && !equivalencia()) {
+            <button pButton type="button" variant="outlined" (click)="capturarManual()" [disabled]="!tallas().length">
+              <svg pIcon="pencil" [size]="16"></svg>
+              Capturar a mano
+            </button>
           }
         </div>
+      </div>
+      @if (equivalencia(); as actual) {
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
+          @for (talla of tallas(); track talla; let indice = $index) {
+            <div class="flex flex-col gap-1 rounded-lg border p-3" [class.border-ds-primary]="talla === tallaBase()" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.border-ds-line]="talla !== tallaBase()">
+              <label [for]="'equivalencia-' + (indice + 1)" class="text-xs font-semibold text-ds-muted">Talla <span class="font-mono text-ds-ink">{{ talla }}</span></label>
+              <input pInputText [id]="'equivalencia-' + (indice + 1)" [ngModel]="actual.valores[indice + 1] ?? ''" (ngModelChange)="fijarEquivalencia(indice + 1, $event)"
+                [maxlength]="largoEquivalencia" [disabled]="!editable()" class="font-mono" placeholder="—" fluid />
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="m-0 rounded-lg border border-dashed border-ds-line px-4 py-5 text-center text-sm text-ds-muted">Sin equivalencia capturada.</p>
       }
-    </div>
+    </section>
 
     @if (editable()) {
       <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
         <button pButton type="button" (click)="emitirGuardar()" [disabled]="!hayCambios() || repetidos().size > 0" [loading]="procesando()">
           <svg pIcon="check" [size]="16"></svg>
-          Guardar SKU
+          Guardar SKU y equivalencia
         </button>
       </div>
     }

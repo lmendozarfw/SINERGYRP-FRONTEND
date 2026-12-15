@@ -38,7 +38,6 @@ export interface IOpcionesDatosGenerales {
   lineas: IRegistroCatalogo[];
   hormas: IMolde[];
   moldes: IMolde[];
-  fracciones: IRegistroCatalogo[];
   colecciones: IRegistroCatalogo[];
   corridas: ICorrida[];
   piezas: IPieza[];
@@ -120,7 +119,6 @@ export class DatosGeneralesModeloComponente {
       ],
       comercioExterior: [
         { etiqueta: 'Clave SAT', valor: modelo.claveSat || 'Sin capturar' },
-        { etiqueta: 'Fracción arancelaria', valor: nombre(opciones.fracciones, modelo.idFraccionArancelaria) },
       ],
       anioAlta: String(modelo.fechaAlta.getFullYear()),
       piezasPorPar: piezasConMaterial(modelo.piezas, opciones.piezas).length,
