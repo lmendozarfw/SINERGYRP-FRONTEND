@@ -1,5 +1,5 @@
 import { Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
-import { disabled, form, maxLength, min, readonly, required, validate } from '@angular/forms/signals';
+import { disabled, form, max, maxLength, min, readonly, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
@@ -14,6 +14,8 @@ import {
   LARGO_CUENTA_DEPARTAMENTO,
   LARGO_NOMBRE_CORTO_DEPARTAMENTO,
   LARGO_NOMBRE_DEPARTAMENTO,
+  MAXIMO_DIAS_PROCESO,
+  MAXIMO_UTILIDAD_DEPARTAMENTO,
 } from '../../constantes/ingenieria-producto.constantes';
 import { IOpcionCatalogo } from '../../modelos/catalogo.interface';
 import {
@@ -77,18 +79,20 @@ export class FichaDepartamentoPagina implements OnInit {
 
   protected readonly formulario = form(this.datos, (campo) => {
     required(campo.codigo, { message: 'El código es obligatorio.' });
-    maxLength(campo.codigo, LARGO_CODIGO_DEPARTAMENTO, { message: 'Usa máximo ' + LARGO_CODIGO_DEPARTAMENTO + ' caracteres.' });
+    maxLength(campo.codigo, LARGO_CODIGO_DEPARTAMENTO, { message: 'Usa máximo ' + LARGO_CODIGO_DEPARTAMENTO + ' dígitos.' });
+    validate(campo.codigo, ({ value }) => (!value().trim() || /^\d+$/.test(value().trim()) ? undefined : { kind: 'numero', message: 'El código solo lleva números.' }));
     readonly(campo.codigo, () => this.idDepartamento !== null);
     required(campo.descripcion, { message: 'El nombre es obligatorio.' });
     maxLength(campo.descripcion, LARGO_NOMBRE_DEPARTAMENTO, { message: 'Usa máximo ' + LARGO_NOMBRE_DEPARTAMENTO + ' caracteres.' });
     required(campo.nombreCorto, { message: 'El nombre corto es obligatorio.' });
     maxLength(campo.nombreCorto, LARGO_NOMBRE_CORTO_DEPARTAMENTO, { message: 'Usa máximo ' + LARGO_NOMBRE_CORTO_DEPARTAMENTO + ' caracteres.' });
-    validate(campo.diasProceso, ({ value }) => (Number.isInteger(value()) && value() >= 0 ? undefined : { kind: 'entero', message: 'Escribe un número entero de 0 en adelante.' }));
+    validate(campo.diasProceso, ({ value }) => (Number.isInteger(value()) && value() >= 0 && value() <= MAXIMO_DIAS_PROCESO ? undefined : { kind: 'entero', message: 'Escribe un número entero de 0 a ' + MAXIMO_DIAS_PROCESO + '.' }));
     maxLength(campo.cuentaContable, LARGO_CUENTA_DEPARTAMENTO, { message: 'Usa máximo ' + LARGO_CUENTA_DEPARTAMENTO + ' caracteres.' });
     maxLength(campo.cuentaManoObra, LARGO_CUENTA_DEPARTAMENTO, { message: 'Usa máximo ' + LARGO_CUENTA_DEPARTAMENTO + ' caracteres.' });
     disabled(campo.tipoUtilidad, ({ valueOf }) => !valueOf(campo.generaUtilidad));
     disabled(campo.utilidad, ({ valueOf }) => !valueOf(campo.generaUtilidad));
     min(campo.utilidad, 0, { message: 'No puede ser negativa.' });
+    max(campo.utilidad, MAXIMO_UTILIDAD_DEPARTAMENTO, { message: 'El monto es demasiado grande.' });
   }, { injector: this.injector });
 
   protected readonly departamento = computed<IDepartamento>(() => ({
@@ -102,7 +106,7 @@ export class FichaDepartamentoPagina implements OnInit {
   protected readonly subtitulo = computed(() => {
     const datos = this.datos();
     return [
-      datos.codigo.trim().toUpperCase() || 'Sin código',
+      datos.codigo.trim() || 'Sin código',
       datos.nombreCorto.trim().toUpperCase() || 'sin nombre corto',
       cantidad(datos.diasProceso || 0, 'día de proceso', 'días de proceso'),
       cantidad(this.subdepartamentos().length, 'subdepartamento', 'subdepartamentos'),

@@ -49,12 +49,12 @@
               }
             </td>
             <td class="px-4 py-2">
-              <p-inputnumber [inputId]="'centro-porcentaje-' + centro.idCentroTrabajo" [min]="0" [max]="100" [minFractionDigits]="0" [maxFractionDigits]="2" suffix=" %" fluid
+              <p-inputnumber [inputId]="'centro-porcentaje-' + centro.idCentroTrabajo" [min]="0" [max]="100" [maxFractionDigits]="0" suffix=" %" fluid
                 [ariaLabel]="'Porcentaje de ' + nombre(centro.idCentroTrabajo)"
                 [ngModel]="centro.porcentaje" (ngModelChange)="actualizar(centro.idCentroTrabajo, { porcentaje: $event ?? 0 })" />
             </td>
             <td class="px-4 py-2">
-              <p-inputnumber [inputId]="'centro-pares-' + centro.idCentroTrabajo" [min]="0" [maxFractionDigits]="0" fluid
+              <p-inputnumber [inputId]="'centro-pares-' + centro.idCentroTrabajo" [min]="0" [max]="99999" [maxFractionDigits]="0" fluid
                 [ariaLabel]="'Pares de ' + nombre(centro.idCentroTrabajo)"
                 [ngModel]="centro.pares" (ngModelChange)="actualizar(centro.idCentroTrabajo, { pares: $event ?? 0 })" />
             </td>

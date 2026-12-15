@@ -4,7 +4,7 @@
       <tr class="border-b border-ds-line bg-ds-canvas-strong">
         <th class="px-4 py-3 text-left align-middle w-[180px]">
           <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Código</span>
-          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Ej. {{ definicion().ejemploCodigo }} · máx. {{ definicion().largoCodigo }}</span>
+          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Ej. {{ definicion().ejemploCodigo }} · máx. {{ definicion().largoCodigo }}{{ definicion().codigoNumerico ? ' dígitos' : '' }}</span>
         </th>
         <th class="px-4 py-3 text-left align-middle ">
           <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Descripción</span>

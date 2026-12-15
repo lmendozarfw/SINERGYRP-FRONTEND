@@ -169,10 +169,10 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     historial: [
       { id: 1, fecha: fecha('2026-03-04T10:00:00'), usuario: 'pdp', tipo: 'alta', comentario: 'Recibido desde PDP' },
       { id: 2, fecha: fecha('2026-06-09T09:30:00'), usuario: 'ingenieria', tipo: 'autorizacion', comentario: 'Versión 1' },
-      { id: 3, fecha: fecha('2026-06-10T12:00:00'), usuario: 'ingenieria', tipo: 'liberacion-combinacion', comentario: 'RDX-NEG-A-BD-RDL-PIEL02041 versión 1' },
+      { id: 3, fecha: fecha('2026-06-10T12:00:00'), usuario: 'ingenieria', tipo: 'liberacion-combinacion', comentario: 'RDX-NEG-A-BD-001-PIEL02041 versión 1' },
       { id: 4, fecha: fecha('2026-11-20T08:45:00'), usuario: 'ingenieria', tipo: 'nueva-version', comentario: null },
       { id: 5, fecha: fecha('2026-11-27T11:15:00'), usuario: 'ingenieria', tipo: 'autorizacion', comentario: 'Versión 2' },
-      { id: 6, fecha: fecha('2026-11-28T16:20:00'), usuario: 'ingenieria', tipo: 'liberacion-combinacion', comentario: 'RDX-NEG-A-BD-RDL-PIEL02041 versión 2' },
+      { id: 6, fecha: fecha('2026-11-28T16:20:00'), usuario: 'ingenieria', tipo: 'liberacion-combinacion', comentario: 'RDX-NEG-A-BD-001-PIEL02041 versión 2' },
     ],
   },
   {

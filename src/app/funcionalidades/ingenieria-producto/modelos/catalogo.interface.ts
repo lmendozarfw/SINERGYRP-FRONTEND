@@ -42,9 +42,11 @@ export interface IDefinicionCatalogo {
   titulo: string;
   descripcion: string;
   largoCodigo: number;
+  codigoNumerico?: boolean;
+  largoDescripcion: number;
   ejemploCodigo: string;
   ejemploDescripcion: string;
-  extra?: { etiqueta: string; ayuda: string; numerico?: boolean };
+  extra?: { etiqueta: string; ayuda: string; largo: number; numerico?: boolean };
   relacion?: { etiqueta: string; origen: OrigenRelacionCatalogo };
 }
 

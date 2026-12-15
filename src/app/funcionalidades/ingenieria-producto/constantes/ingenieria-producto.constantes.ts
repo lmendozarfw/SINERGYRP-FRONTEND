@@ -98,22 +98,22 @@ export const ETIQUETAS_ORIGEN_MODELO = {
 } as const;
 
 export const DEFINICIONES_CATALOGO: IDefinicionCatalogo[] = [
-  { clave: 'hormas', titulo: 'Hormas', descripcion: 'Hormas disponibles para los modelos y la corrida con la que se fabrican.', largoCodigo: 10, ejemploCodigo: '03', ejemploDescripcion: 'POLI INDUSTRIAL', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
-  { clave: 'moldes', titulo: 'Moldes', descripcion: 'Moldes de suela o inyección y la corrida que cubren.', largoCodigo: 10, ejemploCodigo: 'M01', ejemploDescripcion: 'Molde industrial', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
-  { clave: 'colores', titulo: 'Colores', descripcion: 'Colores que pueden formar parte del código de combinación.', largoCodigo: 3, ejemploCodigo: 'NEG', ejemploDescripcion: 'Negro' },
-  { clave: 'marcas', titulo: 'Marcas', descripcion: 'Marcas comerciales de los modelos y combinaciones.', largoCodigo: 3, ejemploCodigo: 'RDL', ejemploDescripcion: 'Raudal' },
-  { clave: 'categorias', titulo: 'Categorías de modelos', descripcion: 'Agrupación comercial de los modelos.', largoCodigo: 2, ejemploCodigo: 'BO', ejemploDescripcion: 'Bota' },
-  { clave: 'estatus-modelos', titulo: 'Estatus de modelos', descripcion: 'Estatus operativos que puede tener un modelo.', largoCodigo: 1, ejemploCodigo: 'A', ejemploDescripcion: 'Activo', extra: { etiqueta: 'Tipo', ayuda: 'Ej. Activo' } },
-  { clave: 'generaciones', titulo: 'Generaciones', descripcion: 'Generación del modelo dentro del código de combinación.', largoCodigo: 3, ejemploCodigo: 'G01', ejemploDescripcion: 'Primera generación' },
-  { clave: 'cascos', titulo: 'Cascos', descripcion: 'Tipo de casco o puntera de seguridad.', largoCodigo: 1, ejemploCodigo: 'A', ejemploDescripcion: 'Acero' },
-  { clave: 'accesorios', titulo: 'Accesorios', descripcion: 'Accesorios de la combinación. El orden define cómo se acomodan en el código.', largoCodigo: 5, ejemploCodigo: 'D', ejemploDescripcion: 'Dieléctrico', extra: { etiqueta: 'Orden', ayuda: 'Número entero', numerico: true } },
-  { clave: 'clasificaciones', titulo: 'Clasificaciones de producción', descripcion: 'Clasificación de producción de la combinación.', largoCodigo: 3, ejemploCodigo: 'IND', ejemploDescripcion: 'Industrial' },
-  { clave: 'lineas', titulo: 'Líneas de producción', descripcion: 'Líneas de producción a las que pertenece el modelo.', largoCodigo: 3, ejemploCodigo: 'TRB', ejemploDescripcion: 'Trabajo' },
-  { clave: 'fracciones-arancelarias', titulo: 'Fracciones arancelarias', descripcion: 'Fracciones arancelarias para comercio exterior.', largoCodigo: 10, ejemploCodigo: '64039101', ejemploDescripcion: 'Calzado que cubra el tobillo' },
-  { clave: 'suajes', titulo: 'Suajes', descripcion: 'Suajes de corte que se asignan a las piezas del modelo.', largoCodigo: 6, ejemploCodigo: 'SJ0001', ejemploDescripcion: 'Suaje chinela' },
-  { clave: 'centros-costos', titulo: 'Centros de costos', descripcion: 'Centros de costos de la planta.', largoCodigo: 4, ejemploCodigo: 'CC01', ejemploDescripcion: 'Corte' },
-  { clave: 'centros-trabajo', titulo: 'Centros de trabajo', descripcion: 'Centros de trabajo. Cada material indica en cuáles se usa.', largoCodigo: 4, ejemploCodigo: 'CT01', ejemploDescripcion: 'Corte de piel', extra: { etiqueta: 'Nombre corto', ayuda: 'Ej. CPI' } },
-  { clave: 'unidades-medida', titulo: 'Unidades de medida', descripcion: 'Unidades de medida de piezas y materiales.', largoCodigo: 10, ejemploCodigo: 'DM2', ejemploDescripcion: 'Decímetro cuadrado', extra: { etiqueta: 'Tipo', ayuda: 'Ej. Superficie' } },
+  { clave: 'hormas', titulo: 'Hormas', descripcion: 'Hormas disponibles para los modelos y la corrida con la que se fabrican.', largoCodigo: 15, largoDescripcion: 50, ejemploCodigo: '03', ejemploDescripcion: 'POLI INDUSTRIAL', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
+  { clave: 'moldes', titulo: 'Moldes', descripcion: 'Moldes de suela o inyección y la corrida que cubren.', largoCodigo: 15, largoDescripcion: 50, ejemploCodigo: 'M01', ejemploDescripcion: 'Molde industrial', relacion: { etiqueta: 'Corrida', origen: 'corridas' } },
+  { clave: 'colores', titulo: 'Colores', descripcion: 'Colores que pueden formar parte del código de combinación.', largoCodigo: 3, largoDescripcion: 50, ejemploCodigo: 'NEG', ejemploDescripcion: 'Negro' },
+  { clave: 'marcas', titulo: 'Marcas', descripcion: 'Marcas comerciales de los modelos y combinaciones.', largoCodigo: 3, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '001', ejemploDescripcion: 'Raudal' },
+  { clave: 'categorias', titulo: 'Categorías de modelos', descripcion: 'Agrupación comercial de los modelos.', largoCodigo: 2, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '01', ejemploDescripcion: 'Bota' },
+  { clave: 'estatus-modelos', titulo: 'Estatus de modelos', descripcion: 'Estatus operativos que puede tener un modelo.', largoCodigo: 1, largoDescripcion: 30, ejemploCodigo: 'A', ejemploDescripcion: 'Activo', extra: { etiqueta: 'Tipo', ayuda: 'Una letra, ej. A', largo: 1 } },
+  { clave: 'generaciones', titulo: 'Generaciones', descripcion: 'Generación del modelo dentro del código de combinación.', largoCodigo: 3, largoDescripcion: 50, ejemploCodigo: 'G01', ejemploDescripcion: 'Primera generación' },
+  { clave: 'cascos', titulo: 'Cascos', descripcion: 'Tipo de casco o puntera de seguridad.', largoCodigo: 1, largoDescripcion: 50, ejemploCodigo: 'A', ejemploDescripcion: 'Acero' },
+  { clave: 'accesorios', titulo: 'Accesorios', descripcion: 'Accesorios de la combinación. El orden define cómo se acomodan en el código.', largoCodigo: 5, largoDescripcion: 50, ejemploCodigo: 'D', ejemploDescripcion: 'Dieléctrico', extra: { etiqueta: 'Orden', ayuda: 'Número entero de 0 a 99', largo: 2, numerico: true } },
+  { clave: 'clasificaciones', titulo: 'Clasificaciones de producción', descripcion: 'Clasificación de producción de la combinación.', largoCodigo: 3, largoDescripcion: 50, ejemploCodigo: 'IND', ejemploDescripcion: 'Industrial' },
+  { clave: 'lineas', titulo: 'Líneas de producción', descripcion: 'Líneas de producción a las que pertenece el modelo.', largoCodigo: 3, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '001', ejemploDescripcion: 'Trabajo' },
+  { clave: 'fracciones-arancelarias', titulo: 'Fracciones arancelarias', descripcion: 'Fracciones arancelarias para comercio exterior.', largoCodigo: 10, largoDescripcion: 100, ejemploCodigo: '64039101', ejemploDescripcion: 'Calzado que cubra el tobillo' },
+  { clave: 'suajes', titulo: 'Suajes', descripcion: 'Suajes de corte que se asignan a las piezas del modelo.', largoCodigo: 6, largoDescripcion: 50, ejemploCodigo: 'SJ0001', ejemploDescripcion: 'Suaje chinela' },
+  { clave: 'centros-costos', titulo: 'Centros de costos', descripcion: 'Centros de costos de la planta.', largoCodigo: 2, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '01', ejemploDescripcion: 'Corte' },
+  { clave: 'centros-trabajo', titulo: 'Centros de trabajo', descripcion: 'Centros de trabajo. Cada material indica en cuáles se usa.', largoCodigo: 2, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '01', ejemploDescripcion: 'Corte de piel', extra: { etiqueta: 'Nombre corto', ayuda: 'Máximo 10, ej. CPI', largo: 10 } },
+  { clave: 'unidades-medida', titulo: 'Unidades de medida', descripcion: 'Unidades de medida de piezas y materiales.', largoCodigo: 3, largoDescripcion: 60, ejemploCodigo: 'DM2', ejemploDescripcion: 'Decímetro cuadrado' },
 ];
 
 export const CAMPOS_FILTRO_MODELO: { campo: CampoFiltroModelo; etiqueta: string }[] = [
@@ -138,7 +138,10 @@ export const LARGO_NOMBRE_CORTO_DEPARTAMENTO = 6;
 export const LARGO_CODIGO_SUBDEPARTAMENTO = 2;
 export const LARGO_NOMBRE_CORTO_SUBDEPARTAMENTO = 6;
 export const LARGO_NOMBRE_SUBDEPARTAMENTO = 30;
-export const LARGO_CUENTA_DEPARTAMENTO = 30;
+export const LARGO_CUENTA_DEPARTAMENTO = 20;
+export const MAXIMO_DIAS_PROCESO = 99;
+export const MAXIMO_PARES_CENTRO_TRABAJO = 99999;
+export const MAXIMO_UTILIDAD_DEPARTAMENTO = 9999999.99;
 
 export const ETIQUETAS_TIPO_UTILIDAD: Record<TipoUtilidadDepartamento, string> = {
   porcentaje: 'Porcentaje',

@@ -1,9 +1,16 @@
 import {
+  LARGO_CODIGO_DEPARTAMENTO,
   LARGO_CODIGO_SUBDEPARTAMENTO,
+  MAXIMO_PARES_CENTRO_TRABAJO,
   LARGO_NOMBRE_CORTO_SUBDEPARTAMENTO,
   LARGO_NOMBRE_SUBDEPARTAMENTO,
 } from '../constantes/ingenieria-producto.constantes';
 import { ICentroTrabajoDepartamento, IDepartamento, IExclusionAvance, ISubdepartamento, TipoExclusionAvance } from '../modelos/departamento.interface';
+
+export function normalizarCodigoNumerico(valor: string, largo: number): string {
+  const codigo = valor.trim();
+  return /^\d+$/.test(codigo) ? codigo.padStart(largo, '0') : codigo;
+}
 
 export function cantidad(numero: number, singular: string, plural: string): string {
   return numero + ' ' + (numero === 1 ? singular : plural);
@@ -16,12 +23,14 @@ export function agregarSubdepartamento(subdepartamentos: ISubdepartamento[]): IS
 
 export function erroresSubdepartamento(subdepartamento: ISubdepartamento, todos: ISubdepartamento[]): string[] {
   const errores: string[] = [];
-  const codigo = subdepartamento.codigo.trim().toUpperCase();
+  const codigo = normalizarCodigoNumerico(subdepartamento.codigo, LARGO_CODIGO_SUBDEPARTAMENTO);
   if (!codigo) {
     errores.push('El código es obligatorio.');
+  } else if (!/^\d+$/.test(codigo)) {
+    errores.push('El código solo lleva números.');
   } else if (codigo.length > LARGO_CODIGO_SUBDEPARTAMENTO) {
-    errores.push('El código es de máximo ' + LARGO_CODIGO_SUBDEPARTAMENTO + ' caracteres.');
-  } else if (todos.some((item) => item.id !== subdepartamento.id && item.codigo.trim().toUpperCase() === codigo)) {
+    errores.push('El código es de máximo ' + LARGO_CODIGO_SUBDEPARTAMENTO + ' dígitos.');
+  } else if (todos.some((item) => item.id !== subdepartamento.id && normalizarCodigoNumerico(item.codigo, LARGO_CODIGO_SUBDEPARTAMENTO) === codigo)) {
     errores.push('El código ' + codigo + ' ya está en otro subdepartamento.');
   }
   if (!subdepartamento.nombreCorto.trim()) {
@@ -39,17 +48,17 @@ export function erroresSubdepartamento(subdepartamento: ISubdepartamento, todos:
 
 export function erroresCentroTrabajo(centro: ICentroTrabajoDepartamento): string[] {
   const errores: string[] = [];
-  if (!Number.isFinite(centro.porcentaje) || centro.porcentaje < 0 || centro.porcentaje > 100) {
-    errores.push('El porcentaje debe ser de 0 a 100.');
+  if (!Number.isInteger(centro.porcentaje) || centro.porcentaje < 0 || centro.porcentaje > 100) {
+    errores.push('El porcentaje debe ser un entero de 0 a 100.');
   }
-  if (!Number.isInteger(centro.pares) || centro.pares < 0) {
-    errores.push('Los pares deben ser un número entero.');
+  if (!Number.isInteger(centro.pares) || centro.pares < 0 || centro.pares > MAXIMO_PARES_CENTRO_TRABAJO) {
+    errores.push('Los pares deben ser un entero de 0 a ' + MAXIMO_PARES_CENTRO_TRABAJO.toLocaleString('es-MX') + '.');
   }
   return errores;
 }
 
 export function porcentajeAsignado(centros: ICentroTrabajoDepartamento[]): number {
-  return Math.round(centros.reduce((total, centro) => total + (centro.porcentaje || 0), 0) * 100) / 100;
+  return centros.reduce((total, centro) => total + (centro.porcentaje || 0), 0);
 }
 
 export function agregarCentroTrabajo(centros: ICentroTrabajoDepartamento[], idCentroTrabajo: number): ICentroTrabajoDepartamento[] {
@@ -86,7 +95,7 @@ export function erroresDepartamento(departamento: IDepartamento): string[] {
 export function normalizarDepartamento(departamento: IDepartamento): IDepartamento {
   return {
     ...departamento,
-    codigo: departamento.codigo.trim().toUpperCase(),
+    codigo: normalizarCodigoNumerico(departamento.codigo, LARGO_CODIGO_DEPARTAMENTO),
     descripcion: departamento.descripcion.trim(),
     nombreCorto: departamento.nombreCorto.trim().toUpperCase(),
     cuentaContable: departamento.cuentaContable.trim(),
@@ -95,7 +104,7 @@ export function normalizarDepartamento(departamento: IDepartamento): IDepartamen
     utilidad: departamento.generaUtilidad ? departamento.utilidad || 0 : 0,
     subdepartamentos: departamento.subdepartamentos.map((item) => ({
       ...item,
-      codigo: item.codigo.trim().toUpperCase(),
+      codigo: normalizarCodigoNumerico(item.codigo, LARGO_CODIGO_SUBDEPARTAMENTO),
       nombreCorto: item.nombreCorto.trim().toUpperCase(),
       nombre: item.nombre.trim(),
     })),

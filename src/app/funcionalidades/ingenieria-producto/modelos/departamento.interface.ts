@@ -31,7 +31,6 @@ export interface IDatosDepartamento {
   generaUtilidad: boolean;
   tipoUtilidad: TipoUtilidadDepartamento;
   utilidad: number;
-  activo: boolean;
 }
 
 export interface IDepartamento extends IDatosDepartamento {
@@ -52,7 +51,6 @@ export const DATOS_DEPARTAMENTO_VACIOS: IDatosDepartamento = {
   generaUtilidad: false,
   tipoUtilidad: 'porcentaje',
   utilidad: 0,
-  activo: true,
 };
 
 export const DEPARTAMENTO_VACIO: IDepartamento = {

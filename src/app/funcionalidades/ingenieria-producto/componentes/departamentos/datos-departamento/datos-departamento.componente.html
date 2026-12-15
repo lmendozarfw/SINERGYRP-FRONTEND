@@ -7,8 +7,8 @@
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <div class="ds-field">
       <app-etiqueta-formulario para="departamento-codigo" [obligatorio]="true">Código</app-etiqueta-formulario>
-      <input pInputText id="departamento-codigo" [formField]="formulario().codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. 01" fluid />
-      <app-mensaje-ayuda-error #errorCodigo [campo]="formulario().codigo" [mensajeAyuda]="esNuevo() ? 'Máximo 2 caracteres.' : 'Solo lectura.'" />
+      <input pInputText id="departamento-codigo" [formField]="formulario().codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. 01" inputmode="numeric" fluid />
+      <app-mensaje-ayuda-error #errorCodigo [campo]="formulario().codigo" [mensajeAyuda]="esNuevo() ? 'Dos dígitos, de 01 a 99.' : 'Solo lectura.'" />
     </div>
     <div class="ds-field sm:col-span-2">
       <app-etiqueta-formulario para="departamento-descripcion" [obligatorio]="true">Nombre</app-etiqueta-formulario>
@@ -23,7 +23,7 @@
 
     <div class="ds-field">
       <app-etiqueta-formulario para="departamento-dias">Días de proceso</app-etiqueta-formulario>
-      <p-inputnumber inputId="departamento-dias" [formField]="formulario().diasProceso" [min]="0" [maxFractionDigits]="0" [invalid]="errorDias.errorVisible()" fluid />
+      <p-inputnumber inputId="departamento-dias" [formField]="formulario().diasProceso" [min]="0" [max]="maximoDias" [maxFractionDigits]="0" [invalid]="errorDias.errorVisible()" fluid />
       <app-mensaje-ayuda-error #errorDias [campo]="formulario().diasProceso" />
     </div>
     <div class="ds-field">
@@ -61,12 +61,8 @@
     </div>
     <div class="ds-field">
       <app-etiqueta-formulario para="departamento-utilidad">{{ formulario().tipoUtilidad().value() === 'importe' ? 'Utilidad ($)' : 'Utilidad (%)' }}</app-etiqueta-formulario>
-      <p-inputnumber inputId="departamento-utilidad" [formField]="formulario().utilidad" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="2" [invalid]="errorUtilidad.errorVisible()" fluid />
+      <p-inputnumber inputId="departamento-utilidad" [formField]="formulario().utilidad" [min]="0" [max]="maximoUtilidad" [minFractionDigits]="0" [maxFractionDigits]="2" [invalid]="errorUtilidad.errorVisible()" fluid />
       <app-mensaje-ayuda-error #errorUtilidad [campo]="formulario().utilidad" />
-    </div>
-    <div class="ds-field">
-      <app-etiqueta-formulario para="departamento-activo">Estado</app-etiqueta-formulario>
-      <p-select inputId="departamento-activo" appendTo="body" [formField]="formulario().activo" [options]="opcionesEstado" optionLabel="etiqueta" optionValue="valor" fluid />
     </div>
   </div>
 </section>

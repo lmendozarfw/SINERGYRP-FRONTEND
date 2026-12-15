@@ -2,7 +2,7 @@
   <header class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-col gap-0.5">
       <h3 id="titulo-subdepartamentos" class="m-0 text-base font-semibold text-ds-ink">Subdepartamentos</h3>
-      <span class="text-xs text-ds-muted">{{ resumen() }} · código de máximo {{ largoCodigo }} y nombre corto de máximo {{ largoCorto }} caracteres.</span>
+      <span class="text-xs text-ds-muted">{{ resumen() }} · código de {{ largoCodigo }} dígitos y nombre corto de máximo {{ largoCorto }} caracteres.</span>
     </div>
     <button type="button" pButton variant="outlined" size="small" (click)="agregar()">
       <svg pIcon="plus" [size]="14"></svg>
@@ -24,7 +24,7 @@
         @for (subdepartamento of subdepartamentos(); track subdepartamento.id; let indice = $index) {
           <tr class="border-b border-ds-line align-top last:border-b-0">
             <td class="px-4 py-2">
-              <input pInputText [maxlength]="largoCodigo" placeholder="01" fluid [attr.aria-label]="'Código del subdepartamento ' + (indice + 1)"
+              <input pInputText [maxlength]="largoCodigo" inputmode="numeric" placeholder="01" fluid [attr.aria-label]="'Código del subdepartamento ' + (indice + 1)"
                 [ngModel]="subdepartamento.codigo" (ngModelChange)="actualizar(subdepartamento.id, { codigo: $event })" />
             </td>
             <td class="px-4 py-2">

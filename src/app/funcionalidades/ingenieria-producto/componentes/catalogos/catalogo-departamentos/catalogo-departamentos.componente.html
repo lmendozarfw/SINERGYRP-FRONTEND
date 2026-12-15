@@ -20,7 +20,6 @@
           <th class="px-4 py-3">Centros de trabajo</th>
           <th class="px-4 py-3 text-right">Subdepartamentos</th>
           <th class="px-4 py-3">Utilidad</th>
-          <th class="px-4 py-3">Estado</th>
           <th class="px-4 py-3 text-right">Acciones</th>
         </tr>
       </ng-template>
@@ -36,7 +35,6 @@
           <td class="px-4 py-3 text-ds-ink-soft">{{ centrosTexto(departamento) }}</td>
           <td class="px-4 py-3 text-right font-mono tabular-nums text-ds-ink-soft">{{ departamento.subdepartamentos.length }}</td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ utilidadTexto(departamento) }}</td>
-          <td class="px-4 py-3"><p-tag [value]="departamento.activo ? 'Activo' : 'Inactivo'" [severity]="departamento.activo ? 'success' : 'danger'" /></td>
           <td class="px-4 py-3">
             <div class="flex justify-end gap-1">
               <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + departamento.codigo" (click)="abrir(departamento)"><svg pIcon="pencil" [size]="15"></svg></button>
@@ -46,7 +44,7 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="9" class="px-4 py-8 text-center text-sm text-ds-muted">No hay departamentos que coincidan.</td></tr>
+        <tr><td colspan="8" class="px-4 py-8 text-center text-sm text-ds-muted">No hay departamentos que coincidan.</td></tr>
       </ng-template>
     </p-table>
     @if (departamentosFiltrados().length) {

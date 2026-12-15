@@ -2,7 +2,6 @@
   <app-encabezado-pagina eyebrow="Catálogos · Departamentos de producción" [titulo]="titulo()" [descripcion]="subtitulo()">
     <div class="flex flex-wrap items-center gap-2">
       <p-tag [value]="datos().generaUtilidad ? 'Con utilidad' : 'Sin utilidad'" [severity]="datos().generaUtilidad ? 'success' : 'secondary'" />
-      <p-tag [value]="datos().activo ? 'Activo' : 'Inactivo'" [severity]="datos().activo ? 'success' : 'danger'" />
       <span class="text-xs font-semibold text-ds-muted">{{ textoExclusiones() }}</span>
       <button type="button" pButton variant="outlined" (click)="volver()">
         <svg pIcon="arrow-left" [size]="16"></svg>

@@ -119,11 +119,23 @@ export class CatalogoSimpleComponente extends CatalogoCrudComponente<IRegistroCa
     return form(modelo, (campo) => {
       required(campo.codigo, { message: 'El código es obligatorio.' });
       maxLength(campo.codigo, () => this.definicion().largoCodigo, { message: 'El código es demasiado largo para este catálogo.' });
+      validate(campo.codigo, ({ value }) => {
+        const texto = String(value() ?? '').trim();
+        if (this.definicion().codigoNumerico && texto && !/^\d+$/.test(texto)) {
+          return { kind: 'numero', message: 'El código solo lleva números.' };
+        }
+        return undefined;
+      });
       required(campo.descripcion, { message: 'La descripción es obligatoria.' });
+      maxLength(campo.descripcion, () => this.definicion().largoDescripcion, { message: 'La descripción es demasiado larga.' });
       validate(campo.valorExtra, ({ value }) => {
         const extra = this.definicion().extra;
-        if (extra?.numerico && value() && !/^\d+$/.test(value())) {
+        const texto = String(value() ?? '').trim();
+        if (extra?.numerico && texto && !/^\d+$/.test(texto)) {
           return { kind: 'numero', message: 'Escribe un número entero.' };
+        }
+        if (extra && texto.length > extra.largo) {
+          return { kind: 'largo', message: 'Usa máximo ' + extra.largo + ' caracteres.' };
         }
         return undefined;
       });
@@ -132,12 +144,18 @@ export class CatalogoSimpleComponente extends CatalogoCrudComponente<IRegistroCa
 
   protected obtenerValores(formulario: FieldTree<IRegistroCatalogo>): IRegistroCatalogo {
     return {
-      codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
+      codigo: this.normalizarCodigo(String(formulario.codigo().value() ?? '')),
       descripcion: String(formulario.descripcion().value() ?? '').trim(),
       valorExtra: String(formulario.valorExtra().value() ?? '').trim(),
       idRelacion: formulario.idRelacion().value() ?? null,
       activo: formulario.activo().value() !== false,
     };
+  }
+
+  private normalizarCodigo(valor: string): string {
+    const codigo = valor.trim().toUpperCase();
+    const definicion = this.definicion();
+    return definicion.codigoNumerico && /^\d+$/.test(codigo) ? codigo.padStart(definicion.largoCodigo, '0') : codigo;
   }
 
   protected valoresCrear(valores: IRegistroCatalogo): IRegistroCatalogo {
