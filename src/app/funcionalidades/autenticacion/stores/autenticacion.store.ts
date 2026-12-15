@@ -60,10 +60,11 @@ export const AutenticacionStore = signalStore(
       },
 
       async cerrarSesion() {
+        console.log("BORRANDO TODO");
         patchState(store, {cargando: true});
+        almacenamientoServicio.limpiar();
         await autenticacionServicio.cerrarSesion();
         patchState(store, AutenticacionEstadoInicial);
-        almacenamientoServicio.limpiar();
       },
 
       almacenarUsuario(usuario: IYo) {
