@@ -1,0 +1,67 @@
+<div class="flex flex-col gap-3">
+  <input #entradaFotos type="file" class="hidden" multiple [accept]="formatos" (change)="alElegirArchivos($event)" />
+  @if (seleccionada(); as foto) {
+    <div class="relative">
+      <img [src]="foto.ruta" [alt]="descripcion()" class="aspect-[4/3] w-full rounded-lg bg-ds-canvas-strong object-contain" />
+      @if (foto.principal) {
+        <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-ds-navy px-2 py-0.5 text-[11px] font-semibold text-ds-on-primary">
+          <svg pIcon="star-fill" [size]="12"></svg>
+          Principal
+        </span>
+      }
+    </div>
+    @if (editable()) {
+      <div class="flex flex-wrap items-center gap-2">
+        @if (!foto.principal) {
+          <button pButton type="button" variant="text" size="small" (click)="marcarPrincipal.emit(foto.id)" [disabled]="procesando()">
+            <svg pIcon="star" [size]="14"></svg>
+            Hacer principal
+          </button>
+        }
+        <button pButton type="button" variant="text" size="small" severity="danger" (click)="quitar.emit(foto.id)" [disabled]="procesando()">
+          <svg pIcon="trash" [size]="14"></svg>
+          Quitar
+        </button>
+      </div>
+    }
+  } @else {
+    <div class="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-ds-line bg-ds-canvas-strong text-ds-muted">
+      <svg pIcon="image" [size]="28"></svg>
+      <span class="text-xs">Sin fotos</span>
+    </div>
+  }
+
+  @if (fotos().length > 1 || editable()) {
+    <ul class="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Fotos">
+      @for (foto of fotos(); track foto.id) {
+        <li>
+          <button type="button" class="relative block size-14 cursor-pointer overflow-hidden rounded-lg border-2 bg-ds-canvas p-0 focus-visible:shadow-ds-focus focus-visible:outline-none"
+            [class.border-ds-primary]="foto.id === idSeleccionada()" [class.border-ds-line]="foto.id !== idSeleccionada()"
+            [attr.aria-pressed]="foto.id === idSeleccionada()" [attr.aria-label]="'Ver foto ' + ($index + 1) + (foto.principal ? ', principal' : '')"
+            (click)="idSeleccionada.set(foto.id)">
+            <img [src]="foto.ruta" alt="" class="size-full object-cover" />
+            @if (foto.principal) {
+              <svg pIcon="star-fill" [size]="12" class="absolute right-1 top-1 text-ds-warning"></svg>
+            }
+          </button>
+        </li>
+      }
+      @if (editable()) {
+        <li>
+          <button type="button" class="flex size-14 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-ds-line bg-transparent text-ds-muted hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none disabled:cursor-not-allowed"
+            [disabled]="procesando()" (click)="abrirSelector(entradaFotos)" aria-label="Agregar fotos">
+            <svg pIcon="plus" [size]="16"></svg>
+            <span class="text-[10px] font-semibold">Agregar</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (editable()) {
+    <span class="text-xs text-ds-muted">PNG, JPG o WEBP de hasta {{ tamanioMaximo }} MB. La principal es la que se muestra en listas y fichas.</span>
+  }
+  @if (rechazadas().length) {
+    <span class="text-xs text-ds-danger" role="alert">No se agregaron por formato o tamaño: {{ rechazadas().join(', ') }}</span>
+  }
+</div>

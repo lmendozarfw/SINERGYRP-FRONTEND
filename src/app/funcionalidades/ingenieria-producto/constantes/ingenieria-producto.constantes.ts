@@ -1,5 +1,6 @@
 import { TipoExclusionAvance, TipoUtilidadDepartamento } from '../modelos/departamento.interface';
 import { TipoHormaMolde } from '../modelos/horma-molde.interface';
+import { Construccion, Recio } from '../modelos/construccion.interface';
 import { Genero } from '../modelos/genero.interface';
 import { ClaveCatalogoSimple, IDefinicionCatalogo, TipoUnidadMedida } from '../modelos/catalogo.interface';
 import { EstadoCombinacion } from '../modelos/combinacion.interface';
@@ -8,6 +9,10 @@ import { ConceptoCombinacion } from '../modelos/parametro-combinacion.interface'
 import { CampoFiltroModelo } from '../modelos/filtro-modelo.interface';
 
 export const LARGO_MAXIMO_SKU = 4;
+export const LARGO_MAXIMO_CODIGO_MODELO = 15;
+export const FORMATOS_FOTO = 'image/png,image/jpeg,image/webp';
+export const TAMANIO_MAXIMO_FOTO_MB = 5;
+export const FORMATOS_VIDEO = 'video/mp4,video/webm,video/quicktime';
 export const MAXIMO_FILTROS_MODELO = 4;
 export const MAXIMO_CARACTERES_ACCESORIOS = 20;
 export const LARGO_MAXIMO_CODIGO_COMBINACION = 60;
@@ -132,12 +137,14 @@ export const DEFINICIONES_CATALOGO: IDefinicionCatalogo[] = [
 export const CAMPOS_FILTRO_MODELO: { campo: CampoFiltroModelo; etiqueta: string }[] = [
   { campo: 'marca', etiqueta: 'Marca' },
   { campo: 'linea', etiqueta: 'Línea' },
+  { campo: 'coleccion', etiqueta: 'Colección' },
   { campo: 'genero', etiqueta: 'Género' },
   { campo: 'horma', etiqueta: 'Horma' },
   { campo: 'corrida', etiqueta: 'Corrida' },
   { campo: 'construccion', etiqueta: 'Construcción' },
   { campo: 'recio', etiqueta: 'Recio' },
   { campo: 'version', etiqueta: 'Versión' },
+  { campo: 'anio-alta', etiqueta: 'Año de alta' },
   { campo: 'fecha-alta', etiqueta: 'Fecha de alta' },
   { campo: 'color', etiqueta: 'Color' },
   { campo: 'material', etiqueta: 'Material' },
@@ -161,6 +168,12 @@ export const MAXIMO_MINUTOS_VUELTA_HORMA = 999;
 export const MAXIMO_EXISTENCIA_TALLA = 999;
 export const ETIQUETAS_GENERO: Record<Genero, string> = { H: 'Caballero', M: 'Dama', U: 'Unisex' };
 export const OPCIONES_GENERO = (Object.keys(ETIQUETAS_GENERO) as Genero[]).map((valor) => ({ etiqueta: ETIQUETAS_GENERO[valor], valor }));
+
+export const ETIQUETAS_CONSTRUCCION: Record<Construccion, string> = { M: 'Montado', I: 'Inyectado', P: 'Pegado', V: 'Vulcanizado' };
+export const OPCIONES_CONSTRUCCION = (Object.keys(ETIQUETAS_CONSTRUCCION) as Construccion[]).map((valor) => ({ etiqueta: valor + ' · ' + ETIQUETAS_CONSTRUCCION[valor], valor }));
+
+export const VALORES_RECIO: Recio[] = ['R01', 'R02', 'R03'];
+export const OPCIONES_RECIO = VALORES_RECIO.map((valor) => ({ etiqueta: valor, valor }));
 export const ETIQUETAS_HORMA_MOLDE: Record<TipoHormaMolde, { singular: string; plural: string; articulo: string; ruta: string }> = {
   horma: { singular: 'horma', plural: 'hormas', articulo: 'la', ruta: 'hormas' },
   molde: { singular: 'molde', plural: 'moldes', articulo: 'el', ruta: 'moldes' },

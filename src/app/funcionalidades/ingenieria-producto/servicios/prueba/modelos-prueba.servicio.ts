@@ -2,7 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { ICombinacion, IVersionCombinacion } from '../../modelos/combinacion.interface';
 import { IDatosAltaModelo, IModelo, IVersionModelo, TipoEventoModelo } from '../../modelos/modelo.interface';
 import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
+import { INuevaFoto } from '../../modelos/foto-archivo.interface';
 import { AlmacenDatosPrueba } from '../../datos-prueba/almacen-datos-prueba';
+import { agregarFotos, marcarFotoPrincipal, quitarFoto } from '../../utilidades/fotos.utilidades';
 import { fotoModelo } from '../../utilidades/version-modelo.utilidades';
 import type { ModelosServicio } from '../modelos.servicio';
 
@@ -26,8 +28,12 @@ export class ModelosServicioPrueba implements ModelosServicio {
       return this.datos.rechazar('Ya existe un modelo con el código ' + datos.codigo + '.');
     }
     const ahora = new Date();
+    const { fotos, ...generales } = datos;
     const modelo: IModelo = {
-      ...datos,
+      ...generales,
+      fotos: agregarFotos([], fotos, this.siguienteIdFoto()),
+      rutaFichaTecnica: null,
+      rutaVideo: null,
       id: this.datos.siguienteId(this.datos.modelos) + 100,
       fechaAlta: ahora,
       actualizadoEn: ahora,
@@ -35,7 +41,7 @@ export class ModelosServicioPrueba implements ModelosServicio {
       idFraccionArancelaria: null,
       claveSat: '',
       idCorrida: null,
-      tallasProcesadas: [],
+      puntosProcesados: [],
       piezas: [],
       combinaciones: [],
       estadoRevision: 'en-edicion',
@@ -50,8 +56,25 @@ export class ModelosServicioPrueba implements ModelosServicio {
     return this.datos.responder(modelo);
   }
 
-  guardarCorrida(idModelo: number, idCorrida: number, tallasProcesadas: string[]): Promise<IModelo> {
-    return this.modificar(idModelo, (modelo) => ({ ...modelo, idCorrida, tallasProcesadas }));
+  guardarCorrida(idModelo: number, idCorrida: number, puntosProcesados: number[]): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => ({ ...modelo, idCorrida, puntosProcesados }));
+  }
+
+  agregarFotos(idModelo: number, fotos: INuevaFoto[]): Promise<IModelo> {
+    const primerId = this.siguienteIdFoto();
+    return this.modificar(idModelo, (modelo) => ({ ...modelo, fotos: agregarFotos(modelo.fotos, fotos, primerId) }));
+  }
+
+  quitarFoto(idModelo: number, idFoto: number): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => ({ ...modelo, fotos: quitarFoto(modelo.fotos, idFoto) }));
+  }
+
+  marcarFotoPrincipal(idModelo: number, idFoto: number): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => ({ ...modelo, fotos: marcarFotoPrincipal(modelo.fotos, idFoto) }));
+  }
+
+  guardarVideo(idModelo: number, rutaVideo: string | null): Promise<IModelo> {
+    return this.modificar(idModelo, (modelo) => ({ ...modelo, rutaVideo }));
   }
 
   guardarPiezas(idModelo: number, piezas: IPiezaModelo[]): Promise<IModelo> {
@@ -151,7 +174,7 @@ export class ModelosServicioPrueba implements ModelosServicio {
       return this.conEvento({
         ...modelo,
         idCorrida: foto.idCorrida,
-        tallasProcesadas: [...foto.tallasProcesadas],
+        puntosProcesados: [...foto.puntosProcesados],
         piezas: structuredClone(foto.piezas),
         versionAutorizada: numero,
         fotoAutorizada: structuredClone(foto),
@@ -213,6 +236,10 @@ export class ModelosServicioPrueba implements ModelosServicio {
   private conEvento(modelo: IModelo, tipo: TipoEventoModelo, comentario: string | null): IModelo {
     const id = modelo.historial.reduce((mayor, evento) => Math.max(mayor, evento.id), 0) + 1;
     return { ...modelo, historial: [...modelo.historial, { id, fecha: new Date(), usuario: this.usuario, tipo, comentario }] };
+  }
+
+  private siguienteIdFoto(): number {
+    return this.datos.modelos.flatMap((modelo) => modelo.fotos).reduce((mayor, item) => Math.max(mayor, item.id), 0) + 1;
   }
 
   private siguienteIdCombinacion(): number {

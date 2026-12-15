@@ -1,4 +1,4 @@
-import { ETIQUETAS_GENERO } from '../constantes/ingenieria-producto.constantes';
+import { ETIQUETAS_CONSTRUCCION, ETIQUETAS_GENERO } from '../constantes/ingenieria-producto.constantes';
 import { ClaveCatalogoSimple, IRegistroBasico, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
 import { CampoFiltroModelo, IFiltroModelo } from '../modelos/filtro-modelo.interface';
@@ -33,8 +33,13 @@ function hormaPorId(contexto: IContextoFiltroModelo, id: number | null): string[
   return horma ? [conCodigo(horma.codigo, horma.descripcion)] : [];
 }
 
-function texto(valor: string): string[] {
-  return valor.trim() ? [valor.trim()] : [];
+function coleccion(contexto: IContextoFiltroModelo, id: number | null): string[] {
+  const registro = (contexto.registros.colecciones ?? []).find((item) => item.id === id);
+  return registro ? [etiquetaColeccion(registro)] : [];
+}
+
+export function etiquetaColeccion(registro: Pick<IRegistroCatalogo, 'codigo' | 'descripcion' | 'valorExtra'>): string {
+  return registro.codigo + ' · ' + registro.descripcion + (registro.valorExtra ? ' ' + registro.valorExtra : '');
 }
 
 function fecha(valor: Date): string {
@@ -83,12 +88,14 @@ export function valoresFiltroModelo(modelo: IModelo, contexto: IContextoFiltroMo
   return {
     marca: registroPorId(contexto, 'marcas', modelo.idMarca, false),
     linea: registroPorId(contexto, 'lineas', modelo.idLinea, false),
+    coleccion: coleccion(contexto, modelo.idColeccion),
     genero: modelo.genero ? [ETIQUETAS_GENERO[modelo.genero]] : [],
     horma: hormaPorId(contexto, modelo.idHorma),
     corrida: corrida(modelo, contexto),
-    construccion: texto(modelo.construccion),
-    recio: texto(modelo.recio),
+    construccion: modelo.construccion ? [ETIQUETAS_CONSTRUCCION[modelo.construccion]] : [],
+    recio: modelo.recio ? [modelo.recio] : [],
     version: [modelo.versionAutorizada ? 'V' + modelo.versionAutorizada : 'Sin versión'],
+    'anio-alta': [String(modelo.fechaAlta.getFullYear())],
     'fecha-alta': [fecha(modelo.fechaAlta)],
     color: colores(modelo, contexto),
     material: materiales(modelo, contexto),

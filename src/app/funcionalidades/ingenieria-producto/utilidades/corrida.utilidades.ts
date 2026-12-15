@@ -21,6 +21,19 @@ export function tallasCorrida(corrida: Pick<ICorrida, 'tallas'> | null | undefin
   return corrida ? [...corrida.tallas] : [];
 }
 
+export function puntosCorrida(corrida: Pick<ICorrida, 'tallas'> | null | undefined): number[] {
+  return tallasCorrida(corrida).map((_, indice) => indice + 1);
+}
+
+export function tallasDePuntos(corrida: Pick<ICorrida, 'tallas'> | null | undefined, puntos: number[]): string[] {
+  const marcados = new Set(puntos);
+  return tallasCorrida(corrida).filter((_, indice) => marcados.has(indice + 1));
+}
+
+export function tallaDePunto(corrida: Pick<ICorrida, 'tallas'> | null | undefined, punto: number): string {
+  return corrida?.tallas[punto - 1] ?? 'punto ' + punto;
+}
+
 export function rangoCorrida(corrida: Pick<ICorrida, 'tallas'>): string {
   if (!corrida.tallas.length) {
     return 'Sin tallas';

@@ -40,14 +40,14 @@
           }
         </div>
       </div>
-      <app-tabla-equivalencias [corrida]="corrida" [procesadas]="procesadas()" [editableProcesar]="editable() && !procesando()" (alternar)="alternarTalla($event)" />
+      <app-tabla-equivalencias [corrida]="corrida" [procesadas]="tallasMarcadas()" [editableProcesar]="editable() && !procesando()" (alternar)="alternarTalla($event)" />
       @if (editable() && hayCambiosTallas()) {
         <div class="flex flex-wrap items-center justify-end gap-3 border-t border-ds-line pt-4">
-          @if (!procesadas().length) {
+          @if (!procesados().length) {
             <span class="mr-auto text-sm text-ds-danger" role="alert">Marca al menos una talla a procesar.</span>
           }
           <button pButton type="button" variant="text" severity="secondary" (click)="descartarTallas()" [disabled]="procesando()">Descartar</button>
-          <button pButton type="button" (click)="emitirTallas()" [disabled]="!procesadas().length" [loading]="procesando()">
+          <button pButton type="button" (click)="emitirTallas()" [disabled]="!procesados().length" [loading]="procesando()">
             <svg pIcon="check" [size]="16"></svg>
             Guardar tallas
           </button>

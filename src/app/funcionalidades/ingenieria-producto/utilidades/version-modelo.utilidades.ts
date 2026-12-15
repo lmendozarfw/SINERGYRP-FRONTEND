@@ -3,6 +3,7 @@ import { ICorrida } from '../modelos/corrida.interface';
 import { IFotoModelo, IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { IPieza } from '../modelos/pieza.interface';
+import { tallaDePunto } from './corrida.utilidades';
 
 export const MAXIMO_CAMBIOS_RESUMEN = 8;
 
@@ -36,7 +37,7 @@ type CampoPieza = Exclude<keyof IPiezaModelo, 'id'>;
 export function fotoModelo(modelo: IModelo): IFotoModelo {
   return {
     idCorrida: modelo.idCorrida,
-    tallasProcesadas: [...modelo.tallasProcesadas],
+    puntosProcesados: [...modelo.puntosProcesados],
     piezas: modelo.piezas.map((pieza) => ({ ...pieza })),
     combinaciones: modelo.combinaciones.map((combinacion) => ({ id: combinacion.id, codigo: combinacion.codigo })),
   };
@@ -49,8 +50,10 @@ export function cambiosModelo(foto: IFotoModelo, modelo: IModelo, contexto: ICon
   if (foto.idCorrida !== actual.idCorrida) {
     cambios.push('Corrida: ' + codigoCorrida(foto.idCorrida) + ' → ' + codigoCorrida(actual.idCorrida));
   }
-  const agregadas = actual.tallasProcesadas.filter((talla) => !foto.tallasProcesadas.includes(talla));
-  const quitadas = foto.tallasProcesadas.filter((talla) => !actual.tallasProcesadas.includes(talla));
+  const corridaAntes = contexto.corridas.find((corrida) => corrida.id === foto.idCorrida);
+  const corridaAhora = contexto.corridas.find((corrida) => corrida.id === actual.idCorrida);
+  const agregadas = actual.puntosProcesados.filter((punto) => !foto.puntosProcesados.includes(punto)).map((punto) => tallaDePunto(corridaAhora, punto));
+  const quitadas = foto.puntosProcesados.filter((punto) => !actual.puntosProcesados.includes(punto)).map((punto) => tallaDePunto(corridaAntes, punto));
   if (agregadas.length) {
     cambios.push('Tallas a procesar · agregadas: ' + agregadas.join(', '));
   }

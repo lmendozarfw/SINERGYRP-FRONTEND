@@ -11,8 +11,9 @@ import { PERMISOS_INGENIERIA } from '../constantes/ingenieria-producto.constante
 import { PERMISOS_PRUEBA_INGENIERIA } from '../datos-prueba/catalogos.datos-prueba';
 import { ErrorReglaIngenieria } from '../modelos/error-regla';
 import { ICombinacion, IDetalleCombinacion, IValoresCombinacion } from '../modelos/combinacion.interface';
-import { IDatosAltaModelo, IModelo } from '../modelos/modelo.interface';
+import { IAltaModelo, IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
+import { ArchivosServicio } from '../servicios/archivos.servicio';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import {
   codigoCombinacion,
@@ -22,7 +23,7 @@ import {
   segmentosCodigo,
   skuDuplicados,
 } from '../utilidades/combinacion.utilidades';
-import { tallasCorrida } from '../utilidades/corrida.utilidades';
+import { puntosCorrida, tallasCorrida, tallasDePuntos } from '../utilidades/corrida.utilidades';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
 import { contextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
@@ -56,10 +57,8 @@ export const FichaModeloStore = signalStore(
       corrida,
       tallas: computed(() => tallasCorrida(corrida())),
       tallaBase: computed(() => (corrida() ? corrida()!.tallaBase : '')),
-      tallasProcesadas: computed(() => {
-        const procesadas = new Set(store.modelo()?.tallasProcesadas ?? []);
-        return tallasCorrida(corrida()).filter((talla) => procesadas.has(talla));
-      }),
+      puntosProcesados: computed(() => store.modelo()?.puntosProcesados ?? []),
+      tallasProcesadas: computed(() => tallasDePuntos(corrida(), store.modelo()?.puntosProcesados ?? [])),
       puedeAutorizar: computed(() => permisos().has(PERMISOS_INGENIERIA.autorizarModelo)),
       puedeLiberar: computed(() => permisos().has(PERMISOS_INGENIERIA.liberarCombinacion)),
       usuario: computed(() => autenticacion.usuario()?.codigo ?? 'usuario'),
@@ -85,6 +84,7 @@ export const FichaModeloStore = signalStore(
     store,
     catalogos = inject(CatalogosIngenieriaStore),
     modelosServicio = inject(ModelosServicio),
+    archivosServicio = inject(ArchivosServicio),
     enviarRevision = inject(EnviarModeloRevisionCasoUso),
     autorizarModelo = inject(AutorizarModeloCasoUso),
     liberarCombinacion = inject(LiberarCombinacionCasoUso),
@@ -162,25 +162,57 @@ export const FichaModeloStore = signalStore(
         patchState(store, { cargando: false });
       },
 
-      crear(datos: IDatosAltaModelo): Promise<boolean> {
-        return procesar(() => modelosServicio.crear(datos));
+      crear(alta: IAltaModelo): Promise<boolean> {
+        return procesar(async () => {
+          const rutas = await Promise.all(alta.fotos.map((foto) => archivosServicio.subir(foto.archivo, 'fotos-modelos')));
+          const fotos = alta.fotos.map((foto, indice) => ({ ruta: rutas[indice], principal: foto.principal }));
+          return modelosServicio.crear({ ...alta.datos, fotos });
+        });
+      },
+
+      agregarFotos(archivos: File[]): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = modeloActual();
+          const rutas = await Promise.all(archivos.map((archivo) => archivosServicio.subir(archivo, 'fotos-modelos')));
+          return modelosServicio.agregarFotos(modelo.id, rutas.map((ruta) => ({ ruta, principal: false })));
+        });
+      },
+
+      quitarFoto(idFoto: number): Promise<boolean> {
+        return procesar(async () => modelosServicio.quitarFoto(modeloActual().id, idFoto));
+      },
+
+      marcarFotoPrincipal(idFoto: number): Promise<boolean> {
+        return procesar(async () => modelosServicio.marcarFotoPrincipal(modeloActual().id, idFoto));
+      },
+
+      subirVideo(archivo: File): Promise<boolean> {
+        return procesar(async () => {
+          const modelo = modeloActual();
+          const ruta = await archivosServicio.subir(archivo, 'videos-modelos');
+          return modelosServicio.guardarVideo(modelo.id, ruta);
+        });
+      },
+
+      quitarVideo(): Promise<boolean> {
+        return procesar(async () => modelosServicio.guardarVideo(modeloActual().id, null));
       },
 
       guardarCorrida(idCorrida: number): Promise<boolean> {
-        const tallas = tallasCorrida(catalogos.corridas().find((item) => item.id === idCorrida));
-        return procesar(async () => modelosServicio.guardarCorrida(exigirEdicion().id, idCorrida, tallas));
+        const puntos = puntosCorrida(catalogos.corridas().find((item) => item.id === idCorrida));
+        return procesar(async () => modelosServicio.guardarCorrida(exigirEdicion().id, idCorrida, puntos));
       },
 
-      guardarTallasProcesadas(tallas: string[]): Promise<boolean> {
+      guardarPuntosProcesados(puntos: number[]): Promise<boolean> {
         return procesar(async () => {
           const modelo = exigirEdicion();
           if (!modelo.idCorrida) {
             throw new ErrorReglaIngenieria('Elige primero la corrida del modelo.');
           }
-          if (!tallas.length) {
+          if (!puntos.length) {
             throw new ErrorReglaIngenieria('Marca al menos una talla a procesar.');
           }
-          return modelosServicio.guardarCorrida(modelo.id, modelo.idCorrida, tallas);
+          return modelosServicio.guardarCorrida(modelo.id, modelo.idCorrida, [...puntos].sort((a, b) => a - b));
         });
       },
 

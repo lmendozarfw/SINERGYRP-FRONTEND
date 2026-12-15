@@ -45,15 +45,10 @@
     </div>
 
     <aside class="flex flex-col gap-6">
-      <section class="ds-card flex flex-col gap-3" aria-label="Imagen del modelo">
-        @if (modelo()!.imagenUrl) {
-          <img [src]="modelo()!.imagenUrl" [alt]="'Modelo ' + modelo()!.codigo" class="aspect-[4/3] w-full rounded-lg bg-ds-canvas-strong object-contain" />
-        } @else {
-          <div class="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-ds-line bg-ds-canvas-strong text-ds-muted">
-            <svg pIcon="image" [size]="28"></svg>
-            <span class="text-xs">Sin imagen</span>
-          </div>
-        }
+      <section class="ds-card flex flex-col gap-3" aria-labelledby="titulo-fotos">
+        <h3 id="titulo-fotos" class="ds-title-card">Fotos</h3>
+        <app-galeria-fotos [fotos]="modelo()!.fotos" [descripcion]="'Modelo ' + modelo()!.codigo" [editable]="true" [procesando]="procesando()"
+          (agregar)="agregarFotos.emit($event)" (quitar)="quitarFoto.emit($event)" (marcarPrincipal)="marcarFotoPrincipal.emit($event)" />
       </section>
       <section class="ds-card flex flex-col gap-3" aria-labelledby="titulo-control">
         <h3 id="titulo-control" class="ds-title-card">Control</h3>
@@ -74,7 +69,58 @@
             <dt class="text-xs font-semibold text-ds-muted">Fecha de alta</dt>
             <dd class="m-0 text-sm text-ds-ink">{{ modelo()!.fechaAlta | date: 'dd/MM/yyyy' }}</dd>
           </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-semibold text-ds-muted">Año de alta</dt>
+            <dd class="m-0 text-sm text-ds-ink">{{ fichas.anioAlta }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-xs font-semibold text-ds-muted" title="Se cuentan las piezas del modelo, sin conceptos">Piezas por par</dt>
+            <dd class="m-0 text-sm font-semibold text-ds-ink">{{ fichas.piezasPorPar }}</dd>
+          </div>
         </dl>
+      </section>
+      <section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-archivos">
+        <h3 id="titulo-archivos" class="ds-title-card">Archivos</h3>
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-semibold text-ds-muted">Ficha técnica</span>
+          @if (modelo()!.rutaFichaTecnica; as ruta) {
+            <a [href]="ruta" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ds-primary underline-offset-2 hover:underline">
+              <svg pIcon="file-pdf" [size]="14"></svg>
+              Abrir PDF
+            </a>
+          } @else {
+            <span class="text-sm text-ds-ink-soft">Aún no generada. La genera el sistema.</span>
+          }
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="text-xs font-semibold text-ds-muted">Video de proceso</span>
+          <input #entradaVideo type="file" class="hidden" [accept]="formatosVideo" (change)="alElegirVideo($event)" />
+          @if (modelo()!.rutaVideo; as ruta) {
+            <a [href]="ruta" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ds-primary underline-offset-2 hover:underline">
+              <svg pIcon="video" [size]="14"></svg>
+              Ver video
+            </a>
+            <div class="flex flex-wrap gap-2">
+              <button pButton type="button" variant="text" size="small" (click)="abrirSelectorVideo(entradaVideo)" [disabled]="procesando()">
+                <svg pIcon="cloud-upload" [size]="14"></svg>
+                Reemplazar
+              </button>
+              <button pButton type="button" variant="text" size="small" severity="danger" (click)="quitarVideo.emit()" [disabled]="procesando()">
+                <svg pIcon="trash" [size]="14"></svg>
+                Quitar
+              </button>
+            </div>
+          } @else {
+            <span class="text-sm text-ds-ink-soft">Sin video.</span>
+            <div>
+              <button pButton type="button" variant="outlined" size="small" (click)="abrirSelectorVideo(entradaVideo)" [disabled]="procesando()">
+                <svg pIcon="cloud-upload" [size]="14"></svg>
+                Subir video
+              </button>
+            </div>
+          }
+          <span class="text-xs text-ds-muted">MP4, WEBM o MOV. Uno por modelo.</span>
+        </div>
       </section>
     </aside>
   </div>
@@ -89,7 +135,7 @@
         <div class="ds-field">
           <app-etiqueta-formulario para="alta-codigo" [obligatorio]="true">Código</app-etiqueta-formulario>
           <input pInputText id="alta-codigo" [formField]="formulario.codigo" [class.p-invalid]="errorCodigo.errorVisible()" placeholder="Ej. RDX" fluid />
-          <app-mensaje-ayuda-error #errorCodigo [campo]="formulario.codigo" mensajeAyuda="Máximo 10 caracteres, sin espacios." />
+          <app-mensaje-ayuda-error #errorCodigo [campo]="formulario.codigo" [mensajeAyuda]="'Máximo ' + largoCodigo + ' letras y números, sin espacios ni guiones.'" />
         </div>
         <div class="ds-field">
           <app-etiqueta-formulario para="alta-descripcion" [obligatorio]="true">Descripción</app-etiqueta-formulario>
@@ -117,6 +163,10 @@
           <app-mensaje-ayuda-error #errorGenero [campo]="formulario.genero" />
         </div>
         <div class="ds-field">
+          <app-etiqueta-formulario para="alta-coleccion">Colección</app-etiqueta-formulario>
+          <p-select inputId="alta-coleccion" appendTo="body" [formField]="formulario.idColeccion" [options]="opcionesColeccion()" optionLabel="etiqueta" optionValue="valor" placeholder="Sin colección" [showClear]="true" fluid />
+        </div>
+        <div class="ds-field">
           <app-etiqueta-formulario para="alta-horma" [obligatorio]="true">Horma</app-etiqueta-formulario>
           <p-select inputId="alta-horma" appendTo="body" [formField]="formulario.idHorma" [options]="opcionesSelect(opciones().hormas)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [invalid]="errorHorma.errorVisible()" fluid />
           <app-mensaje-ayuda-error #errorHorma [campo]="formulario.idHorma" />
@@ -127,11 +177,11 @@
         </div>
         <div class="ds-field">
           <app-etiqueta-formulario para="alta-construccion">Construcción</app-etiqueta-formulario>
-          <input pInputText id="alta-construccion" [formField]="formulario.construccion" placeholder="Ej. Inyección directa PU" fluid />
+          <p-select inputId="alta-construccion" appendTo="body" [formField]="formulario.construccion" [options]="construcciones" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [showClear]="true" fluid />
         </div>
         <div class="ds-field">
           <app-etiqueta-formulario para="alta-recio">Recio</app-etiqueta-formulario>
-          <input pInputText id="alta-recio" [formField]="formulario.recio" placeholder="Ej. Pespunte doble" fluid />
+          <p-select inputId="alta-recio" appendTo="body" [formField]="formulario.recio" [options]="recios" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [showClear]="true" fluid />
         </div>
       </div>
       <div class="flex justify-end">
@@ -141,9 +191,10 @@
         </button>
       </div>
     </form>
-    <aside class="ds-card flex flex-col gap-3" aria-label="Imagen del modelo">
-      <h3 class="ds-title-card">Imagen principal</h3>
-      <app-selector-imagen (imagenSeleccionada)="alElegirImagen($event)" (imagenEliminada)="imagenAlta.set(null)" />
+    <aside class="ds-card flex flex-col gap-3" aria-labelledby="titulo-fotos-alta">
+      <h3 id="titulo-fotos-alta" class="ds-title-card">Fotos</h3>
+      <app-galeria-fotos [fotos]="fotosAlta()" descripcion="Foto del modelo nuevo" [editable]="true" [procesando]="procesando()"
+        (agregar)="agregarFotosAlta($event)" (quitar)="quitarFotoAlta($event)" (marcarPrincipal)="principalAlta($event)" />
     </aside>
   </div>
 }

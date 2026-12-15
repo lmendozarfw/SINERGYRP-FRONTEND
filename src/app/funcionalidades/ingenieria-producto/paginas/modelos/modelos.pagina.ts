@@ -19,6 +19,7 @@ import { ClaveCatalogoSimple } from '../../modelos/catalogo.interface';
 import { CampoFiltroModelo } from '../../modelos/filtro-modelo.interface';
 import { EstadoRevisionModelo, IModelo } from '../../modelos/modelo.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
+import { fotoPrincipal } from '../../utilidades/fotos.utilidades';
 import { ModelosStore } from '../../stores/modelos.store';
 
 const RUTA_MODELOS = '/app/ingenieria-producto/modelos';
@@ -44,6 +45,7 @@ export class ModelosPagina {
     { etiqueta: 'Inactivos', valor: 'inactivos' },
   ];
   protected readonly filasSkeleton = [1, 2, 3, 4, 5];
+  protected readonly fotoPrincipal = fotoPrincipal;
 
   constructor() {
     this.breadcrumb.configurar([

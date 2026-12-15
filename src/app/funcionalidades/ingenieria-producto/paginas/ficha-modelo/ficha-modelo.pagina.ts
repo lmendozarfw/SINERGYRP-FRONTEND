@@ -15,7 +15,7 @@ import {
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { ETIQUETAS_REVISION_MODELO, SEVERIDAD_REVISION_MODELO } from '../../constantes/ingenieria-producto.constantes';
 import { ICombinacion, IValoresCombinacion } from '../../modelos/combinacion.interface';
-import { IDatosAltaModelo } from '../../modelos/modelo.interface';
+import { IAltaModelo } from '../../modelos/modelo.interface';
 import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
 import { TipoVersion } from '../../modelos/version.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
@@ -100,7 +100,9 @@ export class FichaModeloPagina {
     hormas: this.catalogos.hormas(),
     moldes: this.catalogos.moldes(),
     fracciones: this.catalogos.registrosDe('fracciones-arancelarias'),
+    colecciones: this.catalogos.registrosDe('colecciones'),
     corridas: this.catalogos.corridas(),
+    piezas: this.catalogos.piezas(),
   }));
 
   protected readonly opcionesPiezas = computed<IOpcionesPiezasModelo>(() => ({
@@ -181,8 +183,8 @@ export class FichaModeloPagina {
     void this.router.navigateByUrl(RUTA_LISTADO);
   }
 
-  protected async crear(datos: IDatosAltaModelo): Promise<void> {
-    if (await this.notificar(this.store.crear(datos), 'Modelo creado', 'Continúa con la corrida del modelo.')) {
+  protected async crear(alta: IAltaModelo): Promise<void> {
+    if (await this.notificar(this.store.crear(alta), 'Modelo creado', 'Continúa con la corrida del modelo.')) {
       void this.router.navigate([RUTA_LISTADO, this.store.modelo()!.id], { queryParams: { paso: 2 } });
     }
   }
@@ -191,8 +193,43 @@ export class FichaModeloPagina {
     void this.notificar(this.store.guardarCorrida(idCorrida), 'Corrida actualizada');
   }
 
-  protected guardarTallas(tallas: string[]): void {
-    void this.notificar(this.store.guardarTallasProcesadas(tallas), 'Tallas a procesar actualizadas');
+  protected guardarPuntos(puntos: number[]): void {
+    void this.notificar(this.store.guardarPuntosProcesados(puntos), 'Tallas a procesar actualizadas');
+  }
+
+  protected agregarFotos(archivos: File[]): void {
+    void this.notificar(this.store.agregarFotos(archivos), archivos.length === 1 ? 'Foto agregada' : 'Fotos agregadas');
+  }
+
+  protected marcarFotoPrincipal(idFoto: number): void {
+    void this.notificar(this.store.marcarFotoPrincipal(idFoto), 'Foto principal actualizada');
+  }
+
+  protected quitarFoto(idFoto: number): void {
+    const foto = this.store.modelo()?.fotos.find((item) => item.id === idFoto);
+    this.confirmacion.mostrar({
+      titulo: '¿Quitar foto?',
+      mensaje: foto?.principal ? 'Es la foto principal: la siguiente foto pasará a ser la principal.' : 'La foto se quitará del modelo.',
+      tipo: 'peligro',
+      textoAceptar: 'Quitar',
+      textoCancelar: 'Cancelar',
+      alConfirmar: () => this.notificar(this.store.quitarFoto(idFoto), 'Foto quitada'),
+    });
+  }
+
+  protected subirVideo(archivo: File): void {
+    void this.notificar(this.store.subirVideo(archivo), 'Video de proceso guardado');
+  }
+
+  protected quitarVideo(): void {
+    this.confirmacion.mostrar({
+      titulo: '¿Quitar video?',
+      mensaje: 'El modelo se quedará sin video de proceso.',
+      tipo: 'peligro',
+      textoAceptar: 'Quitar',
+      textoCancelar: 'Cancelar',
+      alConfirmar: () => this.notificar(this.store.quitarVideo(), 'Video quitado'),
+    });
   }
 
   protected guardarPiezas(piezas: IPiezaModelo[]): void {

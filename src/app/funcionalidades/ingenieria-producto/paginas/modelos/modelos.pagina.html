@@ -116,8 +116,8 @@
           <tr>
             <td>
               <div class="flex items-center gap-3">
-                @if (modelo.imagenUrl) {
-                  <img [src]="modelo.imagenUrl" alt="" class="size-11 shrink-0 rounded-lg border border-ds-line bg-ds-canvas object-cover" />
+                @if (fotoPrincipal(modelo.fotos); as foto) {
+                  <img [src]="foto.ruta" alt="" class="size-11 shrink-0 rounded-lg border border-ds-line bg-ds-canvas object-cover" />
                 } @else {
                   <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-ds-navy text-sm font-semibold text-ds-on-primary">{{ modelo.codigo.slice(0, 3) }}</span>
                 }

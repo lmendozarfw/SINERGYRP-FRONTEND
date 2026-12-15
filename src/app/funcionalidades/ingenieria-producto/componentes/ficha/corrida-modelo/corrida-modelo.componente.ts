@@ -6,7 +6,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Select } from 'primeng/select';
 import { EtiquetaFormularioComponente } from '@compartido/componentes';
 import { ICorrida } from '../../../modelos/corrida.interface';
-import { claveTalla, tallasCorrida, rangoCorrida } from '../../../utilidades/corrida.utilidades';
+import { claveTalla, puntosCorrida, rangoCorrida, tallasCorrida, tallasDePuntos } from '../../../utilidades/corrida.utilidades';
 import { TablaEquivalenciasComponente } from '../../comunes/tabla-equivalencias/tabla-equivalencias.componente';
 
 @Component({
@@ -20,10 +20,10 @@ export class CorridaModeloComponente {
   readonly idCorrida = input<number | null>(null);
   readonly editable = input(false);
   readonly procesando = input(false);
-  readonly tallasProcesadas = input<string[]>([]);
+  readonly puntosProcesados = input<number[]>([]);
 
   readonly cambiarCorrida = output<number>();
-  readonly guardarTallas = output<string[]>();
+  readonly guardarPuntos = output<number[]>();
 
   protected readonly opciones = computed(() => this.corridas()
     .filter((corrida) => corrida.utilizado === 'modelo' && (corrida.activo || corrida.id === this.idCorrida()))
@@ -46,39 +46,44 @@ export class CorridaModeloComponente {
   });
 
   protected readonly tallas = computed(() => tallasCorrida(this.corrida()));
-  protected readonly procesadas = linkedSignal(() => [...this.tallasProcesadas()]);
+  protected readonly procesados = linkedSignal(() => [...this.puntosProcesados()]);
+  protected readonly tallasMarcadas = computed(() => tallasDePuntos(this.corrida(), this.procesados()));
   protected readonly resumenProcesadas = computed(() => {
-    const procesadas = this.tallas().filter((talla) => this.procesadas().includes(talla));
-    if (!procesadas.length) {
+    const marcadas = this.tallasMarcadas();
+    if (!marcadas.length) {
       return 'Ninguna talla marcada';
     }
-    const rango = procesadas.length === 1 ? procesadas[0] : procesadas[0] + ' a ' + procesadas[procesadas.length - 1];
-    return procesadas.length + ' de ' + this.tallas().length + ' tallas · ' + rango;
+    const rango = marcadas.length === 1 ? marcadas[0] : marcadas[0] + ' a ' + marcadas[marcadas.length - 1];
+    return marcadas.length + ' de ' + this.tallas().length + ' tallas · ' + rango;
   });
   protected readonly hayCambiosTallas = computed(() =>
-    [...this.procesadas()].sort().join('|') !== [...this.tallasProcesadas()].sort().join('|'));
+    ordenados(this.procesados()).join('|') !== ordenados(this.puntosProcesados()).join('|'));
 
   protected alternarTalla(talla: string): void {
-    this.procesadas.update((actuales) => actuales.includes(talla)
-      ? actuales.filter((item) => item !== talla)
-      : this.tallas().filter((item) => item === talla || actuales.includes(item)));
+    const punto = this.tallas().indexOf(talla) + 1;
+    if (!punto) {
+      return;
+    }
+    this.procesados.update((actuales) => actuales.includes(punto)
+      ? actuales.filter((item) => item !== punto)
+      : ordenados([...actuales, punto]));
   }
 
   protected marcarTodas(): void {
-    this.procesadas.set([...this.tallas()]);
+    this.procesados.set(puntosCorrida(this.corrida()));
   }
 
   protected desmarcarTodas(): void {
-    this.procesadas.set([]);
+    this.procesados.set([]);
   }
 
   protected descartarTallas(): void {
-    this.procesadas.set([...this.tallasProcesadas()]);
+    this.procesados.set([...this.puntosProcesados()]);
   }
 
   protected emitirTallas(): void {
-    if (this.procesadas().length) {
-      this.guardarTallas.emit(this.tallas().filter((talla) => this.procesadas().includes(talla)));
+    if (this.procesados().length) {
+      this.guardarPuntos.emit(ordenados(this.procesados()));
     }
   }
 
@@ -87,4 +92,8 @@ export class CorridaModeloComponente {
       this.cambiarCorrida.emit(id);
     }
   }
+}
+
+function ordenados(puntos: number[]): number[] {
+  return [...puntos].sort((a, b) => a - b);
 }

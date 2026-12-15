@@ -57,12 +57,14 @@
     <section>
       @switch (pasoActual()) {
         @case (1) {
-          <app-datos-generales-modelo [modelo]="store.modelo()" [opciones]="opcionesDatosGenerales()" [procesando]="store.procesando()" (crear)="crear($event)" />
+          <app-datos-generales-modelo [modelo]="store.modelo()" [opciones]="opcionesDatosGenerales()" [procesando]="store.procesando()" (crear)="crear($event)"
+            (agregarFotos)="agregarFotos($event)" (quitarFoto)="quitarFoto($event)" (marcarFotoPrincipal)="marcarFotoPrincipal($event)"
+            (subirVideo)="subirVideo($event)" (quitarVideo)="quitarVideo()" />
         }
         @case (2) {
           <app-corrida-modelo [corridas]="catalogos.corridas()" [idCorrida]="store.modelo()?.idCorrida ?? null" [editable]="store.editable()"
-            [procesando]="store.procesando()" [tallasProcesadas]="store.tallasProcesadas()"
-            (cambiarCorrida)="cambiarCorrida($event)" (guardarTallas)="guardarTallas($event)" />
+            [procesando]="store.procesando()" [puntosProcesados]="store.puntosProcesados()"
+            (cambiarCorrida)="cambiarCorrida($event)" (guardarPuntos)="guardarPuntos($event)" />
         }
         @case (3) {
           <app-piezas-modelo [piezas]="store.modelo()?.piezas ?? []" [opciones]="opcionesPiezas()" [idCorridaModelo]="store.modelo()?.idCorrida ?? null"

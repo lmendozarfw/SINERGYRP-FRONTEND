@@ -63,7 +63,7 @@ export class HacerVigenteVersionCasoUso implements Comando<IPeticionHacerVigente
     if (!version.foto) {
       throw new ErrorReglaIngenieria('La V' + numero + ' no tiene foto guardada: no se puede volver a ella.');
     }
-    const objetivo: IModelo = { ...modelo, idCorrida: version.foto.idCorrida, tallasProcesadas: version.foto.tallasProcesadas, piezas: version.foto.piezas };
+    const objetivo: IModelo = { ...modelo, idCorrida: version.foto.idCorrida, puntosProcesados: version.foto.puntosProcesados, piezas: version.foto.piezas };
     const enFoto = new Set(version.foto.combinaciones.map((item) => item.id));
     const actuales = new Set(modelo.combinaciones.map((item) => item.id));
     const nuevas = modelo.combinaciones.filter((item) => !enFoto.has(item.id)).map((item) => item.codigo);

@@ -1,8 +1,9 @@
 import { ICombinacion, IDetalleCombinacion, IValoresCombinacion, VALORES_COMBINACION_VACIOS } from '../modelos/combinacion.interface';
+import { IFotoArchivo } from '../modelos/foto-archivo.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { aplicarPorcentajeCentral, codigoCombinacion, segmentosCodigo } from '../utilidades/combinacion.utilidades';
-import { tallasCorrida } from '../utilidades/corrida.utilidades';
+import { puntosCorrida, tallasCorrida } from '../utilidades/corrida.utilidades';
 import { fotoModelo } from '../utilidades/version-modelo.utilidades';
 import { CORRIDAS_PRUEBA, PARAMETROS_COMBINACION_PRUEBA, PIEZAS_PRUEBA, REGISTROS_CATALOGO_PRUEBA } from './catalogos.datos-prueba';
 
@@ -112,9 +113,13 @@ const DETALLE_RDX_V1 = { ...DETALLE_RDX, piezas: DETALLE_RDX.piezas.map((pieza) 
 
 const SKU_RDX = Object.fromEntries(TALLAS_C1.slice(8, 20).map((talla, indice) => [talla, 'R' + String(101 + indice)]));
 
-function tallasDeCorrida(idCorrida: number, sinExtremos = false): string[] {
-  const tallas = tallasCorrida(CORRIDAS_PRUEBA.find((corrida) => corrida.id === idCorrida));
-  return sinExtremos ? tallas.slice(1, -1) : tallas;
+function puntosDeCorrida(idCorrida: number, sinExtremos = false): number[] {
+  const puntos = puntosCorrida(CORRIDAS_PRUEBA.find((corrida) => corrida.id === idCorrida));
+  return sinExtremos ? puntos.slice(1, -1) : puntos;
+}
+
+function foto(id: number, ruta: string): IFotoArchivo {
+  return { id, ruta, principal: true };
 }
 
 function fecha(texto: string): Date {
@@ -130,19 +135,22 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idMarca: 1,
     idLinea: 1,
     genero: 'H',
+    idColeccion: 1,
     idHorma: 1,
     idMolde: 1,
-    construccion: 'Inyección directa PU',
-    recio: 'Pespunte doble',
+    construccion: 'M',
+    recio: 'R01',
     activo: true,
     fechaAlta: fecha('2026-03-04T10:00:00'),
     actualizadoEn: fecha('2026-11-28T16:20:00'),
     origen: 'pdp',
-    imagenUrl: 'assets/mock/ingenieria-producto/modelo-rdx.jpg',
+    fotos: [foto(1, 'assets/mock/ingenieria-producto/modelo-rdx.jpg')],
+    rutaFichaTecnica: null,
+    rutaVideo: null,
     idFraccionArancelaria: 1,
     claveSat: '53111600',
     idCorrida: 1,
-    tallasProcesadas: tallasDeCorrida(1, true),
+    puntosProcesados: puntosDeCorrida(1, true),
     piezas: PIEZAS_RDX,
     combinaciones: [
       combinacion(1, 'RDX', { color: 'NEG', casco: 'A', accesorios: ['D', 'B'], material: 'PIEL02041' }, DETALLE_RDX, {
@@ -183,19 +191,22 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idMarca: 1,
     idLinea: 1,
     genero: 'H',
+    idColeccion: 2,
     idHorma: 1,
     idMolde: 1,
-    construccion: 'Pegado',
-    recio: '',
+    construccion: 'P',
+    recio: null,
     activo: true,
     fechaAlta: fecha('2026-08-12T09:00:00'),
     actualizadoEn: fecha('2026-12-10T13:05:00'),
     origen: 'pdp',
-    imagenUrl: 'assets/mock/ingenieria-producto/modelo-gsx.webp',
+    fotos: [foto(2, 'assets/mock/ingenieria-producto/modelo-gsx.webp')],
+    rutaFichaTecnica: null,
+    rutaVideo: null,
     idFraccionArancelaria: 2,
     claveSat: '53111600',
     idCorrida: 1,
-    tallasProcesadas: tallasDeCorrida(1),
+    puntosProcesados: puntosDeCorrida(1),
     piezas: PIEZAS_GSX,
     combinaciones: [
       combinacion(3, 'GSX', { color: 'NEG', casco: 'C', accesorios: ['R'], material: 'PIEL02041' }, detalle(PIEZAS_GSX, {
@@ -221,19 +232,22 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idMarca: 2,
     idLinea: 1,
     genero: 'H',
+    idColeccion: 2,
     idHorma: 1,
     idMolde: 1,
-    construccion: 'Inyección directa PU',
-    recio: 'Pespunte triple',
+    construccion: 'I',
+    recio: 'R02',
     activo: true,
     fechaAlta: fecha('2026-09-01T09:00:00'),
     actualizadoEn: fecha('2026-12-08T10:40:00'),
     origen: 'migrado',
-    imagenUrl: 'assets/mock/ingenieria-producto/modelo-pwr.jpg',
+    fotos: [foto(3, 'assets/mock/ingenieria-producto/modelo-pwr.jpg')],
+    rutaFichaTecnica: null,
+    rutaVideo: null,
     idFraccionArancelaria: 1,
     claveSat: '53111600',
     idCorrida: 1,
-    tallasProcesadas: tallasDeCorrida(1),
+    puntosProcesados: puntosDeCorrida(1),
     piezas: PIEZAS_PWR,
     combinaciones: [
       combinacion(4, 'PWR', { color: 'MIE', casco: 'C', accesorios: ['D'], material: 'PIEL02007' }, detalle(PIEZAS_PWR, {
@@ -259,19 +273,22 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idMarca: 1,
     idLinea: 2,
     genero: 'M',
+    idColeccion: 3,
     idHorma: 2,
     idMolde: 2,
-    construccion: 'Vulcanizado',
-    recio: '',
+    construccion: 'V',
+    recio: null,
     activo: true,
     fechaAlta: fecha('2026-12-01T09:00:00'),
     actualizadoEn: fecha('2026-12-01T09:00:00'),
     origen: 'pdp',
-    imagenUrl: null,
+    fotos: [],
+    rutaFichaTecnica: null,
+    rutaVideo: null,
     idFraccionArancelaria: null,
     claveSat: '',
     idCorrida: null,
-    tallasProcesadas: [],
+    puntosProcesados: [],
     piezas: [],
     combinaciones: [],
     estadoRevision: 'en-edicion',
@@ -289,19 +306,22 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idMarca: 1,
     idLinea: 2,
     genero: 'M',
+    idColeccion: null,
     idHorma: 2,
     idMolde: 2,
-    construccion: 'Pegado',
-    recio: '',
+    construccion: 'P',
+    recio: 'R03',
     activo: false,
     fechaAlta: fecha('2025-02-10T09:00:00'),
     actualizadoEn: fecha('2026-05-02T09:00:00'),
     origen: 'migrado',
-    imagenUrl: null,
+    fotos: [],
+    rutaFichaTecnica: null,
+    rutaVideo: null,
     idFraccionArancelaria: 2,
     claveSat: '53111600',
     idCorrida: 2,
-    tallasProcesadas: tallasDeCorrida(2),
+    puntosProcesados: puntosDeCorrida(2),
     piezas: PIEZAS_VLT,
     combinaciones: [
       combinacion(5, 'VLT', { color: 'GRI', casco: 'S', accesorios: [], material: 'PIEL02041' }, detalle(PIEZAS_VLT, {

@@ -1,4 +1,6 @@
 import { ICombinacion } from './combinacion.interface';
+import { Construccion, Recio } from './construccion.interface';
+import { IArchivoFotoNueva, IFotoArchivo, INuevaFoto } from './foto-archivo.interface';
 import { Genero } from './genero.interface';
 import { IPiezaModelo } from './pieza-modelo.interface';
 
@@ -25,10 +27,11 @@ export interface IDatosGeneralesModelo {
   idMarca: number | null;
   idLinea: number | null;
   genero: Genero | null;
+  idColeccion: number | null;
   idHorma: number | null;
   idMolde: number | null;
-  construccion: string;
-  recio: string;
+  construccion: Construccion | null;
+  recio: Recio | null;
   activo: boolean;
 }
 
@@ -39,10 +42,11 @@ export const DATOS_GENERALES_VACIOS: IDatosGeneralesModelo = {
   idMarca: null,
   idLinea: null,
   genero: null,
+  idColeccion: null,
   idHorma: null,
   idMolde: null,
-  construccion: '',
-  recio: '',
+  construccion: null,
+  recio: null,
   activo: true,
 };
 
@@ -62,7 +66,7 @@ export interface ICombinacionFotoModelo {
 
 export interface IFotoModelo {
   idCorrida: number | null;
-  tallasProcesadas: string[];
+  puntosProcesados: number[];
   piezas: IPiezaModelo[];
   combinaciones: ICombinacionFotoModelo[];
 }
@@ -80,11 +84,13 @@ export interface IModelo extends IDatosGeneralesModelo {
   fechaAlta: Date;
   actualizadoEn: Date;
   origen: OrigenModelo;
-  imagenUrl: string | null;
+  fotos: IFotoArchivo[];
+  rutaFichaTecnica: string | null;
+  rutaVideo: string | null;
   idFraccionArancelaria: number | null;
   claveSat: string;
   idCorrida: number | null;
-  tallasProcesadas: string[];
+  puntosProcesados: number[];
   piezas: IPiezaModelo[];
   combinaciones: ICombinacion[];
   estadoRevision: EstadoRevisionModelo;
@@ -96,4 +102,9 @@ export interface IModelo extends IDatosGeneralesModelo {
   historial: IEventoModelo[];
 }
 
-export type IDatosAltaModelo = IDatosGeneralesModelo & { imagenUrl: string | null };
+export type IDatosAltaModelo = IDatosGeneralesModelo & { fotos: INuevaFoto[] };
+
+export interface IAltaModelo {
+  datos: IDatosGeneralesModelo;
+  fotos: IArchivoFotoNueva[];
+}
