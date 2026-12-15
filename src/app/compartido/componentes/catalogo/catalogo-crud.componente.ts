@@ -6,7 +6,7 @@ import { IslaNotificacionesServicio } from "../isla-notificaciones/isla-notifica
 import { DialogoConfirmacionServicio } from "../confirmacion/confirmacion.servicio";
 
 @Directive()
-export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: number }> implements OnInit, OnDestroy {
+export abstract class CatalogoCrudComponente<TForm, TRespuestaEntidad extends { id?: number }> implements OnInit, OnDestroy {
     protected readonly isla = inject(IslaNotificacionesServicio);
     protected readonly confirmacion = inject(DialogoConfirmacionServicio);
     protected readonly injector = inject(Injector);
@@ -15,7 +15,7 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
     protected abstract readonly valorVacio: TForm;
     protected abstract readonly articulo: string;
 
-    protected abstract obtenerItems(): TRegistro[];
+    protected abstract obtenerItems(): TRespuestaEntidad[];
     protected abstract listar(pagina?: number, registros?: number): Promise<void>;
     protected abstract crear(datos: unknown): Promise<boolean>;
     protected abstract actualizar(id: number, datos: unknown): Promise<boolean>;
@@ -114,7 +114,7 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
         });
     }
 
-    protected crearFila(id: number, valor: TRegistro): IFilaCatalogo<TForm> {
+    protected crearFila(id: number, valor: TRespuestaEntidad): IFilaCatalogo<TForm> {
         return { id, formulario: this.construirFormulario(valor as unknown as TForm) };
     }
 
@@ -122,7 +122,7 @@ export abstract class CatalogoCrudComponente<TForm, TRegistro extends { id?: num
         const existentes = new Map(this.filasEdicion().map((fila) => [fila.id, fila]));
         this.filasEdicion.set(
             this.obtenerItems()
-                .filter((item): item is TRegistro & { id: number } => item.id != null)
+                .filter((item): item is TRespuestaEntidad & { id: number } => item.id != null)
                 .map((item) => {
                     const fila = existentes.get(item.id);
                     if (!fila) return this.crearFila(item.id, item);

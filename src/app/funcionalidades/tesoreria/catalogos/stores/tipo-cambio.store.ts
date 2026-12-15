@@ -39,10 +39,10 @@ export const TipoCambioStore = signalStore(
                 patchState(store, { cargando: false });
             }
         },
-        async actualizar(idTipoIva: number, datos: IActualizarTipoCambio): Promise<boolean> {
+        async actualizar(idTipoCambio: number, datos: IActualizarTipoCambio): Promise<boolean> {
             patchState(store, { cargando: true });
             try {
-                await tipoCambioServicio.actualizar(idTipoIva, datos);
+                await tipoCambioServicio.actualizar(idTipoCambio, datos);
                 await this.listar();
                 return true;
             } catch {

@@ -82,7 +82,8 @@
 
   --ds-navy: #101d30;
   --ds-loading-canvas: #3c4552;
-  --ds-action: #2563eb;
+  /* --ds-action: #2563eb; */
+  --ds-action: #194BC5;
   --ds-ink: #18283e;
   --ds-ink-muted: #536479;
   --ds-line: #dce3ec;

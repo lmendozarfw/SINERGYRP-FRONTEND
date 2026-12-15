@@ -1,47 +1,65 @@
-import { FieldTree } from "@angular/forms/signals";
+﻿import { FieldTree } from "@angular/forms/signals";
 
-// representa la respuesta del servidor de esta entidad
+/** Respuesta del API para un tipo de cambio (fecha DateOnly: "YYYY-MM-DD"). */
 export interface ITipoCambio {
-    id?: number;
-    idMonedaOrigen: number | null;
-    idMonedaDestino: number | null;
-    fecha: Date | null;
+    id: number;
+    idMonedaOrigen: number;
+    idMonedaDestino: number;
+    monedaOrigen: string;
+    monedaDestino: string;
+    fecha: string;
     tipoCambio: number;
     fuente: string;
 }
 
-export interface ITipoCambioSelector {
-    id: number;
-    monedaOrigen: number;
-    monedaDestino: number;
-    fecha: Date;
-    tipoCambio: number;
+/** Modelo del formulario en UI (incluye nombres para mostrar en tabla sin consultas extra). */
+export interface ITipoCambioRegistro {
+    idMonedaOrigen: number | null;
+    idMonedaDestino: number | null;
+    monedaOrigen: string;
+    monedaDestino: string;
+    fecha: Date | null;
+    tipoCambio: number | null;
+    fuente: string;
 }
 
-export const TIPO_CAMBIO_VACIO: ITipoCambio = {
-    idMonedaDestino: null,
-    idMonedaOrigen: null,
-    fecha: null,
-    tipoCambio: 0,
-    fuente: ''
-};
-
-export interface IFilaTipoCambio extends ITipoCambio {
-    id: number;
-    formulario: FieldTree<ITipoCambio>;
-}
-
-export interface IFilaVistaTipoCambio extends IFilaTipoCambio {
-    esNueva: boolean;
-}
-
+/** Payload para crear un tipo de cambio. */
 export interface ICrearTipoCambio {
     idMonedaOrigen: number;
     idMonedaDestino: number;
-    fecha: Date;
+    fecha: string;
     tipoCambio: number;
 }
 
-export interface IActualizarTipoCambio extends ICrearTipoCambio {
-    activo: boolean;
+/** Payload para actualizar un tipo de cambio. */
+export interface IActualizarTipoCambio {
+    idMonedaOrigen: number;
+    idMonedaDestino: number;
+    fecha: string;
+    tipoCambio: number;
+}
+
+/** Opción para selector de tipos de cambio. */
+export interface ITipoCambioSelector {
+    id: number;
+    monedaOrigen: string;
+    monedaDestino: string;
+    fecha: string;
+    tipoCambio: number;
+}
+
+export const TIPO_CAMBIO_VACIO: ITipoCambioRegistro = {
+    idMonedaOrigen: null,
+    idMonedaDestino: null,
+    monedaOrigen: '',
+    monedaDestino: '',
+    fecha: null,
+    tipoCambio: null,
+    fuente: ''
+};
+
+export interface IFilaTipoCambio {
+    id: number;
+    esNueva: boolean;
+    formulario: FieldTree<ITipoCambioRegistro>;
 }

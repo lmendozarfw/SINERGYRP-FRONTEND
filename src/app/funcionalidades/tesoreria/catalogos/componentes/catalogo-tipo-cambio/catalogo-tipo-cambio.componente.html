@@ -15,9 +15,9 @@
                     <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Fecha</span>
                     <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Fecha de vigencia</span>
                 </th>
-                <th class="w-[160px] px-4 py-3 align-middle text-left">
+                <th class="w-[190px] px-4 py-3 align-middle text-left">
                     <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Tipo de cambio</span>
-                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Valor &gt; 0</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-ds-ink-soft normal-case">Valor mayor a 0</span>
                 </th>
                 <th class="w-[160px] px-4 py-3 align-middle text-right">
                     <span class="block text-xs font-semibold tracking-wide text-ds-muted uppercase">Acciones</span>
@@ -31,13 +31,15 @@
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <p-select appendTo="body" [formField]="fila.formulario.idMonedaOrigen"
                         [invalid]="origenError.errorVisible()" fluid [options]="monedaStore.monedasSelector()"
-                        optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda origen" />
+                        optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda origen"
+                        (onChange)="alCambiarMonedaOrigen(fila.formulario, $event.value)" />
                     <app-mensaje-ayuda-error #origenError [campo]="fila.formulario.idMonedaOrigen"></app-mensaje-ayuda-error>
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle">
                     <p-select appendTo="body" [formField]="fila.formulario.idMonedaDestino"
                         [invalid]="destinoError.errorVisible()" fluid [options]="monedaStore.monedasSelector()"
-                        optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda destino" />
+                        optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda destino"
+                        (onChange)="alCambiarMonedaDestino(fila.formulario, $event.value)" />
                     <app-mensaje-ayuda-error #destinoError [campo]="fila.formulario.idMonedaDestino"></app-mensaje-ayuda-error>
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle">
@@ -53,7 +55,7 @@
                 </td>
                 <td class="h-[60px] px-4 py-3 align-middle text-right">
                     <div class="flex items-center justify-end gap-2">
-                        <button pButton type="button" fluid (click)="guardarNuevo()">Guardar tipo de cambio</button>
+                        <button pButton type="button" fluid (click)="guardarNuevo()">Guardar</button>
                     </div>
                 </td>
             </tr>
@@ -65,12 +67,13 @@
                         <ng-template #input>
                             <p-select appendTo="body" [formField]="fila.formulario.idMonedaOrigen"
                                 [invalid]="origenEdicionError.errorVisible()" fluid [options]="monedaStore.monedasSelector()"
-                                optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda origen" />
+                                optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda origen"
+                                (onChange)="alCambiarMonedaOrigen(fila.formulario, $event.value)" />
                             <app-mensaje-ayuda-error #origenEdicionError
                                 [campo]="fila.formulario.idMonedaOrigen"></app-mensaje-ayuda-error>
                         </ng-template>
                         <ng-template #output>
-                            <span class="font-medium text-ds-ink">{{ obtenerNombreMoneda(fila.formulario.idMonedaOrigen().value()) }}</span>
+                            <span class="font-medium text-ds-ink">{{ fila.formulario.monedaOrigen().value() || '—' }}</span>
                         </ng-template>
                     </p-cell-editor>
                 </td>
@@ -80,12 +83,13 @@
                         <ng-template #input>
                             <p-select appendTo="body" [formField]="fila.formulario.idMonedaDestino"
                                 [invalid]="destinoEdicionError.errorVisible()" fluid [options]="monedaStore.monedasSelector()"
-                                optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda destino" />
+                                optionLabel="nombre" optionValue="id" placeholder="Selecciona moneda destino"
+                                (onChange)="alCambiarMonedaDestino(fila.formulario, $event.value)" />
                             <app-mensaje-ayuda-error #destinoEdicionError
                                 [campo]="fila.formulario.idMonedaDestino"></app-mensaje-ayuda-error>
                         </ng-template>
                         <ng-template #output>
-                            <span class="text-ds-ink">{{ obtenerNombreMoneda(fila.formulario.idMonedaDestino().value()) }}</span>
+                            <span class="text-ds-ink">{{ fila.formulario.monedaDestino().value() || '—' }}</span>
                         </ng-template>
                     </p-cell-editor>
                 </td>
@@ -115,7 +119,10 @@
                                 [campo]="fila.formulario.tipoCambio"></app-mensaje-ayuda-error>
                         </ng-template>
                         <ng-template #output>
-                            <span class="text-ds-ink-soft">{{ fila.formulario.tipoCambio().value() }}</span>
+                            <div>
+                                <p class="text-ds-ink-soft">{{ fila.formulario.tipoCambio().value() }}</p>
+                                <p class="text-ds-ink-soft text-xs">{{ fila.formulario.fuente().value() }}</p>
+                            </div>
                         </ng-template>
                     </p-cell-editor>
                 </td>
