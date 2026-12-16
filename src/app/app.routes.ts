@@ -63,6 +63,10 @@ export const routes: Routes = [
                 loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/aplicar-cobro/aplicar-cobro-cxc.pagina').then(p => p.AplicarCobroCxcPagina)
               },
               {
+                path: 'cobros',
+                loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/cobros/cobros-cxc.pagina').then(p => p.CobrosCxcPagina)
+              },
+              {
                 path: 'antiguedad-saldos',
                 loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/antiguedad-saldos/antiguedad-saldos-cxc.pagina').then(p => p.AntiguedadSaldosCxcPagina)
               }
