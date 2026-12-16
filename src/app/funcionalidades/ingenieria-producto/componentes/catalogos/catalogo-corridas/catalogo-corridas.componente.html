@@ -97,14 +97,14 @@
     @if (erroresRango().length) {
       <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm text-ds-danger" role="alert">
         @for (error of erroresRango(); track error) {
-          <li class="flex items-center gap-1.5"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
+          <li class="flex items-center gap-2"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
         }
       </ul>
     }
     @if (intentoGuardar() && errores().length) {
       <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm text-ds-danger" role="alert">
         @for (error of errores(); track error) {
-          <li class="flex items-center gap-1.5"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
+          <li class="flex items-center gap-2"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
         }
       </ul>
     }

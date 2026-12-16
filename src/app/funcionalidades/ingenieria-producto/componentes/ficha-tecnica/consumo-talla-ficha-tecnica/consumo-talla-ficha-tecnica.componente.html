@@ -21,7 +21,7 @@
                 [title]="fila.seProcesa ? '' : 'Esta talla no se procesa'">
                 {{ fila.talla }}
                 @if (fila.esBase) {
-                  <span class="block text-[10px] font-normal uppercase">base</span>
+                  <span class="block text-xs font-normal uppercase">base</span>
                 }
               </th>
             }
@@ -30,12 +30,12 @@
         <tbody>
           @for (columna of consumo().columnas; track columna.idPiezaModelo; let indice = $index) {
             <tr class="border-b border-ds-line last:border-b-0">
-              <th scope="row" class="px-3 py-1.5 text-left font-normal text-ds-ink">
+              <th scope="row" class="px-3 py-2 text-left font-normal text-ds-ink">
                 {{ columna.pieza }}
-                <span class="block text-[10px] uppercase text-ds-muted">{{ columna.llevaPorcentajePunto ? 'Con % por punto' : 'Consumo fijo' }}</span>
+                <span class="block text-xs uppercase text-ds-muted">{{ columna.llevaPorcentajePunto ? 'Con % por punto' : 'Consumo fijo' }}</span>
               </th>
               @for (fila of consumo().filas; track fila.talla) {
-                <td class="px-2 py-1.5 text-right font-mono tabular-nums text-ds-ink-soft" [class.bg-ds-primary-soft]="fila.esBase" [class.opacity-55]="!fila.seProcesa">
+                <td class="px-2 py-2 text-right font-mono tabular-nums text-ds-ink-soft" [class.bg-ds-primary-soft]="fila.esBase" [class.opacity-55]="!fila.seProcesa">
                   {{ fila.consumos[indice] | number: '1.2-4' }}
                 </td>
               }

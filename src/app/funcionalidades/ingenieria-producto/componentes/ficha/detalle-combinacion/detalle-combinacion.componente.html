@@ -67,7 +67,7 @@
                     <span class="text-sm font-semibold text-ds-ink">{{ grupo.titulo }}</span>
                     <span class="text-xs text-ds-muted">{{ asignadasEnGrupo(grupo.piezas) }} de {{ grupo.piezas.length }} piezas con material</span>
                     @if (grupo.aviso) {
-                      <span class="mt-1 flex items-center gap-1.5 text-xs text-ds-warning"><svg pIcon="exclamation-triangle" [size]="12"></svg>{{ grupo.aviso }}</span>
+                      <span class="mt-1 flex items-center gap-2 text-xs text-ds-warning"><svg pIcon="exclamation-triangle" [size]="12"></svg>{{ grupo.aviso }}</span>
                     }
                   </div>
                   <div class="w-full max-w-md">
@@ -79,8 +79,8 @@
                 </header>
                 <ul class="m-0 flex list-none flex-col divide-y divide-ds-line p-0">
                   @for (pieza of grupo.piezas; track pieza.id) {
-                    <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-                      <span class="flex flex-col gap-0.5">
+                    <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                      <span class="flex flex-col gap-1">
                         <span class="flex items-center gap-2 text-sm text-ds-ink">
                           {{ nombrePieza(pieza.id) }}
                           @if (!detallePieza(pieza.id)?.codigoMaterial) {
@@ -196,7 +196,7 @@
                       <th scope="col" class="min-w-20 px-2 py-3 text-center font-mono text-xs tabular-nums" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.text-ds-ink]="talla === tallaBase()" [class.text-ds-muted]="talla !== tallaBase()" [class.opacity-55]="!seProcesa(talla)" [title]="seProcesa(talla) ? '' : 'Esta talla no se procesa'">
                         {{ talla }}
                         @if (talla === tallaBase()) {
-                          <span class="block text-[10px] font-semibold uppercase">Base</span>
+                          <span class="block text-xs font-semibold uppercase">Base</span>
                         }
                       </th>
                     }
@@ -206,7 +206,7 @@
                   <tr class="border-b border-ds-line">
                     <th scope="row" class="sticky left-0 z-10 bg-ds-surface px-4 py-2 text-left font-semibold text-ds-ink">% por punto</th>
                     @for (talla of tallas(); track talla; let indice = $index) {
-                      <td class="px-1 py-1.5" [class.bg-ds-primary-soft]="talla === tallaBase()">
+                      <td class="px-1 py-2" [class.bg-ds-primary-soft]="talla === tallaBase()">
                         <p-inputnumber [ngModel]="detalle().porcentajes[indice + 1]" (ngModelChange)="actualizarPorcentaje(indice + 1, $event)" [min]="porcentajeMinimo" [max]="porcentajeMaximo"
                           [disabled]="!editable() || !seProcesa(talla)" [ariaLabel]="'% de la talla ' + talla" inputStyleClass="w-16 text-center tabular-nums" />
                       </td>
@@ -257,7 +257,7 @@
                   Agregar
                 </button>
                 @if (errorNuevoImporte()) {
-                  <p class="m-0 flex items-center gap-1.5 text-sm text-ds-danger md:col-span-4" role="alert"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ errorNuevoImporte() }}</p>
+                  <p class="m-0 flex items-center gap-2 text-sm text-ds-danger md:col-span-4" role="alert"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ errorNuevoImporte() }}</p>
                 }
               </div>
             }
@@ -316,7 +316,7 @@
             @if (erroresImporte().length) {
               <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm text-ds-danger" role="alert">
                 @for (error of erroresImporte(); track error) {
-                  <li class="flex items-center gap-1.5"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
+                  <li class="flex items-center gap-2"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
                 }
               </ul>
             }
@@ -354,7 +354,7 @@
       </div>
     </div>
     @if (errorCentral()) {
-      <p class="m-0 flex items-center gap-1.5 text-sm text-ds-danger" role="alert"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ errorCentral() }}</p>
+      <p class="m-0 flex items-center gap-2 text-sm text-ds-danger" role="alert"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ errorCentral() }}</p>
     }
   </div>
   <ng-template #footer>

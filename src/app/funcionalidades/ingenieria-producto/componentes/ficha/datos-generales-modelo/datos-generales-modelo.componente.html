@@ -4,14 +4,14 @@
       <section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-identificacion">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 id="titulo-identificacion" class="ds-title-card">Identificación</h3>
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ds-muted">
+          <span class="inline-flex items-center gap-2 text-xs font-semibold text-ds-muted">
             <svg pIcon="lock" [size]="14"></svg>
             Solo consulta · viene de {{ etiquetasOrigen[modelo()!.origen] }}
           </span>
         </div>
         <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           @for (dato of fichas.identificacion; track dato.etiqueta) {
-            <div class="flex flex-col gap-0.5">
+            <div class="flex flex-col gap-1">
               <dt class="text-xs font-semibold text-ds-muted">{{ dato.etiqueta }}</dt>
               <dd class="m-0 text-sm text-ds-ink">{{ dato.valor }}</dd>
             </div>
@@ -23,7 +23,7 @@
         <h3 id="titulo-construccion" class="ds-title-card">Construcción</h3>
         <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           @for (dato of fichas.construccion; track dato.etiqueta) {
-            <div class="flex flex-col gap-0.5">
+            <div class="flex flex-col gap-1">
               <dt class="text-xs font-semibold text-ds-muted">{{ dato.etiqueta }}</dt>
               <dd class="m-0 text-sm text-ds-ink">{{ dato.valor }}</dd>
             </div>
@@ -35,7 +35,7 @@
         <h3 id="titulo-comercio" class="ds-title-card">SAT y aduana</h3>
         <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           @for (dato of fichas.comercioExterior; track dato.etiqueta) {
-            <div class="flex flex-col gap-0.5">
+            <div class="flex flex-col gap-1">
               <dt class="text-xs font-semibold text-ds-muted">{{ dato.etiqueta }}</dt>
               <dd class="m-0 text-sm text-ds-ink">{{ dato.valor }}</dd>
             </div>
@@ -84,7 +84,7 @@
         <div class="flex flex-col gap-1">
           <span class="text-xs font-semibold text-ds-muted">Ficha técnica</span>
           @if (modelo()!.rutaFichaTecnica; as ruta) {
-            <a [href]="ruta" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ds-primary underline-offset-2 hover:underline">
+            <a [href]="ruta" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm font-semibold text-ds-primary underline-offset-2 hover:underline">
               <svg pIcon="file-pdf" [size]="14"></svg>
               Abrir PDF
             </a>
@@ -96,7 +96,7 @@
           <span class="text-xs font-semibold text-ds-muted">Video de proceso</span>
           <input #entradaVideo type="file" class="hidden" [accept]="formatosVideo" (change)="alElegirVideo($event)" />
           @if (modelo()!.rutaVideo; as ruta) {
-            <a [href]="ruta" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ds-primary underline-offset-2 hover:underline">
+            <a [href]="ruta" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm font-semibold text-ds-primary underline-offset-2 hover:underline">
               <svg pIcon="video" [size]="14"></svg>
               Ver video
             </a>

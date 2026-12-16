@@ -18,56 +18,56 @@
   }
 
   <dl class="m-0 grid grid-cols-4 gap-x-6 gap-y-4 max-md:grid-cols-2">
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Versión</dt>
       <dd class="m-0 text-sm font-semibold tabular-nums text-ds-ink">{{ cabecera().versionLiberada ? 'V' + cabecera().versionLiberada : 'Sin liberar' }}</dd>
     </div>
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Vigencia</dt>
       <dd class="m-0 text-sm tabular-nums text-ds-ink">{{ cabecera().fechaVigencia ? (cabecera().fechaVigencia | date: 'dd/MM/yyyy') : '—' }}</dd>
     </div>
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Versión del modelo</dt>
       <dd class="m-0 text-sm tabular-nums text-ds-ink">{{ cabecera().versionModelo ? 'V' + cabecera().versionModelo : 'Sin autorizar' }}</dd>
     </div>
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Material base</dt>
       <dd class="m-0 text-sm text-ds-ink">{{ cabecera().materialBase }}</dd>
     </div>
-    <div class="col-span-2 flex flex-col gap-0.5">
+    <div class="col-span-2 flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Corrida</dt>
       <dd class="m-0 text-sm text-ds-ink">{{ cabecera().corrida }}</dd>
     </div>
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Talla base</dt>
       <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().tallaBase }}</dd>
     </div>
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Tallas a procesar</dt>
       <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().tallasProcesadas.length ? cabecera().tallasProcesadas.join(', ') : 'Sin tallas a procesar' }}</dd>
     </div>
-    <div class="col-span-2 flex flex-col gap-0.5">
+    <div class="col-span-2 flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Leyenda de facturación</dt>
       <dd class="m-0 text-sm text-ds-ink">{{ cabecera().leyendaFacturacion || 'Sin capturar por Ventas' }}</dd>
     </div>
-    <div class="col-span-2 flex flex-col gap-0.5">
+    <div class="col-span-2 flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Leyenda adicional</dt>
       <dd class="m-0 text-sm text-ds-ink">{{ cabecera().leyendaAdicional || 'Sin capturar por Ventas' }}</dd>
     </div>
-    <div class="col-span-2 flex flex-col gap-0.5">
+    <div class="col-span-2 flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Fracción arancelaria</dt>
       <dd class="m-0 text-sm text-ds-ink">{{ cabecera().fraccionArancelaria ?? 'Sin capturar' }}</dd>
     </div>
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Unidad aduana</dt>
       <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().unidadAduana ?? '—' }}</dd>
     </div>
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <dt class="text-xs font-medium text-ds-muted">Peso de la caja</dt>
       <dd class="m-0 font-mono text-sm tabular-nums text-ds-ink">{{ cabecera().pesoCaja !== null ? (cabecera().pesoCaja | number: '1.0-3') : '—' }}</dd>
     </div>
     @if (cabecera().equivalencia; as equivalencia) {
-      <div class="col-span-4 flex flex-col gap-0.5 max-md:col-span-2">
+      <div class="col-span-4 flex flex-col gap-1 max-md:col-span-2">
         <dt class="text-xs font-medium text-ds-muted">Equivalencia por talla · {{ equivalencia.sistema }}</dt>
         <dd class="m-0 flex flex-wrap gap-x-3 gap-y-1 font-mono text-sm tabular-nums text-ds-ink">
           @for (item of equivalencia.valores; track item.talla) {

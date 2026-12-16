@@ -109,13 +109,13 @@
     }
 
     <div class="flex flex-col gap-2 rounded-xl border border-dashed border-ds-line bg-ds-surface p-4">
-      <span class="text-[11px] font-semibold uppercase tracking-[0.04em] text-ds-muted">Código de la combinación</span>
-      <span class="wrap-anywhere rounded-lg bg-ds-canvas-strong px-3.5 py-3 font-mono text-[15px] font-semibold tracking-[0.06em] text-ds-ink">{{ previa().conGuiones }}</span>
+      <span class="text-xs font-semibold uppercase tracking-[0.04em] text-ds-muted">Código de la combinación</span>
+      <span class="wrap-anywhere rounded-lg bg-ds-canvas-strong px-4 py-3 font-mono text-lg font-semibold tracking-[0.06em] text-ds-ink">{{ previa().conGuiones }}</span>
       <span class="text-xs text-ds-muted">Se guarda sin guiones: {{ previa().codigo }} ({{ previa().codigo.length }} de 60 caracteres).</span>
       @if (intentoGuardar() && previa().errores.length) {
         <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm text-ds-danger" role="alert">
           @for (error of previa().errores; track error) {
-            <li class="flex items-center gap-1.5"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
+            <li class="flex items-center gap-2"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
           }
         </ul>
       }

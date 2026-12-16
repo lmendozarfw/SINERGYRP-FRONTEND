@@ -115,7 +115,7 @@
       </div>
       <ul class="m-0 flex list-none flex-col gap-3 p-0">
         @for (version of versiones(); track version.numero) {
-          <li class="flex flex-col gap-0.5 border-l-2 pl-3" [class.border-ds-primary]="version.numero === modelo().versionAutorizada" [class.border-ds-line]="version.numero !== modelo().versionAutorizada">
+          <li class="flex flex-col gap-1 border-l-2 pl-3" [class.border-ds-primary]="version.numero === modelo().versionAutorizada" [class.border-ds-line]="version.numero !== modelo().versionAutorizada">
             <span class="text-sm font-semibold text-ds-ink">V{{ version.numero }}{{ version.numero === modelo().versionAutorizada ? ' · vigente' : '' }}</span>
             <span class="text-xs text-ds-muted">{{ version.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ version.usuario }}</span>
             <span class="text-xs text-ds-ink-soft">{{ version.cambios.join(' · ') }}</span>
@@ -226,7 +226,7 @@
     <h3 id="titulo-historial" class="ds-title-card">Historial</h3>
     <ol class="m-0 flex list-none flex-col gap-3 p-0">
       @for (evento of historial(); track evento.id) {
-        <li class="flex flex-col gap-0.5 border-l-2 border-ds-line pl-3">
+        <li class="flex flex-col gap-1 border-l-2 border-ds-line pl-3">
           <span class="text-sm font-semibold text-ds-ink">{{ etiquetasEvento[evento.tipo] }}</span>
           <span class="text-xs text-ds-muted">{{ evento.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ evento.usuario }}</span>
           @if (evento.comentario) {

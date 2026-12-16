@@ -4,7 +4,7 @@
     <div class="relative">
       <img [src]="foto.ruta" [alt]="descripcion()" class="aspect-[4/3] w-full rounded-lg bg-ds-canvas-strong object-contain" />
       @if (foto.principal) {
-        <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-ds-navy px-2 py-0.5 text-[11px] font-semibold text-ds-on-primary">
+        <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-ds-navy px-2 py-1 text-xs font-semibold text-ds-on-primary">
           <svg pIcon="star-fill" [size]="12"></svg>
           Principal
         </span>
@@ -48,10 +48,10 @@
       }
       @if (editable()) {
         <li>
-          <button type="button" class="flex size-14 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-ds-line bg-transparent text-ds-muted hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none disabled:cursor-not-allowed"
+          <button type="button" class="flex size-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-ds-line bg-transparent text-ds-muted hover:text-ds-primary focus-visible:shadow-ds-focus focus-visible:outline-none disabled:cursor-not-allowed"
             [disabled]="procesando()" (click)="abrirSelector(entradaFotos)" aria-label="Agregar fotos">
             <svg pIcon="plus" [size]="16"></svg>
-            <span class="text-[10px] font-semibold">Agregar</span>
+            <span class="text-xs font-semibold">Agregar</span>
           </button>
         </li>
       }

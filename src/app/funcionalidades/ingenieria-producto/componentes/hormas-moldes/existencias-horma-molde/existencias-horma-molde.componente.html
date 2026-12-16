@@ -1,6 +1,6 @@
 <section class="ds-card flex flex-col gap-4" aria-labelledby="titulo-existencias">
-  <header class="flex flex-col gap-0.5">
-    <h3 id="titulo-existencias" class="m-0 text-base font-semibold text-ds-ink">Existencia por talla</h3>
+  <header class="flex flex-col gap-1">
+    <h3 id="titulo-existencias" class="m-0 text-lg font-semibold text-ds-ink">Existencia por talla</h3>
     <span class="text-xs text-ds-muted">{{ resumen() }}. Pares de 0 a {{ maximo }} por talla; la talla base va resaltada.</span>
   </header>
 
@@ -15,7 +15,7 @@
           <label class="text-center font-mono text-xs font-semibold text-ds-ink" [for]="'existencia-' + indice">
             {{ talla }}
             @if (talla === tallaBase()) {
-              <span class="block text-[10px] font-medium uppercase tracking-wide text-ds-primary">Base</span>
+              <span class="block text-xs font-medium uppercase tracking-wide text-ds-primary">Base</span>
             }
           </label>
           <p-inputnumber [inputId]="'existencia-' + indice" [min]="0" [max]="maximo" [maxFractionDigits]="0" fluid

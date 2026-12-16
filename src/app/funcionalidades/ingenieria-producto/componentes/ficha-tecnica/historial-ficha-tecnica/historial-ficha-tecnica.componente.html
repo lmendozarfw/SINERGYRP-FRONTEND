@@ -14,13 +14,13 @@
       <tbody>
         @for (version of versiones(); track version.numero) {
           <tr class="border-b border-ds-line align-top last:border-b-0">
-            <th scope="row" class="px-3 py-1.5 text-left font-semibold tabular-nums text-ds-ink">V{{ version.numero }}</th>
-            <td class="px-2 py-1.5 text-ds-ink-soft">{{ etiquetasEstado[version.estado] }}</td>
-            <td class="px-2 py-1.5 tabular-nums text-ds-ink-soft">{{ version.fechaLiberacion | date: 'dd/MM/yyyy' }}</td>
-            <td class="px-2 py-1.5 text-ds-ink-soft">{{ version.usuario }}</td>
-            <td class="px-3 py-1.5 text-ds-ink-soft">
+            <th scope="row" class="px-3 py-2 text-left font-semibold tabular-nums text-ds-ink">V{{ version.numero }}</th>
+            <td class="px-2 py-2 text-ds-ink-soft">{{ etiquetasEstado[version.estado] }}</td>
+            <td class="px-2 py-2 tabular-nums text-ds-ink-soft">{{ version.fechaLiberacion | date: 'dd/MM/yyyy' }}</td>
+            <td class="px-2 py-2 text-ds-ink-soft">{{ version.usuario }}</td>
+            <td class="px-3 py-2 text-ds-ink-soft">
               @if (version.cambios.length) {
-                <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
+                <ul class="m-0 flex list-none flex-col gap-1 p-0">
                   @for (cambio of version.cambios; track $index) {
                     <li>{{ cambio }}</li>
                   }

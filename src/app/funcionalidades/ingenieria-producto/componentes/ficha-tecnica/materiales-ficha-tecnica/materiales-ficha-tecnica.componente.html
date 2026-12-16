@@ -28,44 +28,44 @@
         <tbody>
           @for (renglon of renglones(); track renglon.idPiezaModelo) {
             <tr class="border-b border-ds-line align-top last:border-b-0">
-              <th scope="row" class="px-3 py-1.5 text-left font-normal text-ds-ink">
+              <th scope="row" class="px-3 py-2 text-left font-normal text-ds-ink">
                 {{ renglon.pieza }}
                 @if (renglon.tipo === 'concepto') {
-                  <span class="block text-[10px] uppercase text-ds-muted">Concepto</span>
+                  <span class="block text-xs uppercase text-ds-muted">Concepto</span>
                 }
               </th>
-              <td class="px-2 py-1.5 text-ds-ink-soft">{{ renglon.departamento }}</td>
-              <td class="px-2 py-1.5 font-mono text-ds-ink-soft">{{ renglon.unidad }}</td>
+              <td class="px-2 py-2 text-ds-ink-soft">{{ renglon.departamento }}</td>
+              <td class="px-2 py-2 font-mono text-ds-ink-soft">{{ renglon.unidad }}</td>
               @if (renglon.tipo === 'concepto') {
-                <td class="px-2 py-1.5 text-ds-ink-soft" [attr.colspan]="mostrarPrecosto() ? 8 : 6">{{ renglon.texto ?? 'Sin texto capturado' }}</td>
+                <td class="px-2 py-2 text-ds-ink-soft" [attr.colspan]="mostrarPrecosto() ? 8 : 6">{{ renglon.texto ?? 'Sin texto capturado' }}</td>
               } @else {
-                <td class="px-2 py-1.5">
+                <td class="px-2 py-2">
                   @if (renglon.material) {
                     <span class="text-ds-ink">{{ renglon.material }}</span>
                   } @else {
                     <span class="font-semibold text-ds-danger">Sin material</span>
                   }
                 </td>
-                <td class="px-2 py-1.5 text-right font-mono tabular-nums text-ds-ink">{{ renglon.consumo | number: '1.0-4' }}</td>
-                <td class="px-2 py-1.5 text-right font-mono tabular-nums text-ds-ink">{{ renglon.rendimiento | number: '1.0-4' }}</td>
-                <td class="px-2 py-1.5 font-mono tabular-nums text-ds-ink-soft">
+                <td class="px-2 py-2 text-right font-mono tabular-nums text-ds-ink">{{ renglon.consumo | number: '1.0-4' }}</td>
+                <td class="px-2 py-2 text-right font-mono tabular-nums text-ds-ink">{{ renglon.rendimiento | number: '1.0-4' }}</td>
+                <td class="px-2 py-2 font-mono tabular-nums text-ds-ink-soft">
                   @if (renglon.tolerancias; as tolerancias) {
                     {{ tolerancias.costo }} / {{ tolerancias.compra }} / {{ tolerancias.programacion }}
                   } @else {
                     —
                   }
                 </td>
-                <td class="px-2 py-1.5 text-ds-ink-soft">{{ siNo(renglon.modificable) }}</td>
-                <td class="px-2 py-1.5 text-ds-ink-soft">{{ siNo(renglon.llevaPorcentajePunto) }}</td>
+                <td class="px-2 py-2 text-ds-ink-soft">{{ siNo(renglon.modificable) }}</td>
+                <td class="px-2 py-2 text-ds-ink-soft">{{ siNo(renglon.llevaPorcentajePunto) }}</td>
                 @if (mostrarPrecosto()) {
-                  <td class="px-2 py-1.5 text-right font-mono tabular-nums" [class.text-ds-warning]="precios().get(renglon.idPiezaModelo)?.estado === 'sin-precio'"
+                  <td class="px-2 py-2 text-right font-mono tabular-nums" [class.text-ds-warning]="precios().get(renglon.idPiezaModelo)?.estado === 'sin-precio'"
                     [class.text-ds-ink-soft]="precios().get(renglon.idPiezaModelo)?.estado !== 'sin-precio'">
                     {{ textoPrecio(precios().get(renglon.idPiezaModelo)) }}
                     @if (precios().get(renglon.idPiezaModelo)?.proveedor; as proveedor) {
-                      <span class="block font-sans text-[10px] text-ds-muted">{{ proveedor }}</span>
+                      <span class="block font-sans text-xs text-ds-muted">{{ proveedor }}</span>
                     }
                   </td>
-                  <td class="px-3 py-1.5 text-right font-mono tabular-nums text-ds-ink">{{ textoCosto(precios().get(renglon.idPiezaModelo)) }}</td>
+                  <td class="px-3 py-2 text-right font-mono tabular-nums text-ds-ink">{{ textoCosto(precios().get(renglon.idPiezaModelo)) }}</td>
                 }
               }
             </tr>
@@ -74,18 +74,18 @@
         @if (mostrarPrecosto()) {
           <tfoot>
             <tr class="border-t border-ds-line">
-              <th scope="row" colspan="10" class="px-3 py-1.5 text-right text-xs font-normal text-ds-ink-soft">Materiales por par</th>
+              <th scope="row" colspan="10" class="px-3 py-2 text-right text-xs font-normal text-ds-ink-soft">Materiales por par</th>
               <td class="px-3 py-2 text-right font-mono text-sm tabular-nums text-ds-ink">{{ materiales() }}</td>
             </tr>
             @for (importe of importes(); track importe.idDepartamento + '-' + importe.idCentroCosto) {
               <tr>
-                <th scope="row" colspan="10" class="px-3 py-1.5 text-right text-xs font-normal text-ds-ink-soft">{{ importe.departamento }} · {{ importe.centroCosto }}</th>
-                <td class="px-3 py-1.5 text-right font-mono text-sm tabular-nums text-ds-ink">{{ textoMonto(importe.importe) }}</td>
+                <th scope="row" colspan="10" class="px-3 py-2 text-right text-xs font-normal text-ds-ink-soft">{{ importe.departamento }} · {{ importe.centroCosto }}</th>
+                <td class="px-3 py-2 text-right font-mono text-sm tabular-nums text-ds-ink">{{ textoMonto(importe.importe) }}</td>
               </tr>
             } @empty {
               <tr>
-                <th scope="row" colspan="10" class="px-3 py-1.5 text-right text-xs font-normal text-ds-ink-soft">Importes por departamento</th>
-                <td class="px-3 py-1.5 text-right font-mono text-sm tabular-nums text-ds-muted">Sin importes</td>
+                <th scope="row" colspan="10" class="px-3 py-2 text-right text-xs font-normal text-ds-ink-soft">Importes por departamento</th>
+                <td class="px-3 py-2 text-right font-mono text-sm tabular-nums text-ds-muted">Sin importes</td>
               </tr>
             }
             <tr class="border-t border-ds-line bg-ds-canvas-strong">

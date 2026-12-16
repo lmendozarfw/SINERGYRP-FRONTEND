@@ -5,10 +5,10 @@
     <ng-template #header>
       <tr>
         <th class="w-[130px] min-w-[130px]">Tipo</th>
-        <th pSortableColumn="codigoModelo" class="w-[200px] min-w-[200px]"><span class="inline-flex items-center gap-1.5">Modelo <p-sorticon field="codigoModelo" /></span></th>
+        <th pSortableColumn="codigoModelo" class="w-[200px] min-w-[200px]"><span class="inline-flex items-center gap-2">Modelo <p-sorticon field="codigoModelo" /></span></th>
         <th class="w-[260px] min-w-[260px]">Combinación</th>
         <th class="w-[100px] min-w-[100px]">Versión</th>
-        <th pSortableColumn="fecha" class="w-[120px] min-w-[120px]"><span class="inline-flex items-center gap-1.5">Fecha <p-sorticon field="fecha" /></span></th>
+        <th pSortableColumn="fecha" class="w-[120px] min-w-[120px]"><span class="inline-flex items-center gap-2">Fecha <p-sorticon field="fecha" /></span></th>
         <th class="w-[120px] min-w-[120px]">Usuario</th>
         <th class="w-[90px] min-w-[90px] text-right!">Cambios</th>
         <th class="w-[170px] min-w-[170px]">Estado actual</th>
@@ -30,7 +30,7 @@
           }
         </td>
         <td>
-          <span class="flex items-center gap-1.5 text-sm font-semibold tabular-nums text-ds-ink">
+          <span class="flex items-center gap-2 text-sm font-semibold tabular-nums text-ds-ink">
             V{{ fila.numero }}
             @if (fila.vigente) {
               <p-tag value="Vigente" severity="success" />

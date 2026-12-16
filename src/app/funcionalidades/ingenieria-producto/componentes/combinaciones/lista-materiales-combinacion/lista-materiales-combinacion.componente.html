@@ -80,13 +80,13 @@
             </tr>
             @for (importe of importes(); track importe.idDepartamento + '-' + importe.idCentroCosto) {
               <tr>
-                <th scope="row" colspan="10" class="px-4 py-1.5 text-right text-sm font-normal text-ds-ink-soft">{{ importe.departamento }} · {{ importe.centroCosto }}</th>
-                <td class="px-3 py-1.5 text-right font-mono text-sm tabular-nums text-ds-ink">{{ textoMonto(importe.importe) }}</td>
+                <th scope="row" colspan="10" class="px-4 py-2 text-right text-sm font-normal text-ds-ink-soft">{{ importe.departamento }} · {{ importe.centroCosto }}</th>
+                <td class="px-3 py-2 text-right font-mono text-sm tabular-nums text-ds-ink">{{ textoMonto(importe.importe) }}</td>
               </tr>
             } @empty {
               <tr>
-                <th scope="row" colspan="10" class="px-4 py-1.5 text-right text-sm font-normal text-ds-ink-soft">Importes por departamento</th>
-                <td class="px-3 py-1.5 text-right font-mono text-sm tabular-nums text-ds-muted">Sin importes</td>
+                <th scope="row" colspan="10" class="px-4 py-2 text-right text-sm font-normal text-ds-ink-soft">Importes por departamento</th>
+                <td class="px-3 py-2 text-right font-mono text-sm tabular-nums text-ds-muted">Sin importes</td>
               </tr>
             }
             <tr class="border-t border-ds-line bg-ds-canvas-strong">

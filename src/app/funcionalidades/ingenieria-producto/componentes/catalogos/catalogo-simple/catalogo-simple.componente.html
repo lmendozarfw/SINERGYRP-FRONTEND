@@ -4,31 +4,31 @@
       <tr class="border-b border-ds-line bg-ds-canvas-strong">
         <th class="px-4 py-3 text-left align-middle w-[180px]">
           <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Código</span>
-          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Ej. {{ definicion().ejemploCodigo }} · máx. {{ definicion().largoCodigo }}{{ definicion().codigoNumerico ? ' dígitos' : '' }}</span>
+          <span class="mt-1 block text-xs font-normal normal-case text-ds-ink-soft">Ej. {{ definicion().ejemploCodigo }} · máx. {{ definicion().largoCodigo }}{{ definicion().codigoNumerico ? ' dígitos' : '' }}</span>
         </th>
         <th class="px-4 py-3 text-left align-middle ">
           <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Descripción</span>
-          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Ej. {{ definicion().ejemploDescripcion }}</span>
+          <span class="mt-1 block text-xs font-normal normal-case text-ds-ink-soft">Ej. {{ definicion().ejemploDescripcion }}</span>
         </th>
         @if (definicion().extra; as extra) {
         <th class="px-4 py-3 text-left align-middle w-[160px]">
           <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">{{ extra.etiqueta }}</span>
-          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">{{ extra.ayuda }}</span>
+          <span class="mt-1 block text-xs font-normal normal-case text-ds-ink-soft">{{ extra.ayuda }}</span>
         </th>
         }
         @if (definicion().relacion; as relacion) {
         <th class="px-4 py-3 text-left align-middle w-[240px]">
           <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">{{ relacion.etiqueta }}</span>
-          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Selecciona</span>
+          <span class="mt-1 block text-xs font-normal normal-case text-ds-ink-soft">Selecciona</span>
         </th>
         }
         <th class="px-4 py-3 text-left align-middle w-[140px]">
           <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Activo</span>
-          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Estado</span>
+          <span class="mt-1 block text-xs font-normal normal-case text-ds-ink-soft">Estado</span>
         </th>
         <th class="px-4 py-3 text-left align-middle w-[170px] text-right">
           <span class="block text-xs font-semibold uppercase tracking-wide text-ds-muted">Acciones</span>
-          <span class="mt-0.5 block text-[11px] font-normal normal-case text-ds-ink-soft">Guarda o elimina</span>
+          <span class="mt-1 block text-xs font-normal normal-case text-ds-ink-soft">Guarda o elimina</span>
         </th>
       </tr>
     </ng-template>

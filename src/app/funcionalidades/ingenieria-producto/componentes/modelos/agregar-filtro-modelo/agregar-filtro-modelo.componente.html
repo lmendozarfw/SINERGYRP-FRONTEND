@@ -6,16 +6,16 @@
 
 <p-popover #panel appendTo="body" (onHide)="limpiar()">
   <form class="flex w-[320px] max-w-[80vw] flex-col gap-4" aria-label="Agregar filtro" (submit)="$event.preventDefault(); confirmar(panel)">
-    <div class="flex flex-col gap-0.5">
+    <div class="flex flex-col gap-1">
       <span class="text-sm font-semibold text-ds-ink">Agregar filtro</span>
       <span class="text-xs text-ds-muted">Elige un dato del modelo y el valor que buscas.</span>
     </div>
-    <div class="flex flex-col gap-1.5">
+    <div class="flex flex-col gap-2">
       <app-etiqueta-formulario para="filtro-campo">Campo</app-etiqueta-formulario>
       <p-select inputId="filtro-campo" name="campo" appendTo="body" [options]="campos()" optionLabel="etiqueta" optionValue="campo"
         placeholder="Elige un campo" [ngModel]="campo()" (ngModelChange)="elegirCampo($event)" fluid />
     </div>
-    <div class="flex flex-col gap-1.5">
+    <div class="flex flex-col gap-2">
       <app-etiqueta-formulario para="filtro-valor">Valor</app-etiqueta-formulario>
       <p-select inputId="filtro-valor" name="valor" appendTo="body" [options]="valores()" [filter]="true" filterPlaceholder="Buscar"
         emptyFilterMessage="Sin coincidencias" [placeholder]="campo() ? 'Elige ' + etiquetaCampo().toLowerCase() : 'Primero elige el campo'"
