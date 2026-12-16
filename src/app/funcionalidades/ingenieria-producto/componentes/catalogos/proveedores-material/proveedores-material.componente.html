@@ -19,9 +19,9 @@
         <span class="font-mono text-xs tabular-nums text-ds-ink-soft">Costo general {{ proveedor.precioTexto }}</span>
         @if (tallas().length) {
           @if (proveedor.costosTalla.length) {
-            <dl class="m-0 flex flex-wrap gap-1.5">
+            <dl class="m-0 flex flex-wrap gap-2">
               @for (costo of proveedor.costosTalla; track costo.talla) {
-                <div class="flex items-baseline gap-1 rounded border border-ds-line px-2 py-0.5">
+                <div class="flex items-baseline gap-1 rounded-lg border border-ds-line px-2 py-1">
                   <dt class="text-xs text-ds-muted">T{{ costo.talla }}</dt>
                   <dd class="m-0 font-mono text-xs tabular-nums text-ds-ink">{{ costo.texto }}</dd>
                 </div>

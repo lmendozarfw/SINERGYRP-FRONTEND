@@ -2,12 +2,11 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { Drawer } from 'primeng/drawer';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
-import { InputText } from 'primeng/inputtext';
 import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
+import { AvisoInformativoComponente } from '@compartido/componentes';
+import { SearchInputComponent } from '@compartido/componentes/buscador/buscador.componente';
 import { IMaterial } from '../../../modelos/material.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
 import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
@@ -23,7 +22,7 @@ interface IDatoMaterial {
 @Component({
   selector: 'app-catalogo-materiales',
   templateUrl: './catalogo-materiales.componente.html',
-  imports: [PIcon, ButtonDirective, Drawer, IconField, InputIcon, InputText, Paginator, Table, Tag, ProveedoresMaterialComponente],
+  imports: [PIcon, ButtonDirective, Drawer, Paginator, Table, Tag, AvisoInformativoComponente, SearchInputComponent, ProveedoresMaterialComponente],
 })
 export class CatalogoMaterialesComponente implements OnInit {
   protected readonly store = inject(CatalogosIngenieriaStore);
