@@ -1,7 +1,7 @@
-import { MONEDA_PRECOSTO } from '../constantes/ingenieria-producto.constantes';
+import { ETIQUETAS_TIPO_UNIDAD_MEDIDA, MONEDA_PRECOSTO } from '../constantes/ingenieria-producto.constantes';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
-import { IRegistroBasico } from '../modelos/catalogo.interface';
+import { IRegistroBasico, IRegistroCatalogo, TipoUnidadMedida } from '../modelos/catalogo.interface';
 import { IDetalleCombinacion, IImporteCombinacion } from '../modelos/combinacion.interface';
 import { IPiezaPrecosto, IPrecostoCombinacion, IRenglonImportePrecosto, IRenglonPrecosto, IContextoPrecosto, IContextoPrecostoDetalle } from '../modelos/precosto.interface';
 import { proveedorVigente } from './proveedores.utilidades';
@@ -153,6 +153,22 @@ export function precostoDetalle(
 
 export function textoPrecioProveedor(precio: number, moneda: string, unidadCompra: string | null): string {
   return precio.toLocaleString('es-MX', DECIMALES_PRECIO) + ' ' + moneda + ' / ' + (unidadCompra ?? '—');
+}
+
+export function avisoFactorMaterial(material: Pick<IMaterial, 'idUnidadCompra' | 'idUnidadConsumo' | 'factorEquivalencia'>, unidades: IRegistroCatalogo[]): string | null {
+  if (factorMaterial(material) !== null) {
+    return null;
+  }
+  const describir = (id: number | null) => {
+    const unidad = unidades.find((registro) => registro.id === id);
+    const tipo = ETIQUETAS_TIPO_UNIDAD_MEDIDA[unidad?.valorExtra as TipoUnidadMedida];
+    return unidad ? unidad.codigo + (tipo ? ' (' + tipo.toLowerCase() + ')' : '') : 'sin unidad';
+  };
+  const compra = unidades.find((registro) => registro.id === material.idUnidadCompra)?.valorExtra;
+  const consumo = unidades.find((registro) => registro.id === material.idUnidadConsumo)?.valorExtra;
+  const distintoTipo = !!compra && !!consumo && compra !== consumo ? ', que miden cosas distintas' : '';
+  return 'Falta el factor de equivalencia: se compra en ' + describir(material.idUnidadCompra) + ' y se consume en ' + describir(material.idUnidadConsumo) + distintoTipo
+    + '. Almacén debe capturarlo; mientras tanto las piezas con este material salen «sin factor» en el precosto.';
 }
 
 export function textoFactor(factor: number | null, unidadCompra: string | null, unidadConsumo: string | null): string {

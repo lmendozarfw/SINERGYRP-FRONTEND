@@ -14,6 +14,7 @@ export interface IOpcionesDatosGenerales {
   hormas: IMolde[];
   moldes: IMolde[];
   colecciones: IRegistroCatalogo[];
+  recios: IRegistroCatalogo[];
   corridas: ICorrida[];
   piezas: IPieza[];
 }

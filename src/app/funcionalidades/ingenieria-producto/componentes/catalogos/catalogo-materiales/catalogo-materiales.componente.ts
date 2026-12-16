@@ -10,7 +10,7 @@ import { SearchInputComponent } from '@compartido/componentes/buscador/buscador.
 import { IMaterial } from '../../../modelos/material.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
 import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
-import { factorMaterial, textoFactor, textoPrecioProveedor } from '../../../utilidades/precosto.utilidades';
+import { avisoFactorMaterial, factorMaterial, textoFactor, textoPrecioProveedor } from '../../../utilidades/precosto.utilidades';
 import { proveedorVigente } from '../../../utilidades/proveedores.utilidades';
 import { ProveedoresMaterialComponente } from '../proveedores-material/proveedores-material.componente';
 import { auditoriaDe } from '../../../utilidades/auditoria.utilidades';
@@ -100,6 +100,10 @@ export class CatalogoMaterialesComponente implements OnInit {
 
   protected factor(material: IMaterial): string {
     return textoFactor(factorMaterial(material), this.unidad(material.idUnidadCompra), this.unidad(material.idUnidadConsumo));
+  }
+
+  protected avisoFactor(material: IMaterial): string | null {
+    return avisoFactorMaterial(material, this.store.registrosDe('unidades-medida'));
   }
 
   protected sinFactor(material: IMaterial): boolean {

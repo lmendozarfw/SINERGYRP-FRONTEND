@@ -17,11 +17,16 @@ export function contextoCambiosModelo(catalogos: IFuenteCatalogosCambios): ICont
 
 type CampoPieza = Exclude<keyof IPiezaModelo, 'id'>;
 
+function textoConsumosPunto(consumos: Record<number, number> | undefined): string {
+  const entradas = Object.entries(consumos ?? {}).sort(([a], [b]) => Number(a) - Number(b));
+  return entradas.length ? entradas.map(([punto, valor]) => 'punto ' + punto + ' = ' + valor).join(', ') : 'ninguno';
+}
+
 export function fotoModelo(modelo: IModelo): IFotoModelo {
   return {
     idCorrida: modelo.idCorrida,
     puntosProcesados: [...modelo.puntosProcesados],
-    piezas: modelo.piezas.map((pieza) => ({ ...pieza })),
+    piezas: modelo.piezas.map((pieza) => ({ ...pieza, consumosPunto: { ...(pieza.consumosPunto ?? {}) } })),
     combinaciones: modelo.combinaciones.map((combinacion) => ({ id: combinacion.id, codigo: combinacion.codigo })),
   };
 }
@@ -55,6 +60,8 @@ export function cambiosModelo(foto: IFotoModelo, modelo: IModelo, contexto: ICon
     ['consumo', 'consumo', (pieza) => String(pieza.consumo)],
     ['rendimiento', 'rendimiento', (pieza) => String(pieza.rendimiento)],
     ['desglose', 'desglose', (pieza) => (pieza.desglose ? 'sí' : 'no')],
+    ['porcentajePunto', '% por punto', (pieza) => (pieza.porcentajePunto ?? null) === null ? 'el de la corrida' : pieza.porcentajePunto + '%'],
+    ['consumosPunto', 'consumo a mano por talla', (pieza) => textoConsumosPunto(pieza.consumosPunto)],
   ];
   const antes = new Map(foto.piezas.map((pieza) => [pieza.id, pieza]));
   const ahora = new Map(actual.piezas.map((pieza) => [pieza.id, pieza]));
@@ -64,8 +71,8 @@ export function cambiosModelo(foto: IFotoModelo, modelo: IModelo, contexto: ICon
       cambios.push(nombrePieza(pieza) + ': se agregó');
       continue;
     }
-    for (const [campo, etiqueta, texto] of campos) {
-      if (previa[campo] !== pieza[campo]) {
+    for (const [, etiqueta, texto] of campos) {
+      if (texto(previa) !== texto(pieza)) {
         cambios.push(nombrePieza(pieza) + ' · ' + etiqueta + ': ' + texto(previa) + ' → ' + texto(pieza));
       }
     }

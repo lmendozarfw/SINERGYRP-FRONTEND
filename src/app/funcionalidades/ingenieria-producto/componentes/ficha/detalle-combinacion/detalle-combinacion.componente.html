@@ -180,13 +180,7 @@
 
         <p-tabpanel value="consumos">
           <div class="flex flex-col gap-4">
-            <div class="flex flex-wrap items-end justify-between gap-3">
-              <p class="ds-body m-0 max-w-2xl text-ds-muted">La talla base vale 100 %. Consumo de la talla = consumo × % / 100. Rango permitido de {{ porcentajeMinimo }} a {{ porcentajeMaximo }} %. Solo aplica a piezas marcadas con «Lleva % por punto».</p>
-              <button pButton type="button" variant="outlined" (click)="abrirCentral()" [disabled]="!editable() || !tallaBase()">
-                <svg pIcon="sliders-h" [size]="16"></svg>
-                Aplicar % central
-              </button>
-            </div>
+            <p class="ds-body m-0 max-w-2xl text-ds-muted">Solo consulta. Cada pieza con «Lleva % por punto» sube o baja su consumo con su propio % por talla (o el de la corrida) y puede tener tallas capturadas a mano (*). Se cambian en el paso 3, Piezas.</p>
             <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
               <table class="border-collapse text-sm">
                 <thead>
@@ -203,23 +197,14 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="border-b border-ds-line">
-                    <th scope="row" class="sticky left-0 z-10 bg-ds-surface px-4 py-2 text-left font-semibold text-ds-ink">% por punto</th>
-                    @for (talla of tallas(); track talla; let indice = $index) {
-                      <td class="px-1 py-2" [class.bg-ds-primary-soft]="talla === tallaBase()">
-                        <p-inputnumber [ngModel]="detalle().porcentajes[indice + 1]" (ngModelChange)="actualizarPorcentaje(indice + 1, $event)" [min]="porcentajeMinimo" [max]="porcentajeMaximo"
-                          [disabled]="!editable() || !seProcesa(talla)" [ariaLabel]="'% de la talla ' + talla" inputStyleClass="w-16 text-center tabular-nums" />
-                      </td>
-                    }
-                  </tr>
                   @for (fila of filasConsumo(); track fila.nombre) {
                     <tr class="border-b border-ds-line last:border-b-0">
                       <th scope="row" class="sticky left-0 z-10 bg-ds-surface px-4 py-2 text-left font-normal text-ds-ink">
                         {{ fila.nombre }}
-                        <span class="block text-xs text-ds-muted">Consumo base {{ fila.consumo | number: '1.0-4' }}</span>
+                        <span class="block text-xs text-ds-muted">Consumo base {{ fila.consumo | number: '1.0-4' }} · {{ fila.porcentaje }}</span>
                       </th>
                       @for (valor of fila.tallas; track $index) {
-                        <td class="px-2 py-2 text-center font-mono tabular-nums text-ds-ink-soft" [class.bg-ds-primary-soft]="tallas()[$index] === tallaBase()" [class.opacity-55]="!seProcesa(tallas()[$index])">{{ valor | number: '1.2-2' }}</td>
+                        <td class="px-2 py-2 text-center font-mono tabular-nums text-ds-ink-soft" [class.bg-ds-primary-soft]="tallas()[$index] === tallaBase()" [class.opacity-55]="!seProcesa(tallas()[$index])" [title]="fila.manuales[$index] ? 'Capturado a mano en el paso 3' : ''">{{ valor | number: '1.2-4' }}{{ fila.manuales[$index] ? ' *' : '' }}</td>
                       }
                     </tr>
                   } @empty {
@@ -340,33 +325,10 @@
   </div>
 }
 
-<p-dialog header="Aplicar % central" [visible]="dialogoCentral()" (visibleChange)="$event || cerrarCentral()" [modal]="true" [style]="{ width: 'min(440px, 95vw)' }">
-  <div class="flex flex-col gap-4">
-    <p class="ds-body m-0 text-ds-muted">La talla {{ tallaBase() }} queda en 100 %. Cada «intervalo» tallas el % sube hacia las mayores y baja hacia las menores.</p>
-    <div class="grid grid-cols-2 gap-4">
-      <div class="ds-field">
-        <app-etiqueta-formulario para="pct-central" [obligatorio]="true">% que sube o baja</app-etiqueta-formulario>
-        <p-inputnumber inputId="pct-central" [ngModel]="porcentajeCentral()" (ngModelChange)="porcentajeCentral.set($event)" [min]="0" [max]="porcentajeCentralMaximo" [maxFractionDigits]="2" fluid />
-      </div>
-      <div class="ds-field">
-        <app-etiqueta-formulario para="intervalo-central" [obligatorio]="true">Intervalo (tallas)</app-etiqueta-formulario>
-        <p-inputnumber inputId="intervalo-central" [ngModel]="intervaloCentral()" (ngModelChange)="intervaloCentral.set($event)" [min]="1" [max]="intervaloMaximo" fluid />
-      </div>
-    </div>
-    @if (errorCentral()) {
-      <p class="m-0 flex items-center gap-2 text-sm text-ds-danger" role="alert"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ errorCentral() }}</p>
-    }
-  </div>
-  <ng-template #footer>
-    <button pButton type="button" variant="outlined" severity="secondary" (click)="cerrarCentral()">Cancelar</button>
-    <button pButton type="button" (click)="aplicarCentral()">Aplicar</button>
-  </ng-template>
-</p-dialog>
-
 <p-dialog header="Copiar detalle de otra combinación" [visible]="dialogoCopia()" (visibleChange)="dialogoCopia.set($event)" [modal]="true" [style]="{ width: 'min(520px, 95vw)' }">
   <div class="flex flex-col gap-4">
     <p class="ds-body m-0 text-ds-muted">
-      Reemplaza el detalle de {{ combinacion() ? (codigosConGuiones().get(combinacion()!.id) ?? combinacion()!.codigo) : '' }}: materiales, datos técnicos, tamaños de material, % por punto, importes y equivalencia.
+      Reemplaza el detalle de {{ combinacion() ? (codigosConGuiones().get(combinacion()!.id) ?? combinacion()!.codigo) : '' }}: materiales, datos técnicos, tamaños de material, importes y equivalencia.
       No cambia su código, estado, SKU ni fotos, y la combinación origen queda igual. Los cambios quedan sin guardar para que los revises.
     </p>
     <div class="ds-field">

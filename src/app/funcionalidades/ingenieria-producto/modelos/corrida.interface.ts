@@ -20,6 +20,7 @@ export interface ICorrida extends IConAuditoria {
   intervalo: number;
   tallas: string[];
   tallaBase: string;
+  porcentajeConsumo: number;
   activo: boolean;
   equivalencias: IEquivalenciaCorrida[];
 }
@@ -33,6 +34,7 @@ export const CORRIDA_VACIA: ICorrida = {
   intervalo: 1,
   tallas: ['22', '23', '24', '25', '26', '27', '28', '29'],
   tallaBase: '25',
+  porcentajeConsumo: 0,
   activo: true,
   equivalencias: [],
 };

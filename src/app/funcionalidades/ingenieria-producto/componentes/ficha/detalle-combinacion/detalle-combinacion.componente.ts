@@ -14,10 +14,6 @@ import { EtiquetaFormularioComponente, AvisoInformativoComponente } from '@compa
 import {
   ETIQUETAS_ESTADO_COMBINACION,
   IMPORTE_MAXIMO_COMBINACION,
-  INTERVALO_CENTRAL_MAXIMO,
-  PORCENTAJE_CENTRAL_MAXIMO,
-  PORCENTAJE_PUNTO_MAXIMO,
-  PORCENTAJE_PUNTO_MINIMO,
   SEVERIDAD_ESTADO_COMBINACION,
 } from '../../../constantes/ingenieria-producto.constantes';
 import { AccionDetalle, ICombinacion, IConsumoPiezaDetalle, IDetalleCombinacion, IDetallePiezaCombinacion, IGrupoDetalle, IGuardarDetalle, ITamanoPiezaDetalle } from '../../../modelos/combinacion.interface';
@@ -64,8 +60,6 @@ export class DetalleCombinacionComponente {
   readonly tamanos = input<ITamanoPiezaDetalle[]>([]);
   readonly avisoCopia = input<string | null>(null);
   readonly errorImporte = input<string | null>(null);
-  readonly dialogoCentral = input(false);
-  readonly errorCentral = input<string | null>(null);
 
   readonly seleccionar = output<number>();
   readonly alternarPrecosto = output<void>();
@@ -74,10 +68,6 @@ export class DetalleCombinacionComponente {
 
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO_COMBINACION;
   protected readonly severidadEstado = SEVERIDAD_ESTADO_COMBINACION;
-  protected readonly porcentajeMinimo = PORCENTAJE_PUNTO_MINIMO;
-  protected readonly porcentajeMaximo = PORCENTAJE_PUNTO_MAXIMO;
-  protected readonly porcentajeCentralMaximo = PORCENTAJE_CENTRAL_MAXIMO;
-  protected readonly intervaloMaximo = INTERVALO_CENTRAL_MAXIMO;
   protected readonly importeMaximo = IMPORTE_MAXIMO_COMBINACION;
 
   protected readonly nuevoDepartamento = signal<number | null>(null);
@@ -85,8 +75,6 @@ export class DetalleCombinacionComponente {
   protected readonly nuevoImporte = signal<number | null>(null);
 
   protected readonly subpaso = signal('materiales');
-  protected readonly porcentajeCentral = signal<number | null>(2);
-  protected readonly intervaloCentral = signal<number | null>(1);
 
   protected readonly dialogoCopia = signal(false);
   protected readonly idOrigenCopia = signal<number | null>(null);
@@ -149,7 +137,9 @@ export class DetalleCombinacionComponente {
   protected readonly filasConsumo = computed(() => this.consumos().map((fila) => ({
     nombre: this.nombrePieza(fila.idPiezaModelo),
     consumo: fila.consumo,
+    porcentaje: fila.porcentaje + '%' + (fila.porcentajePropio ? ' propio' : ' de la corrida'),
     tallas: fila.consumos,
+    manuales: fila.manuales,
   })));
 
   constructor() {
@@ -211,10 +201,6 @@ export class DetalleCombinacionComponente {
     this.editar.emit({ tipo: 'tamano', idPiezaModelo, punto, valor });
   }
 
-  protected actualizarPorcentaje(punto: number, valor: number | null): void {
-    this.editar.emit({ tipo: 'porcentaje', punto, valor });
-  }
-
   protected agregarImporte(): void {
     this.editar.emit({ tipo: 'agregar-importe', idDepartamento: this.nuevoDepartamento(), idCentroCosto: this.nuevoCentro(), importe: this.nuevoImporte() });
   }
@@ -225,18 +211,6 @@ export class DetalleCombinacionComponente {
 
   protected quitarImporte(indice: number): void {
     this.editar.emit({ tipo: 'quitar-importe', indice });
-  }
-
-  protected abrirCentral(): void {
-    this.editar.emit({ tipo: 'abrir-central' });
-  }
-
-  protected cerrarCentral(): void {
-    this.editar.emit({ tipo: 'cerrar-central' });
-  }
-
-  protected aplicarCentral(): void {
-    this.editar.emit({ tipo: 'aplicar-central', porcentaje: this.porcentajeCentral(), intervalo: this.intervaloCentral() });
   }
 
   protected descartar(): void {

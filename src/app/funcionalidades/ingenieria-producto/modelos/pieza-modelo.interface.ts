@@ -8,4 +8,15 @@ export interface IPiezaModelo {
   desglose: boolean;
   consumo: number;
   rendimiento: number;
+  porcentajePunto: number | null;
+  consumosPunto: Record<number, number>;
+}
+
+export interface IConsumoTallaPieza {
+  punto: number;
+  talla: string;
+  esBase: boolean;
+  calculado: number;
+  consumo: number;
+  manual: boolean;
 }

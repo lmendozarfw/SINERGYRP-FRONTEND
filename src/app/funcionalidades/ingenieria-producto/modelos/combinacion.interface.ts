@@ -44,7 +44,6 @@ export interface IDetalleCombinacion {
   conceptos: IConceptoCombinacion[];
   equivalencias: IEquivalenciaCombinacion[];
   importes: IImporteCombinacion[];
-  porcentajes: Record<number, number>;
 }
 
 export const DETALLE_COMBINACION_VACIO: IDetalleCombinacion = {
@@ -52,7 +51,6 @@ export const DETALLE_COMBINACION_VACIO: IDetalleCombinacion = {
   conceptos: [],
   equivalencias: [],
   importes: [],
-  porcentajes: {},
 };
 
 export interface IVersionCombinacion {
@@ -161,7 +159,10 @@ export interface IGrupoDetalle {
 export interface IConsumoPiezaDetalle {
   idPiezaModelo: number;
   consumo: number;
+  porcentaje: number;
+  porcentajePropio: boolean;
   consumos: number[];
+  manuales: boolean[];
 }
 
 export interface ITamanoPiezaDetalle {
@@ -177,12 +178,8 @@ export type AccionDetalle =
   | { tipo: 'pieza'; idPiezaModelo: number; cambios: Partial<IDetallePiezaCombinacion> }
   | { tipo: 'concepto'; idPieza: number; texto: string }
   | { tipo: 'tamano'; idPiezaModelo: number; punto: number; valor: string | null }
-  | { tipo: 'porcentaje'; punto: number; valor: number | null }
   | { tipo: 'agregar-importe'; idDepartamento: number | null; idCentroCosto: number | null; importe: number | null }
   | { tipo: 'importe'; indice: number; valor: number | null }
   | { tipo: 'quitar-importe'; indice: number }
-  | { tipo: 'abrir-central' }
-  | { tipo: 'cerrar-central' }
-  | { tipo: 'aplicar-central'; porcentaje: number | null; intervalo: number | null }
   | { tipo: 'copiar'; idOrigen: number }
   | { tipo: 'descartar' };

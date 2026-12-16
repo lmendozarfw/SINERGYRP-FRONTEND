@@ -1,5 +1,6 @@
 import { LARGO_MAXIMO_TALLA, PUNTOS_MAXIMOS_CORRIDA } from '../constantes/ingenieria-producto.constantes';
 import { ICorrida } from '../modelos/corrida.interface';
+import { errorPorcentajeConsumo } from './consumo.utilidades';
 
 export function claveTalla(talla: number): string {
   return Number.isInteger(talla) ? String(talla) : talla.toFixed(1);
@@ -83,6 +84,10 @@ export function erroresCorrida(corrida: ICorrida): string[] {
   const errores = erroresTallas(corrida.tallas);
   if (!corrida.tallas.includes(corrida.tallaBase)) {
     errores.push('La talla base debe ser una de las tallas de la corrida.');
+  }
+  const errorPorcentaje = errorPorcentajeConsumo(corrida.porcentajeConsumo ?? 0);
+  if (errorPorcentaje) {
+    errores.push(errorPorcentaje);
   }
   return errores;
 }

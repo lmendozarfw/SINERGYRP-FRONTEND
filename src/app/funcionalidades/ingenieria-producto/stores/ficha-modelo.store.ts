@@ -20,17 +20,16 @@ import {
   AccionDetalle,
 } from '../modelos/combinacion.interface';
 import { IAltaModelo, IModelo } from '../modelos/modelo.interface';
-import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
+import { IConsumoTallaPieza, IPiezaModelo } from '../modelos/pieza-modelo.interface';
+import { consumosPorTalla, erroresConsumoPieza } from '../utilidades/consumo.utilidades';
 import { ArchivosServicio } from '../servicios/archivos.servicio';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import {
-  aplicarPorcentajeCentral,
   avisoCopiaDetalle,
   consumosDetalle,
   copiarDetalle,
   errorNuevoImporte,
   gruposDetalle,
-  limitarPorcentajePunto,
   normalizarDetalle,
   redondearImporte,
   tamanosDetalle,
@@ -61,8 +60,6 @@ type EstadoFichaModelo = {
   idCombinacionSku: number | null;
   borradorDetalle: { idCombinacion: number; detalle: IDetalleCombinacion; avisoCopia: string | null } | null;
   errorImporteDetalle: string | null;
-  dialogoCentralDetalle: boolean;
-  errorCentralDetalle: string | null;
 };
 
 const estadoInicial: EstadoFichaModelo = {
@@ -74,8 +71,6 @@ const estadoInicial: EstadoFichaModelo = {
   idCombinacionSku: null,
   borradorDetalle: null,
   errorImporteDetalle: null,
-  dialogoCentralDetalle: false,
-  errorCentralDetalle: null,
 };
 
 export const FichaModeloStore = signalStore(
@@ -104,7 +99,8 @@ export const FichaModeloStore = signalStore(
         unidades: catalogos.registrosDe('unidades-medida'),
       })),
       erroresImporteDetalle: computed(() => erroresImportes(detalleEdicion().importes)),
-      consumosDetalle: computed(() => consumosDetalle(detalleEdicion(), store.modelo()?.piezas ?? [], puntos())),
+      consumosDetalle: computed(() => consumosDetalle(detalleEdicion(), store.modelo()?.piezas ?? [], corrida())),
+      porcentajeConsumoCorrida: computed(() => corrida()?.porcentajeConsumo ?? 0),
       tamanosDetalle: computed(() => tamanosDetalle(detalleEdicion(), catalogos.materiales(), catalogos.corridas())),
       editable: computed(() => store.modelo()?.estadoRevision === 'en-edicion'),
       corrida,
@@ -283,6 +279,10 @@ export const FichaModeloStore = signalStore(
         });
       },
 
+      consumosPieza(pieza: IPiezaModelo): IConsumoTallaPieza[] {
+        return consumosPorTalla(pieza, store.corrida());
+      },
+
       guardarPiezas(piezas: IPiezaModelo[]): Promise<boolean> {
         return procesar(async () => {
           const modelo = exigirEdicion();
@@ -293,7 +293,11 @@ export const FichaModeloStore = signalStore(
           if (quitadas.length) {
             throw new ErrorReglaIngenieria('No se puede quitar una pieza que tiene material en alguna combinación.');
           }
-          return modelosServicio.guardarPiezas(modelo.id, piezas);
+          const errores = [...new Set(piezas.flatMap((pieza) => erroresConsumoPieza(pieza)))];
+          if (errores.length) {
+            throw new ErrorReglaIngenieria('Las piezas no se pueden guardar. ' + errores.join(' '), errores);
+          }
+          return modelosServicio.guardarPiezas(modelo.id, piezas.map((pieza) => ({ ...pieza, porcentajePunto: pieza.porcentajePunto ?? null, consumosPunto: pieza.consumosPunto ?? {} })));
         });
       },
 
@@ -493,7 +497,7 @@ export const FichaModeloStore = signalStore(
       },
 
       seleccionarCombinacionDetalle(idCombinacionDetalle: number | null): void {
-        patchState(store, { idCombinacionDetalle, errorImporteDetalle: null, dialogoCentralDetalle: false, errorCentralDetalle: null });
+        patchState(store, { idCombinacionDetalle, errorImporteDetalle: null });
       },
 
       editarDetalle(accion: AccionDetalle): void {
@@ -525,9 +529,6 @@ export const FichaModeloStore = signalStore(
                 : item)),
             });
             return;
-          case 'porcentaje':
-            fijar({ ...actual, porcentajes: { ...actual.porcentajes, [accion.punto]: limitarPorcentajePunto(accion.valor) } });
-            return;
           case 'agregar-importe': {
             const error = errorNuevoImporte(actual.importes, accion.idDepartamento, accion.idCentroCosto, accion.importe);
             patchState(store, { errorImporteDetalle: error });
@@ -541,21 +542,6 @@ export const FichaModeloStore = signalStore(
             return;
           case 'quitar-importe':
             fijar({ ...actual, importes: actual.importes.filter((_, posicion) => posicion !== accion.indice) });
-            return;
-          case 'abrir-central':
-            patchState(store, { dialogoCentralDetalle: true, errorCentralDetalle: null });
-            return;
-          case 'cerrar-central':
-            patchState(store, { dialogoCentralDetalle: false, errorCentralDetalle: null });
-            return;
-          case 'aplicar-central':
-            try {
-              const porcentajes = aplicarPorcentajeCentral(store.tallas(), store.tallaBase(), Number(accion.porcentaje), Number(accion.intervalo));
-              fijar({ ...actual, porcentajes });
-              patchState(store, { dialogoCentralDetalle: false, errorCentralDetalle: null });
-            } catch (error: unknown) {
-              patchState(store, { errorCentralDetalle: error instanceof Error ? error.message : 'No se pudo aplicar el porcentaje.' });
-            }
             return;
           case 'copiar': {
             const modelo = store.modelo();

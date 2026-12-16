@@ -79,7 +79,7 @@ export function valoresFiltroModelo(modelo: IModelo, contexto: IContextoFiltroMo
     horma: hormaPorId(contexto, modelo.idHorma),
     corrida: corrida(modelo, contexto),
     construccion: modelo.construccion ? [ETIQUETAS_CONSTRUCCION[modelo.construccion]] : [],
-    recio: modelo.recio ? [modelo.recio] : [],
+    recio: registroPorId(contexto, 'recios', modelo.idRecio, true),
     version: [modelo.versionAutorizada ? 'V' + modelo.versionAutorizada : 'Sin versión'],
     'anio-alta': [String(modelo.creadoEn.getFullYear())],
     'fecha-alta': [fecha(modelo.creadoEn)],

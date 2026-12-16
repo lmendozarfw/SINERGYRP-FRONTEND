@@ -1,6 +1,6 @@
 import { TipoExclusionAvance, TipoUtilidadDepartamento } from '../modelos/departamento.interface';
 import { TipoHormaMolde } from '../modelos/horma-molde.interface';
-import { Construccion, Recio } from '../modelos/construccion.interface';
+import { Construccion } from '../modelos/construccion.interface';
 import { Genero } from '../modelos/genero.interface';
 import { ClaveCatalogoSimple, IDefinicionCatalogo, TipoUnidadMedida } from '../modelos/catalogo.interface';
 import { EstadoCombinacion } from '../modelos/combinacion.interface';
@@ -21,10 +21,7 @@ export const MAXIMO_CARACTERES_ACCESORIOS = 20;
 export const LARGO_MAXIMO_CODIGO_COMBINACION = 60;
 export const PUNTOS_MAXIMOS_CORRIDA = 30;
 export const LARGO_MAXIMO_TALLA = 4;
-export const PORCENTAJE_PUNTO_MINIMO = 0;
-export const PORCENTAJE_PUNTO_MAXIMO = 300;
-export const PORCENTAJE_CENTRAL_MAXIMO = 50;
-export const INTERVALO_CENTRAL_MAXIMO = 30;
+export const PORCENTAJE_CONSUMO_MAXIMO = 99;
 export const MONEDA_PRECOSTO = 'MXN';
 
 export const PERMISOS_INGENIERIA = {
@@ -130,8 +127,9 @@ export const DEFINICIONES_CATALOGO: IDefinicionCatalogo[] = [
   { clave: 'suajes', titulo: 'Suajes', descripcion: 'Suajes de corte que se asignan a las piezas del modelo.', largoCodigo: 6, largoDescripcion: 50, ejemploCodigo: 'SJ0001', ejemploDescripcion: 'Suaje chinela' },
   { clave: 'centros-costos', titulo: 'Centros de costos', descripcion: 'Centros de costos de la planta.', largoCodigo: 2, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '01', ejemploDescripcion: 'Corte' },
   { clave: 'centros-trabajo', titulo: 'Centros de trabajo', descripcion: 'Centros de trabajo. Cada material indica en cuáles se usa.', largoCodigo: 2, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '01', ejemploDescripcion: 'Corte de piel', extra: { etiqueta: 'Nombre corto', ayuda: 'Máximo 10, ej. CPI', largo: 10 } },
-  { clave: 'unidades-medida', titulo: 'Unidades de medida', descripcion: 'Unidades de medida de piezas y materiales. El tipo indica qué mide y sirve para validar conversiones.', largoCodigo: 3, largoDescripcion: 60, ejemploCodigo: 'DM2', ejemploDescripcion: 'Decímetro cuadrado', extra: { etiqueta: 'Tipo', ayuda: 'Qué mide la unidad', largo: 10, obligatorio: true, opciones: OPCIONES_TIPO_UNIDAD_MEDIDA } },
-  { clave: 'colecciones', titulo: 'Colecciones', descripcion: 'Colecciones o temporadas a las que pertenece el modelo.', largoCodigo: 3, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '001', ejemploDescripcion: 'Primavera-verano', extra: { etiqueta: 'Año', ayuda: 'Cuatro dígitos, ej. 2027', largo: 4, numerico: true, obligatorio: true, rango: [ANIO_MINIMO_COLECCION, ANIO_MAXIMO_COLECCION] } },
+  { clave: 'unidades-medida', titulo: 'Unidades de medida', descripcion: 'Unidades de medida de piezas y materiales. El tipo indica qué mide; si un material se compra y se consume en unidades distintas, necesita factor de equivalencia.', largoCodigo: 3, largoDescripcion: 60, ejemploCodigo: 'DM2', ejemploDescripcion: 'Decímetro cuadrado', extra: { etiqueta: 'Tipo', ayuda: 'Qué mide la unidad', largo: 10, obligatorio: true, opciones: OPCIONES_TIPO_UNIDAD_MEDIDA } },
+  { clave: 'colecciones', titulo: 'Colecciones', descripcion: 'Colecciones o temporadas a las que pertenece el modelo.', largoCodigo: 3, codigoNumerico: true, largoDescripcion: 50, ejemploCodigo: '001', ejemploDescripcion: 'Primavera-verano', extra: { etiqueta: 'Año', ayuda: 'Opcional, cuatro dígitos, ej. 2027. Vacío para colecciones permanentes', largo: 4, numerico: true, rango: [ANIO_MINIMO_COLECCION, ANIO_MAXIMO_COLECCION] } },
+  { clave: 'recios', titulo: 'Recios', descripcion: 'Ancho de la horma. Dato informativo del modelo.', largoCodigo: 4, largoDescripcion: 50, ejemploCodigo: 'R01', ejemploDescripcion: 'Angosto' },
 ];
 
 export const CAMPOS_FILTRO_MODELO: { campo: CampoFiltroModelo; etiqueta: string }[] = [
@@ -172,8 +170,6 @@ export const OPCIONES_GENERO = (Object.keys(ETIQUETAS_GENERO) as Genero[]).map((
 export const ETIQUETAS_CONSTRUCCION: Record<Construccion, string> = { M: 'Montado', I: 'Inyectado', P: 'Pegado', V: 'Vulcanizado' };
 export const OPCIONES_CONSTRUCCION = (Object.keys(ETIQUETAS_CONSTRUCCION) as Construccion[]).map((valor) => ({ etiqueta: valor + ' · ' + ETIQUETAS_CONSTRUCCION[valor], valor }));
 
-export const VALORES_RECIO: Recio[] = ['R01', 'R02', 'R03'];
-export const OPCIONES_RECIO = VALORES_RECIO.map((valor) => ({ etiqueta: valor, valor }));
 export const ETIQUETAS_HORMA_MOLDE: Record<TipoHormaMolde, { singular: string; plural: string; articulo: string; ruta: string }> = {
   horma: { singular: 'horma', plural: 'hormas', articulo: 'la', ruta: 'hormas' },
   molde: { singular: 'molde', plural: 'moldes', articulo: 'el', ruta: 'moldes' },

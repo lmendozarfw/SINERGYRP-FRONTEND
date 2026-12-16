@@ -1,4 +1,5 @@
 import { DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, output, signal } from '@angular/core';
 import { form, FormField, min, required } from '@angular/forms/signals';
 import { PIcon } from '@primeicons/angular';
@@ -12,7 +13,9 @@ import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
 import { IRegistroBasico } from '../../../modelos/catalogo.interface';
-import { IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
+import { IConsumoTallaPieza, IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
+import { PORCENTAJE_CONSUMO_MAXIMO } from '../../../constantes/ingenieria-producto.constantes';
+import { fijarConsumoPunto } from '../../../utilidades/consumo.utilidades';
 import { IPieza } from '../../../modelos/pieza.interface';
 import { IOpcionesPiezasModelo } from '../../../modelos/opciones-ficha.interface';
 
@@ -23,6 +26,7 @@ interface IFilaPieza {
   departamento: string;
   corrida: string;
   suaje: string;
+  porcentaje: string;
   enUso: boolean;
 }
 
@@ -36,12 +40,14 @@ const PIEZA_MODELO_VACIA: IPiezaModelo = {
   desglose: false,
   consumo: 0,
   rendimiento: 0,
+  porcentajePunto: null,
+  consumosPunto: {},
 };
 
 @Component({
   selector: 'app-piezas-modelo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe, FormField, PIcon, ButtonDirective, Checkbox, Drawer, InputNumber, InputText, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
+  imports: [DecimalPipe, FormsModule, FormField, PIcon, ButtonDirective, Checkbox, Drawer, InputNumber, InputText, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
   templateUrl: './piezas-modelo.componente.html',
 })
 export class PiezasModeloComponente {
@@ -51,12 +57,15 @@ export class PiezasModeloComponente {
   readonly opciones = input.required<IOpcionesPiezasModelo>();
   readonly idCorridaModelo = input<number | null>(null);
   readonly piezasEnUso = input<Set<number>>(new Set());
+  readonly porcentajeCorrida = input(0);
+  readonly calcularConsumos = input<(pieza: IPiezaModelo) => IConsumoTallaPieza[]>(() => []);
   readonly editable = input(false);
   readonly procesando = input(false);
 
   readonly guardar = output<IPiezaModelo[]>();
 
   protected readonly drawerVisible = signal(false);
+  protected readonly porcentajeMaximo = PORCENTAJE_CONSUMO_MAXIMO;
   protected readonly editando = signal<number | null>(null);
   private readonly datos = signal<IPiezaModelo>({ ...PIEZA_MODELO_VACIA });
   protected readonly formulario = form(this.datos, (campo) => {
@@ -76,6 +85,7 @@ export class PiezasModeloComponente {
       departamento: opciones.departamentos.find((item) => item.id === piezaModelo.idDepartamento)?.descripcion ?? '—',
       corrida: opciones.corridas.find((item) => item.id === piezaModelo.idCorrida)?.codigo ?? '—',
       suaje: etiqueta(opciones.suajes, piezaModelo.idSuaje),
+      porcentaje: this.textoPorcentaje(piezaModelo, opciones.piezas.find((pieza) => pieza.id === piezaModelo.idPieza)),
       enUso: this.piezasEnUso().has(piezaModelo.id),
     }));
   });
@@ -93,6 +103,9 @@ export class PiezasModeloComponente {
     return unidad ? unidad.codigo + ' · ' + unidad.descripcion : pieza ? 'Sin unidad en el catálogo' : 'Elige la pieza';
   });
 
+  protected readonly llevaPorcentaje = computed(() => !!this.opciones().piezas.find((pieza) => pieza.id === this.datos().idPieza)?.llevaPorcentajePunto);
+  protected readonly consumosEdicion = computed(() => (this.llevaPorcentaje() ? this.calcularConsumos()(this.datos()) : []));
+  protected readonly esManual = (fila: IConsumoTallaPieza) => fila.manual;
   protected readonly esConcepto = computed(() => this.opciones().piezas.find((pieza) => pieza.id === this.datos().idPieza)?.tipo === 'concepto');
 
   protected registros(lista: IRegistroBasico[]): { etiqueta: string; valor: number | undefined }[] {
@@ -112,7 +125,7 @@ export class PiezasModeloComponente {
 
   protected abrirEdicion(pieza: IPiezaModelo): void {
     this.editando.set(pieza.id);
-    this.datos.set({ ...pieza });
+    this.datos.set({ ...PIEZA_MODELO_VACIA, ...pieza, consumosPunto: { ...(pieza.consumosPunto ?? {}) } });
     this.formulario().reset();
     this.drawerVisible.set(true);
   }
@@ -131,12 +144,35 @@ export class PiezasModeloComponente {
       desglose: pieza.desglose,
       consumo: pieza.consumo,
       rendimiento: pieza.rendimiento,
+      porcentajePunto: null,
+      consumosPunto: {},
     }));
   }
 
   protected alCambiarConsumo(consumo: number | null): void {
     const valor = Number(consumo) || 0;
     this.datos.update((actual) => ({ ...actual, consumo: valor, rendimiento: valor > 0 ? Math.round((1 / valor) * 10000) / 10000 : 0 }));
+  }
+
+  protected fijarPorcentaje(valor: number | null): void {
+    this.datos.update((actual) => ({ ...actual, porcentajePunto: valor ?? null }));
+  }
+
+  protected fijarConsumo(punto: number, valor: number | null): void {
+    this.datos.update((actual) => ({ ...actual, consumosPunto: fijarConsumoPunto(actual.consumosPunto, punto, valor) }));
+  }
+
+  protected limpiarConsumos(): void {
+    this.datos.update((actual) => ({ ...actual, consumosPunto: {} }));
+  }
+
+  private textoPorcentaje(pieza: IPiezaModelo, catalogo: IPieza | undefined): string {
+    if (!catalogo?.llevaPorcentajePunto) {
+      return '—';
+    }
+    const manuales = Object.keys(pieza.consumosPunto ?? {}).length;
+    const porcentaje = pieza.porcentajePunto === null ? this.porcentajeCorrida() + '% corrida' : pieza.porcentajePunto + '%';
+    return porcentaje + (manuales ? ' · ' + manuales + (manuales === 1 ? ' talla a mano' : ' tallas a mano') : '');
   }
 
   protected confirmar(): void {

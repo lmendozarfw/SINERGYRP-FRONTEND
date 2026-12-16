@@ -1,6 +1,6 @@
 import { Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { form, FormField, maxLength, min, required } from '@angular/forms/signals';
+import { form, FormField, max, maxLength, min, required } from '@angular/forms/signals';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { Drawer } from 'primeng/drawer';
@@ -10,7 +10,7 @@ import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente } from '@compartido/componentes';
-import { LARGO_MAXIMO_TALLA, PUNTOS_MAXIMOS_CORRIDA } from '../../../constantes/ingenieria-producto.constantes';
+import { LARGO_MAXIMO_TALLA, PORCENTAJE_CONSUMO_MAXIMO, PUNTOS_MAXIMOS_CORRIDA } from '../../../constantes/ingenieria-producto.constantes';
 import { CORRIDA_VACIA, ICorrida, IEquivalenciaCorrida } from '../../../modelos/corrida.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
 import { rangoCorrida } from '../../../utilidades/corrida.utilidades';
@@ -36,6 +36,7 @@ export class CatalogoCorridasComponente implements OnInit {
   protected readonly rango = rangoCorrida;
   protected readonly puntosMaximos = PUNTOS_MAXIMOS_CORRIDA;
   protected readonly largoTalla = LARGO_MAXIMO_TALLA;
+  protected readonly porcentajeMaximo = PORCENTAJE_CONSUMO_MAXIMO;
   protected readonly opcionesUtilizado = [
     { etiqueta: 'Modelo', valor: 'modelo' },
     { etiqueta: 'Material', valor: 'material' },
@@ -62,6 +63,8 @@ export class CatalogoCorridasComponente implements OnInit {
     required(campo.tallaInicial, { message: 'Captura la talla inicial.' });
     required(campo.tallaFinal, { message: 'Captura la talla final.' });
     min(campo.tallaInicial, 0, { message: 'No puede ser negativa.' });
+    min(campo.porcentajeConsumo, 0, { message: 'Va de 0 a ' + PORCENTAJE_CONSUMO_MAXIMO + '.' });
+    max(campo.porcentajeConsumo, PORCENTAJE_CONSUMO_MAXIMO, { message: 'Va de 0 a ' + PORCENTAJE_CONSUMO_MAXIMO + '.' });
   }, { injector: this.injector });
 
   protected readonly errores = computed(() => this.store.erroresCorrida({ ...this.datos(), tallas: this.tallas().map((talla) => talla.trim()), tallaBase: this.tallas()[this.indiceBase()]?.trim() ?? '', equivalencias: [] }));

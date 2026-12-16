@@ -16,7 +16,6 @@ import {
   LARGO_MAXIMO_CODIGO_MODELO,
   OPCIONES_CONSTRUCCION,
   OPCIONES_GENERO,
-  OPCIONES_RECIO,
   SEVERIDAD_REVISION_MODELO,
 } from '../../../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
@@ -59,7 +58,6 @@ export class DatosGeneralesModeloComponente {
   protected readonly severidadRevision = SEVERIDAD_REVISION_MODELO;
   protected readonly etiquetasOrigen = ETIQUETAS_ORIGEN_MODELO;
   protected readonly construcciones = OPCIONES_CONSTRUCCION;
-  protected readonly recios = OPCIONES_RECIO;
   protected readonly largoCodigo = LARGO_MAXIMO_CODIGO_MODELO;
   protected readonly formatosVideo = FORMATOS_VIDEO;
   protected readonly fotosAlta = signal<IFotoArchivo[]>([]);
@@ -106,7 +104,7 @@ export class DatosGeneralesModeloComponente {
         { etiqueta: 'Horma', valor: nombre(opciones.hormas, modelo.idHorma) + (corridaDe(horma) ? ' · corrida ' + corridaDe(horma) : '') },
         { etiqueta: 'Molde', valor: nombre(opciones.moldes, modelo.idMolde) + (corridaDe(molde) ? ' · corrida ' + corridaDe(molde) : '') },
         { etiqueta: 'Construcción', valor: modelo.construccion ? modelo.construccion + ' · ' + ETIQUETAS_CONSTRUCCION[modelo.construccion] : '—' },
-        { etiqueta: 'Recio', valor: modelo.recio ?? '—' },
+        { etiqueta: 'Recio (ancho de horma)', valor: nombre(opciones.recios, modelo.idRecio) },
       ],
       comercioExterior: [
         { etiqueta: 'Clave SAT', valor: modelo.claveSat || 'Sin capturar' },

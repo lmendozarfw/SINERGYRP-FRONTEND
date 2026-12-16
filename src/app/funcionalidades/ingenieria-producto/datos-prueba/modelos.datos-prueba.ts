@@ -10,13 +10,15 @@ import {
 import { IFotoArchivo } from '../modelos/foto-archivo.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
-import { aplicarPorcentajeCentral, codigoCombinacion, segmentosCodigo, valoresEquivalencia } from '../utilidades/combinacion.utilidades';
+import { codigoCombinacion, segmentosCodigo, valoresEquivalencia } from '../utilidades/combinacion.utilidades';
 import { puntosCorrida, tallasCorrida } from '../utilidades/corrida.utilidades';
 import { fotoModelo } from '../utilidades/version-modelo.utilidades';
 import { auditoriaPrueba } from './auditoria.datos-prueba';
 import { CORRIDAS_PRUEBA, PARAMETROS_COMBINACION_PRUEBA, PIEZAS_PRUEBA, REGISTROS_CATALOGO_PRUEBA } from './catalogos.datos-prueba';
 
 const SUAJES_POR_PIEZA: Record<number, number> = { 1: 1, 201: 4, 204: 2, 451: 3 };
+const PORCENTAJE_POR_PIEZA: Record<number, number> = { 1: 3, 201: 2 };
+const CONSUMOS_A_MANO_POR_PIEZA: Record<number, Record<number, number>> = { 4: { 28: 1.6 } };
 
 function piezasModelo(idModelo: number, idCorrida: number, idsPieza: number[]): IPiezaModelo[] {
   return idsPieza.map((idPieza, indice) => {
@@ -31,6 +33,8 @@ function piezasModelo(idModelo: number, idCorrida: number, idsPieza: number[]): 
       desglose: pieza.desglose,
       consumo: pieza.consumo,
       rendimiento: pieza.rendimiento,
+      porcentajePunto: PORCENTAJE_POR_PIEZA[idPieza] ?? null,
+      consumosPunto: { ...(CONSUMOS_A_MANO_POR_PIEZA[idPieza] ?? {}) },
     };
   });
 }
@@ -82,7 +86,6 @@ function detalle(
       ...(extra.equivalencia ? [extra.equivalencia] : []),
     ],
     importes: extra.importes ?? [],
-    porcentajes: aplicarPorcentajeCentral(tallas, tallaBase, 2, 2),
   };
 }
 
@@ -171,7 +174,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idHorma: 1,
     idMolde: 1,
     construccion: 'M',
-    recio: 'R01',
+    idRecio: 1,
     activo: true,
     creadoPor: 'Laura Méndez',
     creadoEn: fecha('2026-03-04T10:00:00'),
@@ -234,7 +237,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idHorma: 1,
     idMolde: 1,
     construccion: 'P',
-    recio: null,
+    idRecio: null,
     activo: true,
     creadoPor: 'Jorge Ramírez',
     creadoEn: fecha('2026-08-12T09:00:00'),
@@ -276,7 +279,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idHorma: 1,
     idMolde: 1,
     construccion: 'I',
-    recio: 'R02',
+    idRecio: 2,
     activo: true,
     creadoPor: 'Ana Torres',
     creadoEn: fecha('2026-09-01T09:00:00'),
@@ -318,7 +321,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idHorma: 2,
     idMolde: 2,
     construccion: 'V',
-    recio: null,
+    idRecio: null,
     activo: true,
     creadoPor: 'Laura Méndez',
     creadoEn: fecha('2026-12-01T09:00:00'),
@@ -352,7 +355,7 @@ const MODELOS_BASE: Omit<IModelo, 'fotoAutorizada'>[] = [
     idHorma: 2,
     idMolde: 2,
     construccion: 'P',
-    recio: 'R03',
+    idRecio: 3,
     activo: false,
     creadoPor: 'Jorge Ramírez',
     creadoEn: fecha('2025-02-10T09:00:00'),

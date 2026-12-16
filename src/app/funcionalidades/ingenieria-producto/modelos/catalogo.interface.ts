@@ -15,7 +15,8 @@ export type ClaveCatalogoSimple =
   | 'centros-costos'
   | 'centros-trabajo'
   | 'unidades-medida'
-  | 'colecciones';
+  | 'colecciones'
+  | 'recios';
 
 export type TipoUnidadMedida = 'longitud' | 'superficie' | 'peso' | 'volumen' | 'pieza';
 

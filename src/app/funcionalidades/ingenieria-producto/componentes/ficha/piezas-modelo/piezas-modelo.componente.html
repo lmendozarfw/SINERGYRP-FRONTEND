@@ -13,7 +13,7 @@
   </div>
 
   <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
-    <p-table [value]="filas()" dataKey="piezaModelo.id" [unstyled]="true" tableStyleClass="w-full min-w-[980px] border-collapse text-sm">
+    <p-table [value]="filas()" dataKey="piezaModelo.id" [unstyled]="true" tableStyleClass="w-full min-w-[1080px] border-collapse text-sm">
       <ng-template #header>
         <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
           <th class="px-4 py-3">Pieza</th>
@@ -24,6 +24,7 @@
           <th class="px-4 py-3">Desglose</th>
           <th class="px-4 py-3 text-right">Consumo</th>
           <th class="px-4 py-3 text-right">Rendimiento</th>
+          <th class="px-4 py-3">% por punto</th>
           @if (editable()) {
             <th class="px-4 py-3 text-right">Acciones</th>
           }
@@ -46,6 +47,7 @@
           <td class="px-4 py-3 text-ds-ink-soft">{{ fila.piezaModelo.desglose ? 'Sí' : 'No' }}</td>
           <td class="px-4 py-3 text-right font-mono tabular-nums">{{ fila.piezaModelo.consumo | number: '1.0-4' }}</td>
           <td class="px-4 py-3 text-right font-mono tabular-nums">{{ fila.piezaModelo.rendimiento | number: '1.0-4' }}</td>
+          <td class="px-4 py-3 text-xs text-ds-ink-soft">{{ fila.porcentaje }}</td>
           @if (editable()) {
             <td class="px-4 py-3">
               <div class="flex justify-end gap-1">
@@ -64,7 +66,7 @@
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td colspan="9" class="px-4 py-10 text-center text-sm text-ds-muted">El modelo todavía no tiene piezas.</td>
+          <td colspan="10" class="px-4 py-10 text-center text-sm text-ds-muted">El modelo todavía no tiene piezas.</td>
         </tr>
       </ng-template>
     </p-table>
@@ -115,6 +117,54 @@
         <p-checkbox [formField]="formulario.desglose" [binary]="true" inputId="pieza-desglose" />
         Desglose por talla de material
       </label>
+      @if (llevaPorcentaje()) {
+        <section class="flex flex-col gap-3 border-t border-ds-line pt-4" aria-labelledby="titulo-consumo-talla">
+          <div class="flex flex-col gap-1">
+            <h4 id="titulo-consumo-talla" class="m-0 text-sm font-semibold text-ds-ink">Consumo por talla</h4>
+            <p class="m-0 text-xs text-ds-muted">Consumo de la talla = consumo × (1 + puntos desde la base × % ÷ 100). Vacío = el % de la corrida ({{ porcentajeCorrida() }}%). Si una talla consume distinto, captúrala a mano.</p>
+          </div>
+          <div class="ds-field max-w-48">
+            <app-etiqueta-formulario para="pieza-porcentaje">% por punto</app-etiqueta-formulario>
+            <p-inputnumber inputId="pieza-porcentaje" [ngModel]="formulario.porcentajePunto().value()" (ngModelChange)="fijarPorcentaje($event)" [ngModelOptions]="{ standalone: true }"
+              [min]="0" [max]="porcentajeMaximo" [useGrouping]="false" [placeholder]="porcentajeCorrida() + ' (corrida)'" fluid />
+          </div>
+          @if (consumosEdicion().length) {
+            <div class="max-h-[360px] overflow-auto rounded-lg border border-ds-line">
+              <table class="w-full border-collapse text-sm">
+                <thead class="sticky top-0 z-10">
+                  <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
+                    <th scope="col" class="px-3 py-2">Talla</th>
+                    <th scope="col" class="px-3 py-2 text-right">Calculado</th>
+                    <th scope="col" class="px-3 py-2">A mano</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fila of consumosEdicion(); track fila.punto) {
+                    <tr class="border-b border-ds-line last:border-b-0" [class.bg-ds-primary-soft]="fila.esBase">
+                      <th scope="row" class="px-3 py-1 text-left font-mono tabular-nums" [class.font-semibold]="fila.esBase">{{ fila.talla }}{{ fila.esBase ? ' · base' : '' }}</th>
+                      <td class="px-3 py-1 text-right font-mono tabular-nums text-ds-ink-soft">{{ fila.calculado | number: '1.0-4' }}</td>
+                      <td class="px-3 py-1">
+                        <p-inputnumber [ngModel]="fila.manual ? fila.consumo : null" (ngModelChange)="fijarConsumo(fila.punto, $event)" [ngModelOptions]="{ standalone: true }"
+                          [min]="0" [minFractionDigits]="0" [maxFractionDigits]="4" [placeholder]="'Usa ' + (fila.calculado | number: '1.0-4')" [ariaLabel]="'Consumo a mano de la talla ' + fila.talla" inputStyleClass="w-28 text-right tabular-nums" />
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (consumosEdicion().some(esManual)) {
+              <div>
+                <button pButton type="button" variant="text" size="small" (click)="limpiarConsumos()">
+                  <svg pIcon="eraser" [size]="14"></svg>
+                  Quitar consumos capturados a mano
+                </button>
+              </div>
+            }
+          } @else {
+            <p class="m-0 text-xs text-ds-muted">Elige la corrida del modelo (paso 2) para ver el consumo por talla.</p>
+          }
+        </section>
+      }
     }
     <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
       <button pButton type="button" variant="outlined" severity="secondary" (click)="drawerVisible.set(false)">Cancelar</button>

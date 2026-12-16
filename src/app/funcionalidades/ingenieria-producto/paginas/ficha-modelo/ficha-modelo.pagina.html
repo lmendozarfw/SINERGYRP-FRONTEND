@@ -60,6 +60,7 @@
         }
         @case (3) {
           <app-piezas-modelo [piezas]="store.modelo()?.piezas ?? []" [opciones]="opcionesPiezas()" [idCorridaModelo]="store.modelo()?.idCorrida ?? null"
+            [porcentajeCorrida]="store.porcentajeConsumoCorrida()" [calcularConsumos]="calcularConsumos"
             [piezasEnUso]="store.piezasConMaterialAsignado()" [editable]="store.editable()" [procesando]="store.procesando()" (guardar)="guardarPiezas($event)" />
         }
         @case (4) {
@@ -75,7 +76,7 @@
             [piezasModelo]="store.modelo()?.piezas ?? []" [opciones]="opcionesDetalle()" [tallas]="store.tallas()" [tallaBase]="store.tallaBase()" [tallasProcesadas]="store.tallasProcesadas()"
             [modeloEditable]="store.editable()" [procesando]="store.procesando()" [mostrarPrecosto]="preferencias.mostrarPrecosto()" [precosto]="store.precostoDetalle()"
             [detalle]="store.detalleEdicion()" [grupos]="store.gruposDetalle()" [hayCambios]="store.hayCambiosDetalle()" [erroresImporte]="store.erroresImporteDetalle()" [consumos]="store.consumosDetalle()"
-            [tamanos]="store.tamanosDetalle()" [avisoCopia]="store.avisoCopiaDetalle()" [errorImporte]="store.errorImporteDetalle()" [dialogoCentral]="store.dialogoCentralDetalle()" [errorCentral]="store.errorCentralDetalle()"
+            [tamanos]="store.tamanosDetalle()" [avisoCopia]="store.avisoCopiaDetalle()" [errorImporte]="store.errorImporteDetalle()"
             (seleccionar)="store.seleccionarCombinacionDetalle($event)" (editar)="store.editarDetalle($event)" (guardar)="guardarDetalle($event)" (alternarPrecosto)="preferencias.alternarPrecosto()" />
         }
         @case (6) {

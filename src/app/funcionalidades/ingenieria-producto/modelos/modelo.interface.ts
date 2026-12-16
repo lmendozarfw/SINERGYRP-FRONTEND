@@ -1,6 +1,6 @@
 import { IAuditoria } from './auditoria.interface';
 import { ICombinacion } from './combinacion.interface';
-import { Construccion, Recio } from './construccion.interface';
+import { Construccion } from './construccion.interface';
 import { IArchivoFotoNueva, IFotoArchivo, INuevaFoto } from './foto-archivo.interface';
 import { Genero } from './genero.interface';
 import { IPiezaModelo } from './pieza-modelo.interface';
@@ -32,7 +32,7 @@ export interface IDatosGeneralesModelo {
   idHorma: number | null;
   idMolde: number | null;
   construccion: Construccion | null;
-  recio: Recio | null;
+  idRecio: number | null;
   activo: boolean;
 }
 
@@ -47,7 +47,7 @@ export const DATOS_GENERALES_VACIOS: IDatosGeneralesModelo = {
   idHorma: null,
   idMolde: null,
   construccion: null,
-  recio: null,
+  idRecio: null,
   activo: true,
 };
 

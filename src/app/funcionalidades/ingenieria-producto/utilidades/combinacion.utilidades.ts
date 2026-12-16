@@ -1,12 +1,8 @@
 import {
   ETIQUETAS_CONCEPTO_COMBINACION,
-  INTERVALO_CENTRAL_MAXIMO,
   LARGO_MAXIMO_CODIGO_COMBINACION,
   MAXIMO_CARACTERES_ACCESORIOS,
   ORDEN_CONCEPTOS_COMBINACION,
-  PORCENTAJE_CENTRAL_MAXIMO,
-  PORCENTAJE_PUNTO_MAXIMO,
-  PORCENTAJE_PUNTO_MINIMO,
 } from '../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICombinacion, IDetalleCombinacion, IEquivalenciaCombinacion, IImporteCombinacion, IValoresCombinacion, TipoEquivalenciaCombinacion, ICopiaDetalle, IConsumoPiezaDetalle, IGrupoDetalle, ITamanoPiezaDetalle } from '../modelos/combinacion.interface';
@@ -16,6 +12,7 @@ import { IMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { IPieza } from '../modelos/pieza.interface';
+import { consumosPorTalla, porcentajePieza } from './consumo.utilidades';
 
 export function ordenarAccesorios(codigos: string[], accesorios: IRegistroCatalogo[]): string[] {
   const orden = new Map(accesorios.map((accesorio) => [accesorio.codigo, Number(accesorio.valorExtra) || 0]));
@@ -159,9 +156,6 @@ export function cambiosDetalle(anterior: IDetalleCombinacion | null, actual: IDe
       cambios.push(nombrePieza(id) + ': se quitó');
     }
   }
-  if (JSON.stringify(anterior.porcentajes) !== JSON.stringify(actual.porcentajes)) {
-    cambios.push('% por punto de la corrida');
-  }
   if (JSON.stringify(equivalenciasDe(anterior, 'tamano')) !== JSON.stringify(equivalenciasDe(actual, 'tamano'))) {
     cambios.push('Tamaños de material por talla');
   }
@@ -197,36 +191,9 @@ export function copiarDetalle(origen: IDetalleCombinacion, piezasModelo: IPiezaM
       conceptos: copia.conceptos.filter((concepto) => idsPieza.has(concepto.idPieza)),
       equivalencias: (copia.equivalencias ?? []).filter((item) => item.tipo === 'equivalencia' || (item.idPiezaModelo !== null && ids.has(item.idPiezaModelo))),
       importes: copia.importes ?? [],
-      porcentajes: copia.porcentajes,
     },
     omitidas: origen.piezas.filter((pieza) => !ids.has(pieza.idPiezaModelo)).length,
   };
-}
-
-export function porcentajesBase(puntos: number, anteriores: Record<number, number> = {}): Record<number, number> {
-  return Object.fromEntries(Array.from({ length: puntos }, (_, indice) => [indice + 1, anteriores[indice + 1] ?? 100]));
-}
-
-export function aplicarPorcentajeCentral(tallas: string[], tallaBase: string, porcentaje: number, intervalo: number): Record<number, number> {
-  if (porcentaje <= 0 || porcentaje > PORCENTAJE_CENTRAL_MAXIMO) {
-    throw new RangeError('El % que sube o baja va de 0 a ' + PORCENTAJE_CENTRAL_MAXIMO + '.');
-  }
-  if (intervalo < 1 || intervalo > INTERVALO_CENTRAL_MAXIMO || !Number.isInteger(intervalo)) {
-    throw new RangeError('El intervalo va de 1 a ' + INTERVALO_CENTRAL_MAXIMO + ' tallas.');
-  }
-  const base = tallas.indexOf(tallaBase);
-  if (base < 0) {
-    throw new RangeError('La corrida del modelo no tiene talla base.');
-  }
-  return Object.fromEntries(tallas.map((talla, indice) => {
-    const pasos = Math.trunc(Math.abs(indice - base) / intervalo) * (indice < base ? -1 : 1);
-    const valor = Math.min(PORCENTAJE_PUNTO_MAXIMO, Math.max(PORCENTAJE_PUNTO_MINIMO, 100 + pasos * porcentaje));
-    return [indice + 1, valor];
-  }));
-}
-
-export function consumoTalla(consumo: number, porcentaje: number | undefined): number {
-  return Math.round(consumo * (porcentaje ?? 100)) / 100;
 }
 
 export function skuDuplicados(combinaciones: ICombinacion[], idCombinacion: number, sku: Record<number, string>): string[] {
@@ -323,7 +290,6 @@ export function normalizarDetalle(detalle: IDetalleCombinacion | null, piezasMod
       ...(detalle ? equivalenciasDe(detalle, 'equivalencia') : []),
     ],
     importes: detalle?.importes ?? [],
-    porcentajes: porcentajesBase(puntos, detalle?.porcentajes),
   };
 }
 
@@ -378,15 +344,20 @@ export function gruposDetalle(
   });
 }
 
-export function consumosDetalle(detalle: IDetalleCombinacion, piezasModelo: IPiezaModelo[], puntos: number): IConsumoPiezaDetalle[] {
+export function consumosDetalle(detalle: IDetalleCombinacion, piezasModelo: IPiezaModelo[], corrida: Pick<ICorrida, 'tallas' | 'tallaBase' | 'porcentajeConsumo'> | null): IConsumoPiezaDetalle[] {
+  const porId = new Map(piezasModelo.map((pieza) => [pieza.id, pieza]));
   return detalle.piezas
-    .filter((pieza) => pieza.llevaPorcentajePunto)
+    .filter((pieza) => pieza.llevaPorcentajePunto && porId.has(pieza.idPiezaModelo))
     .map((pieza) => {
-      const consumo = piezasModelo.find((item) => item.id === pieza.idPiezaModelo)?.consumo ?? 0;
+      const piezaModelo = porId.get(pieza.idPiezaModelo)!;
+      const tallas = consumosPorTalla(piezaModelo, corrida);
       return {
         idPiezaModelo: pieza.idPiezaModelo,
-        consumo,
-        consumos: Array.from({ length: puntos }, (_, indice) => consumoTalla(consumo, detalle.porcentajes[indice + 1])),
+        consumo: piezaModelo.consumo,
+        porcentaje: porcentajePieza(piezaModelo, corrida),
+        porcentajePropio: piezaModelo.porcentajePunto !== null,
+        consumos: tallas.map((talla) => talla.consumo),
+        manuales: tallas.map((talla) => talla.manual),
       };
     });
 }
@@ -405,10 +376,6 @@ export function tamanosDetalle(detalle: IDetalleCombinacion, materiales: IMateri
       tallasMaterial: corrida ? [...corrida.tallas] : [],
     };
   });
-}
-
-export function limitarPorcentajePunto(valor: number | null): number {
-  return Math.min(PORCENTAJE_PUNTO_MAXIMO, Math.max(PORCENTAJE_PUNTO_MINIMO, Number(valor ?? 100)));
 }
 
 export function redondearImporte(valor: number | null): number {

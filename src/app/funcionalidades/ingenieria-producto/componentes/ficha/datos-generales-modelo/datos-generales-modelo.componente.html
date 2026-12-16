@@ -183,8 +183,8 @@
           <p-select inputId="alta-construccion" appendTo="body" [formField]="formulario.construccion" [options]="construcciones" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [showClear]="true" fluid />
         </div>
         <div class="ds-field">
-          <app-etiqueta-formulario para="alta-recio">Recio</app-etiqueta-formulario>
-          <p-select inputId="alta-recio" appendTo="body" [formField]="formulario.recio" [options]="recios" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [showClear]="true" fluid />
+          <app-etiqueta-formulario para="alta-recio">Recio (ancho de horma)</app-etiqueta-formulario>
+          <p-select inputId="alta-recio" appendTo="body" [formField]="formulario.idRecio" [options]="opcionesSelect(opciones().recios)" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" [showClear]="true" fluid />
         </div>
       </div>
       <div class="flex justify-end">

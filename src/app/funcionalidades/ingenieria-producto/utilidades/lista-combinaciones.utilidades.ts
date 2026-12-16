@@ -6,7 +6,8 @@ import { IModelo } from '../modelos/modelo.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPrecostoCombinacion } from '../modelos/precosto.interface';
 import { IPieza } from '../modelos/pieza.interface';
-import { consumoTalla, piezasConMaterial, piezasSinMaterial, valoresEfectivos } from './combinacion.utilidades';
+import { consumosPorTalla } from './consumo.utilidades';
+import { piezasConMaterial, piezasSinMaterial, valoresEfectivos } from './combinacion.utilidades';
 import { tallasCorrida, tallasDePuntos } from './corrida.utilidades';
 import { precostoPiezas, renglonesImporte, tallasMaterialBase } from './precosto.utilidades';
 
@@ -111,12 +112,13 @@ export function consumoPorTalla(modelo: IModelo, combinacion: ICombinacion, cont
       llevaPorcentajePunto: detalles.get(piezaModelo.id)?.llevaPorcentajePunto ?? pieza?.llevaPorcentajePunto ?? false,
     };
   });
+  const porTalla = piezas.map((piezaModelo) => consumosPorTalla(piezaModelo, corrida));
   const filas = tallasCorrida(corrida).map((talla, indiceTalla) => ({
     talla,
     esBase: talla === tallaBase,
     seProcesa: procesados.has(indiceTalla + 1),
     consumos: piezas.map((piezaModelo, indice) => (columnas[indice].llevaPorcentajePunto
-      ? consumoTalla(piezaModelo.consumo, combinacion.detalle.porcentajes[indiceTalla + 1])
+      ? porTalla[indice][indiceTalla]?.consumo ?? piezaModelo.consumo
       : piezaModelo.consumo)),
   }));
   return { tallaBase, columnas, filas };

@@ -13,6 +13,7 @@
           <th class="px-4 py-3">Utilizado</th>
           <th class="px-4 py-3">Rango</th>
           <th class="px-4 py-3">Talla base</th>
+          <th class="px-4 py-3 text-right">% consumo</th>
           <th class="px-4 py-3">Equivalencias</th>
           <th class="px-4 py-3">Estado</th>
           <th class="px-4 py-3 text-right">Acciones</th>
@@ -27,6 +28,7 @@
           <td class="px-4 py-3 text-ds-ink-soft">{{ corrida.utilizado === 'modelo' ? 'Modelo' : 'Material' }}</td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ rango(corrida) }}</td>
           <td class="px-4 py-3 font-mono tabular-nums">{{ corrida.tallaBase }}</td>
+          <td class="px-4 py-3 text-right font-mono tabular-nums">{{ corrida.porcentajeConsumo }}%</td>
           <td class="px-4 py-3 text-ds-ink-soft">{{ corrida.equivalencias.length ? $any(corrida).equivalencias.map(codigoEquivalencia).join(', ') : 'Sin equivalencias' }}</td>
           <td class="px-4 py-3"><p-tag [value]="corrida.activo ? 'Activo' : 'Inactivo'" [severity]="corrida.activo ? 'success' : 'danger'" /></td>
           <td class="px-4 py-3">
@@ -38,7 +40,7 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-ds-muted">No hay corridas registradas.</td></tr>
+        <tr><td colspan="8" class="px-4 py-8 text-center text-sm text-ds-muted">No hay corridas registradas.</td></tr>
       </ng-template>
     </p-table>
   </div>
@@ -84,6 +86,11 @@
         <app-etiqueta-formulario para="corrida-base" [obligatorio]="true">Talla base</app-etiqueta-formulario>
         <p-select inputId="corrida-base" appendTo="body" [ngModel]="indiceBase()" (ngModelChange)="indiceBase.set($event)" [ngModelOptions]="{ standalone: true }"
           [options]="opcionesBase()" optionLabel="etiqueta" optionValue="valor" placeholder="Genera las tallas" fluid />
+      </div>
+      <div class="ds-field">
+        <app-etiqueta-formulario para="corrida-porcentaje">% de consumo por punto</app-etiqueta-formulario>
+        <p-inputnumber inputId="corrida-porcentaje" [formField]="formulario.porcentajeConsumo" [min]="0" [max]="porcentajeMaximo" [useGrouping]="false" fluid />
+        <app-mensaje-ayuda-error [campo]="formulario.porcentajeConsumo" mensajeAyuda="Valor de arranque: cada pieza del modelo puede cambiarlo por su % real." />
       </div>
     </div>
 

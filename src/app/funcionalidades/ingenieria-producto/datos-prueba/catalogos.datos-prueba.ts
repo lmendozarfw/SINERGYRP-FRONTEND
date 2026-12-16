@@ -60,7 +60,8 @@ export const REGISTROS_CATALOGO_PRUEBA: Record<ClaveCatalogoSimple, IRegistroCat
     [8, 'LAM', 'Lámina', 'pieza'],
     [9, 'KG', 'Kilogramo', 'peso'],
   ]),
-  colecciones: registros([[1, '001', 'Primavera-verano', '2026'], [2, '002', 'Otoño-invierno', '2026'], [3, '003', 'Primavera-verano', '2027']]),
+  colecciones: registros([[1, '001', 'Primavera-verano', '2026'], [2, '002', 'Otoño-invierno', '2026'], [3, '003', 'Primavera-verano', '2027'], [4, '004', 'Básicos']]),
+  recios: registros([[1, 'R01', 'Angosto'], [2, 'R02', 'Normal'], [3, 'R03', 'Ancho']]),
 };
 
 function departamento(id: number, codigo: string, descripcion: string, nombreCorto: string, idCentroTrabajo: number, opciones: Partial<IDepartamento> = {}): IDepartamento {
@@ -147,6 +148,7 @@ export const CORRIDAS_PRUEBA: ICorrida[] = conAuditoria([
     intervalo: 0.5,
     tallas: TALLAS_C1,
     tallaBase: '27',
+    porcentajeConsumo: 2,
     activo: true,
     equivalencias: [
       { id: 1, codigo: 'USA', descripcion: 'Estados Unidos', diferencia: -18, valores: aplicarDiferencia(TALLAS_C1, -18) },
@@ -163,6 +165,7 @@ export const CORRIDAS_PRUEBA: ICorrida[] = conAuditoria([
     intervalo: 0.5,
     tallas: TALLAS_C2,
     tallaBase: '24',
+    porcentajeConsumo: 2,
     activo: true,
     equivalencias: [
       { id: 3, codigo: 'USA', descripcion: 'Estados Unidos', diferencia: -17, valores: aplicarDiferencia(TALLAS_C2, -17) },
@@ -178,6 +181,7 @@ export const CORRIDAS_PRUEBA: ICorrida[] = conAuditoria([
     intervalo: 1,
     tallas: TALLAS_CS1,
     tallaBase: '4',
+    porcentajeConsumo: 0,
     activo: true,
     equivalencias: [],
   },

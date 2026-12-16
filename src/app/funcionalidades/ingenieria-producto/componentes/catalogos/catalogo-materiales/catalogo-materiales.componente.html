@@ -72,8 +72,8 @@
           </div>
         }
       </dl>
-      @if (sinFactor(material)) {
-        <app-aviso-informativo severidad="warn" icono="exclamation-triangle" [cerrable]="false" mensaje="La unidad de compra es distinta a la de consumo y falta el factor: las piezas con este material salen «sin factor» en el precosto hasta que Almacén lo capture." />
+      @if (avisoFactor(material); as aviso) {
+        <app-aviso-informativo severidad="warn" icono="exclamation-triangle" [cerrable]="false" [mensaje]="aviso" />
       }
       <div class="border-t border-ds-line pt-4">
         <app-proveedores-material [proveedores]="material.proveedores" [unidadCompra]="unidadCompraSeleccionado()" [tallas]="tallasSeleccionado()" />

@@ -103,6 +103,7 @@ export class FichaModeloPagina {
     hormas: this.catalogos.hormas(),
     moldes: this.catalogos.moldes(),
     colecciones: this.catalogos.registrosDe('colecciones'),
+    recios: this.catalogos.registrosDe('recios'),
     corridas: this.catalogos.corridas(),
     piezas: this.catalogos.piezas(),
   }));
@@ -141,6 +142,7 @@ export class FichaModeloPagina {
   }));
 
   protected readonly previsualizarCodigo = (valores: IValoresCombinacion) => this.store.codigoPrevio(valores);
+  protected readonly calcularConsumos = (pieza: IPiezaModelo) => this.store.consumosPieza(pieza);
 
   constructor() {
     effect(() => this.configurarBreadcrumb(this.store.modelo()?.codigo ?? null));
