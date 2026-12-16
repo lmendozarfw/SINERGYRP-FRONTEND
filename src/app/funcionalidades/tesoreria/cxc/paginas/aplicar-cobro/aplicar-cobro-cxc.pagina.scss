@@ -5,7 +5,7 @@
 .cobro-hoja__cabecera,
 .cobro-fila {
   display: grid;
-  grid-template-columns: 72px 190px 130px 90px 150px 120px 180px 200px 190px 100px;
+  grid-template-columns: 80px 200px 130px 90px 150px 120px 180px 200px 190px 120px;
 }
 
 :host ::ng-deep .cobro-celda--importe-aplicado {

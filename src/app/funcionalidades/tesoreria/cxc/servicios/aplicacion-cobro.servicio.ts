@@ -1,7 +1,6 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import {
   calcularLineaAplicacionCobro,
-  calcularResumenAplicacionCobro,
   crearLineaAplicacionCobro,
   IAplicacionCobroFormulario,
   IAplicacionCobroGuardar,
@@ -113,27 +112,14 @@ export class AplicacionCobroServicio {
   }
 
   aplicarAutomaticamente(formulario: IAplicacionCobroFormulario): IAplicacionCobroLinea[] {
-    const lineas = formulario.lineas.map((linea) => ({
-      ...linea,
-      incluida: false,
-      importeAplicado: 0,
-    }));
-    let restante = redondearImporte(Math.max(formulario.importeCobro, 0));
-
-    for (const linea of lineas) {
-      if (restante <= 0) break;
-
-      const calculada = calcularLineaAplicacionCobro(linea, formulario);
-      const aplicar = redondearImporte(Math.min(restante, calculada.importeMaximo));
-
-      if (aplicar <= 0) continue;
-
-      linea.incluida = true;
-      linea.importeAplicado = aplicar;
-      restante = redondearImporte(restante - aplicar);
-    }
-
-    return lineas;
+    return formulario.lineas.map((linea) => {
+      const calculada = calcularLineaAplicacionCobro({ ...linea, incluida: true, importeAplicado: 0 }, formulario);
+      return {
+        ...linea,
+        incluida: true,
+        importeAplicado: redondearImporte(calculada.importeMaximo),
+      };
+    });
   }
 
   validar(
@@ -144,10 +130,6 @@ export class AplicacionCobroServicio {
 
     if (!formulario.idCliente) {
       errores.push('Selecciona el cliente del cobro.');
-    }
-
-    if (formulario.importeCobro <= 0) {
-      errores.push('Captura un importe cobrado mayor a cero.');
     }
 
     if (formulario.monedaPago !== 'MXN' && formulario.idTipoCambioPago === null) {
@@ -163,7 +145,7 @@ export class AplicacionCobroServicio {
     }
 
     if (resumen.facturasIncluidas === 0) {
-      errores.push('Incluye al menos una factura para aplicar el cobro.');
+      errores.push('Aplica al menos una factura para registrar el cobro.');
     }
 
     for (const linea of resumen.lineas) {
@@ -180,10 +162,6 @@ export class AplicacionCobroServicio {
       }
     }
 
-    if (resumen.importeAplicado > resumen.importeCobrado + 0.01) {
-      errores.push('El importe aplicado no puede ser mayor al importe cobrado.');
-    }
-
     return errores;
   }
 
@@ -197,7 +175,7 @@ export class AplicacionCobroServicio {
       monedaPago: formulario.monedaPago,
       idTipoCambioPago: formulario.idTipoCambioPago,
       tipoCambioPago: formulario.tipoCambioPago,
-      importeCobro: formulario.importeCobro,
+      importeCobro: resumen.importeCobrado,
       formaPago: formulario.formaPago,
       referencia: formulario.referencia,
       cuentaBancaria: formulario.cuentaBancaria,

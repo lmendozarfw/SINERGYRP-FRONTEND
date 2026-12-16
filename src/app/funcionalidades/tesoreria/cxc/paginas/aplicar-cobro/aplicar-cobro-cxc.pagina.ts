@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+﻿import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -75,7 +75,6 @@ export class AplicarCobroCxcPagina {
   readonly fechaCobro = signal(new Date());
   readonly monedaPago = signal('MXN');
   readonly idTipoCambioPago = signal<number | null>(0);
-  readonly importeCobro = signal(20000);
   readonly formaPago = signal('03');
   readonly referencia = signal('TRF-2026-001284');
   readonly cuentaBancaria = signal('BBVA-MXN');
@@ -115,6 +114,12 @@ export class AplicarCobroCxcPagina {
     return seleccionado?.tipoCambio ?? 0;
   });
 
+  readonly importeCobro = computed(() =>
+    redondearImporte(
+      this.lineas().reduce((total, linea) => total + (linea.incluida ? linea.importeAplicado : 0), 0),
+    ),
+  );
+
   readonly formulario = computed<IAplicacionCobroFormulario>(() => ({
     idCliente: this.clienteId(),
     fechaCobro: this.fechaCobro(),
@@ -147,7 +152,6 @@ export class AplicarCobroCxcPagina {
 
       if (opciones.length && !opciones.some((opcion) => opcion.valor === seleccionado)) {
         this.idTipoCambioPago.set(opciones[0].valor);
-        untracked(() => this.recalcularAutomatico());
       }
     });
 
@@ -158,7 +162,6 @@ export class AplicarCobroCxcPagina {
   seleccionarCliente(valor: string): void {
     this.clienteId.set(valor);
     this.lineas.set(this.servicio.crearLineas(valor));
-    this.recalcularAutomatico();
   }
 
   cambiarFechaCobro(valor: Date | null): void {
@@ -166,55 +169,70 @@ export class AplicarCobroCxcPagina {
   }
 
   cambiarMonedaPago(valor: string): void {
-    const importeBase = redondearImporte(this.importeCobro() * (this.tipoCambioPago() || 1));
+    const tipoCambioAnterior = this.tipoCambioPago();
+    const monedaAnterior = this.monedaPago();
 
     this.monedaPago.set(valor);
     const primeraOpcion = this.opcionesTipoCambio()[0] ?? null;
     this.idTipoCambioPago.set(primeraOpcion?.valor ?? null);
 
     const nuevoTipoCambio = this.tipoCambioPago();
-    if (nuevoTipoCambio > 0) {
-      this.importeCobro.set(redondearImporte(importeBase / nuevoTipoCambio));
+    if (monedaAnterior !== valor && tipoCambioAnterior > 0 && nuevoTipoCambio > 0) {
+      const factor = tipoCambioAnterior / nuevoTipoCambio;
+      this.lineas.update((lineas) =>
+        lineas.map((linea) => ({
+          ...linea,
+          importeAplicado: linea.importeAplicado > 0 ? redondearImporte(linea.importeAplicado * factor) : 0,
+        })),
+      );
     }
-    this.recalcularAutomatico();
-  }
 
-  cambiarImporteCobro(valor: number | null): void {
-    this.importeCobro.set(redondearImporte(valor ?? 0));
-    this.recalcularAutomatico();
+    this.normalizarImportes();
   }
 
   cambiarTipoCambioPago(valor: number | null): void {
     this.idTipoCambioPago.set(valor);
-    this.recalcularAutomatico();
+    this.normalizarImportes();
+  }
+
+  private normalizarImportes(): void {
+    this.lineas.update((lineas) =>
+      lineas.map((linea) => {
+        if (!linea.incluida || linea.importeAplicado <= 0) return linea;
+        const maximo = calcularLineaAplicacionCobro(
+          { ...linea, incluida: true, importeAplicado: 0 },
+          this.formulario(),
+        ).importeMaximo;
+        const importeAplicado = redondearImporte(Math.min(linea.importeAplicado, maximo));
+        return { ...linea, incluida: importeAplicado > 0, importeAplicado };
+      }),
+    );
   }
 
   cambiarInclusion(id: string, incluida: boolean): void {
     const linea = this.lineas().find((item) => item.id === id);
     if (!linea) return;
 
-    const restante = redondearImporte(Math.max(
-      this.formulario().importeCobro - this.resumen().importeAplicado,
-      0,
-    ));
-    const maximo = calcularLineaAplicacionCobro(linea, this.formulario()).importeMaximo;
-    const importeAplicado = incluida ? redondearImporte(Math.min(maximo, restante)) : 0;
+    const maximo = incluida
+      ? calcularLineaAplicacionCobro({ ...linea, incluida: true, importeAplicado: 0 }, this.formulario()).importeMaximo
+      : 0;
 
     this.lineas.update((lineas) => lineas.map((item) => (
-      item.id === id ? { ...item, incluida, importeAplicado } : item
+      item.id === id ? { ...item, incluida, importeAplicado: incluida ? maximo : 0 } : item
     )));
   }
 
   cambiarImporteLinea(id: string, valor: number | null): void {
+    const importe = redondearImporte(Math.max(valor ?? 0, 0));
     this.lineas.update((lineas) => lineas.map((linea) => (
       linea.id === id
-        ? { ...linea, importeAplicado: redondearImporte(valor ?? 0) }
+        ? { ...linea, incluida: importe > 0, importeAplicado: importe }
         : linea
     )));
   }
 
   aplicarAutomaticamente(): void {
-    this.recalcularAutomatico();
+    this.lineas.set(this.servicio.aplicarAutomaticamente(this.formulario()));
   }
 
   limpiarImportes(): void {
@@ -241,19 +259,6 @@ export class AplicarCobroCxcPagina {
     if (!this.puedeGuardar()) return;
 
     const solicitud = this.servicio.construirSolicitud(this.formulario(), this.resumen());
-
-    if (this.resumen().saldoPorAplicar > 0.01) {
-      this.confirmacion.mostrar({
-        titulo: 'Queda saldo por aplicar',
-        mensaje: `Quedan ${this.resumen().saldoPorAplicar.toFixed(2)} ${this.monedaPago()} sin asignar. ¿Deseas guardar la aplicación así?`,
-        tipo: 'advertencia',
-        textoAceptar: 'Guardar así',
-        textoCancelar: 'Seguir aplicando',
-        alConfirmar: () => this.registrar(solicitud),
-      });
-      return;
-    }
-
     this.registrar(solicitud);
   }
 
@@ -277,21 +282,15 @@ export class AplicarCobroCxcPagina {
     });
   }
 
-  private recalcularAutomatico(): void {
-    this.lineas.set(this.servicio.aplicarAutomaticamente(this.formulario()));
-  }
-
   private reiniciar(): void {
     this.clienteId.set('1');
     this.fechaCobro.set(new Date());
     this.monedaPago.set('MXN');
     this.idTipoCambioPago.set(0);
-    this.importeCobro.set(20000);
     this.formaPago.set('03');
     this.referencia.set('TRF-2026-001284');
     this.cuentaBancaria.set('BBVA-MXN');
     this.observaciones.set('Transferencia recibida del cliente.');
     this.lineas.set(this.servicio.crearLineas('1'));
-    this.recalcularAutomatico();
   }
 }

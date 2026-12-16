@@ -1,4 +1,4 @@
-import { MetodoPagoFactura } from './factura-formulario.interface';
+﻿import { MetodoPagoFactura } from './factura-formulario.interface';
 
 export type EstadoLineaAplicacionCobro = 'pendiente' | 'parcial' | 'liquidada';
 
@@ -145,16 +145,15 @@ export function calcularResumenAplicacionCobro(
 ): IResumenAplicacionCobro {
   const lineas = formulario.lineas.map((linea) => calcularLineaAplicacionCobro(linea, formulario));
   const incluidas = lineas.filter((linea) => linea.incluida);
-  const importeCobrado = redondearImporte(Math.max(formulario.importeCobro, 0));
   const importeAplicado = redondearImporte(
     incluidas.reduce((total, linea) => total + linea.importeAplicado, 0),
   );
 
   return {
     lineas,
-    importeCobrado,
+    importeCobrado: importeAplicado,
     importeAplicado,
-    saldoPorAplicar: redondearImporte(Math.max(importeCobrado - importeAplicado, 0)),
+    saldoPorAplicar: 0,
     importeAplicadoBase: redondearImporte(
       incluidas.reduce((total, linea) => total + linea.importeBase, 0),
     ),
