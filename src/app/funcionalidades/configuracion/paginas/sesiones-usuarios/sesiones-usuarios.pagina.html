@@ -1,0 +1,165 @@
+<div class="flex flex-col gap-6">
+    <app-encabezado-pagina titulo="Sesiones de usuarios"
+        descripcion="Supervisa las sesiones abiertas en el ERP, identifica dispositivos y ubicaciones, y revoca accesos cuando sea necesario.">
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" pButton variant="outlined" (click)="confirmarRevocarTodas()">
+                <svg pIcon="ban" [size]="16"></svg>
+                Revocar todas
+            </button>
+        </div>
+    </app-encabezado-pagina>
+
+    <section class="ds-alert ds-alert--info">
+        <svg pIcon="info-circle" [size]="16" class="mt-0.5 shrink-0"></svg>
+        <span>
+            La revocación cierra la sesión seleccionada en todos los dispositivos donde esté activa. No elimina al
+            usuario ni cambia sus permisos.
+        </span>
+    </section>
+
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @for (item of resumen(); track item.etiqueta) {
+            <article class="ds-card flex items-center gap-4 p-4!">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-lg" [class]="item.claseIcono">
+                    <svg [pIcon]="item.icono" [size]="20"></svg>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-2xl leading-8 font-semibold text-ds-ink">{{ item.valor }}</p>
+                    <p class="text-xs leading-[18px] text-ds-muted">{{ item.etiqueta }}</p>
+                </div>
+            </article>
+        }
+    </section>
+
+    <section class="ds-card overflow-hidden p-0!">
+        <div class="flex flex-wrap items-center gap-2 border-b border-ds-line p-4">
+            <p-iconfield iconPosition="left" class="w-auto min-w-[220px] grow basis-[300px]">
+                <p-inputicon>
+                    <svg pIcon="search" [size]="16"></svg>
+                </p-inputicon>
+                <input pInputText type="text" class="ds-input" placeholder="Buscar por usuario, IP, dispositivo o ubicación"
+                    aria-label="Buscar sesiones" [(ngModel)]="busqueda" />
+            </p-iconfield>
+
+            <p-select appendTo="body" class="w-[170px]! shrink-0" [options]="opcionesEstado" optionLabel="label"
+                optionValue="value" placeholder="Estado" aria-label="Filtrar por estado" [ngModel]="filtroEstado()"
+                [showClear]="true" (ngModelChange)="filtroEstado.set($event)" />
+
+            @if (busqueda() || filtroEstado()) {
+                <button type="button" pButton variant="text" size="small" (click)="limpiarFiltros()">
+                    Limpiar filtros
+                </button>
+            }
+        </div>
+
+        <p-table styleClass="ds-table" [value]="sesionesFiltradas()" dataKey="id"
+            selectionMode="multiple" [selection]="seleccion()" (selectionChange)="seleccion.set($event)"
+            [scrollable]="true" tableStyleClass="min-w-[1080px]">
+            <ng-template #header>
+                <tr>
+                    <th class="ds-table__th--check w-[40px] min-w-[40px]">
+                        <p-table-header-checkbox ariaLabel="Seleccionar todas las sesiones" />
+                    </th>
+                    <th class="w-[320px] min-w-[320px]">Usuario</th>
+                    <th class="w-[260px] min-w-[260px]">Dispositivo y ubicación</th>
+                    <th class="w-[240px] min-w-[240px]">Actividad</th>
+                    <th class="w-[190px] min-w-[190px]">Vigencia</th>
+                    <th class="w-[130px] min-w-[130px]">Estado</th>
+                </tr>
+            </ng-template>
+
+            <ng-template #body let-sesion let-i="rowIndex">
+                <tr>
+                    <td class="ds-table__td--check">
+                        <p-table-checkbox [value]="sesion" [index]="i" [disabled]="!puedeRevocar(sesion)"
+                            ariaLabel="Seleccionar sesión"
+                            [attr.title]="puedeRevocar(sesion) ? 'Seleccionar sesión' : 'La sesión ya no está activa'" />
+                    </td>
+                    <td>
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-ds-navy text-[11px] font-semibold text-ds-on-primary">
+                                {{ iniciales(sesion.nombreUsuario) }}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <p class="truncate text-sm font-semibold text-ds-ink">{{ sesion.nombreUsuario }}</p>
+                                    @if (sesion.esSesionActual) {
+                                        <span class="inline-flex items-center rounded-full bg-ds-primary-soft px-2 py-0.5 text-[10px] font-semibold text-ds-primary">
+                                            Esta sesión
+                                        </span>
+                                    }
+                                </div>
+                                <p class="mt-0.5 truncate text-xs text-ds-muted">{{ sesion.correoUsuario || ('ID ' + sesion.idUsuario) }}</p>
+                                <p class="mt-0.5 truncate text-[11px] text-ds-muted">{{ sesion.rolUsuario || 'Sin rol asignado' }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex items-start gap-2">
+                            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ds-canvas-strong text-ds-muted">
+                                <svg [pIcon]="iconoDispositivo(sesion.tipoDispositivo)" [size]="15"></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="truncate text-xs font-medium text-ds-ink">{{ nombreDispositivo(sesion) }}</p>
+                                <p class="mt-0.5 truncate text-xs text-ds-muted">
+                                    <svg pIcon="globe" [size]="11" class="mr-1 inline-block"></svg>
+                                    {{ sesion.direccionIp || 'IP no disponible' }}
+                                </p>
+                                @if (sesion.ubicacionAproximada) {
+                                    <p class="mt-0.5 truncate text-[11px] text-ds-muted">{{ sesion.ubicacionAproximada }}</p>
+                                }
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <p class="text-xs leading-[18px] text-ds-ink">
+                            Inicio: {{ sesion.fechaCreacion | date: 'dd/MM/yyyy, HH:mm' }}
+                        </p>
+                        <p class="mt-0.5 text-xs leading-[18px] text-ds-muted">
+                            Última actividad: {{ sesion.fechaUltimaActividad ? (sesion.fechaUltimaActividad | date: 'dd/MM/yyyy, HH:mm') : 'Sin registro' }}
+                        </p>
+                    </td>
+                    <td>
+                        <p class="text-xs leading-[18px] text-ds-ink">
+                            Expira: {{ sesion.fechaExpiracion | date: 'dd/MM/yyyy, HH:mm' }}
+                        </p>
+                        @if (sesion.fechaRevocacion) {
+                            <p class="mt-0.5 text-xs leading-[18px] text-ds-danger">
+                                Revocada: {{ sesion.fechaRevocacion | date: 'dd/MM/yyyy, HH:mm' }}
+                            </p>
+                        }
+                    </td>
+                    <td>
+                        <p-tag [value]="etiquetaEstado(estadoDe(sesion))" [severity]="severidadEstado(estadoDe(sesion))" />
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="6" class="p-10 text-center">
+                        <div class="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-ds-canvas-strong text-ds-muted">
+                            <svg pIcon="shield" [size]="20"></svg>
+                        </div>
+                        <p class="text-sm font-medium text-ds-ink">No hay sesiones que coincidan con los filtros</p>
+                        <p class="mt-1 text-xs text-ds-muted">Ajusta la búsqueda o revoca las sesiones que ya no sean necesarias.</p>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+
+        @if (store.paginacion()?.totalRegistros) {
+            <p-paginator appendTo="body" [first]="primeraFila()" [rows]="registrosPorPagina()"
+                [totalRecords]="totalRegistros()" [rowsPerPageOptions]="[10, 20, 50]"
+                (onPageChange)="cambiarPagina($event)" />
+        }
+    </section>
+
+    @if (seleccionRevocable().length > 0) {
+        <app-barra-acciones-masivas [cantidad]="seleccionRevocable().length" sustantivo="sesión" plural="sesiones"
+            etiquetaSeleccionSingular="seleccionada" etiquetaSeleccionPlural="seleccionadas"
+            etiquetaAccionPeligrosa="Revocar" iconoAccionPeligrosa="ban" [mostrarEditar]="false"
+            [mostrarExportar]="false" (limpiar)="limpiarSeleccion()" (eliminar)="confirmarRevocarSeleccionadas()" />
+    }
+</div>

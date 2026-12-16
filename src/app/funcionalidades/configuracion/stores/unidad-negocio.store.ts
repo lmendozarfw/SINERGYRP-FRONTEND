@@ -1,12 +1,12 @@
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
-import { IActualizarUnidadNegocio, ICrearUnidadNegocio, IUnidadNegocioRegistro, IUnidadNegocioSelector } from "../modelos/unidad-negocio.interface";
+import { IActualizarUnidadNegocio, ICrearUnidadNegocio, IUnidadNegocio, IUnidadNegocioSelector } from "../modelos/unidad-negocio.interface";
 import { UnidadNegocioServicio } from "../servicios/unidad-negocio.servicio";
 import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type UnidadNegocioState = {
-    unidadesNegocio: IUnidadNegocioRegistro[];
+    unidadesNegocio: IUnidadNegocio[];
     unidadesNegocioSelector: IUnidadNegocioSelector[];
     ultimoIdCreado?: number;
     cargando: boolean;

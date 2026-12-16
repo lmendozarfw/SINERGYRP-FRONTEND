@@ -1,7 +1,18 @@
-import { FieldTree } from "@angular/forms/signals";
-import { tipoDocumentoSerieFolioEnum } from "../enums";
+﻿import { tipoDocumentoSerieFolioEnum } from "../enums";
 
+/** Respuesta del API para una serie/folio. */
 export interface ISerieFolio {
+    id: number;
+    idOrganizacion: number;
+    idUnidadNegocio: number;
+    tipoDocumento: tipoDocumentoSerieFolioEnum;
+    serie: string;
+    siguienteFolio: number;
+    activo: boolean;
+}
+
+/** Modelo del formulario en UI. */
+export interface ISerieFolioRegistro {
     idUnidadNegocio: number | null;
     tipoDocumento: tipoDocumentoSerieFolioEnum | null;
     serie: string;
@@ -9,17 +20,13 @@ export interface ISerieFolio {
     activo: boolean;
 }
 
-export interface ISerieFolioRegistro extends ISerieFolio{
-    id: number;
-    idOrganizacion: number;
-}
-
+/** Opción para selector de series/folios. */
 export interface ISerieFolioSelector {
     id: number;
     etiqueta: string;
 }
 
-export const SERIE_FOLIO_VACIO: ISerieFolio = {
+export const SERIE_FOLIO_VACIO: ISerieFolioRegistro = {
     idUnidadNegocio: null,
     tipoDocumento: null,
     serie: '',
@@ -27,15 +34,7 @@ export const SERIE_FOLIO_VACIO: ISerieFolio = {
     activo: true
 };
 
-export interface IFilaSerieFolio extends ISerieFolio {
-    id: number;
-    formulario: FieldTree<ISerieFolio>;
-}
-
-export interface IFilaVistaSerieFolio extends IFilaSerieFolio {
-    esNueva: boolean;
-}
-
+/** Payload para crear una serie/folio. */
 export interface ICrearSerieFolio {
     idUnidadNegocio: number;
     tipoDocumento: tipoDocumentoSerieFolioEnum;
@@ -43,6 +42,7 @@ export interface ICrearSerieFolio {
     siguienteFolio: number;
 }
 
+/** Payload para actualizar una serie/folio. */
 export interface IActualizarSerieFolio {
     idUnidadNegocio: number;
     tipoDocumento: tipoDocumentoSerieFolioEnum;

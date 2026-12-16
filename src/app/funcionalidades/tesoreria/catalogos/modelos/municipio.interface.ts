@@ -1,20 +1,14 @@
-import { FieldTree } from "@angular/forms/signals";
-
-export interface IMunicipio {
-    id?: number;
-    idEstado: number | null;
+﻿export interface IMunicipio {
+    id: number;
+    idEstado: number;
     codigo: string;
     nombre: string;
 }
 
-export const MUNICIPIO_VACIO: IMunicipio = {
-    idEstado: null,
-    codigo: '',
-    nombre: '',
-};
-
-export interface IMunicipioRegistro extends IMunicipio {
-    id: number;
+export interface IMunicipioRegistro {
+    idEstado: number | null;
+    codigo: string;
+    nombre: string;
 }
 
 export interface IMunicipioSelector {
@@ -22,22 +16,20 @@ export interface IMunicipioSelector {
     nombre: string;
 }
 
+export const MUNICIPIO_VACIO: IMunicipioRegistro = {
+    idEstado: null,
+    codigo: '',
+    nombre: '',
+};
+
 export interface ICrearMunicipio {
-    idEstado: number | null;
+    idEstado: number;
     codigo: string;
     nombre: string;
 }
 
 export interface IActualizarMunicipio {
-    idEstado: number | null;
+    idEstado: number;
     codigo: string;
     nombre: string;
-}
-
-export interface IFilaMunicipio extends IMunicipioRegistro {
-    formulario: FieldTree<IMunicipio>;
-}
-
-export interface IFilaVistaMunicipio extends IFilaMunicipio {
-    esNueva: boolean;
 }

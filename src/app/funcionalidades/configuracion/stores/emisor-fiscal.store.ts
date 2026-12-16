@@ -1,12 +1,12 @@
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
-import { IActualizarEmisorFiscal, ICrearEmisorFiscal, IEmisorFiscalRegistro } from "../modelos/emisor-fiscal.interface";
+import { IActualizarEmisorFiscal, ICrearEmisorFiscal, IEmisorFiscal } from "../modelos/emisor-fiscal.interface";
 import { EmisorFiscalServicio } from "../servicios/emisor-fiscal.servicio";
 import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type EmisorFiscalState = {
-    emisores: IEmisorFiscalRegistro[];
+    emisores: IEmisorFiscal[];
     ultimoIdCreado?: number;
     cargando: boolean;
     filter?: Record<string, string | number | boolean>;

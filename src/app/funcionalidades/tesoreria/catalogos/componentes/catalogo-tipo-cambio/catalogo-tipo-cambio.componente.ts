@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+﻿import { Component, inject, signal } from "@angular/core";
 import { FieldTree, form, FormField, min, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -11,10 +11,11 @@ import { IDatosPaginacion } from "@nucleo/interfaces";
 import { CatalogoVacioComponente } from "../catalogo-vacio/catalogo-vacio.componente";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { CatalogoCrudComponente } from "@compartido/componentes/catalogo/catalogo-crud.componente";
-import { IActualizarTipoCambio, ICrearTipoCambio, ITipoCambio, TIPO_CAMBIO_VACIO } from "../../modelos/tipo-cambio.interface";
+import { IFilaCatalogo } from "@compartido/componentes/catalogo/catalogo-fila.interface";
 import { TipoCambioStore } from "../../stores/tipo-cambio.store";
 import { MonedaStore } from "../../stores/moneda.store";
 import { NormalizacionServicio } from "@compartido/servicios";
+import { IActualizarTipoCambio, ICrearTipoCambio, ITipoCambio, ITipoCambioRegistro, TIPO_CAMBIO_VACIO } from "../../modelos/tipo-cambio.interface";
 
 @Component({
     selector: 'app-catalogo-tipo-cambio',
@@ -34,7 +35,7 @@ import { NormalizacionServicio } from "@compartido/servicios";
         Table
     ]
 })
-export class CatalogoTipoCambioComponente extends CatalogoCrudComponente<ITipoCambio, ITipoCambio> {
+export class CatalogoTipoCambioComponente extends CatalogoCrudComponente<ITipoCambioRegistro, ITipoCambio, ICrearTipoCambio, IActualizarTipoCambio> {
     protected readonly nombreSingular = 'Tipo de cambio';
     protected readonly nombrePlural = 'tipos de cambio';
     protected readonly valorVacio = TIPO_CAMBIO_VACIO;
@@ -43,7 +44,7 @@ export class CatalogoTipoCambioComponente extends CatalogoCrudComponente<ITipoCa
     protected readonly tipoCambioStore = inject(TipoCambioStore);
     protected readonly monedaStore = inject(MonedaStore);
     private readonly normalizacion = inject(NormalizacionServicio);
-    protected override readonly formulario: FieldTree<ITipoCambio> = this.construirFormulario();
+    protected override readonly formulario: FieldTree<ITipoCambioRegistro> = this.construirFormulario();
 
     override async ngOnInit(): Promise<void> {
         await this.monedaStore.obtenerParaSelector();
@@ -66,20 +67,20 @@ export class CatalogoTipoCambioComponente extends CatalogoCrudComponente<ITipoCa
         await this.tipoCambioStore.listar(pagina, registros);
     }
 
-    protected async crear(datos: unknown): Promise<boolean> {
-        return this.tipoCambioStore.crear(datos as ICrearTipoCambio);
+    protected async crear(datos: ICrearTipoCambio): Promise<boolean> {
+        return this.tipoCambioStore.crear(datos);
     }
 
-    protected async actualizar(id: number, datos: unknown): Promise<boolean> {
-        return this.tipoCambioStore.actualizar(id, datos as IActualizarTipoCambio);
+    protected async actualizar(id: number, datos: IActualizarTipoCambio): Promise<boolean> {
+        return this.tipoCambioStore.actualizar(id, datos);
     }
 
     protected async eliminar(id: number): Promise<boolean> {
         return this.tipoCambioStore.eliminar(id);
     }
 
-    protected construirFormulario(tipoCambio?: ITipoCambio): FieldTree<ITipoCambio> {
-        const modelo = signal<ITipoCambio>({
+    protected construirFormulario(tipoCambio?: ITipoCambioRegistro): FieldTree<ITipoCambioRegistro> {
+        const modelo = signal<ITipoCambioRegistro>({
             ...TIPO_CAMBIO_VACIO,
             ...tipoCambio,
             fecha: this.normalizacion.normalizarFecha(tipoCambio?.fecha ?? null),
@@ -93,39 +94,80 @@ export class CatalogoTipoCambioComponente extends CatalogoCrudComponente<ITipoCa
         }, { injector: this.injector });
     }
 
-    protected obtenerValores(formulario: FieldTree<ITipoCambio>): ITipoCambio {
+    protected override crearFila(id: number, valor: ITipoCambio): IFilaCatalogo<ITipoCambioRegistro> {
+        return { id, formulario: this.construirFormulario(this.aRegistro(valor)) };
+    }
+
+    protected override sincronizarFilas(): void {
+        const existentes = new Map(this.filasEdicion().map((fila) => [fila.id, fila]));
+        this.filasEdicion.set(
+            this.obtenerItems()
+                .filter((item): item is ITipoCambio & { id: number } => item.id != null)
+                .map((item) => {
+                    const fila = existentes.get(item.id);
+                    if (!fila) return this.crearFila(item.id, item);
+                    fila.formulario().reset(this.aRegistro(item) as any);
+                    return fila;
+                })
+        );
+    }
+
+    protected obtenerValores(formulario: FieldTree<ITipoCambioRegistro>): ITipoCambioRegistro {
+        const idMonedaOrigen = this.normalizacion.aNumero(formulario.idMonedaOrigen().value());
+        const idMonedaDestino = this.normalizacion.aNumero(formulario.idMonedaDestino().value());
         return {
-            idMonedaOrigen: this.normalizacion.aNumero(formulario.idMonedaOrigen().value()),
-            idMonedaDestino: this.normalizacion.aNumero(formulario.idMonedaDestino().value()),
+            idMonedaOrigen,
+            idMonedaDestino,
+            monedaOrigen: this.obtenerNombreMoneda(idMonedaOrigen),
+            monedaDestino: this.obtenerNombreMoneda(idMonedaDestino),
             fecha: this.normalizacion.normalizarFecha(formulario.fecha().value() as Date | string | null),
-            tipoCambio: Number(formulario.tipoCambio().value() ?? 0),
-            fuente: ''
+            tipoCambio: this.normalizacion.aNumero(formulario.tipoCambio().value()),
+            fuente: formulario.fuente().value()
         };
     }
 
-    protected valoresCrear(valores: ITipoCambio): ICrearTipoCambio {
+    protected valoresCrear(valores: ITipoCambioRegistro): ICrearTipoCambio {
+        return this.aPayload(valores);
+    }
+
+    protected valoresActualizar(valores: ITipoCambioRegistro): IActualizarTipoCambio {
+        return this.aPayload(valores);
+    }
+
+    private aRegistro(tipoCambio?: ITipoCambio): ITipoCambioRegistro {
+        if (!tipoCambio) return { ...TIPO_CAMBIO_VACIO };
         return {
-            idMonedaOrigen: valores.idMonedaOrigen!,
-            idMonedaDestino: valores.idMonedaDestino!,
-            fecha: valores.fecha!,
-            tipoCambio: valores.tipoCambio
+            idMonedaOrigen: tipoCambio.idMonedaOrigen,
+            idMonedaDestino: tipoCambio.idMonedaDestino,
+            monedaOrigen: tipoCambio.monedaOrigen ?? '',
+            monedaDestino: tipoCambio.monedaDestino ?? '',
+            fecha: this.normalizacion.normalizarFecha(tipoCambio.fecha),
+            tipoCambio: tipoCambio.tipoCambio,
+            fuente: tipoCambio.fuente
         };
     }
 
-    protected valoresActualizar(valores: ITipoCambio): IActualizarTipoCambio {
+    private aPayload(valores: ITipoCambioRegistro): ICrearTipoCambio {
         return {
             idMonedaOrigen: valores.idMonedaOrigen!,
             idMonedaDestino: valores.idMonedaDestino!,
-            fecha: valores.fecha!,
-            tipoCambio: valores.tipoCambio,
-            activo: true
+            fecha: this.normalizacion.aFechaIso(valores.fecha)!,
+            tipoCambio: valores.tipoCambio!,
         };
     }
 
     obtenerNombreMoneda(idMoneda: number | null): string {
-        if (idMoneda == null) return 'Sin moneda';
+        if (idMoneda == null) return '';
         const moneda = (this.monedaStore.monedasSelector() ?? []).find((item) => item.id === idMoneda);
-        return moneda ? `${moneda.codigo} - ${moneda.nombre}` : 'Sin moneda';
+        return moneda ? `${moneda.nombre}` : '';
+    }
+
+    alCambiarMonedaOrigen(formulario: FieldTree<ITipoCambioRegistro>, idMoneda: number | null): void {
+        formulario.monedaOrigen().value.set(this.obtenerNombreMoneda(this.normalizacion.aNumero(idMoneda)));
+    }
+
+    alCambiarMonedaDestino(formulario: FieldTree<ITipoCambioRegistro>, idMoneda: number | null): void {
+        formulario.monedaDestino().value.set(this.obtenerNombreMoneda(this.normalizacion.aNumero(idMoneda)));
     }
 
     formatearFecha(valor: Date | string | null): string {

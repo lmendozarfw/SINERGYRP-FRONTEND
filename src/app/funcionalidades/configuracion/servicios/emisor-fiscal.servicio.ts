@@ -3,7 +3,7 @@ import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
-import { IActualizarEmisorFiscal, ICrearEmisorFiscal, IEmisorFiscalRegistro } from "../modelos/emisor-fiscal.interface";
+import { IActualizarEmisorFiscal, ICrearEmisorFiscal, IEmisorFiscal } from "../modelos/emisor-fiscal.interface";
 
 @Injectable({ providedIn: 'root' })
 export class EmisorFiscalServicio {
@@ -18,8 +18,8 @@ export class EmisorFiscalServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${id}`, datos));
     }
 
-    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IEmisorFiscalRegistro>> {
-        return await firstValueFrom(this.api.get<IPaginacion<IEmisorFiscalRegistro>>(`${this.urlBase}`, { pagina, registros }, contexto));
+    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IEmisorFiscal>> {
+        return await firstValueFrom(this.api.get<IPaginacion<IEmisorFiscal>>(`${this.urlBase}`, { pagina, registros }, contexto));
     }
 
     async eliminar(id: number): Promise<number> {

@@ -1,0 +1,436 @@
+﻿<div class="flex max-w-[1600px] flex-col gap-6">
+  <app-encabezado-pagina
+    eyebrow="Cuentas por cobrar"
+    titulo="Aplicar cobro"
+    descripcion="Distribuye el cobro entre las facturas pendientes y prepara el complemento REP 2.0 con sus equivalencias y parcialidades."
+    nivel="h1"
+  >
+    <div class="flex shrink-0 flex-wrap items-center gap-2">
+      <button type="button" pButton variant="outlined" (click)="cancelar()">
+        <svg pIcon="times" [size]="14"></svg>
+        Cancelar
+      </button>
+      <button type="button" pButton (click)="guardar()" [disabled]="!puedeGuardar()">
+        <svg pIcon="check" [size]="14"></svg>
+        Guardar aplicación
+      </button>
+    </div>
+  </app-encabezado-pagina>
+
+  <section class="ds-card p-6">
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <p class="ds-meta uppercase tracking-widest">1 · Cobro recibido</p>
+        <h2 class="mt-2 font-[var(--ds-font-display)] text-[18px] font-semibold leading-[26px] text-ds-ink">
+          Datos del pago
+        </h2>
+        <p class="max-w-[680px] text-[13px] leading-5 text-ds-muted">
+          El importe del cobro se calcula con lo que apliques a cada factura. Marca una factura para liquidarla completa o captura un importe manual.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <p-tag value="Moneda base MXN" severity="info" />
+        <p-tag [value]="'Cobro ' + (resumen().importeCobrado | number: '1.2-2') + ' ' + monedaPago()" severity="success" />
+      </div>
+    </header>
+
+    <div class="mt-6 grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2 lg:grid-cols-4">
+      <div class="ds-field md:col-span-2 lg:col-span-2">
+        <app-etiqueta-formulario para="cobro-cliente" [obligatorio]="true">
+          Cliente
+        </app-etiqueta-formulario>
+        <p-select
+          appendTo="body"
+          inputId="cobro-cliente"
+          class="w-full"
+          [options]="clientes"
+          optionLabel="etiqueta"
+          optionValue="valor"
+          placeholder="Selecciona un cliente"
+          [ngModel]="clienteId()"
+          (ngModelChange)="seleccionarCliente($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+        <span class="ds-field-help">
+          @if (clienteSeleccionado(); as cliente) {
+            RFC {{ cliente.rfc }} · {{ cliente.metodoPago === 'PPD' ? 'Facturas en parcialidades' : 'Facturas de una exhibición' }}
+          } @else {
+            Selecciona un cliente para cargar sus facturas pendientes.
+          }
+        </span>
+      </div>
+
+      <div class="ds-field">
+        <app-etiqueta-formulario para="cobro-fecha" [obligatorio]="true">
+          Fecha de cobro
+        </app-etiqueta-formulario>
+        <p-datepicker
+          appendTo="body"
+          inputId="cobro-fecha"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          iconDisplay="input"
+          [ngModel]="fechaCobro()"
+          (ngModelChange)="cambiarFechaCobro($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+
+      <div class="ds-field">
+        <p class="ds-label mb-2">Importe del cobro</p>
+        <div class="flex min-h-11 items-center rounded-ds-input border border-ds-line bg-ds-canvas-strong px-3">
+          <span class="text-sm font-semibold tabular-nums text-ds-ink">
+            {{ resumen().importeCobrado | number: '1.2-2' }} {{ monedaPago() }}
+          </span>
+        </div>
+        <span class="ds-field-help">Se calcula con los importes aplicados.</span>
+      </div>
+
+      <div class="ds-field">
+        <app-etiqueta-formulario para="cobro-moneda" [obligatorio]="true">
+          Moneda del cobro
+        </app-etiqueta-formulario>
+        <p-select
+          appendTo="body"
+          inputId="cobro-moneda"
+          class="w-full"
+          [options]="opcionesMoneda"
+          optionLabel="etiqueta"
+          optionValue="valor"
+          [ngModel]="monedaPago()"
+          (ngModelChange)="cambiarMonedaPago($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+
+      <div class="ds-field">
+        <app-etiqueta-formulario para="cobro-tipo-cambio" [obligatorio]="monedaPago() !== 'MXN'">
+          Tipo de cambio
+        </app-etiqueta-formulario>
+        <p-select
+          appendTo="body"
+          inputId="cobro-tipo-cambio"
+          class="w-full"
+          [options]="opcionesTipoCambio()"
+          optionLabel="etiqueta"
+          optionValue="valor"
+          placeholder="Selecciona un tipo de cambio"
+          [disabled]="monedaPago() === 'MXN' || opcionesTipoCambio().length === 0"
+          [ngModel]="idTipoCambioPago()"
+          (ngModelChange)="cambiarTipoCambioPago($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+        <span class="ds-field-help">
+          @if (monedaPago() === 'MXN') {
+            La moneda base es MXN y usa la tasa 1.0000.
+          } @else if (opcionesTipoCambio().length === 0) {
+            No hay tipos de cambio registrados para {{ monedaPago() }} → MXN en el catálogo.
+          } @else {
+            Se usa para convertir el cobro a moneda base.
+          }
+        </span>
+      </div>
+
+      <div class="ds-field">
+        <app-etiqueta-formulario para="cobro-forma-pago" [obligatorio]="true">
+          Forma de pago
+        </app-etiqueta-formulario>
+        <p-select
+          appendTo="body"
+          inputId="cobro-forma-pago"
+          class="w-full"
+          [options]="opcionesFormaPago"
+          optionLabel="etiqueta"
+          optionValue="valor"
+          [ngModel]="formaPago()"
+          (ngModelChange)="formaPago.set($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+
+      <div class="ds-field">
+        <app-etiqueta-formulario para="cobro-referencia">
+          Referencia u operación
+        </app-etiqueta-formulario>
+        <input
+          id="cobro-referencia"
+          pInputText
+          type="text"
+          class="ds-input"
+          placeholder="Ej. TRF-2026-001284"
+          [ngModel]="referencia()"
+          (ngModelChange)="referencia.set($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+
+      <div class="ds-field">
+        <app-etiqueta-formulario para="cobro-cuenta">
+          Cuenta de depósito
+        </app-etiqueta-formulario>
+        <p-select
+          appendTo="body"
+          inputId="cobro-cuenta"
+          class="w-full"
+          [options]="opcionesCuenta"
+          optionLabel="etiqueta"
+          optionValue="valor"
+          placeholder="Selecciona una cuenta"
+          [ngModel]="cuentaBancaria()"
+          (ngModelChange)="cuentaBancaria.set($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+
+      <div class="ds-field md:col-span-2 lg:col-span-4">
+        <app-etiqueta-formulario para="cobro-observaciones">Observaciones</app-etiqueta-formulario>
+        <textarea
+          id="cobro-observaciones"
+          pTextarea
+          rows="2"
+          class="ds-input min-h-20! resize-y"
+          placeholder="Notas internas sobre el cobro"
+          [ngModel]="observaciones()"
+          (ngModelChange)="observaciones.set($event)"
+          [ngModelOptions]="{ standalone: true }"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="ds-alert ds-alert--info mt-5">
+      <svg pIcon="info-circle" [size]="17" class="mt-0.5 shrink-0"></svg>
+      <p class="text-[13px] leading-5">
+        1 {{ monedaPago() }} = {{ tipoCambioPago() | number: '1.4-4' }} MXN. El cobro aplicado equivale a
+        <strong class="font-semibold text-ds-ink">{{ resumen().importeAplicadoBase | number: '1.2-2' }} MXN</strong>.
+        Cada factura convierte con su propio tipo de cambio para obtener su equivalencia.
+      </p>
+    </div>
+  </section>
+
+  <section class="ds-card p-0!">
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-ds-line p-6 pb-5">
+      <div>
+        <p class="ds-meta uppercase tracking-widest">2 · Distribución</p>
+        <h2 class="mt-1 font-[var(--ds-font-display)] text-[18px] font-semibold leading-[26px] text-ds-ink">Facturas pendientes</h2>
+        <p class="mt-0.5 max-w-[720px] text-[13px] leading-5 text-ds-muted">
+          Marca la casilla para liquidar una factura completa o captura manualmente el importe aplicado.
+        </p>
+      </div>
+      <div class="flex shrink-0 flex-wrap items-center gap-2">
+        <button type="button" pButton variant="text" (click)="limpiarImportes()">
+          <svg pIcon="eraser" [size]="14"></svg>
+          Limpiar importes
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto overflow-y-hidden p-4 max-sm:px-3 max-sm:pt-0 max-sm:pb-3">
+      <div class="min-w-max overflow-hidden rounded-ds-card border border-ds-line">
+        <div class="cobro-hoja__cabecera min-h-11 border-b border-ds-line bg-ds-primary-soft text-[11px] font-bold uppercase tracking-widest text-ds-muted">
+          <span class="flex items-center border-r border-ds-line px-3">Liquidar</span>
+          <span class="flex items-center border-r border-ds-line px-3">Factura</span>
+          <span class="flex items-center border-r border-ds-line px-3">Vencimiento</span>
+          <span class="flex items-center border-r border-ds-line px-3">Moneda</span>
+          <span class="flex items-center justify-end border-r border-ds-line px-3 text-right">Saldo pendiente</span>
+          <span class="flex items-center justify-end border-r border-ds-line px-3 text-right" pTooltip="Tipo de cambio de la factura (moneda de la factura respecto a MXN)" tooltipPosition="top">T.C. factura</span>
+          <span class="flex items-center justify-end border-r border-ds-line px-3 text-right">Importe aplicado</span>
+          <span class="flex items-center justify-end border-r border-ds-line px-3 text-right" pTooltip="Importe equivalente en la moneda de la factura" tooltipPosition="top">Equiv. en factura</span>
+          <span class="flex items-center justify-end border-r border-ds-line px-3 text-right">Nuevo saldo</span>
+          <span class="flex items-center justify-end border-r border-ds-line px-3 text-right">Parcialidad</span>
+        </div>
+
+        @for (linea of resumen().lineas; track linea.id) {
+          <div
+            class="cobro-fila border-b border-ds-line"
+            [class.bg-ds-primary-soft]="linea.incluida"
+          >
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center justify-center border-r border-ds-line bg-ds-canvas-strong text-[13px] text-ds-ink">
+              <p-checkbox
+                [binary]="true"
+                [inputId]="'cobro-incluir-' + linea.id"
+                [ngModel]="linea.incluida && linea.estado === 'liquidada'"
+                (ngModelChange)="cambiarInclusion(linea.id, $event)"
+                [ngModelOptions]="{ standalone: true }"
+                pTooltip="Marcar para liquidar el saldo completo"
+              />
+            </div>
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center border-r border-ds-line px-3 text-[13px] text-ds-ink">
+              <div class="flex flex-col items-start gap-0.5">
+                <span class="text-sm font-semibold leading-5 text-ds-ink">{{ linea.factura.serieFolio }}</span>
+                <span class="text-[11px] leading-4 text-ds-muted">
+                  {{ linea.factura.metodoPago === 'PPD' ? 'PPD · parcialidades' : 'PUE · una exhibición' }}
+                </span>
+              </div>
+            </div>
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center border-r border-ds-line px-3 text-[13px] text-ds-ink">
+              {{ linea.factura.fechaVencimiento ? (linea.factura.fechaVencimiento | date: 'dd/MM/yy') : 'Sin vencimiento' }}
+            </div>
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center border-r border-ds-line px-3 text-[13px] text-ds-ink">{{ linea.factura.moneda }}</div>
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center justify-end border-r border-ds-line px-3 text-right text-[13px] text-ds-ink">{{ linea.saldoAnterior | number: '1.2-2' }}</div>
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center justify-end border-r border-ds-line px-3 text-right text-[13px] text-ds-ink" pTooltip="Tipo de cambio de la factura" tooltipPosition="top">{{ linea.factura.tipoCambio | number: '1.4-4' }}</div>
+            <div class="cobro-celda cobro-celda--importe-aplicado relative flex h-14 min-w-0 items-center border-r border-ds-line text-[13px] text-ds-ink hover:bg-ds-primary-soft focus-within:z-[1] focus-within:bg-ds-surface focus-within:shadow-[inset_0_0_0_2px_var(--ds-primary)]">
+              <p-inputnumber
+                [inputId]="'cobro-aplicado-' + linea.id"
+                [attr.aria-label]="'Importe aplicado a ' + linea.factura.serieFolio"
+                [class]="linea.incluida ? 'h-full w-full' : 'h-full w-full opacity-60'"
+                mode="decimal"
+                placeholder="0.00"
+                [min]="0"
+                [max]="linea.importeMaximo"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                pTooltip="Captura el importe a pagar. No puede superar el saldo de la factura."
+                [ngModel]="linea.importeAplicado"
+                (ngModelChange)="cambiarImporteLinea(linea.id, $event)"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            </div>
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center justify-end border-r border-ds-line px-3 text-right text-[13px] text-ds-ink" pTooltip="Importe equivalente en moneda de la factura = importe aplicado × equivalencia" tooltipPosition="top">
+              <span class="font-medium text-ds-ink">{{ linea.importeCargo | number: '1.2-2' }} {{ linea.factura.moneda }}</span>
+              <span class="text-[11px] text-ds-muted">× {{ linea.equivalencia | number: '1.4-6' }}</span>
+            </div>
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center justify-end border-r border-ds-line px-3 text-right text-[13px] text-ds-ink">
+              <div class="flex flex-col items-end gap-1">
+                <span class="font-semibold tabular-nums text-ds-ink">{{ linea.saldoInsoluto | number: '1.2-2' }}</span>
+                <p-tag
+                  [value]="etiquetaEstadoLinea(linea.estado)"
+                  [severity]="severidadEstadoLinea(linea.estado)"
+                />
+              </div>
+            </div>
+            <div class="cobro-celda relative flex h-14 min-w-0 items-center justify-center border-r border-ds-line px-3 text-[13px] font-semibold text-ds-ink">{{ linea.numeroParcialidad }}</div>
+          </div>
+        } @empty {
+          <div class="px-6 py-10 text-center text-sm text-ds-muted">
+            El cliente seleccionado no tiene facturas pendientes.
+          </div>
+        }
+
+        <div class="col-span-full flex items-center border-t border-dashed border-ds-line bg-ds-canvas-strong px-3 py-2 text-[11px] leading-[18px] text-ds-muted">
+          <span>
+            Marca la casilla para liquidar el saldo completo. Equivalencia = tipo de cambio del cobro ÷ tipo de cambio de la factura.
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-card p-0!">
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-ds-line p-6 pb-5">
+      <div>
+        <p class="ds-meta uppercase tracking-widest">3 · Complemento REP 2.0</p>
+        <h2 class="mt-1 font-[var(--ds-font-display)] text-[18px] font-semibold leading-[26px] text-ds-ink">Vista previa del complemento</h2>
+        <p class="mt-0.5 max-w-[720px] text-[13px] leading-5 text-ds-muted">
+          Revisa la información fiscal que se generará por cada factura aplicada.
+        </p>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <p-tag [value]="lineasIncluidas().length + ' líneas'" severity="info" />
+        <p-tag [value]="resumen().facturasLiquidadas + ' liquidadas'" severity="success" />
+        <p-tag [value]="resumen().facturasParciales + ' parciales'" severity="warn" />
+        <p-tag
+          [value]="errores().length ? errores().length + ' pendientes' : 'Sin pendientes'"
+          [severity]="errores().length ? 'danger' : 'success'"
+        />
+      </div>
+    </div>
+
+    <div class="px-6 pt-2">
+      @if (errores().length) {
+        <div class="ds-alert ds-alert--warning">
+          <svg pIcon="exclamation-triangle" [size]="17" class="mt-0.5 shrink-0"></svg>
+          <div class="flex flex-col gap-1">
+            <p class="text-[13px] font-semibold leading-5 text-ds-ink">Ajusta estos pendientes antes de guardar:</p>
+            <ul class="list-disc pl-5 text-[13px] leading-5 text-ds-muted">
+              @for (error of errores(); track error) {
+                <li>{{ error }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="px-6 pb-6">
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        @for (linea of lineasIncluidas(); track linea.id) {
+          <article class="flex flex-col rounded-ds-input border border-ds-line bg-ds-canvas-strong p-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p class="ds-meta uppercase tracking-widest">
+                  {{ linea.factura.metodoPago }} · {{ linea.factura.moneda }}
+                </p>
+                <h3 class="mt-1 font-[var(--ds-font-display)] text-[16px] font-semibold leading-6 text-ds-ink">
+                  {{ linea.factura.serieFolio }}
+                </h3>
+              </div>
+              <p-tag
+                [value]="etiquetaEstadoLinea(linea.estado)"
+                [severity]="severidadEstadoLinea(linea.estado)"
+              />
+            </div>
+
+            <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]">
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-ds-muted">Importe abono</dt>
+                <dd class="font-semibold tabular-nums text-ds-ink">{{ linea.importeAplicado | number: '1.2-2' }} {{ monedaPago() }}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-ds-muted">Importe cargo</dt>
+                <dd class="font-semibold tabular-nums text-ds-ink">{{ linea.importeCargo | number: '1.2-2' }} {{ linea.factura.moneda }}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5" pTooltip="Factor de conversión: tipo de cambio del cobro ÷ tipo de cambio de la factura" tooltipPosition="top">
+                <dt class="text-xs text-ds-muted">Equivalencia</dt>
+                <dd class="font-semibold tabular-nums text-ds-ink">{{ linea.equivalencia | number: '1.4-6' }}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-ds-muted">Parcialidad</dt>
+                <dd class="font-semibold tabular-nums text-ds-ink">{{ linea.numeroParcialidad }}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-ds-muted">Saldo anterior</dt>
+                <dd class="font-semibold tabular-nums text-ds-ink">{{ linea.saldoAnterior | number: '1.2-2' }} {{ linea.factura.moneda }}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-ds-muted">Saldo insoluto</dt>
+                <dd class="font-semibold tabular-nums text-ds-ink">{{ linea.saldoInsoluto | number: '1.2-2' }} {{ linea.factura.moneda }}</dd>
+              </div>
+            </dl>
+
+            <p class="mt-4 border-t border-ds-line pt-3 text-[11px] leading-4 text-ds-muted">
+              Importe cargo = abono × equivalencia · Saldo insoluto = saldo anterior − cargo
+            </p>
+          </article>
+        }
+      </div>
+      @if (lineasIncluidas().length === 0) {
+        <p class="mt-4 w-full rounded-ds-input border border-dashed border-ds-line p-6 text-center text-[13px] text-ds-muted">
+          Aún no hay facturas incluidas. Marca una factura para liquidarla o captura un importe manual.
+        </p>
+      }
+    </div>
+  </section>
+
+  <section class="sticky bottom-0 z-30 block overflow-x-auto rounded-xl border border-ds-line bg-ds-surface px-5 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)]">
+    <div class="flex min-w-max items-center justify-between gap-8">
+      <div class="flex shrink-0 items-center gap-3">
+        <span class="ds-meta uppercase tracking-widest">Resumen</span>
+        <span class="rounded-full bg-ds-primary-soft px-2.5 py-1 text-xs font-semibold text-ds-primary-strong">
+          {{ resumen().facturasIncluidas }} {{ resumen().facturasIncluidas === 1 ? 'factura' : 'facturas' }}
+        </span>
+      </div>
+
+      <dl class="flex items-center gap-6 text-[13px]">
+        <div class="flex items-baseline gap-2 whitespace-nowrap">
+          <dt class="text-ds-muted">Cobro total</dt>
+          <dd class="font-semibold tabular-nums text-ds-ink">{{ resumen().importeCobrado | number: '1.2-2' }} {{ monedaPago() }}</dd>
+        </div>
+        <div class="flex items-baseline gap-2 whitespace-nowrap">
+          <dt class="text-ds-muted">Equivalente base</dt>
+          <dd class="font-semibold tabular-nums text-ds-ink">{{ resumen().importeAplicadoBase | number: '1.2-2' }} MXN</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</div>

@@ -1,12 +1,12 @@
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
 import { IDatosPaginacion } from "@nucleo/interfaces";
-import { IActualizarEstado, ICrearEstado, IEstadoRegistro, IEstadoSelector } from "../modelos/estado.interface";
+import { IActualizarEstado, ICrearEstado, IEstado, IEstadoSelector } from "../modelos/estado.interface";
 import { EstadoServicio } from "../servicios/estado.servicio";
 import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type EstadoState = {
-    estados: IEstadoRegistro[];
+    estados: IEstado[];
     estadosSelector: IEstadoSelector[];
     ultimoIdCreado?: number;
     cargando: boolean;

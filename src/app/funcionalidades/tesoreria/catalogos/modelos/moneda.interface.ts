@@ -1,5 +1,12 @@
 ﻿export interface IMoneda {
-    id?: number;
+    id: number;
+    codigo: string;
+    nombre: string;
+    decimales: number;
+    activo: boolean;
+}
+
+export interface IMonedaRegistro {
     codigo: string;
     nombre: string;
     decimales: number | null;
@@ -12,13 +19,12 @@ export interface IMonedaSelector {
     nombre: string;
 }
 
-export const MONEDA_VACIA: IMoneda = {
+export const MONEDA_VACIA: IMonedaRegistro = {
     codigo: '',
     nombre: '',
     decimales: null,
     activo: true
 };
-
 
 export interface ICrearMoneda {
     codigo: string;

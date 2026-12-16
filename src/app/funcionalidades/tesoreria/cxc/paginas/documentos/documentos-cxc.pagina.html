@@ -3,10 +3,16 @@
     titulo="Documentos"
     descripcion="Consulta los documentos de cuentas por cobrar y abre su detalle completo en solo lectura."
   >
-    <button type="button" pButton (click)="crearFactura()">
-      <svg pIcon="plus" [size]="14"></svg>
-      Nueva factura
-    </button>
+    <div class="flex shrink-0 flex-wrap items-center gap-2">
+      <button type="button" pButton variant="outlined" (click)="aplicarCobro()">
+        <svg pIcon="money-bill" [size]="14"></svg>
+        Aplicar cobro
+      </button>
+      <button type="button" pButton (click)="crearFactura()">
+        <svg pIcon="plus" [size]="14"></svg>
+        Nueva factura
+      </button>
+    </div>
   </app-encabezado-pagina>
 
   <div class="mt-8 flex flex-nowrap items-center gap-2">

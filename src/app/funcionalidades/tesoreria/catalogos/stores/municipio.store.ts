@@ -4,14 +4,14 @@ import { IDatosPaginacion } from '@nucleo/interfaces';
 import {
   IActualizarMunicipio,
   ICrearMunicipio,
-  IMunicipioRegistro,
+  IMunicipio,
   IMunicipioSelector,
 } from '../modelos/municipio.interface';
 import { MunicipioServicio } from '../servicios/municipio.servicio';
 import { CONTEXTO_SIN_CARGA } from '@nucleo/interceptores/cargando.contexto';
 
 type MunicipioState = {
-  municipios: IMunicipioRegistro[];
+  municipios: IMunicipio[];
   municipiosSelector: IMunicipioSelector[];
   ultimoIdCreado?: number;
   cargando: boolean;

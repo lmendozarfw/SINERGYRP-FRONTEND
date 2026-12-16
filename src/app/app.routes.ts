@@ -57,6 +57,10 @@ export const routes: Routes = [
               {
                 path: 'documentos',
                 loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/documentos/documentos-cxc.pagina').then(p => p.DocumentosCxcPagina)
+              },
+              {
+                path: 'aplicaciones-cobro',
+                loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/aplicar-cobro/aplicar-cobro-cxc.pagina').then(p => p.AplicarCobroCxcPagina)
               }
             ]
           }
@@ -93,6 +97,13 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./funcionalidades/configuracion/paginas/restricciones-acceso/restricciones-acceso.pagina').then(
                 (p) => p.RestriccionesAccesoPagina,
+              ),
+          },
+          {
+            path: 'sesiones-usuarios',
+            loadComponent: () =>
+              import('./funcionalidades/configuracion/paginas/sesiones-usuarios/sesiones-usuarios.pagina').then(
+                (p) => p.SesionesUsuariosPagina,
               ),
           }
         ],

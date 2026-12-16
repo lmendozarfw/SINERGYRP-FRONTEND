@@ -1,12 +1,12 @@
 import { inject } from "@angular/core";
-import { IActualizarSerieFolio, ICrearSerieFolio, ISerieFolio, ISerieFolioRegistro, ISerieFolioSelector } from "@funcionalidades/tesoreria/cxc/modelos/serie-folio-documento.interface"
+import { IActualizarSerieFolio, ICrearSerieFolio, ISerieFolio, ISerieFolioSelector } from "@funcionalidades/tesoreria/cxc/modelos/serie-folio-documento.interface"
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 import { SerieFolioServicio } from "../servicios/serie-folio.servicio";
 import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 
 type SerieFolioState = {
-    series: ISerieFolioRegistro[],
+    series: ISerieFolio[],
     seriesSelector: ISerieFolioSelector[];
     ultimoIdCreado: number | null;
     cargando: boolean;

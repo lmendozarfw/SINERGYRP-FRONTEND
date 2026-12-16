@@ -18,39 +18,43 @@ import { PIcon } from '@primeicons/angular';
           class="flex h-7 min-w-7 items-center justify-center rounded-full bg-ds-primary px-2 text-[13px] font-semibold tabular-nums text-ds-on-primary"
         >{{ cantidad() }}</span>
         <span class="text-[13px] font-medium text-ds-on-navy-78 max-sm:hidden">
-          {{ cantidad() === 1 ? sustantivo() + ' seleccionado' : sustantivo() + 's seleccionados' }}
+          {{ etiquetaCantidad() }}
         </span>
       </div>
 
       <span class="h-6 w-px bg-ds-on-navy-soft"></span>
 
       <div class="flex items-center gap-1">
-        <button
-          type="button"
-          class="barra-acciones-masivas__accion px-2.5 text-ds-on-navy-82 hover:bg-ds-on-navy-10 hover:text-ds-on-navy max-sm:w-8.5 max-sm:px-0"
-          aria-label="Editar {{ sustantivo() }}s seleccionados"
-          (click)="editar.emit()"
-        >
-          <svg pIcon="pencil" [size]="16"></svg>
-          <span class="max-sm:hidden">Editar</span>
-        </button>
-        <button
-          type="button"
-          class="barra-acciones-masivas__accion px-2.5 text-ds-on-navy-82 hover:bg-ds-on-navy-10 hover:text-ds-on-navy max-sm:w-8.5 max-sm:px-0"
-          aria-label="Exportar {{ sustantivo() }}s seleccionados"
-          (click)="exportar.emit()"
-        >
-          <svg pIcon="download" [size]="16"></svg>
-          <span class="max-sm:hidden">Exportar</span>
-        </button>
+        @if (mostrarEditar()) {
+          <button
+            type="button"
+            class="barra-acciones-masivas__accion px-2.5 text-ds-on-navy-82 hover:bg-ds-on-navy-10 hover:text-ds-on-navy max-sm:w-8.5 max-sm:px-0"
+            [attr.aria-label]="'Editar ' + etiquetaCantidad()"
+            (click)="editar.emit()"
+          >
+            <svg pIcon="pencil" [size]="16"></svg>
+            <span class="max-sm:hidden">Editar</span>
+          </button>
+        }
+        @if (mostrarExportar()) {
+          <button
+            type="button"
+            class="barra-acciones-masivas__accion px-2.5 text-ds-on-navy-82 hover:bg-ds-on-navy-10 hover:text-ds-on-navy max-sm:w-8.5 max-sm:px-0"
+            [attr.aria-label]="'Exportar ' + etiquetaCantidad()"
+            (click)="exportar.emit()"
+          >
+            <svg pIcon="download" [size]="16"></svg>
+            <span class="max-sm:hidden">Exportar</span>
+          </button>
+        }
         <button
           type="button"
           class="barra-acciones-masivas__accion px-2.5 text-ds-danger-45 hover:bg-ds-danger-18 hover:text-ds-danger-25 max-sm:w-8.5 max-sm:px-0"
-          aria-label="Eliminar {{ sustantivo() }}s seleccionados"
+          [attr.aria-label]="etiquetaAccionPeligrosa() + ' ' + etiquetaCantidad()"
           (click)="eliminar.emit()"
         >
-          <svg pIcon="trash" [size]="16"></svg>
-          <span class="max-sm:hidden">Eliminar</span>
+          <svg [pIcon]="iconoAccionPeligrosa()" [size]="16"></svg>
+          <span class="max-sm:hidden">{{ etiquetaAccionPeligrosa() }}</span>
         </button>
       </div>
 
@@ -110,10 +114,27 @@ import { PIcon } from '@primeicons/angular';
 })
 export class BarraAccionesMasivasComponente {
   readonly cantidad = input.required<number>();
-  readonly sustantivo = input<string>('cliente');
+  readonly sustantivo = input('cliente');
+  readonly plural = input<string | null>(null);
+  readonly etiquetaSeleccionSingular = input('seleccionado');
+  readonly etiquetaSeleccionPlural = input('seleccionados');
+  readonly mostrarEditar = input(true);
+  readonly mostrarExportar = input(true);
+  readonly etiquetaAccionPeligrosa = input('Eliminar');
+  readonly iconoAccionPeligrosa = input('trash');
 
   readonly editar = output<void>();
   readonly exportar = output<void>();
   readonly eliminar = output<void>();
   readonly limpiar = output<void>();
+
+  etiquetaCantidad(): string {
+    const sustantivo = this.cantidad() === 1
+      ? this.sustantivo()
+      : (this.plural() ?? `${this.sustantivo()}s`);
+    const etiqueta = this.cantidad() === 1
+      ? this.etiquetaSeleccionSingular()
+      : this.etiquetaSeleccionPlural();
+    return `${sustantivo} ${etiqueta}`;
+  }
 }

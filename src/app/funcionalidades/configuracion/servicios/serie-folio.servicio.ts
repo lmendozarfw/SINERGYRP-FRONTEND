@@ -3,7 +3,7 @@ import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
-import { IActualizarSerieFolio, ICrearSerieFolio, ISerieFolio, ISerieFolioRegistro, ISerieFolioSelector } from "@funcionalidades/tesoreria/cxc/modelos/serie-folio-documento.interface";
+import { IActualizarSerieFolio, ICrearSerieFolio, ISerieFolio, ISerieFolioSelector } from "@funcionalidades/tesoreria/cxc/modelos/serie-folio-documento.interface";
 
 @Injectable({ providedIn: 'root' })
 export class SerieFolioServicio {
@@ -18,12 +18,12 @@ export class SerieFolioServicio {
         return await firstValueFrom(this.api.put<number>(`${this.urlBase}/${id}`, datos));
     }
 
-    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<ISerieFolioRegistro>> {
-        return await firstValueFrom(this.api.get<IPaginacion<ISerieFolioRegistro>>(`${this.urlBase}`, { pagina, registros }, contexto));
+    async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<ISerieFolio>> {
+        return await firstValueFrom(this.api.get<IPaginacion<ISerieFolio>>(`${this.urlBase}`, { pagina, registros }, contexto));
     }
 
     async obtenerParaSelector(contexto?: HttpContext): Promise<ISerieFolioSelector[]> {
-        return await firstValueFrom(this.api.get<ISerieFolioSelector[]>(`${this.urlBase}`, undefined, contexto));
+        return await firstValueFrom(this.api.get<ISerieFolioSelector[]>(`${this.urlBase}/selector`, undefined, contexto));
     }
 
     async eliminar(id: number): Promise<number> {
