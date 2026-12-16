@@ -17,12 +17,23 @@ import {
   IDetalleCombinacion,
   IEquivalenciaCombinacion,
   IValoresCombinacion,
+  AccionDetalle,
 } from '../modelos/combinacion.interface';
 import { IAltaModelo, IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { ArchivosServicio } from '../servicios/archivos.servicio';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import {
+  aplicarPorcentajeCentral,
+  avisoCopiaDetalle,
+  consumosDetalle,
+  copiarDetalle,
+  errorNuevoImporte,
+  gruposDetalle,
+  limitarPorcentajePunto,
+  normalizarDetalle,
+  redondearImporte,
+  tamanosDetalle,
   codigoCombinacion,
   codigoConGuiones,
   conEquivalencia,
@@ -48,7 +59,10 @@ type EstadoFichaModelo = {
   error: string | null;
   idCombinacionDetalle: number | null;
   idCombinacionSku: number | null;
-  borradorDetalle: IDetalleCombinacion | null;
+  borradorDetalle: { idCombinacion: number; detalle: IDetalleCombinacion; avisoCopia: string | null } | null;
+  errorImporteDetalle: string | null;
+  dialogoCentralDetalle: boolean;
+  errorCentralDetalle: string | null;
 };
 
 const estadoInicial: EstadoFichaModelo = {
@@ -59,6 +73,9 @@ const estadoInicial: EstadoFichaModelo = {
   idCombinacionDetalle: null,
   idCombinacionSku: null,
   borradorDetalle: null,
+  errorImporteDetalle: null,
+  dialogoCentralDetalle: false,
+  errorCentralDetalle: null,
 };
 
 export const FichaModeloStore = signalStore(
@@ -67,7 +84,28 @@ export const FichaModeloStore = signalStore(
     const corrida = computed(() => catalogos.corridas().find((item) => item.id === store.modelo()?.idCorrida) ?? null);
     const permisos = computed(() => new Set([...autenticacion.permisos(), ...PERMISOS_PRUEBA_INGENIERIA]));
     const combinaciones = computed(() => store.modelo()?.combinaciones ?? []);
+    const combinacionDetalle = computed(() => combinaciones().find((item) => item.id === store.idCombinacionDetalle()) ?? combinaciones()[0] ?? null);
+    const puntos = computed(() => tallasCorrida(corrida()).length);
+    const detalleGuardado = computed(() => normalizarDetalle(combinacionDetalle()?.detalle ?? null, store.modelo()?.piezas ?? [], catalogos.piezas(), puntos()));
+    const borradorVigente = computed(() => {
+      const borrador = store.borradorDetalle();
+      return borrador && borrador.idCombinacion === combinacionDetalle()?.id ? borrador : null;
+    });
+    const detalleEdicion = computed(() => borradorVigente()?.detalle ?? detalleGuardado());
     return {
+      combinacionDetalle,
+      detalleEdicion,
+      avisoCopiaDetalle: computed(() => borradorVigente()?.avisoCopia ?? null),
+      hayCambiosDetalle: computed(() => !!combinacionDetalle() && JSON.stringify(detalleGuardado()) !== JSON.stringify(detalleEdicion())),
+      gruposDetalle: computed(() => gruposDetalle(detalleEdicion(), store.modelo()?.piezas ?? [], {
+        piezas: catalogos.piezas(),
+        materiales: catalogos.materiales(),
+        departamentos: catalogos.departamentos(),
+        unidades: catalogos.registrosDe('unidades-medida'),
+      })),
+      erroresImporteDetalle: computed(() => erroresImportes(detalleEdicion().importes)),
+      consumosDetalle: computed(() => consumosDetalle(detalleEdicion(), store.modelo()?.piezas ?? [], puntos())),
+      tamanosDetalle: computed(() => tamanosDetalle(detalleEdicion(), catalogos.materiales(), catalogos.corridas())),
       editable: computed(() => store.modelo()?.estadoRevision === 'en-edicion'),
       corrida,
       tallas: computed(() => tallasCorrida(corrida())),
@@ -75,9 +113,9 @@ export const FichaModeloStore = signalStore(
       puntosProcesados: computed(() => store.modelo()?.puntosProcesados ?? []),
       tallasProcesadas: computed(() => tallasDePuntos(corrida(), store.modelo()?.puntosProcesados ?? [])),
       precostoDetalle: computed<IPrecostoCombinacion | null>(() => {
-        const detalle = store.borradorDetalle();
+        const detalle = detalleEdicion();
         const modelo = store.modelo();
-        if (!detalle || !modelo) {
+        if (!combinacionDetalle() || !modelo) {
           return null;
         }
         return precostoDetalle(detalle, modelo.piezas, tallasCorrida(corrida()), corrida()?.tallaBase ?? '', {
@@ -95,7 +133,6 @@ export const FichaModeloStore = signalStore(
       faltantesRevision: computed(() => (store.modelo() ? EnviarModeloRevisionCasoUso.faltantes(store.modelo()!) : [])),
       previsualizacionAutorizacion: computed<IPrevisualizacionAutorizacion | null>(() =>
         (store.modelo() ? AutorizarModeloCasoUso.previsualizar(store.modelo()!, contextoCambiosModelo(catalogos)) : null)),
-      combinacionDetalle: computed(() => combinaciones().find((item) => item.id === store.idCombinacionDetalle()) ?? combinaciones()[0] ?? null),
       combinacionSku: computed(() => combinaciones().find((item) => item.id === store.idCombinacionSku()) ?? combinaciones()[0] ?? null),
       materialesCompletosPorCombinacion: computed(() => new Map(combinaciones().map((combinacion) => [
         combinacion.id,
@@ -338,8 +375,8 @@ export const FichaModeloStore = signalStore(
         });
       },
 
-      guardarDetalle(idCombinacion: number, detalle: IDetalleCombinacion): Promise<boolean> {
-        return procesar(async () => {
+      async guardarDetalle(idCombinacion: number, detalle: IDetalleCombinacion): Promise<boolean> {
+        const guardado = await procesar(async () => {
           const combinacion = combinacionEditable(idCombinacion);
           const errores = erroresImportes(detalle.importes);
           if (errores.length) {
@@ -347,6 +384,10 @@ export const FichaModeloStore = signalStore(
           }
           return modelosServicio.guardarCombinacion(modeloActual().id, { ...combinacion, detalle });
         });
+        if (guardado) {
+          patchState(store, { borradorDetalle: null, errorImporteDetalle: null });
+        }
+        return guardado;
       },
 
       guardarSku(idCombinacion: number, sku: Record<number, string>, equivalencia: IEquivalenciaCombinacion | null): Promise<boolean> {
@@ -452,11 +493,84 @@ export const FichaModeloStore = signalStore(
       },
 
       seleccionarCombinacionDetalle(idCombinacionDetalle: number | null): void {
-        patchState(store, { idCombinacionDetalle });
+        patchState(store, { idCombinacionDetalle, errorImporteDetalle: null, dialogoCentralDetalle: false, errorCentralDetalle: null });
       },
 
-      cambiarBorradorDetalle(borradorDetalle: IDetalleCombinacion): void {
-        patchState(store, { borradorDetalle });
+      editarDetalle(accion: AccionDetalle): void {
+        const combinacion = store.combinacionDetalle();
+        if (!combinacion) {
+          return;
+        }
+        const actual = store.detalleEdicion();
+        const aviso = store.avisoCopiaDetalle();
+        const fijar = (detalle: IDetalleCombinacion, avisoCopia: string | null = aviso) =>
+          patchState(store, { borradorDetalle: { idCombinacion: combinacion.id, detalle, avisoCopia } });
+        switch (accion.tipo) {
+          case 'material-grupo': {
+            const ids = new Set(accion.idsPiezaModelo);
+            fijar({ ...actual, piezas: actual.piezas.map((pieza) => (ids.has(pieza.idPiezaModelo) ? { ...pieza, codigoMaterial: accion.codigoMaterial } : pieza)) });
+            return;
+          }
+          case 'pieza':
+            fijar({ ...actual, piezas: actual.piezas.map((pieza) => (pieza.idPiezaModelo === accion.idPiezaModelo ? { ...pieza, ...accion.cambios } : pieza)) });
+            return;
+          case 'concepto':
+            fijar({ ...actual, conceptos: actual.conceptos.map((concepto) => (concepto.idPieza === accion.idPieza ? { ...concepto, texto: accion.texto } : concepto)) });
+            return;
+          case 'tamano':
+            fijar({
+              ...actual,
+              equivalencias: actual.equivalencias.map((item) => (item.tipo === 'tamano' && item.idPiezaModelo === accion.idPiezaModelo
+                ? { ...item, valores: { ...item.valores, [accion.punto]: accion.valor } }
+                : item)),
+            });
+            return;
+          case 'porcentaje':
+            fijar({ ...actual, porcentajes: { ...actual.porcentajes, [accion.punto]: limitarPorcentajePunto(accion.valor) } });
+            return;
+          case 'agregar-importe': {
+            const error = errorNuevoImporte(actual.importes, accion.idDepartamento, accion.idCentroCosto, accion.importe);
+            patchState(store, { errorImporteDetalle: error });
+            if (!error) {
+              fijar({ ...actual, importes: [...actual.importes, { idDepartamento: accion.idDepartamento!, idCentroCosto: accion.idCentroCosto!, importe: redondearImporte(accion.importe) }] });
+            }
+            return;
+          }
+          case 'importe':
+            fijar({ ...actual, importes: actual.importes.map((item, posicion) => (posicion === accion.indice ? { ...item, importe: redondearImporte(accion.valor) } : item)) });
+            return;
+          case 'quitar-importe':
+            fijar({ ...actual, importes: actual.importes.filter((_, posicion) => posicion !== accion.indice) });
+            return;
+          case 'abrir-central':
+            patchState(store, { dialogoCentralDetalle: true, errorCentralDetalle: null });
+            return;
+          case 'cerrar-central':
+            patchState(store, { dialogoCentralDetalle: false, errorCentralDetalle: null });
+            return;
+          case 'aplicar-central':
+            try {
+              const porcentajes = aplicarPorcentajeCentral(store.tallas(), store.tallaBase(), Number(accion.porcentaje), Number(accion.intervalo));
+              fijar({ ...actual, porcentajes });
+              patchState(store, { dialogoCentralDetalle: false, errorCentralDetalle: null });
+            } catch (error: unknown) {
+              patchState(store, { errorCentralDetalle: error instanceof Error ? error.message : 'No se pudo aplicar el porcentaje.' });
+            }
+            return;
+          case 'copiar': {
+            const modelo = store.modelo();
+            const origen = modelo?.combinaciones.find((item) => item.id === accion.idOrigen);
+            if (!modelo || !origen) {
+              return;
+            }
+            const { detalle, omitidas } = copiarDetalle(origen.detalle, modelo.piezas);
+            fijar(normalizarDetalle(detalle, modelo.piezas, catalogos.piezas(), store.tallas().length), avisoCopiaDetalle(store.codigosConGuiones().get(origen.id) ?? origen.codigo, omitidas));
+            return;
+          }
+          case 'descartar':
+            patchState(store, { borradorDetalle: null, errorImporteDetalle: null });
+            return;
+        }
       },
 
       seleccionarCombinacionSku(idCombinacionSku: number | null): void {

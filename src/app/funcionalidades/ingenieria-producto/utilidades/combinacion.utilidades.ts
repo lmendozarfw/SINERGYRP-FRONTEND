@@ -9,7 +9,8 @@ import {
   PORCENTAJE_PUNTO_MINIMO,
 } from '../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../modelos/catalogo.interface';
-import { ICombinacion, IDetalleCombinacion, IEquivalenciaCombinacion, IImporteCombinacion, IValoresCombinacion, TipoEquivalenciaCombinacion, ICopiaDetalle } from '../modelos/combinacion.interface';
+import { ICombinacion, IDetalleCombinacion, IEquivalenciaCombinacion, IImporteCombinacion, IValoresCombinacion, TipoEquivalenciaCombinacion, ICopiaDetalle, IConsumoPiezaDetalle, IGrupoDetalle, ITamanoPiezaDetalle } from '../modelos/combinacion.interface';
+import { ICorrida } from '../modelos/corrida.interface';
 import { IDepartamento } from '../modelos/departamento.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
@@ -288,4 +289,146 @@ export function limpiarSku(sku: Record<number, string>): Record<number, string> 
 
 export function valoresEquivalencia(tallas: string[], valoresPorTalla: Record<string, string>): Record<number, string | null> {
   return Object.fromEntries(tallas.map((talla, indice) => [indice + 1, valoresPorTalla[talla] || null]));
+}
+
+export function normalizarDetalle(detalle: IDetalleCombinacion | null, piezasModelo: IPiezaModelo[], catalogoPiezas: IPieza[], puntos: number): IDetalleCombinacion {
+  const catalogo = new Map(catalogoPiezas.map((pieza) => [pieza.id, pieza]));
+  const previas = new Map((detalle?.piezas ?? []).map((pieza) => [pieza.idPiezaModelo, pieza]));
+  const textos = new Map((detalle?.conceptos ?? []).map((concepto) => [concepto.idPieza, concepto.texto]));
+  const tamanos = new Map((detalle?.equivalencias ?? []).filter((item) => item.tipo === 'tamano').map((tamano) => [tamano.idPiezaModelo, tamano.valores]));
+  return {
+    piezas: piezasModelo
+      .filter((pieza) => catalogo.get(pieza.idPieza)?.tipo !== 'concepto')
+      .map((pieza) => previas.get(pieza.id) ?? {
+        idPiezaModelo: pieza.id,
+        codigoMaterial: null,
+        toleranciaCosto: 0,
+        toleranciaCompra: 0,
+        toleranciaProgramacion: 0,
+        modificable: false,
+        llevaPorcentajePunto: catalogo.get(pieza.idPieza)?.llevaPorcentajePunto ?? false,
+      }),
+    conceptos: piezasModelo
+      .filter((pieza) => catalogo.get(pieza.idPieza)?.tipo === 'concepto')
+      .map((pieza) => ({ idPieza: pieza.idPieza, texto: textos.get(pieza.idPieza) ?? '' })),
+    equivalencias: [
+      ...piezasModelo
+        .filter((pieza) => pieza.desglose)
+        .map((pieza): IEquivalenciaCombinacion => ({
+          tipo: 'tamano',
+          idPiezaModelo: pieza.id,
+          idSistemaCorrida: null,
+          valores: Object.fromEntries(Array.from({ length: puntos }, (_, indice) => [indice + 1, tamanos.get(pieza.id)?.[indice + 1] ?? null])),
+        })),
+      ...(detalle ? equivalenciasDe(detalle, 'equivalencia') : []),
+    ],
+    importes: detalle?.importes ?? [],
+    porcentajes: porcentajesBase(puntos, detalle?.porcentajes),
+  };
+}
+
+export function avisoGrupoDetalle(departamento: Pick<IDepartamento, 'descripcion' | 'centrosTrabajo'> | undefined, idUnidadMedida: number | null, permitidos: number): string | null {
+  if (!departamento) {
+    return 'Las piezas no tienen departamento: asígnalo en el catálogo de piezas.';
+  }
+  if (!departamento.centrosTrabajo.length) {
+    return 'El departamento ' + departamento.descripcion + ' no tiene centros de trabajo; agrégalos en Catálogos › Departamentos.';
+  }
+  if (idUnidadMedida === null) {
+    return 'Las piezas no tienen unidad: asígnala en el catálogo de piezas.';
+  }
+  return permitidos ? null : 'No hay materiales con esta unidad de consumo en los centros de trabajo del departamento.';
+}
+
+export function gruposDetalle(
+  detalle: IDetalleCombinacion,
+  piezasModelo: IPiezaModelo[],
+  catalogos: { piezas: IPieza[]; materiales: IMaterial[]; departamentos: IDepartamento[]; unidades: Pick<IRegistroCatalogo, 'id' | 'codigo'>[] },
+): IGrupoDetalle[] {
+  const tipos = new Map(catalogos.piezas.map((pieza) => [pieza.id, pieza.tipo]));
+  const materiales = new Map(detalle.piezas.map((pieza) => [pieza.idPiezaModelo, pieza.codigoMaterial]));
+  const grupos = new Map<string, IGrupoDetalle>();
+  for (const pieza of piezasModelo.filter((item) => tipos.get(item.idPieza) !== 'concepto')) {
+    const clave = grupoPieza(pieza);
+    if (!grupos.has(clave)) {
+      const departamento = catalogos.departamentos.find((item) => item.id === pieza.idDepartamento);
+      const unidad = catalogos.unidades.find((item) => item.id === pieza.idUnidadMedida)?.codigo ?? 'sin unidad';
+      const permitidos = materialesPermitidos(pieza, catalogos.materiales, catalogos.departamentos).map((material) => ({ etiqueta: material.codigo + ' · ' + material.descripcion, valor: material.codigo }));
+      grupos.set(clave, {
+        clave,
+        titulo: (departamento?.descripcion ?? 'Sin departamento') + ' · ' + unidad,
+        piezas: [],
+        permitidos,
+        aviso: avisoGrupoDetalle(departamento, pieza.idUnidadMedida, permitidos.length),
+        general: null,
+        varios: false,
+        asignadas: 0,
+      });
+    }
+    grupos.get(clave)!.piezas.push(pieza);
+  }
+  return [...grupos.values()].map((grupo) => {
+    const ids = grupo.piezas.map((pieza) => pieza.id);
+    return {
+      ...grupo,
+      general: materialGeneral(ids, detalle),
+      varios: new Set(ids.map((id) => materiales.get(id) ?? null)).size > 1,
+      asignadas: ids.filter((id) => materiales.get(id)).length,
+    };
+  });
+}
+
+export function consumosDetalle(detalle: IDetalleCombinacion, piezasModelo: IPiezaModelo[], puntos: number): IConsumoPiezaDetalle[] {
+  return detalle.piezas
+    .filter((pieza) => pieza.llevaPorcentajePunto)
+    .map((pieza) => {
+      const consumo = piezasModelo.find((item) => item.id === pieza.idPiezaModelo)?.consumo ?? 0;
+      return {
+        idPiezaModelo: pieza.idPiezaModelo,
+        consumo,
+        consumos: Array.from({ length: puntos }, (_, indice) => consumoTalla(consumo, detalle.porcentajes[indice + 1])),
+      };
+    });
+}
+
+export function tamanosDetalle(detalle: IDetalleCombinacion, materiales: IMaterial[], corridas: Pick<ICorrida, 'id' | 'codigo' | 'tallas'>[]): ITamanoPiezaDetalle[] {
+  return equivalenciasDe(detalle, 'tamano').map((tamano) => {
+    const idPiezaModelo = tamano.idPiezaModelo ?? 0;
+    const codigo = detalle.piezas.find((pieza) => pieza.idPiezaModelo === idPiezaModelo)?.codigoMaterial ?? null;
+    const material = materiales.find((item) => item.codigo === codigo);
+    const corrida = corridas.find((item) => item.id === material?.idCorrida);
+    return {
+      idPiezaModelo,
+      valores: tamano.valores,
+      material: codigo,
+      corrida: corrida?.codigo ?? null,
+      tallasMaterial: corrida ? [...corrida.tallas] : [],
+    };
+  });
+}
+
+export function limitarPorcentajePunto(valor: number | null): number {
+  return Math.min(PORCENTAJE_PUNTO_MAXIMO, Math.max(PORCENTAJE_PUNTO_MINIMO, Number(valor ?? 100)));
+}
+
+export function redondearImporte(valor: number | null): number {
+  return Math.round(Number(valor ?? 0) * 100) / 100;
+}
+
+export function errorNuevoImporte(importes: IImporteCombinacion[], idDepartamento: number | null, idCentroCosto: number | null, importe: number | null): string | null {
+  if (idDepartamento === null || idCentroCosto === null) {
+    return 'Elige el departamento y el centro de costos.';
+  }
+  if (!(Number(importe) > 0)) {
+    return 'El importe debe ser mayor a 0.';
+  }
+  const clave = claveImporte({ idDepartamento, idCentroCosto });
+  return importes.some((item) => claveImporte(item) === clave)
+    ? 'Ese departamento ya tiene importe con ese centro de costos; cambia el importe en su renglón.'
+    : null;
+}
+
+export function avisoCopiaDetalle(codigoOrigen: string, omitidas: number): string {
+  return 'Detalle copiado de ' + codigoOrigen + '. Revísalo y guarda para conservarlo'
+    + (omitidas ? '; ' + omitidas + (omitidas === 1 ? ' pieza ya no está en el modelo y no se copió.' : ' piezas ya no están en el modelo y no se copiaron.') : '.');
 }

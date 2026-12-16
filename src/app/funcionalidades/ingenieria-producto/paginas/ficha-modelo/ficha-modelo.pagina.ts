@@ -117,10 +117,7 @@ export class FichaModeloPagina {
 
   protected readonly opcionesDetalle = computed<IOpcionesDetalleCombinacion>(() => ({
     piezas: this.catalogos.piezas(),
-    materiales: this.catalogos.materiales(),
     departamentos: this.catalogos.departamentos(),
-    unidades: this.catalogos.registrosDe('unidades-medida'),
-    corridas: this.catalogos.corridas(),
     centrosCostos: this.catalogos.registrosDe('centros-costos'),
   }));
 

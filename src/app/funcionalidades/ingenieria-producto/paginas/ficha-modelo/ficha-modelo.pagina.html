@@ -74,7 +74,9 @@
           <app-detalle-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionDetalle()" [codigosConGuiones]="store.codigosConGuiones()"
             [piezasModelo]="store.modelo()?.piezas ?? []" [opciones]="opcionesDetalle()" [tallas]="store.tallas()" [tallaBase]="store.tallaBase()" [tallasProcesadas]="store.tallasProcesadas()"
             [modeloEditable]="store.editable()" [procesando]="store.procesando()" [mostrarPrecosto]="preferencias.mostrarPrecosto()" [precosto]="store.precostoDetalle()"
-            (seleccionar)="store.seleccionarCombinacionDetalle($event)" (cambiarBorrador)="store.cambiarBorradorDetalle($event)" (guardar)="guardarDetalle($event)" (alternarPrecosto)="preferencias.alternarPrecosto()" />
+            [detalle]="store.detalleEdicion()" [grupos]="store.gruposDetalle()" [hayCambios]="store.hayCambiosDetalle()" [erroresImporte]="store.erroresImporteDetalle()" [consumos]="store.consumosDetalle()"
+            [tamanos]="store.tamanosDetalle()" [avisoCopia]="store.avisoCopiaDetalle()" [errorImporte]="store.errorImporteDetalle()" [dialogoCentral]="store.dialogoCentralDetalle()" [errorCentral]="store.errorCentralDetalle()"
+            (seleccionar)="store.seleccionarCombinacionDetalle($event)" (editar)="store.editarDetalle($event)" (guardar)="guardarDetalle($event)" (alternarPrecosto)="preferencias.alternarPrecosto()" />
         }
         @case (6) {
           <app-sku-combinacion [combinaciones]="store.modelo()?.combinaciones ?? []" [combinacion]="store.combinacionSku()" [codigosConGuiones]="store.codigosConGuiones()"

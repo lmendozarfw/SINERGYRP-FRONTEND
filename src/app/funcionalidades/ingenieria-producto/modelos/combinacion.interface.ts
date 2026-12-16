@@ -1,3 +1,4 @@
+import { IPiezaModelo } from './pieza-modelo.interface';
 import { IFotoArchivo } from './foto-archivo.interface';
 import { ConceptoCombinacion } from './parametro-combinacion.interface';
 
@@ -139,3 +140,48 @@ export interface ICopiaDetalle {
   detalle: IDetalleCombinacion;
   omitidas: number;
 }
+
+export interface IOpcionMaterialDetalle {
+  etiqueta: string;
+  valor: string;
+}
+
+export interface IGrupoDetalle {
+  clave: string;
+  titulo: string;
+  piezas: IPiezaModelo[];
+  permitidos: IOpcionMaterialDetalle[];
+  aviso: string | null;
+  general: string | null;
+  varios: boolean;
+  asignadas: number;
+}
+
+export interface IConsumoPiezaDetalle {
+  idPiezaModelo: number;
+  consumo: number;
+  consumos: number[];
+}
+
+export interface ITamanoPiezaDetalle {
+  idPiezaModelo: number;
+  valores: Record<number, string | null>;
+  material: string | null;
+  corrida: string | null;
+  tallasMaterial: string[];
+}
+
+export type AccionDetalle =
+  | { tipo: 'material-grupo'; idsPiezaModelo: number[]; codigoMaterial: string | null }
+  | { tipo: 'pieza'; idPiezaModelo: number; cambios: Partial<IDetallePiezaCombinacion> }
+  | { tipo: 'concepto'; idPieza: number; texto: string }
+  | { tipo: 'tamano'; idPiezaModelo: number; punto: number; valor: string | null }
+  | { tipo: 'porcentaje'; punto: number; valor: number | null }
+  | { tipo: 'agregar-importe'; idDepartamento: number | null; idCentroCosto: number | null; importe: number | null }
+  | { tipo: 'importe'; indice: number; valor: number | null }
+  | { tipo: 'quitar-importe'; indice: number }
+  | { tipo: 'abrir-central' }
+  | { tipo: 'cerrar-central' }
+  | { tipo: 'aplicar-central'; porcentaje: number | null; intervalo: number | null }
+  | { tipo: 'copiar'; idOrigen: number }
+  | { tipo: 'descartar' };
