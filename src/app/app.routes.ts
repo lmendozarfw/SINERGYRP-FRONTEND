@@ -57,6 +57,10 @@ export const routes: Routes = [
               {
                 path: 'documentos',
                 loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/documentos/documentos-cxc.pagina').then(p => p.DocumentosCxcPagina)
+              },
+              {
+                path: 'aplicaciones-cobro',
+                loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/aplicar-cobro/aplicar-cobro-cxc.pagina').then(p => p.AplicarCobroCxcPagina)
               }
             ]
           }

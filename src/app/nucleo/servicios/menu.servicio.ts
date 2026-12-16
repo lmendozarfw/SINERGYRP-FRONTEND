@@ -80,7 +80,7 @@ const SECCIONES_MENU: SeccionMenu[] = [
           { etiqueta: 'Nueva factura', icono: 'receipt', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-factura' },
           { etiqueta: 'Nueva nota de cargo', icono: 'plus', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-nota-cargo' },
           { etiqueta: 'Nueva nota de crédito', icono: 'minus', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-nota-credito' },
-          { etiqueta: 'Aplicaciones de cobros', icono: 'credit-card', ruta: '' },
+          { etiqueta: 'Aplicaciones de cobros', icono: 'credit-card', ruta: '/app/tesoreria/cuentas-por-cobrar/aplicaciones-cobro' },
         ],
       },
       {

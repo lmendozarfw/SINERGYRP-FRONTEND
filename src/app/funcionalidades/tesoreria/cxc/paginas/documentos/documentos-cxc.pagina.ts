@@ -361,4 +361,8 @@ export class DocumentosCxcPagina {
   crearFactura(): void {
     this.router.navigate(['/app/tesoreria/cuentas-por-cobrar/documentos/nueva-factura']);
   }
+
+  aplicarCobro(): void {
+    this.router.navigate(['/app/tesoreria/cuentas-por-cobrar/aplicaciones-cobro']);
+  }
 }

@@ -48,7 +48,7 @@ import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autent
 
         <p-sidebar-main class="flex min-w-0 flex-col">
           <header
-            class="flex h-12 shrink-0 items-center gap-2 border-b border-ds-line bg-ds-surface px-3 lg:px-4"
+            class="pt-1 flex h-12 shrink-0 items-center gap-2 border-b border-ds-line bg-ds-surface px-3 lg:px-4"
           >
             <button
               type="button"
