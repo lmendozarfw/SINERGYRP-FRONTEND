@@ -66,6 +66,7 @@ export interface IOpcionCatalogo {
 }
 
 export interface IFamiliaMaterial {
+  id: number;
   codigo: string;
   descripcion: string;
 }

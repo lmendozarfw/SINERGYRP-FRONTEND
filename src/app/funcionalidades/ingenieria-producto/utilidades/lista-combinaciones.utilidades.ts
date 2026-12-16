@@ -7,9 +7,10 @@ import { IModelo } from '../modelos/modelo.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPrecostoCombinacion } from '../modelos/precosto.interface';
 import { IPieza } from '../modelos/pieza.interface';
+import { ITipoCambioPrecosto } from '../modelos/tipo-cambio.interface';
 import { consumoTalla, piezasConMaterial, piezasSinMaterial, valoresEfectivos } from './combinacion.utilidades';
 import { tallasCorrida, tallasDePuntos } from './corrida.utilidades';
-import { precostoPiezas, renglonesImporte } from './precosto.utilidades';
+import { precostoPiezas, renglonesImporte, tallasMaterialBase } from './precosto.utilidades';
 
 export interface IContextoListaCombinaciones {
   piezas: IPieza[];
@@ -20,6 +21,7 @@ export interface IContextoListaCombinaciones {
   parametros: IParametroCombinacion[];
   centrosCostos: IRegistroCatalogo[];
   fracciones: IRegistroCatalogo[];
+  tiposCambio: ITipoCambioPrecosto[];
 }
 
 export function resumenMateriales(combinacion: ICombinacion, modelo: IModelo, catalogoPiezas: IPieza[]): IResumenCaptura {
@@ -96,12 +98,14 @@ export function listaMateriales(modelo: IModelo, combinacion: ICombinacion, cont
   });
 }
 
-export function precostoListaMateriales(renglones: IRenglonListaMateriales[], combinacion: ICombinacion, contexto: IContextoListaCombinaciones): IPrecostoCombinacion {
+export function precostoListaMateriales(renglones: IRenglonListaMateriales[], modelo: IModelo, combinacion: ICombinacion, contexto: IContextoListaCombinaciones): IPrecostoCombinacion {
+  const corrida = contexto.corridas.find((item) => item.id === modelo.idCorrida);
+  const tallas = tallasMaterialBase(combinacion.detalle, tallasCorrida(corrida), corrida?.tallaBase ?? '');
   return precostoPiezas(
     renglones
       .filter((renglon) => renglon.tipo === 'pieza')
-      .map((renglon) => ({ idPiezaModelo: renglon.idPiezaModelo, codigoMaterial: renglon.codigoMaterial, consumo: renglon.consumo ?? 0 })),
-    contexto.materiales,
+      .map((renglon) => ({ idPiezaModelo: renglon.idPiezaModelo, codigoMaterial: renglon.codigoMaterial, consumo: renglon.consumo ?? 0, tallaMaterial: tallas.get(renglon.idPiezaModelo) ?? null })),
+    contexto,
     renglonesImporte(combinacion.detalle.importes ?? [], contexto.departamentos, contexto.centrosCostos),
   );
 }

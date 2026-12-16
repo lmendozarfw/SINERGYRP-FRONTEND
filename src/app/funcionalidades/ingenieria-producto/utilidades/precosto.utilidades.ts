@@ -1,31 +1,102 @@
 import { MONEDA_PRECOSTO } from '../constantes/ingenieria-producto.constantes';
 import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
 import { IRegistroBasico } from '../modelos/catalogo.interface';
-import { IImporteCombinacion } from '../modelos/combinacion.interface';
+import { IDetalleCombinacion, IImporteCombinacion } from '../modelos/combinacion.interface';
+import { ICorrida } from '../modelos/corrida.interface';
 import { IPiezaPrecosto, IPrecostoCombinacion, IRenglonImportePrecosto, IRenglonPrecosto } from '../modelos/precosto.interface';
+import { ITipoCambioPrecosto } from '../modelos/tipo-cambio.interface';
 import { proveedorVigente } from './proveedores.utilidades';
 
 const DECIMALES_PRECIO = { minimumFractionDigits: 2, maximumFractionDigits: 4 };
 const DECIMALES_COSTO = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+const DECIMALES_FACTOR = { minimumFractionDigits: 0, maximumFractionDigits: 4 };
 
-export function precioPieza(pieza: IPiezaPrecosto, materiales: Map<string, IMaterial>): IRenglonPrecosto {
-  const vacio: IRenglonPrecosto = { idPiezaModelo: pieza.idPiezaModelo, estado: 'sin-material', proveedor: null, precio: null, moneda: null, unidadCompra: null, costo: null };
+export interface IContextoPrecosto {
+  materiales: IMaterial[];
+  unidades: Pick<IRegistroBasico, 'id' | 'codigo'>[];
+  corridas: Pick<ICorrida, 'id' | 'tallas'>[];
+  tiposCambio: ITipoCambioPrecosto[];
+}
+
+export function factorMaterial(material: Pick<IMaterial, 'idUnidadCompra' | 'idUnidadConsumo' | 'factorEquivalencia'>): number | null {
+  if (material.idUnidadCompra === material.idUnidadConsumo) {
+    return 1;
+  }
+  return material.factorEquivalencia && material.factorEquivalencia > 0 ? material.factorEquivalencia : null;
+}
+
+export function tallasMaterialBase(detalle: Pick<IDetalleCombinacion, 'equivalencias'>, tallasModelo: string[], tallaBase: string): Map<number, string> {
+  const punto = tallasModelo.indexOf(tallaBase) + 1;
+  const tallas = new Map<number, string>();
+  if (!punto) {
+    return tallas;
+  }
+  for (const tamano of detalle.equivalencias ?? []) {
+    const talla = tamano.valores[punto];
+    if (tamano.tipo === 'tamano' && tamano.idPiezaModelo !== null && talla) {
+      tallas.set(tamano.idPiezaModelo, talla);
+    }
+  }
+  return tallas;
+}
+
+function precioProveedor(material: IMaterial, proveedor: IProveedorMaterial, tallaMaterial: string | null, corridas: IContextoPrecosto['corridas']): { precio: number; costoGeneral: boolean } {
+  if (!material.controlCorrida) {
+    return { precio: proveedor.precio, costoGeneral: false };
+  }
+  const corrida = corridas.find((item) => item.id === material.idCorrida);
+  const punto = tallaMaterial && corrida ? corrida.tallas.indexOf(tallaMaterial) + 1 : 0;
+  const porTalla = punto ? proveedor.costosPorPunto?.[punto] : undefined;
+  return porTalla === undefined ? { precio: proveedor.precio, costoGeneral: true } : { precio: porTalla, costoGeneral: false };
+}
+
+export function precioPieza(pieza: IPiezaPrecosto, contexto: IContextoPrecosto, materiales: Map<string, IMaterial>): IRenglonPrecosto {
+  const vacio: IRenglonPrecosto = {
+    idPiezaModelo: pieza.idPiezaModelo,
+    estado: 'sin-material',
+    proveedor: null,
+    precio: null,
+    moneda: null,
+    unidadCompra: null,
+    unidadConsumo: null,
+    factor: null,
+    tallaMaterial: null,
+    costoGeneral: false,
+    tipoCambio: null,
+    costo: null,
+  };
   if (!pieza.codigoMaterial) {
     return vacio;
   }
-  const proveedor = proveedorVigente(materiales.get(pieza.codigoMaterial));
-  if (!proveedor) {
+  const material = materiales.get(pieza.codigoMaterial);
+  const proveedor = proveedorVigente(material);
+  if (!material || !proveedor) {
     return { ...vacio, estado: 'sin-precio' };
   }
-  return {
-    idPiezaModelo: pieza.idPiezaModelo,
-    estado: proveedor.moneda === MONEDA_PRECOSTO ? 'calculado' : 'otra-moneda',
+  const unidad = (id: number | null) => contexto.unidades.find((item) => item.id === id)?.codigo ?? null;
+  const factor = factorMaterial(material);
+  const { precio, costoGeneral } = precioProveedor(material, proveedor, pieza.tallaMaterial, contexto.corridas);
+  const tipoCambio = proveedor.moneda === MONEDA_PRECOSTO ? null : contexto.tiposCambio.find((item) => item.moneda === proveedor.moneda) ?? null;
+  const renglon: IRenglonPrecosto = {
+    ...vacio,
     proveedor: proveedor.proveedor,
-    precio: proveedor.precio,
+    precio,
     moneda: proveedor.moneda,
-    unidadCompra: proveedor.unidadCompra,
-    costo: pieza.consumo * proveedor.precio,
+    unidadCompra: unidad(material.idUnidadCompra),
+    unidadConsumo: unidad(material.idUnidadConsumo),
+    factor,
+    tallaMaterial: material.controlCorrida ? pieza.tallaMaterial : null,
+    costoGeneral,
+    tipoCambio,
   };
+  if (factor === null) {
+    return { ...renglon, estado: 'sin-factor' };
+  }
+  const costo = (precio / factor) * pieza.consumo;
+  if (proveedor.moneda !== MONEDA_PRECOSTO && !tipoCambio) {
+    return { ...renglon, estado: 'otra-moneda', costo };
+  }
+  return { ...renglon, estado: 'calculado', costo: costo * (tipoCambio?.tipoCambio ?? 1) };
 }
 
 export function renglonesImporte(
@@ -43,12 +114,14 @@ export function renglonesImporte(
   });
 }
 
-export function precostoPiezas(piezas: IPiezaPrecosto[], materiales: IMaterial[], importes: IRenglonImportePrecosto[] = []): IPrecostoCombinacion {
-  const porCodigo = new Map(materiales.map((material) => [material.codigo, material]));
-  const renglones = piezas.map((pieza) => precioPieza(pieza, porCodigo));
+export function precostoPiezas(piezas: IPiezaPrecosto[], contexto: IContextoPrecosto, importes: IRenglonImportePrecosto[] = []): IPrecostoCombinacion {
+  const porCodigo = new Map(contexto.materiales.map((material) => [material.codigo, material]));
+  const renglones = piezas.map((pieza) => precioPieza(pieza, contexto, porCodigo));
   const calculados = renglones.filter((renglon) => renglon.estado === 'calculado');
   const totalMateriales = calculados.length ? calculados.reduce((suma, renglon) => suma + (renglon.costo ?? 0), 0) : null;
   const totalImportes = importes.reduce((suma, item) => suma + item.importe, 0);
+  const tiposCambio = new Map(calculados.filter((renglon) => renglon.tipoCambio).map((renglon) => [renglon.tipoCambio!.moneda, renglon.tipoCambio!]));
+  const contar = (estado: IRenglonPrecosto['estado']) => renglones.filter((renglon) => renglon.estado === estado).length;
   return {
     renglones,
     totalMateriales,
@@ -56,14 +129,24 @@ export function precostoPiezas(piezas: IPiezaPrecosto[], materiales: IMaterial[]
     totalImportes,
     total: totalMateriales === null && !importes.length ? null : (totalMateriales ?? 0) + totalImportes,
     moneda: MONEDA_PRECOSTO,
-    sinMaterial: renglones.filter((renglon) => renglon.estado === 'sin-material').length,
-    sinPrecio: renglones.filter((renglon) => renglon.estado === 'sin-precio').length,
-    otraMoneda: renglones.filter((renglon) => renglon.estado === 'otra-moneda').length,
+    tiposCambio: [...tiposCambio.values()],
+    sinMaterial: contar('sin-material'),
+    sinPrecio: contar('sin-precio'),
+    sinFactor: contar('sin-factor'),
+    otraMoneda: contar('otra-moneda'),
+    costoGeneral: calculados.filter((renglon) => renglon.costoGeneral).length,
   };
 }
 
-export function textoPrecioProveedor(proveedor: Pick<IProveedorMaterial, 'precio' | 'moneda' | 'unidadCompra'>): string {
-  return proveedor.precio.toLocaleString('es-MX', DECIMALES_PRECIO) + ' ' + proveedor.moneda + ' / ' + proveedor.unidadCompra;
+export function textoPrecioProveedor(precio: number, moneda: string, unidadCompra: string | null): string {
+  return precio.toLocaleString('es-MX', DECIMALES_PRECIO) + ' ' + moneda + ' / ' + (unidadCompra ?? '—');
+}
+
+export function textoFactor(factor: number | null, unidadCompra: string | null, unidadConsumo: string | null): string {
+  if (factor === null) {
+    return 'Sin factor';
+  }
+  return '1 ' + (unidadCompra ?? '—') + ' = ' + factor.toLocaleString('es-MX', DECIMALES_FACTOR) + ' ' + (unidadConsumo ?? '—');
 }
 
 export function textoPrecio(renglon: IRenglonPrecosto | undefined): string {
@@ -73,15 +156,41 @@ export function textoPrecio(renglon: IRenglonPrecosto | undefined): string {
   if (renglon.estado === 'sin-precio' || renglon.precio === null) {
     return 'Sin precio';
   }
-  return textoPrecioProveedor({ precio: renglon.precio, moneda: renglon.moneda ?? '', unidadCompra: renglon.unidadCompra ?? '' });
+  const partes = [textoPrecioProveedor(renglon.precio, renglon.moneda ?? '', renglon.unidadCompra)];
+  if (renglon.unidadCompra !== renglon.unidadConsumo || renglon.factor === null) {
+    partes.push(textoFactor(renglon.factor, renglon.unidadCompra, renglon.unidadConsumo));
+  }
+  if (renglon.costoGeneral) {
+    partes.push('costo general, sin talla');
+  } else if (renglon.tallaMaterial) {
+    partes.push('talla ' + renglon.tallaMaterial);
+  }
+  return partes.join(' · ');
 }
 
 export function textoCosto(renglon: IRenglonPrecosto | undefined): string {
-  if (!renglon || renglon.costo === null) {
+  if (!renglon) {
+    return '—';
+  }
+  if (renglon.estado === 'sin-factor') {
+    return 'Sin factor';
+  }
+  if (renglon.costo === null) {
     return '—';
   }
   const costo = renglon.costo.toLocaleString('es-MX', DECIMALES_COSTO);
-  return renglon.estado === 'otra-moneda' ? costo + ' ' + renglon.moneda + ' · no se suma' : costo;
+  return renglon.estado === 'otra-moneda' ? costo + ' ' + renglon.moneda + ' · sin tipo de cambio, no se suma' : costo;
+}
+
+export function textoFecha(fecha: string): string {
+  const [anio, mes, dia] = fecha.slice(0, 10).split('-');
+  return dia + '/' + mes + '/' + anio;
+}
+
+export function textoTiposCambio(precosto: IPrecostoCombinacion): string {
+  return precosto.tiposCambio
+    .map((item) => item.moneda + ': TC ' + item.tipoCambio.toLocaleString('es-MX', DECIMALES_PRECIO) + ' del ' + textoFecha(item.fecha))
+    .join(' · ');
 }
 
 export function textoMonto(monto: number | null, moneda = MONEDA_PRECOSTO): string {
@@ -105,8 +214,14 @@ export function avisosPrecosto(precosto: IPrecostoCombinacion): string[] {
   if (precosto.sinPrecio) {
     avisos.push(precosto.sinPrecio + (precosto.sinPrecio === 1 ? ' pieza con material sin precio' : ' piezas con material sin precio'));
   }
+  if (precosto.sinFactor) {
+    avisos.push(precosto.sinFactor + (precosto.sinFactor === 1 ? ' pieza con material sin factor' : ' piezas con material sin factor') + ' de compra a consumo');
+  }
   if (precosto.otraMoneda) {
-    avisos.push(precosto.otraMoneda + (precosto.otraMoneda === 1 ? ' pieza' : ' piezas') + ' en otra moneda (no se suman)');
+    avisos.push(precosto.otraMoneda + (precosto.otraMoneda === 1 ? ' pieza' : ' piezas') + ' en otra moneda sin tipo de cambio (no se suman)');
+  }
+  if (precosto.costoGeneral) {
+    avisos.push(precosto.costoGeneral + (precosto.costoGeneral === 1 ? ' pieza' : ' piezas') + ' con costo general, sin talla');
   }
   if (precosto.sinMaterial) {
     avisos.push(precosto.sinMaterial + (precosto.sinMaterial === 1 ? ' pieza sin material' : ' piezas sin material'));

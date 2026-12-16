@@ -59,7 +59,7 @@ export function fichaTecnica(
   return {
     cabecera: cabeceraFichaTecnica(modelo, combinacion, contexto, accesorios),
     materiales,
-    precosto: precostoListaMateriales(materiales, combinacion, contexto),
+    precosto: precostoListaMateriales(materiales, modelo, combinacion, contexto),
     consumo: consumoPorTalla(modelo, combinacion, contexto),
     versiones: [...combinacion.versiones].sort((a, b) => b.numero - a.numero),
   };

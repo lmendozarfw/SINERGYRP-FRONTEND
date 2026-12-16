@@ -43,6 +43,8 @@ import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
 import {
   avisosPrecosto,
   precostoPiezas,
+  tallasMaterialBase,
+  textoTiposCambio,
   renglonesImporte,
   textoCosto,
   textoImportesPrecosto,
@@ -51,6 +53,7 @@ import {
   textoTotalPrecosto,
 } from '../../../utilidades/precosto.utilidades';
 import { IRenglonPrecosto } from '../../../modelos/precosto.interface';
+import { ITipoCambioPrecosto } from '../../../modelos/tipo-cambio.interface';
 import { AlternarPrecostoComponente } from '../../comunes/alternar-precosto/alternar-precosto.componente';
 
 export interface IOpcionesDetalleCombinacion {
@@ -60,6 +63,7 @@ export interface IOpcionesDetalleCombinacion {
   unidades: IRegistroCatalogo[];
   corridas: ICorrida[];
   centrosCostos: IRegistroCatalogo[];
+  tiposCambio: ITipoCambioPrecosto[];
 }
 
 export interface IGuardarDetalle {
@@ -171,9 +175,10 @@ export class DetalleCombinacionComponente {
   protected readonly precosto = computed(() => {
     const consumos = new Map(this.piezasModelo().map((pieza) => [pieza.id, pieza.consumo]));
     const opciones = this.opciones();
+    const tallas = tallasMaterialBase(this.detalle(), this.tallas(), this.tallaBase());
     return precostoPiezas(
-      this.detalle().piezas.map((pieza) => ({ idPiezaModelo: pieza.idPiezaModelo, codigoMaterial: pieza.codigoMaterial, consumo: consumos.get(pieza.idPiezaModelo) ?? 0 })),
-      opciones.materiales,
+      this.detalle().piezas.map((pieza) => ({ idPiezaModelo: pieza.idPiezaModelo, codigoMaterial: pieza.codigoMaterial, consumo: consumos.get(pieza.idPiezaModelo) ?? 0, tallaMaterial: tallas.get(pieza.idPiezaModelo) ?? null })),
+      opciones,
       renglonesImporte(this.detalle().importes, opciones.departamentos, opciones.centrosCostos),
     );
   });
@@ -194,6 +199,7 @@ export class DetalleCombinacionComponente {
   protected readonly preciosPieza = computed(() => new Map<number, IRenglonPrecosto>(this.precosto().renglones.map((renglon) => [renglon.idPiezaModelo, renglon])));
   protected readonly totalPrecosto = computed(() => textoTotalPrecosto(this.precosto()));
   protected readonly avisosPrecosto = computed(() => avisosPrecosto(this.precosto()));
+  protected readonly tiposCambioPrecosto = computed(() => textoTiposCambio(this.precosto()));
 
   protected textoPrecioPieza(idPiezaModelo: number): string {
     const renglon = this.preciosPieza().get(idPiezaModelo);
@@ -202,6 +208,9 @@ export class DetalleCombinacionComponente {
     }
     if (renglon.estado === 'sin-precio') {
       return 'Material sin precio';
+    }
+    if (renglon.estado === 'sin-factor') {
+      return 'Precio ' + textoPrecio(renglon) + ' · falta el factor de compra a consumo';
     }
     return 'Precio ' + textoPrecio(renglon) + ' · costo por par ' + textoCosto(renglon);
   }
@@ -290,7 +299,7 @@ export class DetalleCombinacionComponente {
     if (idUnidadMedida === null) {
       return 'Las piezas no tienen unidad: asígnala en el catálogo de piezas.';
     }
-    return permitidos ? null : 'No hay materiales con esta unidad en los centros de trabajo del departamento.';
+    return permitidos ? null : 'No hay materiales con esta unidad de consumo en los centros de trabajo del departamento.';
   }
 
   protected actualizarPieza(idPiezaModelo: number, cambios: Partial<IDetallePiezaCombinacion>): void {

@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ETIQUETAS_ESTADO_COMBINACION } from '../../constantes/ingenieria-producto.constantes';
-import { avisosPrecosto, precostoPiezas, renglonesImporte, textoCosto, textoMaterialesPrecosto, textoMonto, textoPrecio, textoTotalPrecosto } from '../../utilidades/precosto.utilidades';
+import { avisosPrecosto, precostoPiezas, renglonesImporte, tallasMaterialBase, textoCosto, textoMaterialesPrecosto, textoMonto, textoPrecio, textoTiposCambio, textoTotalPrecosto } from '../../utilidades/precosto.utilidades';
+import { tallasCorrida } from '../../utilidades/corrida.utilidades';
 import { AlmacenDatosPrueba } from '../../datos-prueba/almacen-datos-prueba';
 import type { FichaTecnicaServicio } from '../ficha-tecnica.servicio';
 
@@ -27,9 +28,11 @@ export class FichaTecnicaServicioPrueba implements FichaTecnicaServicio {
     }
     const detalles = new Map(combinacion.detalle.piezas.map((pieza) => [pieza.idPiezaModelo, pieza.codigoMaterial]));
     const conMaterial = modelo.piezas.filter((piezaModelo) => this.datos.piezas.find((item) => item.id === piezaModelo.idPieza)?.tipo === 'pieza');
+    const corrida = this.datos.corridas.find((item) => item.id === modelo.idCorrida);
+    const tallas = tallasMaterialBase(combinacion.detalle, tallasCorrida(corrida), corrida?.tallaBase ?? '');
     const precosto = precostoPiezas(
-      conMaterial.map((piezaModelo) => ({ idPiezaModelo: piezaModelo.id, codigoMaterial: detalles.get(piezaModelo.id) ?? null, consumo: piezaModelo.consumo })),
-      this.datos.materiales,
+      conMaterial.map((piezaModelo) => ({ idPiezaModelo: piezaModelo.id, codigoMaterial: detalles.get(piezaModelo.id) ?? null, consumo: piezaModelo.consumo, tallaMaterial: tallas.get(piezaModelo.id) ?? null })),
+      { materiales: this.datos.materiales, unidades: this.datos.registros['unidades-medida'], corridas: this.datos.corridas, tiposCambio: this.datos.tiposCambio },
       renglonesImporte(combinacion.detalle.importes ?? [], this.datos.departamentos, this.datos.registros['centros-costos']),
     );
     const piezas = conMaterial.map((piezaModelo, indice) => {
@@ -43,6 +46,7 @@ export class FichaTecnicaServicioPrueba implements FichaTecnicaServicio {
         { texto: '', tamano: 9 },
         { texto: 'Materiales por par: ' + textoMaterialesPrecosto(precosto) + (avisosPrecosto(precosto).length ? '  (' + avisosPrecosto(precosto).join(' · ') + ')' : ''), tamano: 9 },
         ...precosto.importes.map((importe) => ({ texto: 'Importe ' + importe.departamento + ' · ' + importe.centroCosto + ': ' + textoMonto(importe.importe), tamano: 9 })),
+        ...(precosto.tiposCambio.length ? [{ texto: 'Moneda extranjera convertida con ' + textoTiposCambio(precosto), tamano: 9 }] : []),
         { texto: 'Precosto por par: ' + textoTotalPrecosto(precosto), tamano: 11 },
       ]
       : [];

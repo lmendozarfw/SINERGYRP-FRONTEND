@@ -44,6 +44,7 @@ export const FichaTecnicaStore = signalStore(
         parametros: catalogos.parametros(),
         centrosCostos: catalogos.registrosDe('centros-costos'),
         fracciones: catalogos.registrosDe('fracciones-arancelarias'),
+        tiposCambio: catalogos.tiposCambio(),
       };
       return fichaTecnica(actual, combinacion, contexto, catalogos.registrosDe('accesorios'));
     }),

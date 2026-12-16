@@ -100,7 +100,7 @@ export function materialesPermitidos(
   const centros = departamentos.find((departamento) => departamento.id === pieza.idDepartamento)?.centrosTrabajo.map((centro) => centro.idCentroTrabajo) ?? [];
   return materiales.filter((material) =>
     material.activo
-    && material.idUnidadMedida === pieza.idUnidadMedida
+    && material.idUnidadConsumo === pieza.idUnidadMedida
     && material.idsCentrosTrabajo.some((idCentro) => centros.includes(idCentro)),
   );
 }

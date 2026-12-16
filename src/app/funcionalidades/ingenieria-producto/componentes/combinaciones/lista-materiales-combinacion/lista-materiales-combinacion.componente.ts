@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { IRenglonListaMateriales } from '../../../modelos/lista-combinaciones.interface';
 import { IPrecostoCombinacion, IRenglonPrecosto } from '../../../modelos/precosto.interface';
-import { avisosPrecosto, textoCosto, textoMaterialesPrecosto, textoMonto, textoPrecio, textoTotalPrecosto } from '../../../utilidades/precosto.utilidades';
+import { avisosPrecosto, textoCosto, textoMaterialesPrecosto, textoMonto, textoPrecio, textoTiposCambio, textoTotalPrecosto } from '../../../utilidades/precosto.utilidades';
 
 @Component({
   selector: 'app-lista-materiales-combinacion',
@@ -24,6 +24,7 @@ export class ListaMaterialesCombinacionComponente {
   protected readonly materiales = computed(() => (this.precosto() ? textoMaterialesPrecosto(this.precosto()!) : '—'));
   protected readonly importes = computed(() => this.precosto()?.importes ?? []);
   protected readonly avisos = computed(() => (this.precosto() ? avisosPrecosto(this.precosto()!) : []));
+  protected readonly tiposCambio = computed(() => (this.precosto() ? textoTiposCambio(this.precosto()!) : ''));
   protected readonly textoPrecio = textoPrecio;
   protected readonly textoMonto = textoMonto;
   protected readonly textoCosto = textoCosto;

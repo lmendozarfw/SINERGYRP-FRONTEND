@@ -99,7 +99,8 @@
     </div>
     @if (conPrecosto()) {
       <p class="m-0 text-xs text-ds-muted">
-        Precio del proveedor principal por el consumo por par, sin convertir unidades (provisional), más los importes por departamento y centro de costos.
+        Precio del proveedor principal ÷ factor de compra a consumo × consumo por par, más los importes por departamento y centro de costos.
+        @if (tiposCambio()) { Moneda extranjera convertida con {{ tiposCambio() }}. }
         @if (avisos().length) { Pendiente: {{ avisos().join(' · ') }}. }
       </p>
     }

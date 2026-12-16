@@ -17,28 +17,6 @@ export class MaterialesServicioPrueba implements MaterialesServicio {
     return encontrado ? this.datos.responder(encontrado) : this.datos.rechazar('El registro ya no existe.');
   }
 
-  crear(entidad: IMaterial): Promise<IMaterial> {
-    if (this.datos.materiales.some((item) => item.codigo.toUpperCase() === entidad.codigo.toUpperCase())) {
-      return this.datos.rechazar('Ya existe un material con ese código.');
-    }
-    const nuevo = { ...entidad, id: this.datos.siguienteId(this.datos.materiales) };
-    this.datos.materiales = [nuevo, ...this.datos.materiales];
-    return this.datos.responder(nuevo);
-  }
-
-  actualizar(entidad: IMaterial): Promise<IMaterial> {
-    if (this.datos.materiales.some((item) => item.id !== entidad.id && item.codigo.toUpperCase() === entidad.codigo.toUpperCase())) {
-      return this.datos.rechazar('Ya existe un material con ese código.');
-    }
-    this.datos.materiales = this.datos.materiales.map((item) => (item.id === entidad.id ? { ...entidad } : item));
-    return this.datos.responder(entidad);
-  }
-
-  async eliminar(id: number): Promise<void> {
-    this.datos.materiales = this.datos.materiales.filter((item) => item.id !== id);
-    await this.datos.responder(null);
-  }
-
   listarFamilias(): Promise<IFamiliaMaterial[]> {
     return this.datos.responder(this.datos.familias);
   }

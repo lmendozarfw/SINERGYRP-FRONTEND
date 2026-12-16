@@ -1,9 +1,12 @@
-export type EstadoPrecioPieza = 'calculado' | 'sin-material' | 'sin-precio' | 'otra-moneda';
+import { ITipoCambioPrecosto } from './tipo-cambio.interface';
+
+export type EstadoPrecioPieza = 'calculado' | 'sin-material' | 'sin-precio' | 'sin-factor' | 'otra-moneda';
 
 export interface IPiezaPrecosto {
   idPiezaModelo: number;
   codigoMaterial: string | null;
   consumo: number;
+  tallaMaterial: string | null;
 }
 
 export interface IRenglonPrecosto {
@@ -13,6 +16,11 @@ export interface IRenglonPrecosto {
   precio: number | null;
   moneda: string | null;
   unidadCompra: string | null;
+  unidadConsumo: string | null;
+  factor: number | null;
+  tallaMaterial: string | null;
+  costoGeneral: boolean;
+  tipoCambio: ITipoCambioPrecosto | null;
   costo: number | null;
 }
 
@@ -31,7 +39,10 @@ export interface IPrecostoCombinacion {
   totalImportes: number;
   total: number | null;
   moneda: string;
+  tiposCambio: ITipoCambioPrecosto[];
   sinMaterial: number;
   sinPrecio: number;
+  sinFactor: number;
   otraMoneda: number;
+  costoGeneral: number;
 }

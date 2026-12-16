@@ -125,6 +125,7 @@ export class FichaModeloPagina {
     unidades: this.catalogos.registrosDe('unidades-medida'),
     corridas: this.catalogos.corridas(),
     centrosCostos: this.catalogos.registrosDe('centros-costos'),
+    tiposCambio: this.catalogos.tiposCambio(),
   }));
 
   protected readonly fraccionesArancelarias = computed(() => this.catalogos.registrosDe('fracciones-arancelarias'));

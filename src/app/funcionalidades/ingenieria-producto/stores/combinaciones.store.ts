@@ -56,6 +56,7 @@ export const CombinacionesStore = signalStore(
       parametros: catalogos.parametros(),
       centrosCostos: catalogos.registrosDe('centros-costos'),
       fracciones: catalogos.registrosDe('fracciones-arancelarias'),
+      tiposCambio: catalogos.tiposCambio(),
     }));
     return {
       contexto,
@@ -122,7 +123,8 @@ export const CombinacionesStore = signalStore(
       listaMateriales: lista,
       precosto: computed(() => {
         const fila = seleccionada();
-        return fila ? precostoListaMateriales(lista(), fila.combinacion, contexto()) : null;
+        const modelo = modeloSeleccionado();
+        return fila && modelo ? precostoListaMateriales(lista(), modelo, fila.combinacion, contexto()) : null;
       }),
       consumoPorTalla: computed(() => {
         const fila = seleccionada();

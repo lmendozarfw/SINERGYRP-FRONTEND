@@ -5,6 +5,7 @@ import { IHorma, IMolde } from '../modelos/horma-molde.interface';
 import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPieza, TipoPieza } from '../modelos/pieza.interface';
+import { ITipoCambioPrecosto } from '../modelos/tipo-cambio.interface';
 import { aplicarDiferencia, generarTallas } from '../utilidades/corrida.utilidades';
 
 function registros(filas: [number, string, string, string?, number?][]): IRegistroCatalogo[] {
@@ -246,16 +247,22 @@ export const PIEZAS_PRUEBA: IPieza[] = [
 ];
 
 export const FAMILIAS_MATERIAL_PRUEBA: IFamiliaMaterial[] = [
-  { codigo: 'PIE', descripcion: 'Pieles' },
-  { codigo: 'TEX', descripcion: 'Textiles' },
-  { codigo: 'ESP', descripcion: 'Espumas y entretelas' },
-  { codigo: 'SIN', descripcion: 'Sintéticos' },
-  { codigo: 'AVI', descripcion: 'Avíos' },
-  { codigo: 'CAS', descripcion: 'Cascos y contrafuertes' },
-  { codigo: 'PLA', descripcion: 'Plantas y plantillas' },
-  { codigo: 'SUE', descripcion: 'Suelas' },
-  { codigo: 'EMP', descripcion: 'Empaque' },
+  { id: 1, codigo: '00010', descripcion: 'Pieles' },
+  { id: 2, codigo: '00020', descripcion: 'Textiles' },
+  { id: 3, codigo: '00030', descripcion: 'Espumas y entretelas' },
+  { id: 4, codigo: '00040', descripcion: 'Sintéticos' },
+  { id: 5, codigo: '00050', descripcion: 'Avíos' },
+  { id: 6, codigo: '00060', descripcion: 'Cascos y contrafuertes' },
+  { id: 7, codigo: '00070', descripcion: 'Plantas y plantillas' },
+  { id: 8, codigo: '00080', descripcion: 'Suelas' },
+  { id: 9, codigo: '00090', descripcion: 'Empaque' },
 ];
+
+export const TIPOS_CAMBIO_PRUEBA: ITipoCambioPrecosto[] = [
+  { moneda: 'USD', tipoCambio: 18.2345, fecha: '2026-12-15' },
+];
+
+const UNIDAD = { PZA: 1, PAR: 2, PRS: 3, MTL: 4, M2: 6, DM2: 7, LAM: 8 } as const;
 
 const CURTIDORA = 'CURTIDORA DEL BAJIO';
 const PIELES_LEON = 'PIELES SELECTAS LEON';
@@ -267,71 +274,93 @@ const CASCOS = 'CASCOS DE SEGURIDAD';
 const PLANTAS = 'PLANTAS Y PLANTILLAS';
 const EMPAQUES = 'EMPAQUES Y CAJAS';
 
-const PROVEEDORES_PRUEBA: Record<string, [string, number, string][]> = {
-  PIEL02041: [[CURTIDORA, 92.5, 'MTL'], [PIELES_LEON, 96, 'MTL']],
-  PIEL02007: [[CURTIDORA, 92.5, 'MTL'], [PIELES_LEON, 96, 'MTL']],
-  SINT02006: [[TEXTILES, 41.3, 'MTL']],
-  SINT02005: [[TEXTILES, 41.3, 'MTL']],
-  SINT03001: [[ESPUMAS, 18.75, 'LAM']],
-  SINT03003: [[ESPUMAS, 18.75, 'LAM']],
-  SINT03026: [[ESPUMAS, 18.75, 'M2']],
-  SINT01030: [[SINTETICOS, 58, 'MTL']],
-  SINT01024: [[SINTETICOS, 58, 'MTL']],
-  SINT03004: [[ESPUMAS, 18.75, 'MTL']],
-  SINT01004: [[SINTETICOS, 58, 'M2']],
-  ACCE05045: [[AVIOS, 1.85, 'PRS']],
-  ACCE04016: [[AVIOS, 1.85, 'PAR']],
-  CASC01046: [[CASCOS, 24.6, 'PRS']],
-  CASC01062: [[CASCOS, 24.6, 'PRS']],
-  PLAN01006: [[PLANTAS, 31.4, 'PRS']],
-  ACCE01010: [[AVIOS, 1.85, 'PRS']],
-  SUEL01141: [['SUELAS GRAVITY', 118, 'PRS'], ['SUELAS DEL CENTRO', 124.5, 'PRS']],
-  CORD02008: [[AVIOS, 1.85, 'PRS']],
-  ACCE04032: [[EMPAQUES, 6.2, 'PZA']],
-  ACCE06044: [[EMPAQUES, 6.2, 'PZA']],
-  PLAN02071: [[PLANTAS, 31.4, 'PRS']],
-  CAJA01006: [[EMPAQUES, 6.2, 'PZA']],
+type ProveedorPrueba = [string, number, string?, Record<number, number>?];
+
+const PROVEEDORES_PRUEBA: Record<string, ProveedorPrueba[]> = {
+  PIEL02041: [[CURTIDORA, 925], [PIELES_LEON, 960]],
+  PIEL02007: [[CURTIDORA, 925], [PIELES_LEON, 960]],
+  SINT02006: [[TEXTILES, 41.3]],
+  SINT02005: [[TEXTILES, 41.3]],
+  SINT03001: [[ESPUMAS, 18.75]],
+  SINT03003: [[ESPUMAS, 18.75]],
+  SINT03026: [[ESPUMAS, 62.4]],
+  SINT01030: [[SINTETICOS, 58]],
+  SINT01024: [[SINTETICOS, 58]],
+  SINT03004: [[ESPUMAS, 18.75]],
+  SINT01004: [[SINTETICOS, 3.15, 'USD']],
+  ACCE05045: [[AVIOS, 1.85]],
+  ACCE04016: [[AVIOS, 1.85]],
+  CASC01046: [[CASCOS, 1.35, 'USD']],
+  CASC01062: [[CASCOS, 24.6]],
+  PLAN01006: [[PLANTAS, 31.4, 'MXN', { 5: 32.1, 6: 32.8, 7: 33.5, 8: 34.2 }]],
+  ACCE01010: [[AVIOS, 1.85]],
+  SUEL01141: [['SUELAS GRAVITY', 118, 'MXN', { 1: 112, 2: 114, 3: 116, 4: 118, 5: 120, 6: 122, 7: 124, 8: 126 }], ['SUELAS DEL CENTRO', 124.5]],
+  CORD02008: [[AVIOS, 1.85]],
+  ACCE04032: [[EMPAQUES, 6.2]],
+  ACCE06044: [[EMPAQUES, 6.2]],
+  PLAN02071: [[PLANTAS, 31.4, 'MXN', { 1: 29.5, 2: 30, 3: 30.5, 4: 31, 5: 31.5, 6: 32, 7: 32.5, 8: 33 }]],
+  CAJA01006: [[EMPAQUES, 6.2]],
 };
 
 function proveedoresPrueba(codigo: string): IProveedorMaterial[] {
-  return (PROVEEDORES_PRUEBA[codigo] ?? []).map(([proveedor, precio, unidadCompra], indice) => ({
+  return (PROVEEDORES_PRUEBA[codigo] ?? []).map(([proveedor, precio, moneda, costosPorPunto], indice) => ({
     id: indice + 1,
     proveedor,
     precio,
-    moneda: 'MXN',
-    unidadCompra,
+    moneda: moneda ?? 'MXN',
     principal: indice === 0,
+    ...(costosPorPunto ? { costosPorPunto } : {}),
   }));
 }
 
-function material(id: number, codigo: string, descripcion: string, idUnidadMedida: number, familia: string, idsCentrosTrabajo: number[], idCorrida: number | null = null): IMaterial {
-  return { id, codigo, descripcion, idUnidadMedida, familia, idsCentrosTrabajo, idCorrida, proveedores: proveedoresPrueba(codigo), activo: true };
+interface IOpcionesMaterialPrueba {
+  compra?: number;
+  factor?: number | null;
+  idCorrida?: number;
+}
+
+function material(id: number, codigo: string, descripcion: string, consumo: number, idFamilia: number, idsCentrosTrabajo: number[], opciones: IOpcionesMaterialPrueba = {}): IMaterial {
+  const compra = opciones.compra ?? consumo;
+  return {
+    id,
+    codigo,
+    descripcion,
+    idFamilia,
+    idUnidadCompra: compra,
+    idUnidadConsumo: consumo,
+    factorEquivalencia: opciones.factor === undefined ? (compra === consumo ? 1 : null) : opciones.factor,
+    controlCorrida: opciones.idCorrida !== undefined,
+    idCorrida: opciones.idCorrida ?? null,
+    idsCentrosTrabajo,
+    proveedores: proveedoresPrueba(codigo),
+    activo: true,
+  };
 }
 
 export const MATERIALES_PRUEBA: IMaterial[] = [
-  material(1, 'PIEL02041', 'MICROLEATHER G301 BLACK', 7, 'PIE', [1]),
-  material(2, 'PIEL02007', 'MICROPIEL GRABADO R8 NEGRO 2 MM SHANGDONG', 7, 'PIE', [1]),
-  material(3, 'SINT02006', 'PES AIRMESH A1705 RED 260 GSM', 7, 'TEX', [1, 2]),
-  material(4, 'SINT02005', 'PES AIRMESH A1705 BLACK 260 GSM', 7, 'TEX', [1, 2]),
-  material(5, 'SINT03001', 'ESPONJA 20 MM 18 KILOS', 7, 'ESP', [1]),
-  material(6, 'SINT03003', 'ESPONJA 5 MM 40 KILOS', 7, 'ESP', [1]),
-  material(7, 'SINT03026', 'ENTRETELA MONIA_ADVANCEEXU50150', 7, 'ESP', [1]),
-  material(8, 'SINT01030', 'PU PIG LEATHER A415 BLACK', 7, 'SIN', [1]),
-  material(9, 'SINT01024', 'MICROFIBER GC080 BLACK 0.8 MM', 7, 'SIN', [1]),
-  material(10, 'SINT03004', 'EVA NEGRA 1.5 CON STICKER', 7, 'ESP', [1]),
-  material(11, 'SINT01004', 'FIBRA DE VIDRIO', 7, 'SIN', [1]),
-  material(12, 'ACCE05045', 'OJILLO G-10 NEGRO', 1, 'AVI', [3]),
-  material(13, 'ACCE04016', 'KIT DE IMPRESIÓN PARA TRANSFER 35MM', 1, 'AVI', [3]),
-  material(14, 'CASC01046', 'CONTRAFUERTE RDXPRO', 2, 'CAS', [4], 3),
-  material(15, 'CASC01062', 'CASCO SAFE', 2, 'CAS', [4], 3),
-  material(16, 'PLAN01006', 'PLANTA ECCO POLI', 2, 'PLA', [4], 3),
-  material(17, 'ACCE01010', 'PUNTERA RDX PVC', 2, 'AVI', [4]),
-  material(18, 'SUEL01141', 'SUELA GRAVITY PLUS A NEGRA/ROJO', 2, 'SUE', [5], 3),
-  material(19, 'CORD02008', 'CORDON NEGRO ROJO OHIO', 2, 'AVI', [6]),
-  material(20, 'ACCE04032', 'ETIQUETA COLGANTE PEGADO 3', 1, 'EMP', [6]),
-  material(21, 'ACCE06044', 'PAPEL CAFE IMPRESO', 1, 'EMP', [6]),
-  material(22, 'PLAN02071', 'PLANTILLA AIRGONOMIC NEGRO/AQUA', 2, 'PLA', [6], 3),
-  material(23, 'CAJA01006', 'CAJA LINE ERGONOMIC', 1, 'EMP', [6]),
+  material(1, 'PIEL02041', 'MICROLEATHER G301 BLACK', UNIDAD.DM2, 1, [1], { compra: UNIDAD.M2, factor: 100 }),
+  material(2, 'PIEL02007', 'MICROPIEL GRABADO R8 NEGRO 2 MM SHANGDONG', UNIDAD.DM2, 1, [1], { compra: UNIDAD.M2, factor: 100 }),
+  material(3, 'SINT02006', 'PES AIRMESH A1705 RED 260 GSM', UNIDAD.DM2, 2, [1, 2], { compra: UNIDAD.MTL, factor: 140 }),
+  material(4, 'SINT02005', 'PES AIRMESH A1705 BLACK 260 GSM', UNIDAD.DM2, 2, [1, 2], { compra: UNIDAD.MTL, factor: 140 }),
+  material(5, 'SINT03001', 'ESPONJA 20 MM 18 KILOS', UNIDAD.DM2, 3, [1], { compra: UNIDAD.LAM, factor: 20 }),
+  material(6, 'SINT03003', 'ESPONJA 5 MM 40 KILOS', UNIDAD.DM2, 3, [1], { compra: UNIDAD.LAM, factor: 20 }),
+  material(7, 'SINT03026', 'ENTRETELA MONIA_ADVANCEEXU50150', UNIDAD.DM2, 3, [1], { compra: UNIDAD.M2 }),
+  material(8, 'SINT01030', 'PU PIG LEATHER A415 BLACK', UNIDAD.DM2, 4, [1], { compra: UNIDAD.MTL, factor: 137 }),
+  material(9, 'SINT01024', 'MICROFIBER GC080 BLACK 0.8 MM', UNIDAD.DM2, 4, [1], { compra: UNIDAD.MTL, factor: 137 }),
+  material(10, 'SINT03004', 'EVA NEGRA 1.5 CON STICKER', UNIDAD.DM2, 3, [1], { compra: UNIDAD.LAM, factor: 20 }),
+  material(11, 'SINT01004', 'FIBRA DE VIDRIO', UNIDAD.DM2, 4, [1], { compra: UNIDAD.M2, factor: 100 }),
+  material(12, 'ACCE05045', 'OJILLO G-10 NEGRO', UNIDAD.PZA, 5, [3]),
+  material(13, 'ACCE04016', 'KIT DE IMPRESIÓN PARA TRANSFER 35MM', UNIDAD.PZA, 5, [3]),
+  material(14, 'CASC01046', 'CONTRAFUERTE RDXPRO', UNIDAD.PAR, 6, [4], { compra: UNIDAD.PRS, factor: 1, idCorrida: 3 }),
+  material(15, 'CASC01062', 'CASCO SAFE', UNIDAD.PAR, 6, [4], { compra: UNIDAD.PRS, factor: 1, idCorrida: 3 }),
+  material(16, 'PLAN01006', 'PLANTA ECCO POLI', UNIDAD.PAR, 7, [4], { compra: UNIDAD.PRS, factor: 1, idCorrida: 3 }),
+  material(17, 'ACCE01010', 'PUNTERA RDX PVC', UNIDAD.PAR, 5, [4]),
+  material(18, 'SUEL01141', 'SUELA GRAVITY PLUS A NEGRA/ROJO', UNIDAD.PAR, 8, [5], { compra: UNIDAD.PRS, factor: 1, idCorrida: 3 }),
+  material(19, 'CORD02008', 'CORDON NEGRO ROJO OHIO', UNIDAD.PAR, 5, [6]),
+  material(20, 'ACCE04032', 'ETIQUETA COLGANTE PEGADO 3', UNIDAD.PZA, 9, [6]),
+  material(21, 'ACCE06044', 'PAPEL CAFE IMPRESO', UNIDAD.PZA, 9, [6]),
+  material(22, 'PLAN02071', 'PLANTILLA AIRGONOMIC NEGRO/AQUA', UNIDAD.PAR, 7, [6], { compra: UNIDAD.PRS, factor: 1, idCorrida: 3 }),
+  material(23, 'CAJA01006', 'CAJA LINE ERGONOMIC', UNIDAD.PZA, 9, [6]),
 ];
 
 export const PARAMETROS_COMBINACION_PRUEBA: IParametroCombinacion[] = [

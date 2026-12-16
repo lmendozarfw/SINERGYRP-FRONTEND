@@ -7,6 +7,7 @@ import { IMaterial } from '../modelos/material.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPieza } from '../modelos/pieza.interface';
+import { ITipoCambioPrecosto } from '../modelos/tipo-cambio.interface';
 import {
   CORRIDAS_PRUEBA,
   DEPARTAMENTOS_PRUEBA,
@@ -17,6 +18,7 @@ import {
   PARAMETROS_COMBINACION_PRUEBA,
   PIEZAS_PRUEBA,
   REGISTROS_CATALOGO_PRUEBA,
+  TIPOS_CAMBIO_PRUEBA,
 } from './catalogos.datos-prueba';
 import { MODELOS_PRUEBA } from './modelos.datos-prueba';
 
@@ -31,6 +33,7 @@ export class AlmacenDatosPrueba {
   piezas: IPieza[] = structuredClone(PIEZAS_PRUEBA);
   materiales: IMaterial[] = structuredClone(MATERIALES_PRUEBA);
   readonly familias = structuredClone(FAMILIAS_MATERIAL_PRUEBA);
+  readonly tiposCambio: ITipoCambioPrecosto[] = structuredClone(TIPOS_CAMBIO_PRUEBA);
   parametros: IParametroCombinacion[] = structuredClone(PARAMETROS_COMBINACION_PRUEBA);
   modelos: IModelo[] = structuredClone(MODELOS_PRUEBA);
 

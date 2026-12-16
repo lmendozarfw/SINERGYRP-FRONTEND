@@ -34,7 +34,7 @@
             <span class="text-ds-muted"> · materiales {{ materialesPrecosto() }} · importes {{ importesPrecosto() }}</span>
           </span>
           <span class="text-xs text-ds-muted">
-            Proveedor principal × consumo por par, sin convertir unidades (provisional), más importes por departamento{{ avisosPrecosto().length ? ' · pendiente: ' + avisosPrecosto().join(' · ') : '' }}
+            Precio del proveedor principal ÷ factor de compra a consumo × consumo por par, más importes por departamento{{ tiposCambioPrecosto() ? ' · ' + tiposCambioPrecosto() : '' }}{{ avisosPrecosto().length ? ' · pendiente: ' + avisosPrecosto().join(' · ') : '' }}
           </span>
         </div>
       }

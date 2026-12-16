@@ -26,7 +26,7 @@ const PESTANAS: IPestanaCatalogo[] = [
   { valor: 'moldes', titulo: 'Moldes', descripcion: 'Moldes de suela o inyección con su corrida y existencia por talla.' },
   { valor: 'piezas', titulo: 'Piezas', descripcion: 'Piezas y conceptos que forman los modelos, con su unidad, departamento, consumo y opciones.' },
   { valor: 'departamentos', titulo: 'Departamentos de producción', descripcion: 'Departamentos que procesan las piezas: unidad de negocio, utilidad, subdepartamentos, exclusiones del avance y centros de trabajo que definen qué materiales se permiten.' },
-  { valor: 'materiales', titulo: 'Materiales', descripcion: 'Materiales con su unidad, familia, corrida de material y los centros de trabajo donde se permiten.' },
+  { valor: 'materiales', titulo: 'Materiales', descripcion: 'Consulta de los materiales de Almacén: familia, unidad de compra y de consumo con su factor, control por corrida, centros de trabajo y proveedores.' },
   { valor: 'parametros-combinacion', titulo: 'Parámetros de combinación', descripcion: 'Qué conceptos forman el código de combinación y si llevan un valor fijo.' },
   ...DEFINICIONES_CATALOGO.map((definicion) => ({ valor: definicion.clave, titulo: definicion.titulo, descripcion: definicion.descripcion, definicion })),
 ];

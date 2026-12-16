@@ -3,29 +3,21 @@ export interface IProveedorMaterial {
   proveedor: string;
   precio: number;
   moneda: string;
-  unidadCompra: string;
   principal: boolean;
+  costosPorPunto?: Record<number, number>;
 }
 
 export interface IMaterial {
   id?: number;
   codigo: string;
   descripcion: string;
-  idUnidadMedida: number | null;
-  familia: string;
+  idFamilia: number | null;
+  idUnidadCompra: number | null;
+  idUnidadConsumo: number | null;
+  factorEquivalencia: number | null;
+  controlCorrida: boolean;
   idCorrida: number | null;
   idsCentrosTrabajo: number[];
   proveedores: IProveedorMaterial[];
   activo: boolean;
 }
-
-export const MATERIAL_VACIO: IMaterial = {
-  codigo: '',
-  descripcion: '',
-  idUnidadMedida: null,
-  familia: '',
-  idCorrida: null,
-  idsCentrosTrabajo: [],
-  proveedores: [],
-  activo: true,
-};

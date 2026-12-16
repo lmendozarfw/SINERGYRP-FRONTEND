@@ -8,6 +8,7 @@ import { IHorma, IModeloUso, IMolde } from '../modelos/horma-molde.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPieza } from '../modelos/pieza.interface';
+import { ITipoCambioPrecosto } from '../modelos/tipo-cambio.interface';
 import { DEFINICIONES_CATALOGO } from '../constantes/ingenieria-producto.constantes';
 import { CatalogosIngenieriaServicio } from '../servicios/catalogos-ingenieria.servicio';
 import { CorridasServicio } from '../servicios/corridas.servicio';
@@ -17,6 +18,7 @@ import { MoldesServicio } from '../servicios/moldes.servicio';
 import { MaterialesServicio } from '../servicios/materiales.servicio';
 import { ParametrosCombinacionServicio } from '../servicios/parametros-combinacion.servicio';
 import { PiezasServicio } from '../servicios/piezas.servicio';
+import { TiposCambioServicio } from '../servicios/tipos-cambio.servicio';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
 
 type EstadoCatalogosIngenieria = {
@@ -28,6 +30,7 @@ type EstadoCatalogosIngenieria = {
   piezas: IPieza[];
   materiales: IMaterial[];
   familias: IFamiliaMaterial[];
+  tiposCambio: ITipoCambioPrecosto[];
   parametros: IParametroCombinacion[];
   cargando: boolean;
   cargadoCompleto: boolean;
@@ -43,6 +46,7 @@ const estadoInicial: EstadoCatalogosIngenieria = {
   piezas: [],
   materiales: [],
   familias: [],
+  tiposCambio: [],
   parametros: [],
   cargando: false,
   cargadoCompleto: false,
@@ -62,6 +66,7 @@ export const CatalogosIngenieriaStore = signalStore(
     departamentosServicio = inject(DepartamentosServicio),
     hormasServicio = inject(HormasServicio),
     moldesServicio = inject(MoldesServicio),
+    tiposCambioServicio = inject(TiposCambioServicio),
     manejadorErrores = inject(ManejadorErroresServicio),
   ) => {
     async function ejecutar<T>(operacion: () => Promise<T>, relanzar = true): Promise<T | undefined> {
@@ -226,16 +231,6 @@ export const CatalogosIngenieriaStore = signalStore(
         }
       },
 
-      async guardarMaterial(material: IMaterial): Promise<void> {
-        await ejecutar(() => (material.id ? materialesServicio.actualizar(material) : materialesServicio.crear(material)));
-        patchState(store, { materiales: await materialesServicio.listar() });
-      },
-
-      async eliminarMaterial(id: number): Promise<void> {
-        await ejecutar(() => materialesServicio.eliminar(id));
-        patchState(store, { materiales: store.materiales().filter((material) => material.id !== id) });
-      },
-
       async listarParametros(): Promise<void> {
         const parametros = await ejecutar(() => parametrosServicio.listar(), false);
         if (parametros) {
@@ -262,13 +257,14 @@ export const CatalogosIngenieriaStore = signalStore(
           materialesServicio.listar(),
           materialesServicio.listarFamilias(),
           parametrosServicio.listar(),
+          tiposCambioServicio.listarUltimos(),
         ]), false);
         if (!resultado) {
           return;
         }
-        const [listas, corridas, departamentos, hormas, moldes, piezas, materiales, familias, parametros] = resultado;
+        const [listas, corridas, departamentos, hormas, moldes, piezas, materiales, familias, parametros, tiposCambio] = resultado;
         const registros = Object.fromEntries(DEFINICIONES_CATALOGO.map((definicion, indice) => [definicion.clave, listas[indice]]));
-        patchState(store, { registros, corridas, departamentos, hormas, moldes, piezas, materiales, familias, parametros, cargadoCompleto: true });
+        patchState(store, { registros, corridas, departamentos, hormas, moldes, piezas, materiales, familias, parametros, tiposCambio, cargadoCompleto: true });
       },
     };
   }),
