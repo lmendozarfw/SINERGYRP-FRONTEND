@@ -8,7 +8,7 @@ import { Drawer } from 'primeng/drawer';
 import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
-import { EtiquetaFormularioComponente } from '@compartido/componentes';
+import { EtiquetaFormularioComponente, AvisoInformativoComponente } from '@compartido/componentes';
 import {
   ETIQUETAS_CONCEPTO_COMBINACION,
   ETIQUETAS_ESTADO_COMBINACION,
@@ -24,7 +24,7 @@ import { OpcionesConceptos } from '../../../modelos/opciones-ficha.interface';
 @Component({
   selector: 'app-combinaciones-modelo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, PIcon, ButtonDirective, Dialog, Drawer, Select, Table, Tag, EtiquetaFormularioComponente, GaleriaFotosComponente, TablaAccesoriosComponente],
+  imports: [AvisoInformativoComponente, DatePipe, FormsModule, PIcon, ButtonDirective, Dialog, Drawer, Select, Table, Tag, EtiquetaFormularioComponente, GaleriaFotosComponente, TablaAccesoriosComponente],
   templateUrl: './combinaciones-modelo.componente.html',
 })
 export class CombinacionesModeloComponente {

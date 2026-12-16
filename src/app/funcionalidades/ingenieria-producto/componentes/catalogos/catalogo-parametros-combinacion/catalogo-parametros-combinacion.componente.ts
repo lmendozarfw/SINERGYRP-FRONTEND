@@ -1,9 +1,8 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PIcon } from '@primeicons/angular';
 import { Checkbox } from 'primeng/checkbox';
 import { Select } from 'primeng/select';
-import { IslaNotificacionesServicio } from '@compartido/componentes';
+import { IslaNotificacionesServicio, AvisoInformativoComponente } from '@compartido/componentes';
 import {
   CATALOGO_CONCEPTO_COMBINACION,
   ETIQUETAS_CONCEPTO_COMBINACION,
@@ -15,7 +14,7 @@ import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.s
 @Component({
   selector: 'app-catalogo-parametros-combinacion',
   templateUrl: './catalogo-parametros-combinacion.componente.html',
-  imports: [FormsModule, PIcon, Checkbox, Select],
+  imports: [AvisoInformativoComponente, FormsModule, Checkbox, Select],
 })
 export class CatalogoParametrosCombinacionComponente implements OnInit {
   private readonly isla = inject(IslaNotificacionesServicio);

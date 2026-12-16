@@ -15,10 +15,7 @@
     </section>
 
     @if (!editable()) {
-      <div class="ds-alert ds-alert--info" role="status">
-        <svg pIcon="lock" [size]="16" class="shrink-0"></svg>
-        <span class="text-sm">Solo se capturan SKU y equivalencia de combinaciones en borrador con el modelo en edición.</span>
-      </div>
+      <app-aviso-informativo severidad="info" icono="lock" [cerrable]="false" mensaje="Solo se capturan SKU y equivalencia de combinaciones en borrador con el modelo en edición." />
     }
 
     <section class="flex flex-col gap-3" aria-labelledby="titulo-sku">

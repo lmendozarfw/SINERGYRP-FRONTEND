@@ -1,16 +1,15 @@
 import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Textarea } from 'primeng/textarea';
-import { EtiquetaFormularioComponente } from '@compartido/componentes';
+import { EtiquetaFormularioComponente, AvisoInformativoComponente } from '@compartido/componentes';
 import { IDialogoVersion } from '../../../modelos/version.interface';
 
 @Component({
   selector: 'app-dialogo-version',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PIcon, ButtonDirective, Dialog, Textarea, EtiquetaFormularioComponente],
+  imports: [AvisoInformativoComponente, FormsModule, ButtonDirective, Dialog, Textarea, EtiquetaFormularioComponente],
   templateUrl: './dialogo-version.componente.html',
 })
 export class DialogoVersionComponente {

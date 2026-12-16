@@ -36,14 +36,7 @@
     </div>
   } @else {
     @if (intentoGuardar() && erroresGenerales().length) {
-      <div class="ds-alert ds-alert--error items-start" role="alert">
-        <svg pIcon="exclamation-triangle" [size]="18" class="shrink-0"></svg>
-        <ul class="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
-          @for (error of erroresGenerales(); track error) {
-            <li>{{ error }}</li>
-          }
-        </ul>
-      </div>
+      <app-aviso-informativo severidad="error" icono="exclamation-triangle" [cerrable]="false" [mensaje]="erroresGenerales().join(' · ')" />
     }
 
     <p-tabs [value]="pestana()" (valueChange)="cambiarPestana($event)">

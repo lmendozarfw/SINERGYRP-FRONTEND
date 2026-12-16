@@ -10,7 +10,7 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import { Tag } from 'primeng/tag';
-import { EtiquetaFormularioComponente } from '@compartido/componentes';
+import { EtiquetaFormularioComponente, AvisoInformativoComponente } from '@compartido/componentes';
 import {
   ETIQUETAS_ESTADO_COMBINACION,
   IMPORTE_MAXIMO_COMBINACION,
@@ -60,7 +60,7 @@ interface IOpcionMaterial {
 @Component({
   selector: 'app-detalle-combinacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe, FormsModule, PIcon, ButtonDirective, Checkbox, Dialog, InputNumber, InputText, Select, Tabs, TabList, Tab, TabPanels, TabPanel, Tag, EtiquetaFormularioComponente, AlternarPrecostoComponente],
+  imports: [AvisoInformativoComponente, DecimalPipe, FormsModule, PIcon, ButtonDirective, Checkbox, Dialog, InputNumber, InputText, Select, Tabs, TabList, Tab, TabPanels, TabPanel, Tag, EtiquetaFormularioComponente, AlternarPrecostoComponente],
   templateUrl: './detalle-combinacion.componente.html',
 })
 export class DetalleCombinacionComponente {
@@ -105,6 +105,14 @@ export class DetalleCombinacionComponente {
   })));
 
   protected readonly editable = computed(() => this.modeloEditable() && this.combinacion()?.estado === 'borrador');
+  protected readonly textoSoloLectura = computed(() => {
+    if (!this.modeloEditable()) {
+      return 'El modelo no está en edición: el detalle es de solo lectura.';
+    }
+    return this.combinacion()?.estado === 'obsoleta'
+      ? 'La combinación está obsoleta (solo lectura). Su detalle se conserva como referencia.'
+      : 'La combinación está liberada (solo lectura). Pásala a borrador en el paso 4; al liberarla otra vez sube la versión si hay cambios.';
+  });
 
   protected readonly dialogoCopia = signal(false);
   protected readonly idOrigenCopia = signal<number | null>(null);

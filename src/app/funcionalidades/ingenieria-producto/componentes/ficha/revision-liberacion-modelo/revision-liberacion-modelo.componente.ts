@@ -6,7 +6,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Tag } from 'primeng/tag';
 import { Textarea } from 'primeng/textarea';
-import { EtiquetaFormularioComponente } from '@compartido/componentes';
+import { EtiquetaFormularioComponente, AvisoInformativoComponente } from '@compartido/componentes';
 import {
   ETIQUETAS_ESTADO_COMBINACION,
   ETIQUETAS_EVENTO_MODELO,
@@ -24,7 +24,7 @@ import { IPrevisualizacionAutorizacion } from '../../../modelos/casos-uso.interf
 @Component({
   selector: 'app-revision-liberacion-modelo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, PIcon, ButtonDirective, Dialog, Tag, Textarea, EtiquetaFormularioComponente],
+  imports: [AvisoInformativoComponente, DatePipe, FormsModule, PIcon, ButtonDirective, Dialog, Tag, Textarea, EtiquetaFormularioComponente],
   templateUrl: './revision-liberacion-modelo.componente.html',
 })
 export class RevisionLiberacionModeloComponente {

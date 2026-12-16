@@ -4,7 +4,7 @@ import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
-import { EtiquetaFormularioComponente } from '@compartido/componentes';
+import { EtiquetaFormularioComponente, AvisoInformativoComponente } from '@compartido/componentes';
 import { ETIQUETAS_ESTADO_COMBINACION, LARGO_MAXIMO_EQUIVALENCIA, LARGO_MAXIMO_SKU } from '../../../constantes/ingenieria-producto.constantes';
 import { ICombinacion, IEquivalenciaCombinacion, IGuardarSku } from '../../../modelos/combinacion.interface';
 import { ICorrida } from '../../../modelos/corrida.interface';
@@ -14,7 +14,7 @@ import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
 @Component({
   selector: 'app-sku-combinacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PIcon, ButtonDirective, InputText, Select, EtiquetaFormularioComponente],
+  imports: [AvisoInformativoComponente, FormsModule, PIcon, ButtonDirective, InputText, Select, EtiquetaFormularioComponente],
   templateUrl: './sku-combinacion.componente.html',
 })
 export class SkuCombinacionComponente {

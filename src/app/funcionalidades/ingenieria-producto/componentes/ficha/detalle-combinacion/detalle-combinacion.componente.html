@@ -41,25 +41,11 @@
     </section>
 
     @if (!editable()) {
-      <div class="ds-alert ds-alert--info" role="status">
-        <svg pIcon="lock" [size]="16" class="shrink-0"></svg>
-        <span class="text-sm">
-          @if (!modeloEditable()) {
-            El modelo no está en edición: el detalle es de solo lectura.
-          } @else if (combinacion()?.estado === 'obsoleta') {
-            La combinación está obsoleta (solo lectura). Su detalle se conserva como referencia.
-          } @else {
-            La combinación está liberada (solo lectura). Pásala a borrador en el paso 4; al liberarla otra vez sube la versión si hay cambios.
-          }
-        </span>
-      </div>
+      <app-aviso-informativo severidad="info" icono="lock" [cerrable]="false" [mensaje]="textoSoloLectura()" />
     }
 
-    @if (avisoCopia()) {
-      <div class="ds-alert ds-alert--info" role="status">
-        <svg pIcon="copy" [size]="16" class="shrink-0"></svg>
-        <span class="text-sm">{{ avisoCopia() }}</span>
-      </div>
+    @if (avisoCopia(); as aviso) {
+      <app-aviso-informativo severidad="info" icono="copy" [cerrable]="false" [mensaje]="aviso" />
     }
 
     <p-tabs [value]="subpaso()" (valueChange)="subpaso.set($any($event))">

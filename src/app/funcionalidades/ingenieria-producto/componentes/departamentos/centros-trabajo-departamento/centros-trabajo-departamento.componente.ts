@@ -7,11 +7,12 @@ import { Select } from 'primeng/select';
 import { IOpcionCatalogo } from '../../../modelos/catalogo.interface';
 import { ICentroTrabajoDepartamento } from '../../../modelos/departamento.interface';
 import { agregarCentroTrabajo, cantidad, erroresCentroTrabajo, porcentajeAsignado } from '../../../utilidades/departamento.utilidades';
+import { AvisoInformativoComponente } from '@compartido/componentes';
 
 @Component({
   selector: 'app-centros-trabajo-departamento',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PIcon, ButtonDirective, InputNumber, Select],
+  imports: [AvisoInformativoComponente, FormsModule, PIcon, ButtonDirective, InputNumber, Select],
   templateUrl: './centros-trabajo-departamento.componente.html',
 })
 export class CentrosTrabajoDepartamentoComponente {

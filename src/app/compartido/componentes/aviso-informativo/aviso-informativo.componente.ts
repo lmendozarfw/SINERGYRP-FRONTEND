@@ -7,7 +7,7 @@ import { Message } from 'primeng/message';
   imports: [Message, PIcon],
   template: `
     <p-message [severity]="severidad()" [closable]="cerrable()">
-      <div class="flex items-center justify-start gap-2 h-8">
+      <div class="flex items-center justify-start gap-2 min-h-8">
         <div class="w-8 h-8 flex items-center justify-center rounded-ds-input bg-ds-navy-muted/20">
           <svg [pIcon]="icono()" [size]="18"></svg>
         </div>

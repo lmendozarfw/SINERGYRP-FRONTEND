@@ -12,18 +12,9 @@
   </div>
 
   @if (cabecera().estado === 'borrador') {
-    <div class="ds-alert ds-alert--warning" role="status">
-      <svg pIcon="exclamation-triangle" [size]="16" class="shrink-0"></svg>
-      <span class="text-sm">
-        <span class="font-semibold">{{ cabecera().versionLiberada ? 'Borrador · V' + cabecera().versionLiberada + ' vigente.' : 'Borrador · sin liberar.' }}</span>
-        {{ cabecera().versionLiberada ? 'Muestra el detalle actual, con cambios aún no liberados sobre la V' + cabecera().versionLiberada + ' que sigue vigente.' : 'La combinación nunca se ha liberado; el detalle todavía puede cambiar.' }}
-      </span>
-    </div>
+    <app-aviso-informativo severidad="warn" icono="exclamation-triangle" [cerrable]="false" [mensaje]="avisoBorrador()" />
   } @else if (cabecera().estado === 'obsoleta') {
-    <div class="ds-alert ds-alert--info" role="status">
-      <svg pIcon="info-circle" [size]="16" class="shrink-0"></svg>
-      <span class="text-sm"><span class="font-semibold">Combinación obsoleta.</span> Se conserva como referencia; no está vigente.</span>
-    </div>
+    <app-aviso-informativo severidad="info" icono="info-circle" [cerrable]="false" mensaje="Combinación obsoleta. Se conserva como referencia; no está vigente." />
   }
 
   <dl class="m-0 grid grid-cols-4 gap-x-6 gap-y-4 max-md:grid-cols-2">

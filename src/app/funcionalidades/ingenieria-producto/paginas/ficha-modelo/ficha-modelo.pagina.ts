@@ -4,18 +4,11 @@ import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { Skeleton } from 'primeng/skeleton';
 import { Tag } from 'primeng/tag';
-import {
-  AsistentePasosAccionesComponente,
-  AsistentePasosComponente,
-  DialogoConfirmacionServicio,
-  EncabezadoPaginaComponente,
-  IPasoAsistente,
-  IslaNotificacionesServicio,
-} from '@compartido/componentes';
+import { AsistentePasosAccionesComponente, AsistentePasosComponente, DialogoConfirmacionServicio, EncabezadoPaginaComponente, IPasoAsistente, IslaNotificacionesServicio, AvisoInformativoComponente } from '@compartido/componentes';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { ETIQUETAS_REVISION_MODELO, SEVERIDAD_REVISION_MODELO } from '../../constantes/ingenieria-producto.constantes';
 import { ICombinacion, IValoresCombinacion, ICopiaCombinacion, IAgregarFotosCombinacion, IFotoCombinacion, IGuardarDetalle, IGuardarSku } from '../../modelos/combinacion.interface';
-import { IAltaModelo } from '../../modelos/modelo.interface';
+import { IAltaModelo, EstadoRevisionModelo } from '../../modelos/modelo.interface';
 import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
 import { TipoVersion, IDialogoVersion } from '../../modelos/version.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
@@ -51,7 +44,7 @@ const PASOS: (IPasoAsistente & { descripcion: string })[] = [
 
 @Component({
   selector: 'app-ficha-modelo-pagina',
-  imports: [
+  imports: [AvisoInformativoComponente, 
     PIcon,
     ButtonDirective,
     Skeleton,
@@ -88,6 +81,13 @@ export class FichaModeloPagina {
   protected readonly pasos = PASOS;
   protected readonly pasoActual = signal(this.pasoInicial());
   protected readonly etiquetasRevision = ETIQUETAS_REVISION_MODELO;
+
+  protected avisoSoloLectura(estado: EstadoRevisionModelo): string {
+    const detalle = estado === 'autorizado'
+      ? 'Para cambiarlo usa «Nueva versión» en el paso 7. Las combinaciones se liberan en ese mismo paso.'
+      : 'Se autoriza o se rechaza en el paso 7.';
+    return 'Modelo ' + ETIQUETAS_REVISION_MODELO[estado].toLowerCase() + ' · solo lectura. ' + detalle;
+  }
   protected readonly severidadRevision = SEVERIDAD_REVISION_MODELO;
 
   protected readonly paso = computed(() => PASOS[this.pasoActual() - 1] ?? PASOS[0]);

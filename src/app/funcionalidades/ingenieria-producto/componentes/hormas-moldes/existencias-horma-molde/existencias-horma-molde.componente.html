@@ -5,10 +5,7 @@
   </header>
 
   @if (!tallas().length) {
-    <div class="ds-alert ds-alert--info" role="status">
-      <svg pIcon="info-circle" [size]="18" class="shrink-0"></svg>
-      <span class="text-sm">Elige la corrida en la pestaña de datos para capturar la existencia por talla.</span>
-    </div>
+    <app-aviso-informativo severidad="info" icono="info-circle" [cerrable]="false" mensaje="Elige la corrida en la pestaña de datos para capturar la existencia por talla." />
   } @else {
     <div class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10">
       @for (talla of tallas(); track talla; let indice = $index) {

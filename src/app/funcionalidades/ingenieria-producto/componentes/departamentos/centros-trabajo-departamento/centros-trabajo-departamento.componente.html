@@ -19,10 +19,7 @@
   </header>
 
   @if (!centros().length) {
-    <div class="ds-alert ds-alert--warning" role="status">
-      <svg pIcon="exclamation-triangle" [size]="18" class="shrink-0"></svg>
-      <span class="text-sm">Sin centros de trabajo, las piezas de este departamento no tendrán materiales permitidos en el detalle de combinación.</span>
-    </div>
+    <app-aviso-informativo severidad="warn" icono="exclamation-triangle" [cerrable]="false" mensaje="Sin centros de trabajo, las piezas de este departamento no tendrán materiales permitidos en el detalle de combinación." />
   }
 
   <div class="overflow-x-auto rounded-lg border border-ds-line">

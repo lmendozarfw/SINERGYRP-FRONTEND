@@ -10,10 +10,7 @@
         </ul>
       }
       @for (aviso of datos.avisos ?? []; track $index) {
-        <div class="ds-alert ds-alert--warning" role="status">
-          <svg pIcon="exclamation-triangle" [size]="16" class="shrink-0"></svg>
-          <span class="text-sm">{{ aviso }}</span>
-        </div>
+        <app-aviso-informativo severidad="warn" icono="exclamation-triangle" [cerrable]="false" [mensaje]="aviso" />
       }
       @if (datos.conMotivo) {
         <div class="ds-field">

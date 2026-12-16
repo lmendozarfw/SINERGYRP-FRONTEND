@@ -1,8 +1,5 @@
 <div class="flex flex-col gap-4">
-  <div class="ds-alert ds-alert--info" role="status">
-    <svg pIcon="info-circle" [size]="16" class="shrink-0"></svg>
-    <span class="text-sm">El código de combinación se arma en este orden fijo: modelo + los conceptos con «Usar» activo. Con valor fijo se usa ese valor; vacío = se elige en cada combinación. Se guarda sin guiones (máximo 60) y se muestra con guiones.</span>
-  </div>
+  <app-aviso-informativo severidad="info" icono="info-circle" [cerrable]="false" mensaje="El código de combinación se arma en este orden fijo: modelo + los conceptos con «Usar» activo. Con valor fijo se usa ese valor; vacío = se elige en cada combinación. Se guarda sin guiones (máximo 60) y se muestra con guiones." />
   <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
     <table class="w-full min-w-[720px] border-collapse text-sm">
       <thead>

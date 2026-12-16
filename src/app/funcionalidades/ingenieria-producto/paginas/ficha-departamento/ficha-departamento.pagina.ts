@@ -6,7 +6,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Skeleton } from 'primeng/skeleton';
 import { TabsModule } from 'primeng/tabs';
 import { Tag } from 'primeng/tag';
-import { EncabezadoPaginaComponente, IslaNotificacionesServicio } from '@compartido/componentes';
+import { EncabezadoPaginaComponente, IslaNotificacionesServicio, AvisoInformativoComponente } from '@compartido/componentes';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { UnidadNegocioStore } from '@funcionalidades/configuracion/stores/unidad-negocio.store';
 import {
@@ -42,7 +42,7 @@ type PestanaDepartamento = 'datos' | 'subdepartamentos' | 'exclusiones' | 'centr
 @Component({
   selector: 'app-ficha-departamento-pagina',
   templateUrl: './ficha-departamento.pagina.html',
-  imports: [
+  imports: [AvisoInformativoComponente, 
     PIcon,
     ButtonDirective,
     Skeleton,

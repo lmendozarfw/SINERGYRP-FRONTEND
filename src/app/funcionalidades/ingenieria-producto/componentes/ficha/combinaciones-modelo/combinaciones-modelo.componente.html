@@ -80,10 +80,7 @@
   [header]="origenCopia() ? 'Copiar combinación' : 'Agregar combinación'">
   <form class="flex flex-col gap-5" (submit)="$event.preventDefault(); confirmar()">
     @if (origenCopia(); as origen) {
-      <div class="ds-alert ds-alert--info" role="status">
-        <svg pIcon="copy" [size]="16" class="shrink-0"></svg>
-        <span class="text-sm">Se copia el detalle de {{ codigosConGuiones().get(origen.id) }} sin SKU ni fotos. Cambia al menos un valor; la copia nace en borrador.</span>
-      </div>
+      <app-aviso-informativo severidad="info" icono="copy" [cerrable]="false" [mensaje]="'Se copia el detalle de ' + (codigosConGuiones().get(origen.id) ?? '') + ' sin SKU ni fotos. Cambia al menos un valor; la copia nace en borrador.'" />
     }
     <p class="ds-body m-0 text-ds-muted">Solo aparecen los conceptos con «Usar» activo en Catálogos › Parámetros de combinación.</p>
     @for (item of conceptos(); track item.concepto) {

@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PIcon } from '@primeicons/angular';
 import { InputNumber } from 'primeng/inputnumber';
 import { MAXIMO_EXISTENCIA_TALLA } from '../../../constantes/ingenieria-producto.constantes';
 import { existenciaValida, totalExistencia } from '../../../utilidades/horma-molde.utilidades';
+import { AvisoInformativoComponente } from '@compartido/componentes';
 
 @Component({
   selector: 'app-existencias-horma-molde',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PIcon, InputNumber],
+  imports: [AvisoInformativoComponente, FormsModule, InputNumber],
   templateUrl: './existencias-horma-molde.componente.html',
 })
 export class ExistenciasHormaMoldeComponente {
