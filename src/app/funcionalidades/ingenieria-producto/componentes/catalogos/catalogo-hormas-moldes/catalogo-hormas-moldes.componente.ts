@@ -78,23 +78,47 @@ export class CatalogoHormasMoldesComponente implements OnInit {
     this.router.navigate(['/app/ingenieria-producto', this.etiquetas().ruta, registro.id]);
   }
 
-  protected confirmarEliminar(registro: IMolde): void {
+  protected async cambiarActivo(registro: IMolde): Promise<void> {
+    if (!registro.activo) {
+      await this.aplicarActivo(registro, true);
+      return;
+    }
     const etiquetas = this.etiquetas();
-    const titulo = etiquetas.singular[0].toUpperCase() + etiquetas.singular.slice(1);
+    let usos: number | null = null;
+    try {
+      usos = (this.esHorma() ? await this.store.modelosConHorma(registro.id!) : await this.store.modelosConMolde(registro.id!)).length;
+    } catch {
+      usos = null;
+    }
+    const lo = this.esHorma() ? 'la' : 'lo';
+    const textoUsos = usos === null
+      ? 'No se pudo consultar qué modelos ' + lo + ' usan; los que ya ' + lo + ' tienen ' + lo + ' conservan.'
+      : usos === 0
+        ? 'Ningún modelo ' + lo + ' usa.'
+        : usos === 1
+          ? '1 modelo ' + lo + ' usa y ' + lo + ' conservará.'
+          : usos + ' modelos ' + lo + ' usan y ' + lo + ' conservarán.';
     this.confirmacion.mostrar({
-      titulo: '¿Eliminar ' + etiquetas.singular + '?',
-      mensaje: 'Se eliminará ' + etiquetas.articulo + ' ' + etiquetas.singular + ' ' + registro.codigo + ' · ' + registro.descripcion + ' con su existencia por talla. Esta acción no se podrá deshacer.',
-      tipo: 'peligro',
-      textoAceptar: 'Eliminar',
+      titulo: '¿Desactivar ' + etiquetas.singular + '?',
+      mensaje: this.capital(etiquetas.articulo) + ' ' + etiquetas.singular + ' ' + registro.codigo + ' · ' + registro.descripcion + ' ya no se podrá elegir en modelos nuevos. ' + textoUsos + ' Puedes volver a activar' + lo + ' cuando quieras.',
+      tipo: 'advertencia',
+      textoAceptar: 'Desactivar',
       textoCancelar: 'Cancelar',
-      alConfirmar: async () => {
-        try {
-          await (this.esHorma() ? this.store.eliminarHorma(registro.id!) : this.store.eliminarMolde(registro.id!));
-          this.isla.exito(titulo + (this.esHorma() ? ' eliminada' : ' eliminado'));
-        } catch (error: unknown) {
-          this.isla.error('No se pudo eliminar ' + etiquetas.articulo + ' ' + etiquetas.singular, error instanceof Error ? error.message : undefined);
-        }
-      },
+      alConfirmar: () => this.aplicarActivo(registro, false),
     });
+  }
+
+  private async aplicarActivo(registro: IMolde, activo: boolean): Promise<void> {
+    const etiquetas = this.etiquetas();
+    try {
+      await (this.esHorma() ? this.store.cambiarActivoHorma(registro.id!, activo) : this.store.cambiarActivoMolde(registro.id!, activo));
+      this.isla.exito(this.capital(etiquetas.singular) + ' ' + (activo ? 'activad' : 'desactivad') + (this.esHorma() ? 'a' : 'o'), registro.codigo + ' · ' + registro.descripcion);
+    } catch (error: unknown) {
+      this.isla.error('No se pudo ' + (activo ? 'activar ' : 'desactivar ') + etiquetas.articulo + ' ' + etiquetas.singular, error instanceof Error ? error.message : undefined);
+    }
+  }
+
+  private capital(texto: string): string {
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
   }
 }

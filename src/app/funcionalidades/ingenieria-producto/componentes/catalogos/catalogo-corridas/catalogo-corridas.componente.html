@@ -32,7 +32,7 @@
           <td class="px-4 py-3">
             <div class="flex justify-end gap-1">
               <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + corrida.codigo" (click)="abrir(corrida)"><svg pIcon="pencil" [size]="15"></svg></button>
-              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + corrida.codigo" (click)="confirmarEliminar(corrida)"><svg pIcon="trash" [size]="15"></svg></button>
+              <button pButton type="button" variant="text" size="small" [severity]="corrida.activo ? 'danger' : 'success'" [attr.aria-label]="(corrida.activo ? 'Desactivar ' : 'Activar ') + corrida.codigo" [title]="corrida.activo ? 'Desactivar' : 'Activar'" (click)="cambiarActivo(corrida)"><svg [pIcon]="corrida.activo ? 'ban' : 'check-circle'" [size]="15"></svg></button>
             </div>
           </td>
         </tr>
@@ -189,6 +189,7 @@
       }
     </section>
 
+    <app-auditoria [auditoria]="auditoria()" />
     <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
       <button pButton type="button" variant="outlined" severity="secondary" (click)="drawerVisible.set(false)">Cancelar</button>
       <button pButton type="submit" [loading]="store.cargando()">Guardar corrida</button>

@@ -6,17 +6,18 @@ import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPieza, TipoPieza } from '../modelos/pieza.interface';
 import { ITipoCambioPrecosto } from '../modelos/tipo-cambio.interface';
+import { conAuditoria } from './auditoria.datos-prueba';
 import { aplicarDiferencia, generarTallas } from '../utilidades/corrida.utilidades';
 
 function registros(filas: [number, string, string, string?, number?][]): IRegistroCatalogo[] {
-  return filas.map(([id, codigo, descripcion, valorExtra, idRelacion]) => ({
+  return conAuditoria(filas.map(([id, codigo, descripcion, valorExtra, idRelacion]) => ({
     id,
     codigo,
     descripcion,
     valorExtra: valorExtra ?? '',
     idRelacion: idRelacion ?? null,
     activo: true,
-  }));
+  })));
 }
 
 export const REGISTROS_CATALOGO_PRUEBA: Record<ClaveCatalogoSimple, IRegistroCatalogo[]> = {
@@ -83,7 +84,7 @@ function departamento(id: number, codigo: string, descripcion: string, nombreCor
   };
 }
 
-export const DEPARTAMENTOS_PRUEBA: IDepartamento[] = [
+export const DEPARTAMENTOS_PRUEBA: IDepartamento[] = conAuditoria([
   departamento(1, '01', 'Corte', 'COR', 1, {
     diasProceso: 1,
     subdepartamentos: [
@@ -95,9 +96,9 @@ export const DEPARTAMENTOS_PRUEBA: IDepartamento[] = [
   departamento(3, '03', 'Montado', 'MON', 4, { diasProceso: 1, exclusiones: [{ tipo: 'linea', idReferencia: 2 }] }),
   departamento(4, '04', 'Ensuelado', 'ENS', 5, { diasProceso: 1 }),
   departamento(5, '05', 'Acabado', 'ACA', 6, { diasProceso: 1, generaUtilidad: true, tipoUtilidad: 'porcentaje', utilidad: 10 }),
-];
+], 10);
 
-export const HORMAS_PRUEBA: IHorma[] = [
+export const HORMAS_PRUEBA: IHorma[] = conAuditoria([
   {
     id: 1,
     codigo: '03',
@@ -124,18 +125,18 @@ export const HORMAS_PRUEBA: IHorma[] = [
     minutosVuelta: 40,
     existencias: [2, 4, 6, 8, 8, 8, 6, 4, 2, 0, 0],
   },
-];
+], 20);
 
-export const MOLDES_PRUEBA: IMolde[] = [
+export const MOLDES_PRUEBA: IMolde[] = conAuditoria([
   { id: 1, codigo: 'M01', descripcion: 'MOLDE INDUSTRIAL PU', idCorrida: 1, activo: true, existencias: [0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0] },
   { id: 2, codigo: 'M02', descripcion: 'MOLDE DAMA TR', idCorrida: 2, activo: true, existencias: [1, 1, 2, 2, 2, 2, 2, 1, 1, 0, 0] },
-];
+], 30);
 
 const TALLAS_C1 = generarTallas({ tallaInicial: 21, tallaFinal: 34.5, intervalo: 0.5 });
 const TALLAS_C2 = generarTallas({ tallaInicial: 22, tallaFinal: 27, intervalo: 0.5 });
 const TALLAS_CS1 = generarTallas({ tallaInicial: 1, tallaFinal: 8, intervalo: 1 });
 
-export const CORRIDAS_PRUEBA: ICorrida[] = [
+export const CORRIDAS_PRUEBA: ICorrida[] = conAuditoria([
   {
     id: 1,
     codigo: 'C1',
@@ -180,7 +181,7 @@ export const CORRIDAS_PRUEBA: ICorrida[] = [
     activo: true,
     equivalencias: [],
   },
-];
+], 40);
 
 function pieza(
   id: number,
@@ -212,7 +213,7 @@ function pieza(
 
 const CON_PORCENTAJE: Partial<IPieza> = { llevaPorcentajePunto: true, aplicaTolerancia: true };
 
-export const PIEZAS_PRUEBA: IPieza[] = [
+export const PIEZAS_PRUEBA: IPieza[] = conAuditoria([
   pieza(1, 'CHINELA PIEL', 'pieza', 7, 1, 2.8, { ...CON_PORCENTAJE, piezaBase: true }),
   pieza(4, 'CALZADOR PIEL', 'pieza', 7, 1, 1.2, CON_PORCENTAJE),
   pieza(17, 'CHALECOS PIEL', 'pieza', 7, 1, 0.9, CON_PORCENTAJE),
@@ -244,7 +245,7 @@ export const PIEZAS_PRUEBA: IPieza[] = [
     'FRECUENCIA', 'CORTE LASER', 'TROQUEL', 'SERIGRAFIA', 'MICROINYECCION', 'METATARSAL', 'BORDADO', 'TAMPOGRAFIA',
     'HILO', 'OBS. CORTE', 'OBS. PESPUNTE', 'OBS. SUPER', 'OBS. MONTADO', 'OBS. TERMINADO', 'FECHA DE ENTREGA ESPECIAL',
   ].map((descripcion, indice) => pieza(1001 + indice, descripcion, 'concepto', null, null, 0)),
-];
+], 50);
 
 export const FAMILIAS_MATERIAL_PRUEBA: IFamiliaMaterial[] = [
   { id: 1, codigo: '00010', descripcion: 'Pieles' },
@@ -337,7 +338,7 @@ function material(id: number, codigo: string, descripcion: string, consumo: numb
   };
 }
 
-export const MATERIALES_PRUEBA: IMaterial[] = [
+export const MATERIALES_PRUEBA: IMaterial[] = conAuditoria([
   material(1, 'PIEL02041', 'MICROLEATHER G301 BLACK', UNIDAD.DM2, 1, [1], { compra: UNIDAD.M2, factor: 100 }),
   material(2, 'PIEL02007', 'MICROPIEL GRABADO R8 NEGRO 2 MM SHANGDONG', UNIDAD.DM2, 1, [1], { compra: UNIDAD.M2, factor: 100 }),
   material(3, 'SINT02006', 'PES AIRMESH A1705 RED 260 GSM', UNIDAD.DM2, 2, [1, 2], { compra: UNIDAD.MTL, factor: 140 }),
@@ -361,16 +362,16 @@ export const MATERIALES_PRUEBA: IMaterial[] = [
   material(21, 'ACCE06044', 'PAPEL CAFE IMPRESO', UNIDAD.PZA, 9, [6]),
   material(22, 'PLAN02071', 'PLANTILLA AIRGONOMIC NEGRO/AQUA', UNIDAD.PAR, 7, [6], { compra: UNIDAD.PRS, factor: 1, idCorrida: 3 }),
   material(23, 'CAJA01006', 'CAJA LINE ERGONOMIC', UNIDAD.PZA, 9, [6]),
-];
+], 60);
 
 export const PARAMETROS_COMBINACION_PRUEBA: IParametroCombinacion[] = [
-  { id: 1, concepto: 'generacion', usar: false, valorFijo: null },
-  { id: 2, concepto: 'color', usar: true, valorFijo: null },
-  { id: 3, concepto: 'casco', usar: true, valorFijo: null },
-  { id: 4, concepto: 'accesorios', usar: true, valorFijo: null },
-  { id: 5, concepto: 'marca', usar: true, valorFijo: '001' },
-  { id: 6, concepto: 'clasificacion', usar: false, valorFijo: null },
-  { id: 7, concepto: 'material', usar: true, valorFijo: null },
+  { id: 1, numero: 1, concepto: 'generacion', usar: false, valorFijo: null },
+  { id: 2, numero: 2, concepto: 'color', usar: true, valorFijo: null },
+  { id: 3, numero: 3, concepto: 'casco', usar: true, valorFijo: null },
+  { id: 4, numero: 4, concepto: 'accesorios', usar: true, valorFijo: null },
+  { id: 5, numero: 5, concepto: 'marca', usar: true, valorFijo: '001' },
+  { id: 6, numero: 6, concepto: 'clasificacion', usar: false, valorFijo: null },
+  { id: 7, numero: 7, concepto: 'material', usar: true, valorFijo: null },
 ];
 
 export const PERMISOS_PRUEBA_INGENIERIA = ['autorizar-modelo', 'liberar-combinacion'];

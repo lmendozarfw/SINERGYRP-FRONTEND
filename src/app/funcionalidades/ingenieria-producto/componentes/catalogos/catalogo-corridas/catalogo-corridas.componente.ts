@@ -14,6 +14,9 @@ import { LARGO_MAXIMO_TALLA, PUNTOS_MAXIMOS_CORRIDA } from '../../../constantes/
 import { CORRIDA_VACIA, ICorrida, IEquivalenciaCorrida } from '../../../modelos/corrida.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
 import { rangoCorrida } from '../../../utilidades/corrida.utilidades';
+import { auditoriaDe, sinAuditoria } from '../../../utilidades/auditoria.utilidades';
+import { AuditoriaComponente } from '../../comunes/auditoria/auditoria.componente';
+import { IAuditoria } from '../../../modelos/auditoria.interface';
 
 type DatosCorrida = Omit<ICorrida, 'equivalencias' | 'tallas' | 'tallaBase'>;
 
@@ -22,7 +25,7 @@ type IEquivalenciaEdicion = Omit<IEquivalenciaCorrida, 'valores'> & { valores: s
 @Component({
   selector: 'app-catalogo-corridas',
   templateUrl: './catalogo-corridas.componente.html',
-  imports: [FormsModule, FormField, PIcon, ButtonDirective, Drawer, InputNumber, InputText, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
+  imports: [FormsModule, FormField, PIcon, ButtonDirective, Drawer, InputNumber, InputText, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente, AuditoriaComponente],
 })
 export class CatalogoCorridasComponente implements OnInit {
   private readonly injector = inject(Injector);
@@ -43,6 +46,7 @@ export class CatalogoCorridasComponente implements OnInit {
   ];
 
   protected readonly drawerVisible = signal(false);
+  protected readonly auditoria = signal<IAuditoria | null>(null);
   protected readonly intentoGuardar = signal(false);
   private readonly datos = signal<DatosCorrida>(this.sinEquivalencias(CORRIDA_VACIA));
   protected readonly tallas = signal<string[]>([]);
@@ -75,6 +79,7 @@ export class CatalogoCorridasComponente implements OnInit {
 
   protected abrir(corrida?: ICorrida): void {
     const base = corrida ?? CORRIDA_VACIA;
+    this.auditoria.set(auditoriaDe(corrida));
     this.datos.set(this.sinEquivalencias(base));
     this.tallas.set([...base.tallas]);
     this.indiceBase.set(Math.max(0, base.tallas.indexOf(base.tallaBase)));
@@ -199,26 +204,32 @@ export class CatalogoCorridasComponente implements OnInit {
     }
   }
 
-  protected confirmarEliminar(corrida: ICorrida): void {
+  protected cambiarActivo(corrida: ICorrida): void {
+    if (!corrida.activo) {
+      this.aplicarActivo(corrida, true);
+      return;
+    }
     this.confirmacion.mostrar({
-      titulo: '¿Eliminar corrida?',
-      mensaje: 'Se eliminará la corrida ' + corrida.codigo + '. Esta acción no se podrá deshacer.',
-      tipo: 'peligro',
-      textoAceptar: 'Eliminar',
+      titulo: '¿Desactivar corrida?',
+      mensaje: 'La corrida ' + corrida.codigo + ' ya no se podrá elegir en modelos nuevos. Los modelos, hormas y materiales que ya la usan la conservan. Puedes volver a activarla cuando quieras.',
+      tipo: 'advertencia',
+      textoAceptar: 'Desactivar',
       textoCancelar: 'Cancelar',
-      alConfirmar: async () => {
-        try {
-          await this.store.eliminarCorrida(corrida.id!);
-          this.isla.exito('Corrida eliminada');
-        } catch (error: unknown) {
-          this.isla.error('No se pudo eliminar la corrida', error instanceof Error ? error.message : undefined);
-        }
-      },
+      alConfirmar: () => this.aplicarActivo(corrida, false),
     });
   }
 
+  private async aplicarActivo(corrida: ICorrida, activo: boolean): Promise<void> {
+    try {
+      await this.store.cambiarActivoCorrida(corrida.id!, activo);
+      this.isla.exito(activo ? 'Corrida activada' : 'Corrida desactivada', corrida.codigo + ' · ' + corrida.descripcion);
+    } catch (error: unknown) {
+      this.isla.error('No se pudo ' + (activo ? 'activar' : 'desactivar') + ' la corrida', error instanceof Error ? error.message : undefined);
+    }
+  }
+
   private sinEquivalencias(corrida: ICorrida): DatosCorrida {
-    const { equivalencias, tallas, tallaBase, ...datos } = corrida;
+    const { equivalencias, tallas, tallaBase, ...datos } = sinAuditoria(corrida);
     return { ...datos };
   }
 }

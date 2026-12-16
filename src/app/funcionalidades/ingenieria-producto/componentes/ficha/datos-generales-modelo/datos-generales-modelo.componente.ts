@@ -27,6 +27,8 @@ import { piezasConMaterial } from '../../../utilidades/combinacion.utilidades';
 import { etiquetaColeccion } from '../../../utilidades/filtros-modelo.utilidades';
 import { agregarFotos, marcarFotoPrincipal, quitarFoto } from '../../../utilidades/fotos.utilidades';
 import { GaleriaFotosComponente } from '../../comunes/galeria-fotos/galeria-fotos.componente';
+import { auditoriaDe } from '../../../utilidades/auditoria.utilidades';
+import { AuditoriaComponente } from '../../comunes/auditoria/auditoria.componente';
 import { IOpcionesDatosGenerales } from '../../../modelos/opciones-ficha.interface';
 
 type IOpcionRegistro = Pick<IRegistroCatalogo, 'id' | 'codigo' | 'descripcion' | 'activo'>;
@@ -34,13 +36,14 @@ type IOpcionRegistro = Pick<IRegistroCatalogo, 'id' | 'codigo' | 'descripcion' |
 @Component({
   selector: 'app-datos-generales-modelo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormField, PIcon, ButtonDirective, InputText, Select, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente, GaleriaFotosComponente],
+  imports: [DatePipe, FormField, PIcon, ButtonDirective, InputText, Select, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente, GaleriaFotosComponente, AuditoriaComponente],
   templateUrl: './datos-generales-modelo.componente.html',
 })
 export class DatosGeneralesModeloComponente {
   private readonly injector = inject(Injector);
 
   readonly modelo = input<IModelo | null>(null);
+  protected readonly auditoriaModelo = computed(() => auditoriaDe(this.modelo()));
   readonly opciones = input.required<IOpcionesDatosGenerales>();
   readonly procesando = input(false);
 
@@ -108,7 +111,7 @@ export class DatosGeneralesModeloComponente {
       comercioExterior: [
         { etiqueta: 'Clave SAT', valor: modelo.claveSat || 'Sin capturar' },
       ],
-      anioAlta: String(modelo.fechaAlta.getFullYear()),
+      anioAlta: String(modelo.creadoEn.getFullYear()),
       piezasPorPar: piezasConMaterial(modelo.piezas, opciones.piezas).length,
     };
   });

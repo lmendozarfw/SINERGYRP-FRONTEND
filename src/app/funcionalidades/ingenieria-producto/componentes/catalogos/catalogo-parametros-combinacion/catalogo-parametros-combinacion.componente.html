@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-4">
-  <app-aviso-informativo severidad="info" icono="info-circle" [cerrable]="false" mensaje="El código de combinación se arma en este orden fijo: modelo + los conceptos con «Usar» activo. Con valor fijo se usa ese valor; vacío = se elige en cada combinación. Se guarda sin guiones (máximo 60) y se muestra con guiones." />
+  <app-aviso-informativo severidad="info" icono="info-circle" [cerrable]="false" mensaje="El código de combinación se arma en este orden fijo: modelo + los conceptos con «Usar» activo. Con valor fijo se usa ese valor; vacío = se elige en cada combinación. Se guarda sin guiones (máximo 60) y se muestra con guiones. Los parámetros son de la empresa con la que iniciaste sesión." />
   <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
     <table class="w-full min-w-[720px] border-collapse text-sm">
       <thead>
@@ -20,7 +20,10 @@
         @for (fila of filas(); track fila.parametro!.id) {
           <tr class="border-b border-ds-line last:border-b-0">
             <td class="px-4 py-3 tabular-nums text-ds-muted">{{ fila.posicion }}</td>
-            <td class="px-4 py-3 font-semibold text-ds-ink">{{ etiquetas[fila.parametro!.concepto] }}</td>
+            <td class="px-4 py-3">
+              <span class="block font-semibold text-ds-ink">{{ etiquetas[fila.parametro!.concepto] }}</span>
+              <span class="text-xs text-ds-muted">Concepto {{ fila.parametro!.numero }}</span>
+            </td>
             <td class="px-4 py-3">
               <p-checkbox [binary]="true" [ngModel]="fila.parametro!.usar" (ngModelChange)="actualizar(fila.parametro!, { usar: $event })" [ariaLabel]="'Usar ' + etiquetas[fila.parametro!.concepto]" />
             </td>

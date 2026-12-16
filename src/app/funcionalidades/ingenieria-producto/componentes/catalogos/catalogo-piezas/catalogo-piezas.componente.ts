@@ -17,11 +17,14 @@ import { LARGO_MAXIMO_NUMERO_PIEZA } from '../../../constantes/ingenieria-produc
 import { ClaveCatalogoSimple } from '../../../modelos/catalogo.interface';
 import { IPieza, PIEZA_VACIA } from '../../../modelos/pieza.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
+import { IAuditoria } from '../../../modelos/auditoria.interface';
+import { auditoriaDe, sinAuditoria } from '../../../utilidades/auditoria.utilidades';
+import { AuditoriaComponente } from '../../comunes/auditoria/auditoria.componente';
 
 @Component({
   selector: 'app-catalogo-piezas',
   templateUrl: './catalogo-piezas.componente.html',
-  imports: [SearchInputComponent, DecimalPipe, FormField, PIcon, ButtonDirective, Checkbox, Drawer, InputNumber, InputText, Paginator, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
+  imports: [SearchInputComponent, DecimalPipe, FormField, PIcon, ButtonDirective, Checkbox, Drawer, InputNumber, InputText, Paginator, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente, AuditoriaComponente],
 })
 export class CatalogoPiezasComponente implements OnInit {
   private readonly injector = inject(Injector);
@@ -33,6 +36,7 @@ export class CatalogoPiezasComponente implements OnInit {
   protected readonly primeraFila = signal(0);
   protected readonly registrosPorPagina = signal(10);
   protected readonly drawerVisible = signal(false);
+  protected readonly auditoria = signal<IAuditoria | null>(null);
   private readonly datos = signal<IPieza>({ ...PIEZA_VACIA });
   protected readonly formulario = form(this.datos, (campo) => {
     required(campo.codigo, { message: 'El número es obligatorio.' });
@@ -104,7 +108,8 @@ export class CatalogoPiezasComponente implements OnInit {
   }
 
   protected abrir(pieza?: IPieza): void {
-    this.datos.set({ ...PIEZA_VACIA, ...pieza });
+    this.auditoria.set(auditoriaDe(pieza));
+    this.datos.set({ ...PIEZA_VACIA, ...(pieza ? sinAuditoria(pieza) : {}) });
     this.formulario().reset();
     this.drawerVisible.set(true);
   }
@@ -130,21 +135,27 @@ export class CatalogoPiezasComponente implements OnInit {
     }
   }
 
-  protected confirmarEliminar(pieza: IPieza): void {
+  protected cambiarActivo(pieza: IPieza): void {
+    if (!pieza.activo) {
+      this.aplicarActivo(pieza, true);
+      return;
+    }
     this.confirmacion.mostrar({
-      titulo: '¿Eliminar pieza?',
-      mensaje: 'Se eliminará la pieza ' + pieza.codigo + ' · ' + pieza.descripcion + '. Esta acción no se podrá deshacer.',
-      tipo: 'peligro',
-      textoAceptar: 'Eliminar',
+      titulo: '¿Desactivar pieza?',
+      mensaje: 'La pieza ' + pieza.codigo + ' · ' + pieza.descripcion + ' ya no se podrá agregar a modelos. Los modelos que ya la tienen la conservan. Puedes volver a activarla cuando quieras.',
+      tipo: 'advertencia',
+      textoAceptar: 'Desactivar',
       textoCancelar: 'Cancelar',
-      alConfirmar: async () => {
-        try {
-          await this.store.eliminarPieza(pieza.id!);
-          this.isla.exito('Pieza eliminada');
-        } catch (error: unknown) {
-          this.isla.error('No se pudo eliminar la pieza', error instanceof Error ? error.message : undefined);
-        }
-      },
+      alConfirmar: () => this.aplicarActivo(pieza, false),
     });
+  }
+
+  private async aplicarActivo(pieza: IPieza, activo: boolean): Promise<void> {
+    try {
+      await this.store.cambiarActivoPieza(pieza.id!, activo);
+      this.isla.exito(activo ? 'Pieza activada' : 'Pieza desactivada', pieza.codigo + ' · ' + pieza.descripcion);
+    } catch (error: unknown) {
+      this.isla.error('No se pudo ' + (activo ? 'activar' : 'desactivar') + ' la pieza', error instanceof Error ? error.message : undefined);
+    }
   }
 }

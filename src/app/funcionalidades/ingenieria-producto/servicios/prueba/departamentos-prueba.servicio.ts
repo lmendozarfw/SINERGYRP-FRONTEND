@@ -20,7 +20,7 @@ export class DepartamentosServicioPrueba implements DepartamentosServicio {
     if (this.codigoOcupado(entidad)) {
       return this.datos.rechazar('Ya existe un departamento con el código ' + entidad.codigo + '.');
     }
-    const nuevo = { ...entidad, id: this.datos.siguienteId(this.datos.departamentos) };
+    const nuevo = this.datos.alta({ ...entidad, id: this.datos.siguienteId(this.datos.departamentos) });
     this.datos.departamentos = [...this.datos.departamentos, nuevo];
     return this.datos.responder(nuevo);
   }
@@ -32,18 +32,19 @@ export class DepartamentosServicioPrueba implements DepartamentosServicio {
     if (this.codigoOcupado(entidad)) {
       return this.datos.rechazar('Ya existe un departamento con el código ' + entidad.codigo + '.');
     }
-    this.datos.departamentos = this.datos.departamentos.map((item) => (item.id === entidad.id ? { ...entidad } : item));
-    return this.datos.responder(entidad);
+    const actualizado = this.datos.cambio(this.datos.departamentos.find((item) => item.id === entidad.id), entidad);
+    this.datos.departamentos = this.datos.departamentos.map((item) => (item.id === entidad.id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 
-  async eliminar(id: number): Promise<void> {
-    const piezas = this.datos.piezas.filter((pieza) => pieza.idDepartamento === id).length;
-    const piezasModelo = this.datos.modelos.reduce((total, modelo) => total + modelo.piezas.filter((pieza) => pieza.idDepartamento === id).length, 0);
-    if (piezas || piezasModelo) {
-      return this.datos.rechazar('El departamento está asignado a ' + (piezas + piezasModelo) + ' piezas del catálogo o de modelos.');
+  cambiarActivo(id: number, activo: boolean): Promise<IDepartamento> {
+    const actual = this.datos.departamentos.find((item) => item.id === id);
+    if (!actual) {
+      return this.datos.rechazar('El departamento ya no existe.');
     }
-    this.datos.departamentos = this.datos.departamentos.filter((item) => item.id !== id);
-    await this.datos.responder(null);
+    const actualizado = this.datos.cambio(actual, { ...actual, activo });
+    this.datos.departamentos = this.datos.departamentos.map((item) => (item.id === id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 
   private codigoOcupado(entidad: IDepartamento): boolean {

@@ -1,3 +1,5 @@
+import { IConAuditoria } from './auditoria.interface';
+
 export type UtilizadoCorrida = 'modelo' | 'material';
 
 export interface IEquivalenciaCorrida {
@@ -8,7 +10,7 @@ export interface IEquivalenciaCorrida {
   valores: Record<string, string>;
 }
 
-export interface ICorrida {
+export interface ICorrida extends IConAuditoria {
   id?: number;
   codigo: string;
   descripcion: string;

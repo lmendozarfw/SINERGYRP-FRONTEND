@@ -85,21 +85,27 @@ export class CatalogoDepartamentosComponente implements OnInit {
     this.router.navigate([RUTA_DEPARTAMENTOS, departamento.id]);
   }
 
-  protected confirmarEliminar(departamento: IDepartamento): void {
+  protected cambiarActivo(departamento: IDepartamento): void {
+    if (!departamento.activo) {
+      this.aplicarActivo(departamento, true);
+      return;
+    }
     this.confirmacion.mostrar({
-      titulo: '¿Eliminar departamento?',
-      mensaje: 'Se eliminará el departamento ' + departamento.codigo + ' · ' + departamento.descripcion + ' con sus subdepartamentos. Esta acción no se podrá deshacer.',
-      tipo: 'peligro',
-      textoAceptar: 'Eliminar',
+      titulo: '¿Desactivar departamento?',
+      mensaje: 'El departamento ' + departamento.codigo + ' · ' + departamento.descripcion + ' ya no se podrá elegir en piezas ni en importes nuevos. Las piezas, modelos y combinaciones que ya lo usan lo conservan. Puedes volver a activarlo cuando quieras.',
+      tipo: 'advertencia',
+      textoAceptar: 'Desactivar',
       textoCancelar: 'Cancelar',
-      alConfirmar: async () => {
-        try {
-          await this.store.eliminarDepartamento(departamento.id!);
-          this.isla.exito('Departamento eliminado');
-        } catch (error: unknown) {
-          this.isla.error('No se pudo eliminar el departamento', error instanceof Error ? error.message : undefined);
-        }
-      },
+      alConfirmar: () => this.aplicarActivo(departamento, false),
     });
+  }
+
+  private async aplicarActivo(departamento: IDepartamento, activo: boolean): Promise<void> {
+    try {
+      await this.store.cambiarActivoDepartamento(departamento.id!, activo);
+      this.isla.exito(activo ? 'Departamento activado' : 'Departamento desactivado', departamento.codigo + ' · ' + departamento.descripcion);
+    } catch (error: unknown) {
+      this.isla.error('No se pudo ' + (activo ? 'activar' : 'desactivar') + ' el departamento', error instanceof Error ? error.message : undefined);
+    }
   }
 }

@@ -7,7 +7,7 @@
     </button>
   </div>
   <div class="overflow-x-auto rounded-lg border border-ds-line bg-ds-surface">
-    <p-table [value]="piezasPagina()" dataKey="id" [unstyled]="true" tableStyleClass="w-full min-w-[960px] border-collapse text-sm">
+    <p-table [value]="piezasPagina()" dataKey="id" [unstyled]="true" tableStyleClass="w-full min-w-[1040px] border-collapse text-sm">
       <ng-template #header>
         <tr class="border-b border-ds-line bg-ds-canvas-strong text-left text-xs font-semibold uppercase tracking-wide text-ds-muted">
           <th class="px-4 py-3">Pieza</th>
@@ -16,6 +16,7 @@
           <th class="px-4 py-3">Departamento</th>
           <th class="px-4 py-3 text-right">Consumo</th>
           <th class="px-4 py-3">Opciones</th>
+          <th class="px-4 py-3">Estado</th>
           <th class="px-4 py-3 text-right">Acciones</th>
         </tr>
       </ng-template>
@@ -27,16 +28,17 @@
           <td class="px-4 py-3 text-ds-ink-soft">{{ departamento(pieza.idDepartamento) }}</td>
           <td class="px-4 py-3 text-right font-mono tabular-nums">{{ pieza.consumo | number: '1.0-4' }}</td>
           <td class="px-4 py-3 text-xs text-ds-muted">{{ opciones(pieza) }}</td>
+          <td class="px-4 py-3"><p-tag [value]="pieza.activo ? 'Activo' : 'Inactivo'" [severity]="pieza.activo ? 'success' : 'danger'" /></td>
           <td class="px-4 py-3">
             <div class="flex justify-end gap-1">
               <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + pieza.descripcion" (click)="abrir(pieza)"><svg pIcon="pencil" [size]="15"></svg></button>
-              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + pieza.descripcion" (click)="confirmarEliminar(pieza)"><svg pIcon="trash" [size]="15"></svg></button>
+              <button pButton type="button" variant="text" size="small" [severity]="pieza.activo ? 'danger' : 'success'" [attr.aria-label]="(pieza.activo ? 'Desactivar ' : 'Activar ') + pieza.descripcion" [title]="pieza.activo ? 'Desactivar' : 'Activar'" (click)="cambiarActivo(pieza)"><svg [pIcon]="pieza.activo ? 'ban' : 'check-circle'" [size]="15"></svg></button>
             </div>
           </td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-ds-muted">No hay piezas que coincidan.</td></tr>
+        <tr><td colspan="8" class="px-4 py-8 text-center text-sm text-ds-muted">No hay piezas que coincidan.</td></tr>
       </ng-template>
     </p-table>
     @if (piezasFiltradas().length) {
@@ -93,6 +95,7 @@
         <label class="flex items-center gap-2 text-sm"><p-checkbox [formField]="formulario.controlaRendimiento" [binary]="true" /> Controla rendimiento</label>
       </fieldset>
     }
+    <app-auditoria [auditoria]="auditoria()" />
     <div class="flex justify-end gap-2 border-t border-ds-line pt-4">
       <button pButton type="button" variant="outlined" severity="secondary" (click)="drawerVisible.set(false)">Cancelar</button>
       <button pButton type="submit" [loading]="store.cargando()">Guardar pieza</button>

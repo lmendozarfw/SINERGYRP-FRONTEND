@@ -1,4 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
+import { IAuditoria, IConAuditoria } from '../modelos/auditoria.interface';
 import { ClaveCatalogoSimple, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICorrida } from '../modelos/corrida.interface';
 import { IDepartamento } from '../modelos/departamento.interface';
@@ -24,6 +26,7 @@ import { MODELOS_PRUEBA } from './modelos.datos-prueba';
 
 @Injectable({ providedIn: 'root' })
 export class AlmacenDatosPrueba {
+  private readonly autenticacion = inject(AutenticacionStore);
   readonly latenciaMs = 350;
   readonly registros: Record<ClaveCatalogoSimple, IRegistroCatalogo[]> = structuredClone(REGISTROS_CATALOGO_PRUEBA);
   corridas: ICorrida[] = structuredClone(CORRIDAS_PRUEBA);
@@ -45,6 +48,25 @@ export class AlmacenDatosPrueba {
   async rechazar(mensaje: string): Promise<never> {
     await new Promise((resolver) => setTimeout(resolver, this.latenciaMs));
     throw new Error(mensaje);
+  }
+
+  usuarioActual(): string {
+    const usuario = this.autenticacion.usuario();
+    return usuario?.nombre || usuario?.codigo || 'Usuario de prueba';
+  }
+
+  alta<T extends object>(entidad: T): T & IAuditoria {
+    return { ...entidad, creadoPor: this.usuarioActual(), creadoEn: new Date(), modificadoPor: null, modificadoEn: null };
+  }
+
+  cambio<T extends IConAuditoria>(anterior: IConAuditoria | undefined, entidad: T): T {
+    return {
+      ...entidad,
+      creadoPor: anterior?.creadoPor ?? entidad.creadoPor,
+      creadoEn: anterior?.creadoEn ?? entidad.creadoEn,
+      modificadoPor: this.usuarioActual(),
+      modificadoEn: new Date(),
+    };
   }
 
   siguienteId(elementos: { id?: number }[]): number {

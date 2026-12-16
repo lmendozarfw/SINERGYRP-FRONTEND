@@ -20,7 +20,7 @@ export class PiezasServicioPrueba implements PiezasServicio {
     if (this.datos.piezas.some((item) => item.codigo.toUpperCase() === entidad.codigo.toUpperCase())) {
       return this.datos.rechazar('Ya existe una pieza con ese número.');
     }
-    const nuevo = { ...entidad, id: this.datos.siguienteId(this.datos.piezas) };
+    const nuevo = this.datos.alta({ ...entidad, id: this.datos.siguienteId(this.datos.piezas) });
     this.datos.piezas = [nuevo, ...this.datos.piezas];
     return this.datos.responder(nuevo);
   }
@@ -29,12 +29,18 @@ export class PiezasServicioPrueba implements PiezasServicio {
     if (this.datos.piezas.some((item) => item.id !== entidad.id && item.codigo.toUpperCase() === entidad.codigo.toUpperCase())) {
       return this.datos.rechazar('Ya existe una pieza con ese número.');
     }
-    this.datos.piezas = this.datos.piezas.map((item) => (item.id === entidad.id ? { ...entidad } : item));
-    return this.datos.responder(entidad);
+    const actualizado = this.datos.cambio(this.datos.piezas.find((item) => item.id === entidad.id), entidad);
+    this.datos.piezas = this.datos.piezas.map((item) => (item.id === entidad.id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 
-  async eliminar(id: number): Promise<void> {
-    this.datos.piezas = this.datos.piezas.filter((item) => item.id !== id);
-    await this.datos.responder(null);
+  cambiarActivo(id: number, activo: boolean): Promise<IPieza> {
+    const actual = this.datos.piezas.find((item) => item.id === id);
+    if (!actual) {
+      return this.datos.rechazar('La pieza ya no existe.');
+    }
+    const actualizado = this.datos.cambio(actual, { ...actual, activo });
+    this.datos.piezas = this.datos.piezas.map((item) => (item.id === id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 }

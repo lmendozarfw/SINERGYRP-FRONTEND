@@ -20,7 +20,7 @@ export class HormasServicioPrueba implements HormasServicio {
     if (this.codigoOcupado(entidad)) {
       return this.datos.rechazar('Ya existe una horma con el código ' + entidad.codigo + '.');
     }
-    const nuevo = { ...entidad, id: this.datos.siguienteId(this.datos.hormas) };
+    const nuevo = this.datos.alta({ ...entidad, id: this.datos.siguienteId(this.datos.hormas) });
     this.datos.hormas = [...this.datos.hormas, nuevo];
     return this.datos.responder(nuevo);
   }
@@ -32,17 +32,19 @@ export class HormasServicioPrueba implements HormasServicio {
     if (this.codigoOcupado(entidad)) {
       return this.datos.rechazar('Ya existe una horma con el código ' + entidad.codigo + '.');
     }
-    this.datos.hormas = this.datos.hormas.map((item) => (item.id === entidad.id ? { ...entidad } : item));
-    return this.datos.responder(entidad);
+    const actualizado = this.datos.cambio(this.datos.hormas.find((item) => item.id === entidad.id), entidad);
+    this.datos.hormas = this.datos.hormas.map((item) => (item.id === entidad.id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 
-  async eliminar(id: number): Promise<void> {
-    const usos = this.datos.modelos.filter((modelo) => modelo.idHorma === id).length;
-    if (usos) {
-      return this.datos.rechazar('La horma la usa' + (usos === 1 ? ' 1 modelo.' : 'n ' + usos + ' modelos.'));
+  cambiarActivo(id: number, activo: boolean): Promise<IHorma> {
+    const actual = this.datos.hormas.find((item) => item.id === id);
+    if (!actual) {
+      return this.datos.rechazar('La horma ya no existe.');
     }
-    this.datos.hormas = this.datos.hormas.filter((item) => item.id !== id);
-    await this.datos.responder(null);
+    const actualizado = this.datos.cambio(actual, { ...actual, activo });
+    this.datos.hormas = this.datos.hormas.map((item) => (item.id === id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 
   modelosQueUsan(id: number): Promise<IModeloUso[]> {

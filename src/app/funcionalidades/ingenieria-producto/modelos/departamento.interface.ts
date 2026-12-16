@@ -1,3 +1,5 @@
+import { IConAuditoria } from './auditoria.interface';
+
 export type TipoUtilidadDepartamento = 'porcentaje' | 'importe';
 
 export type TipoExclusionAvance = 'linea' | 'modelo';
@@ -34,7 +36,7 @@ export interface IDatosDepartamento {
   activo: boolean;
 }
 
-export interface IDepartamento extends IDatosDepartamento {
+export interface IDepartamento extends IDatosDepartamento, IConAuditoria {
   id?: number;
   subdepartamentos: ISubdepartamento[];
   exclusiones: IExclusionAvance[];

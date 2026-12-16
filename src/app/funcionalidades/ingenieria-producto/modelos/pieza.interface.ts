@@ -1,6 +1,8 @@
+import { IConAuditoria } from './auditoria.interface';
+
 export type TipoPieza = 'pieza' | 'concepto';
 
-export interface IPieza {
+export interface IPieza extends IConAuditoria {
   id?: number;
   codigo: string;
   descripcion: string;

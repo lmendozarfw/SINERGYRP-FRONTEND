@@ -143,9 +143,9 @@ export const CatalogosIngenieriaStore = signalStore(
         fijarRegistros(clave, await catalogosServicio.listar(clave));
       },
 
-      async eliminarRegistro(clave: ClaveCatalogoSimple, id: number): Promise<void> {
-        await ejecutar(() => catalogosServicio.eliminar(clave, id));
-        fijarRegistros(clave, (store.registros()[clave] ?? []).filter((registro) => registro.id !== id));
+      async cambiarActivoRegistro(clave: ClaveCatalogoSimple, id: number, activo: boolean): Promise<void> {
+        const actualizado = (await ejecutar(() => catalogosServicio.cambiarActivo(clave, id, activo)))!;
+        fijarRegistros(clave, (store.registros()[clave] ?? []).map((registro) => (registro.id === id ? actualizado : registro)));
       },
 
       async listarCorridas(): Promise<void> {
@@ -177,9 +177,9 @@ export const CatalogosIngenieriaStore = signalStore(
         patchState(store, { corridas: await corridasServicio.listar() });
       },
 
-      async eliminarCorrida(id: number): Promise<void> {
-        await ejecutar(() => corridasServicio.eliminar(id));
-        patchState(store, { corridas: store.corridas().filter((corrida) => corrida.id !== id) });
+      async cambiarActivoCorrida(id: number, activo: boolean): Promise<void> {
+        const actualizado = (await ejecutar(() => corridasServicio.cambiarActivo(id, activo)))!;
+        patchState(store, { corridas: store.corridas().map((corrida) => (corrida.id === id ? actualizado : corrida)) });
       },
 
       async listarDepartamentos(): Promise<void> {
@@ -199,9 +199,9 @@ export const CatalogosIngenieriaStore = signalStore(
         return guardado;
       },
 
-      async eliminarDepartamento(id: number): Promise<void> {
-        await ejecutar(() => departamentosServicio.eliminar(id));
-        patchState(store, { departamentos: store.departamentos().filter((departamento) => departamento.id !== id) });
+      async cambiarActivoDepartamento(id: number, activo: boolean): Promise<void> {
+        const actualizado = (await ejecutar(() => departamentosServicio.cambiarActivo(id, activo)))!;
+        patchState(store, { departamentos: store.departamentos().map((departamento) => (departamento.id === id ? actualizado : departamento)) });
       },
 
       async listarHormas(): Promise<void> {
@@ -221,9 +221,9 @@ export const CatalogosIngenieriaStore = signalStore(
         return guardada;
       },
 
-      async eliminarHorma(id: number): Promise<void> {
-        await ejecutar(() => hormasServicio.eliminar(id));
-        patchState(store, { hormas: store.hormas().filter((horma) => horma.id !== id) });
+      async cambiarActivoHorma(id: number, activo: boolean): Promise<void> {
+        const actualizado = (await ejecutar(() => hormasServicio.cambiarActivo(id, activo)))!;
+        patchState(store, { hormas: store.hormas().map((horma) => (horma.id === id ? actualizado : horma)) });
       },
 
       modelosConHorma(id: number): Promise<IModeloUso[]> {
@@ -247,9 +247,9 @@ export const CatalogosIngenieriaStore = signalStore(
         return guardado;
       },
 
-      async eliminarMolde(id: number): Promise<void> {
-        await ejecutar(() => moldesServicio.eliminar(id));
-        patchState(store, { moldes: store.moldes().filter((molde) => molde.id !== id) });
+      async cambiarActivoMolde(id: number, activo: boolean): Promise<void> {
+        const actualizado = (await ejecutar(() => moldesServicio.cambiarActivo(id, activo)))!;
+        patchState(store, { moldes: store.moldes().map((molde) => (molde.id === id ? actualizado : molde)) });
       },
 
       modelosConMolde(id: number): Promise<IModeloUso[]> {
@@ -273,9 +273,9 @@ export const CatalogosIngenieriaStore = signalStore(
         patchState(store, { piezas: await piezasServicio.listar() });
       },
 
-      async eliminarPieza(id: number): Promise<void> {
-        await ejecutar(() => piezasServicio.eliminar(id));
-        patchState(store, { piezas: store.piezas().filter((pieza) => pieza.id !== id) });
+      async cambiarActivoPieza(id: number, activo: boolean): Promise<void> {
+        const actualizado = (await ejecutar(() => piezasServicio.cambiarActivo(id, activo)))!;
+        patchState(store, { piezas: store.piezas().map((pieza) => (pieza.id === id ? actualizado : pieza)) });
       },
 
       async listarMateriales(): Promise<void> {

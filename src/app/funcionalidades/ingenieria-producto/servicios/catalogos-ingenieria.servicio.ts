@@ -7,5 +7,5 @@ export abstract class CatalogosIngenieriaServicio {
   abstract listar(clave: ClaveCatalogoSimple): Promise<IRegistroCatalogo[]>;
   abstract crear(clave: ClaveCatalogoSimple, registro: IRegistroCatalogo): Promise<IRegistroCatalogo>;
   abstract actualizar(clave: ClaveCatalogoSimple, registro: IRegistroCatalogo): Promise<IRegistroCatalogo>;
-  abstract eliminar(clave: ClaveCatalogoSimple, id: number): Promise<void>;
+  abstract cambiarActivo(clave: ClaveCatalogoSimple, id: number, activo: boolean): Promise<IRegistroCatalogo>;
 }

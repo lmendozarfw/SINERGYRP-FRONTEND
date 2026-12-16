@@ -1,3 +1,4 @@
+import { IConAuditoria } from './auditoria.interface';
 import { IPiezaModelo } from './pieza-modelo.interface';
 import { IFotoArchivo } from './foto-archivo.interface';
 import { ConceptoCombinacion } from './parametro-combinacion.interface';
@@ -64,7 +65,7 @@ export interface IVersionCombinacion {
   detalle?: IDetalleCombinacion | null;
 }
 
-export interface ICombinacion {
+export interface ICombinacion extends IConAuditoria {
   id: number;
   codigo: string;
   valores: IValoresCombinacion;

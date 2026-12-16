@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ICombinacion, IVersionCombinacion } from '../../modelos/combinacion.interface';
 import { IDatosAltaModelo, IModelo, IVersionModelo, TipoEventoModelo } from '../../modelos/modelo.interface';
+import { IAuditoria } from '../../modelos/auditoria.interface';
 import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
 import { INuevaFoto } from '../../modelos/foto-archivo.interface';
 import { AlmacenDatosPrueba } from '../../datos-prueba/almacen-datos-prueba';
@@ -11,8 +12,6 @@ import type { ModelosServicio } from '../modelos.servicio';
 @Injectable({ providedIn: 'root' })
 export class ModelosServicioPrueba implements ModelosServicio {
   private readonly datos = inject(AlmacenDatosPrueba);
-
-  private readonly usuario = 'ingenieria';
 
   listar(): Promise<IModelo[]> {
     return this.datos.responder(this.datos.modelos);
@@ -27,16 +26,13 @@ export class ModelosServicioPrueba implements ModelosServicio {
     if (this.datos.modelos.some((item) => item.codigo.toUpperCase() === datos.codigo.toUpperCase())) {
       return this.datos.rechazar('Ya existe un modelo con el código ' + datos.codigo + '.');
     }
-    const ahora = new Date();
     const { fotos, ...generales } = datos;
-    const modelo: IModelo = {
+    const modelo: IModelo = this.datos.alta<Omit<IModelo, keyof IAuditoria>>({
       ...generales,
       fotos: agregarFotos([], fotos, this.siguienteIdFoto()),
       rutaFichaTecnica: null,
       rutaVideo: null,
       id: this.datos.siguienteId(this.datos.modelos) + 100,
-      fechaAlta: ahora,
-      actualizadoEn: ahora,
       origen: 'ingenieria',
       claveSat: '',
       idCorrida: null,
@@ -49,8 +45,8 @@ export class ModelosServicioPrueba implements ModelosServicio {
       enNuevaVersion: false,
       versiones: [],
       fotoAutorizada: null,
-      historial: [{ id: 1, fecha: ahora, usuario: this.usuario, tipo: 'alta', comentario: null }],
-    };
+      historial: [{ id: 1, fecha: new Date(), usuario: this.datos.usuarioActual(), tipo: 'alta', comentario: null }],
+    });
     this.datos.modelos = [modelo, ...this.datos.modelos];
     return this.datos.responder(modelo);
   }
@@ -238,12 +234,26 @@ export class ModelosServicioPrueba implements ModelosServicio {
     }
     let modificado: IModelo;
     try {
-      modificado = { ...cambio(structuredClone(actual)), actualizadoEn: new Date() };
+      modificado = this.auditarCombinaciones(actual, this.datos.cambio(actual, cambio(structuredClone(actual))));
     } catch (error) {
       return this.datos.rechazar(error instanceof Error ? error.message : 'No se pudo guardar el modelo.');
     }
     this.datos.modelos = this.datos.modelos.map((item) => (item.id === idModelo ? modificado : item));
     return this.datos.responder(modificado);
+  }
+
+  private auditarCombinaciones(anterior: IModelo, modelo: IModelo): IModelo {
+    const previas = new Map(anterior.combinaciones.map((combinacion) => [combinacion.id, combinacion]));
+    return {
+      ...modelo,
+      combinaciones: modelo.combinaciones.map((combinacion) => {
+        const previa = previas.get(combinacion.id);
+        if (!previa) {
+          return this.datos.alta(combinacion);
+        }
+        return JSON.stringify(previa) === JSON.stringify(combinacion) ? combinacion : this.datos.cambio(previa, combinacion);
+      }),
+    };
   }
 
   private modificarCombinacion(idModelo: number, idCombinacion: number, cambio: (combinacion: ICombinacion) => ICombinacion): Promise<IModelo> {
@@ -257,7 +267,7 @@ export class ModelosServicioPrueba implements ModelosServicio {
 
   private conEvento(modelo: IModelo, tipo: TipoEventoModelo, comentario: string | null): IModelo {
     const id = modelo.historial.reduce((mayor, evento) => Math.max(mayor, evento.id), 0) + 1;
-    return { ...modelo, historial: [...modelo.historial, { id, fecha: new Date(), usuario: this.usuario, tipo, comentario }] };
+    return { ...modelo, historial: [...modelo.historial, { id, fecha: new Date(), usuario: this.datos.usuarioActual(), tipo, comentario }] };
   }
 
   private siguienteIdFoto(): number {

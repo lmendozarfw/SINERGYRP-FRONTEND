@@ -120,7 +120,7 @@
                     {{ modelo.codigo }} · {{ modelo.descripcion }}
                   </button>
                   <span class="block text-xs leading-[18px] text-ds-muted">
-                    {{ modelo.versionAutorizada ? 'V' + modelo.versionAutorizada : 'Sin versión' }} · Act. {{ modelo.actualizadoEn | date: 'dd/MM/yyyy' }}
+                    {{ modelo.versionAutorizada ? 'V' + modelo.versionAutorizada : 'Sin versión' }} · Act. {{ (modelo.modificadoEn ?? modelo.creadoEn) | date: 'dd/MM/yyyy' }}
                   </span>
                 </span>
               </div>

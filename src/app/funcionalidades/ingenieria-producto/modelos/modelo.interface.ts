@@ -1,3 +1,4 @@
+import { IAuditoria } from './auditoria.interface';
 import { ICombinacion } from './combinacion.interface';
 import { Construccion, Recio } from './construccion.interface';
 import { IArchivoFotoNueva, IFotoArchivo, INuevaFoto } from './foto-archivo.interface';
@@ -79,10 +80,8 @@ export interface IEventoModelo {
   comentario: string | null;
 }
 
-export interface IModelo extends IDatosGeneralesModelo {
+export interface IModelo extends IDatosGeneralesModelo, IAuditoria {
   id: number;
-  fechaAlta: Date;
-  actualizadoEn: Date;
   origen: OrigenModelo;
   fotos: IFotoArchivo[];
   rutaFichaTecnica: string | null;

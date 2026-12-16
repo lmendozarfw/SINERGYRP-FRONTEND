@@ -163,6 +163,7 @@
                   <span class="block text-xs text-ds-ink-soft">Motivo de obsoleta: {{ combinacion.motivoObsoleta }}</span>
                 }
                 <span class="mt-1 block text-xs text-ds-muted" title="Datos de consulta: los capturan Ventas y comercio exterior">{{ datosConsulta(combinacion).join(' · ') }}</span>
+                <div class="mt-1"><app-auditoria [auditoria]="auditorias().get(combinacion.id) ?? null" /></div>
               </td>
               <td class="px-4 py-3"><p-tag [value]="etiquetasEstado[combinacion.estado]" [severity]="severidadEstado[combinacion.estado]" /></td>
               <td class="px-4 py-3">

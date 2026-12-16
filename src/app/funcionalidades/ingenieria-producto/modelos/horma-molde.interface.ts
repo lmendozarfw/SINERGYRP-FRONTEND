@@ -1,7 +1,7 @@
+import { IConAuditoria } from './auditoria.interface';
 import { Genero } from './genero.interface';
 
 export type TipoHormaMolde = 'horma' | 'molde';
-
 
 export interface IDatosHormaMolde {
   codigo: string;
@@ -15,7 +15,7 @@ export interface IDatosHormaMolde {
   minutosVuelta: number;
 }
 
-export interface IMolde {
+export interface IMolde extends IConAuditoria {
   id?: number;
   codigo: string;
   descripcion: string;

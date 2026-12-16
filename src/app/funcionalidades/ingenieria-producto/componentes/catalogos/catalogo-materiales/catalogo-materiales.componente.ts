@@ -13,6 +13,8 @@ import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
 import { factorMaterial, textoFactor, textoPrecioProveedor } from '../../../utilidades/precosto.utilidades';
 import { proveedorVigente } from '../../../utilidades/proveedores.utilidades';
 import { ProveedoresMaterialComponente } from '../proveedores-material/proveedores-material.componente';
+import { auditoriaDe } from '../../../utilidades/auditoria.utilidades';
+import { AuditoriaComponente } from '../../comunes/auditoria/auditoria.componente';
 
 interface IDatoMaterial {
   etiqueta: string;
@@ -22,7 +24,7 @@ interface IDatoMaterial {
 @Component({
   selector: 'app-catalogo-materiales',
   templateUrl: './catalogo-materiales.componente.html',
-  imports: [PIcon, ButtonDirective, Drawer, Paginator, Table, Tag, AvisoInformativoComponente, SearchInputComponent, ProveedoresMaterialComponente],
+  imports: [PIcon, ButtonDirective, Drawer, Paginator, Table, Tag, AvisoInformativoComponente, SearchInputComponent, ProveedoresMaterialComponente, AuditoriaComponente],
 })
 export class CatalogoMaterialesComponente implements OnInit {
   protected readonly store = inject(CatalogosIngenieriaStore);
@@ -31,6 +33,7 @@ export class CatalogoMaterialesComponente implements OnInit {
   protected readonly primeraFila = signal(0);
   protected readonly registrosPorPagina = signal(10);
   protected readonly seleccionado = signal<IMaterial | null>(null);
+  protected readonly auditoriaSeleccionado = computed(() => auditoriaDe(this.seleccionado()));
 
   protected readonly materialesFiltrados = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();

@@ -123,9 +123,13 @@
               <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Guardar cambios de ' + fila.formulario.codigo().value()" title="Guardar cambios" (click)="guardarCambios(fila)">
                 <svg pIcon="check" [size]="15"></svg>
               </button>
-              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + fila.formulario.codigo().value()" title="Eliminar" (click)="confirmarEliminar(fila)">
-                <svg pIcon="trash" [size]="15"></svg>
+              <button pButton type="button" variant="text" size="small" [severity]="estaActivo(fila.id) ? 'danger' : 'success'"
+                [attr.aria-label]="(estaActivo(fila.id) ? 'Desactivar ' : 'Activar ') + fila.formulario.codigo().value()" [title]="estaActivo(fila.id) ? 'Desactivar' : 'Activar'" (click)="cambiarActivo(fila)">
+                <svg [pIcon]="estaActivo(fila.id) ? 'ban' : 'check-circle'" [size]="15"></svg>
               </button>
+              <span class="inline-flex size-9 items-center justify-center text-ds-muted" tabindex="0" role="img" [attr.aria-label]="auditoriaFila(fila.id)" [title]="auditoriaFila(fila.id)">
+                <svg pIcon="history" [size]="15" aria-hidden="true"></svg>
+              </span>
             </div>
           </td>
         </tr>

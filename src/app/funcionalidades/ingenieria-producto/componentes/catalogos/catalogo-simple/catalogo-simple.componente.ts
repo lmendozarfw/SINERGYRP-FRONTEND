@@ -12,6 +12,8 @@ import { IDatosPaginacion } from '@nucleo/interfaces';
 import { CatalogoCrudComponente } from '@compartido/componentes/catalogo/catalogo-crud.componente';
 import { IDefinicionCatalogo, IRegistroCatalogo, REGISTRO_CATALOGO_VACIO } from '../../../modelos/catalogo.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
+import { textoAuditoria } from '../../../utilidades/auditoria.utilidades';
+import { IFilaCatalogo } from '@compartido/componentes/catalogo/catalogo-fila.interface';
 
 @Component({
   selector: 'app-catalogo-simple',
@@ -106,7 +108,42 @@ export class CatalogoSimpleComponente extends CatalogoCrudComponente<IRegistroCa
   }
 
   protected eliminar(id: number): Promise<boolean> {
-    return this.intentar(() => this.store.eliminarRegistro(this.definicion().clave, id), 'eliminar');
+    return this.intentar(() => this.store.cambiarActivoRegistro(this.definicion().clave, id, false), 'desactivar');
+  }
+
+  protected estaActivo(id: number): boolean {
+    return this.todos().find((registro) => registro.id === id)?.activo ?? true;
+  }
+
+  protected auditoriaFila(id: number): string {
+    return textoAuditoria(this.todos().find((registro) => registro.id === id));
+  }
+
+  protected cambiarActivo(fila: IFilaCatalogo<IRegistroCatalogo>): void {
+    const registro = this.todos().find((item) => item.id === fila.id);
+    if (!registro) {
+      return;
+    }
+    if (!registro.activo) {
+      this.aplicarActivo(registro, true);
+      return;
+    }
+    this.confirmacion.mostrar({
+      titulo: '¿Desactivar registro?',
+      mensaje: registro.codigo + ' · ' + registro.descripcion + ' ya no se podrá elegir en registros nuevos. Lo que ya lo usa lo conserva. Puedes volver a activarlo cuando quieras.',
+      tipo: 'advertencia',
+      textoAceptar: 'Desactivar',
+      textoCancelar: 'Cancelar',
+      alConfirmar: () => this.aplicarActivo(registro, false),
+    });
+  }
+
+  private async aplicarActivo(registro: IRegistroCatalogo, activo: boolean): Promise<void> {
+    const exitoso = await this.intentar(() => this.store.cambiarActivoRegistro(this.definicion().clave, registro.id!, activo), activo ? 'activar' : 'desactivar');
+    if (exitoso) {
+      this.sincronizarFilas();
+      this.isla.exito(activo ? 'Registro activado' : 'Registro desactivado', registro.codigo + ' · ' + registro.descripcion);
+    }
   }
 
   private async intentar(operacion: () => Promise<void>, accion: string): Promise<boolean> {

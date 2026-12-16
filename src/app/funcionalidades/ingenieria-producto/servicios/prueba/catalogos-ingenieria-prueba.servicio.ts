@@ -16,7 +16,7 @@ export class CatalogosIngenieriaServicioPrueba implements CatalogosIngenieriaSer
     if (lista.some((item) => item.codigo.toUpperCase() === registro.codigo.toUpperCase())) {
       return this.datos.rechazar('Ya existe un registro con el código ' + registro.codigo + '.');
     }
-    const nuevo = { ...registro, id: this.datos.siguienteId(lista) };
+    const nuevo = this.datos.alta({ ...registro, id: this.datos.siguienteId(lista) });
     lista.unshift(nuevo);
     return this.datos.responder(nuevo);
   }
@@ -30,12 +30,17 @@ export class CatalogosIngenieriaServicioPrueba implements CatalogosIngenieriaSer
     if (lista.some((item) => item.id !== registro.id && item.codigo.toUpperCase() === registro.codigo.toUpperCase())) {
       return this.datos.rechazar('Ya existe un registro con el código ' + registro.codigo + '.');
     }
-    lista[indice] = { ...registro };
+    lista[indice] = this.datos.cambio(lista[indice], registro);
     return this.datos.responder(lista[indice]);
   }
 
-  async eliminar(clave: ClaveCatalogoSimple, id: number): Promise<void> {
-    this.datos.registros[clave] = this.datos.registros[clave].filter((item) => item.id !== id);
-    await this.datos.responder(null);
+  cambiarActivo(clave: ClaveCatalogoSimple, id: number, activo: boolean): Promise<IRegistroCatalogo> {
+    const lista = this.datos.registros[clave];
+    const indice = lista.findIndex((item) => item.id === id);
+    if (indice < 0) {
+      return this.datos.rechazar('El registro ya no existe.');
+    }
+    lista[indice] = this.datos.cambio(lista[indice], { ...lista[indice], activo });
+    return this.datos.responder(lista[indice]);
   }
 }

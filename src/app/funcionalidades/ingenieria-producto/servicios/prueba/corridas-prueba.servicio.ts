@@ -20,7 +20,7 @@ export class CorridasServicioPrueba implements CorridasServicio {
     if (this.datos.corridas.some((item) => item.codigo.toUpperCase() === entidad.codigo.toUpperCase())) {
       return this.datos.rechazar('Ya existe una corrida con ese código.');
     }
-    const nuevo = { ...entidad, id: this.datos.siguienteId(this.datos.corridas) };
+    const nuevo = this.datos.alta({ ...entidad, id: this.datos.siguienteId(this.datos.corridas) });
     this.datos.corridas = [nuevo, ...this.datos.corridas];
     return this.datos.responder(nuevo);
   }
@@ -29,12 +29,18 @@ export class CorridasServicioPrueba implements CorridasServicio {
     if (this.datos.corridas.some((item) => item.id !== entidad.id && item.codigo.toUpperCase() === entidad.codigo.toUpperCase())) {
       return this.datos.rechazar('Ya existe una corrida con ese código.');
     }
-    this.datos.corridas = this.datos.corridas.map((item) => (item.id === entidad.id ? { ...entidad } : item));
-    return this.datos.responder(entidad);
+    const actualizado = this.datos.cambio(this.datos.corridas.find((item) => item.id === entidad.id), entidad);
+    this.datos.corridas = this.datos.corridas.map((item) => (item.id === entidad.id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 
-  async eliminar(id: number): Promise<void> {
-    this.datos.corridas = this.datos.corridas.filter((item) => item.id !== id);
-    await this.datos.responder(null);
+  cambiarActivo(id: number, activo: boolean): Promise<ICorrida> {
+    const actual = this.datos.corridas.find((item) => item.id === id);
+    if (!actual) {
+      return this.datos.rechazar('La corrida ya no existe.');
+    }
+    const actualizado = this.datos.cambio(actual, { ...actual, activo });
+    this.datos.corridas = this.datos.corridas.map((item) => (item.id === id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 }

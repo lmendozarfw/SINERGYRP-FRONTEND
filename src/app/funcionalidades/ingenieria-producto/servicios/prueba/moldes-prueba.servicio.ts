@@ -20,7 +20,7 @@ export class MoldesServicioPrueba implements MoldesServicio {
     if (this.codigoOcupado(entidad)) {
       return this.datos.rechazar('Ya existe un molde con el código ' + entidad.codigo + '.');
     }
-    const nuevo = { ...entidad, id: this.datos.siguienteId(this.datos.moldes) };
+    const nuevo = this.datos.alta({ ...entidad, id: this.datos.siguienteId(this.datos.moldes) });
     this.datos.moldes = [...this.datos.moldes, nuevo];
     return this.datos.responder(nuevo);
   }
@@ -32,17 +32,19 @@ export class MoldesServicioPrueba implements MoldesServicio {
     if (this.codigoOcupado(entidad)) {
       return this.datos.rechazar('Ya existe un molde con el código ' + entidad.codigo + '.');
     }
-    this.datos.moldes = this.datos.moldes.map((item) => (item.id === entidad.id ? { ...entidad } : item));
-    return this.datos.responder(entidad);
+    const actualizado = this.datos.cambio(this.datos.moldes.find((item) => item.id === entidad.id), entidad);
+    this.datos.moldes = this.datos.moldes.map((item) => (item.id === entidad.id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 
-  async eliminar(id: number): Promise<void> {
-    const usos = this.datos.modelos.filter((modelo) => modelo.idMolde === id).length;
-    if (usos) {
-      return this.datos.rechazar('El molde lo usa' + (usos === 1 ? ' 1 modelo.' : 'n ' + usos + ' modelos.'));
+  cambiarActivo(id: number, activo: boolean): Promise<IMolde> {
+    const actual = this.datos.moldes.find((item) => item.id === id);
+    if (!actual) {
+      return this.datos.rechazar('El molde ya no existe.');
     }
-    this.datos.moldes = this.datos.moldes.filter((item) => item.id !== id);
-    await this.datos.responder(null);
+    const actualizado = this.datos.cambio(actual, { ...actual, activo });
+    this.datos.moldes = this.datos.moldes.map((item) => (item.id === id ? actualizado : item));
+    return this.datos.responder(actualizado);
   }
 
   modelosQueUsan(id: number): Promise<IModeloUso[]> {

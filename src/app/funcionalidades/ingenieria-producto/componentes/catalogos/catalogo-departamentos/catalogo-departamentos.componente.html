@@ -37,7 +37,7 @@
           <td class="px-4 py-3">
             <div class="flex justify-end gap-1">
               <button pButton type="button" variant="text" size="small" severity="secondary" [attr.aria-label]="'Editar ' + departamento.codigo" (click)="abrir(departamento)"><svg pIcon="pencil" [size]="15"></svg></button>
-              <button pButton type="button" variant="text" size="small" severity="danger" [attr.aria-label]="'Eliminar ' + departamento.codigo" (click)="confirmarEliminar(departamento)"><svg pIcon="trash" [size]="15"></svg></button>
+              <button pButton type="button" variant="text" size="small" [severity]="departamento.activo ? 'danger' : 'success'" [attr.aria-label]="(departamento.activo ? 'Desactivar ' : 'Activar ') + departamento.codigo" [title]="departamento.activo ? 'Desactivar' : 'Activar'" (click)="cambiarActivo(departamento)"><svg [pIcon]="departamento.activo ? 'ban' : 'check-circle'" [size]="15"></svg></button>
             </div>
           </td>
         </tr>

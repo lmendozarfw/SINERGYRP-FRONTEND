@@ -1,3 +1,5 @@
+import { IConAuditoria } from './auditoria.interface';
+
 export type ClaveCatalogoSimple =
   | 'colores'
   | 'marcas'
@@ -19,7 +21,7 @@ export type TipoUnidadMedida = 'longitud' | 'superficie' | 'peso' | 'volumen' | 
 
 export type OrigenRelacionCatalogo = ClaveCatalogoSimple | 'corridas';
 
-export interface IRegistroCatalogo {
+export interface IRegistroCatalogo extends IConAuditoria {
   id?: number;
   codigo: string;
   descripcion: string;

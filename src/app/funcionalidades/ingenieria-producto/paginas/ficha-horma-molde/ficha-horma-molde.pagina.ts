@@ -20,6 +20,9 @@ import {
 } from '../../constantes/ingenieria-producto.constantes';
 import { DATOS_HORMA_MOLDE_VACIOS, IDatosHormaMolde, IHorma, IModeloUso, TipoHormaMolde, IOpcionCorridaHormaMolde } from '../../modelos/horma-molde.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
+import { IAuditoria } from '../../modelos/auditoria.interface';
+import { auditoriaDe } from '../../utilidades/auditoria.utilidades';
+import { AuditoriaComponente } from '../../componentes/comunes/auditoria/auditoria.componente';
 import { tallasCorrida } from '../../utilidades/corrida.utilidades';
 import { ajustarExistencias, construirRegistro, datosDeRegistro, tallasConError, totalExistencia } from '../../utilidades/horma-molde.utilidades';
 import { DatosHormaMoldeComponente } from '../../componentes/hormas-moldes/datos-horma-molde/datos-horma-molde.componente';
@@ -44,6 +47,7 @@ function entero(valor: number, maximo: number): boolean {
     TabsModule,
     Tag,
     EncabezadoPaginaComponente,
+    AuditoriaComponente,
     DatosHormaMoldeComponente,
     ExistenciasHormaMoldeComponente,
     ModelosUsoHormaMoldeComponente,
@@ -65,6 +69,7 @@ export class FichaHormaMoldePagina implements OnInit {
   protected readonly cargando = signal(false);
   protected readonly guardando = signal(false);
   protected readonly errorCarga = signal<string | null>(null);
+  protected readonly auditoria = signal<IAuditoria | null>(null);
   protected readonly intentoGuardar = signal(false);
   protected readonly modelosUso = signal<IModeloUso[]>([]);
   protected readonly cargandoModelos = signal(false);
@@ -139,6 +144,7 @@ export class FichaHormaMoldePagina implements OnInit {
     try {
       const registro = this.esHorma ? await this.catalogos.obtenerHorma(this.id) : await this.catalogos.obtenerMolde(this.id);
       this.datos.set(datosDeRegistro(registro));
+      this.auditoria.set(auditoriaDe(registro));
       this.existenciasCapturadas.set([...registro.existencias]);
       this.formulario().reset();
       await this.cargarModelos();

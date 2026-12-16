@@ -9,6 +9,9 @@
       </button>
     </div>
   </app-encabezado-pagina>
+  @if (auditoria(); as auditoria) {
+    <app-auditoria [auditoria]="auditoria" />
+  }
 
   @if (cargando()) {
     <div class="flex flex-col gap-6" aria-busy="true" aria-label="Cargando departamento">

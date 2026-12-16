@@ -9,6 +9,7 @@ export type ConceptoCombinacion =
 
 export interface IParametroCombinacion {
   id: number;
+  numero: number;
   concepto: ConceptoCombinacion;
   usar: boolean;
   valorFijo: string | null;

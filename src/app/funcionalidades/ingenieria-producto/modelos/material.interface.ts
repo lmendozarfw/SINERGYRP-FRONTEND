@@ -1,3 +1,5 @@
+import { IConAuditoria } from './auditoria.interface';
+
 export interface IProveedorMaterial {
   id: number;
   proveedor: string;
@@ -7,7 +9,7 @@ export interface IProveedorMaterial {
   costosPorPunto?: Record<number, number>;
 }
 
-export interface IMaterial {
+export interface IMaterial extends IConAuditoria {
   id?: number;
   codigo: string;
   descripcion: string;

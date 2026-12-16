@@ -20,11 +20,13 @@ import { EstadoRevisionModelo, IModelo } from '../../../modelos/modelo.interface
 import { TipoVersion } from '../../../modelos/version.interface';
 import { resumenCambios } from '../../../utilidades/version-modelo.utilidades';
 import { IPrevisualizacionAutorizacion } from '../../../modelos/casos-uso.interface';
+import { auditoriaDe } from '../../../utilidades/auditoria.utilidades';
+import { AuditoriaComponente } from '../../comunes/auditoria/auditoria.componente';
 
 @Component({
   selector: 'app-revision-liberacion-modelo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvisoInformativoComponente, DatePipe, FormsModule, PIcon, ButtonDirective, Dialog, Tag, Textarea, EtiquetaFormularioComponente],
+  imports: [AvisoInformativoComponente, DatePipe, FormsModule, PIcon, ButtonDirective, Dialog, Tag, Textarea, EtiquetaFormularioComponente, AuditoriaComponente],
   templateUrl: './revision-liberacion-modelo.componente.html',
 })
 export class RevisionLiberacionModeloComponente {
@@ -34,6 +36,7 @@ export class RevisionLiberacionModeloComponente {
   readonly puedeAutorizar = input(false);
   readonly puedeLiberar = input(false);
   readonly codigosConGuiones = input.required<Map<number, string>>();
+  protected readonly auditorias = computed(() => new Map(this.modelo().combinaciones.map((combinacion) => [combinacion.id, auditoriaDe(combinacion)])));
   readonly materialesCompletos = input.required<Map<number, boolean>>();
   readonly fracciones = input<IRegistroCatalogo[]>([]);
   readonly procesando = input(false);

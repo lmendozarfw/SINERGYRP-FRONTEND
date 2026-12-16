@@ -28,6 +28,9 @@ import {
   IOpcionUnidadNegocio,
 } from '../../modelos/departamento.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
+import { IAuditoria } from '../../modelos/auditoria.interface';
+import { auditoriaDe, sinAuditoria } from '../../utilidades/auditoria.utilidades';
+import { AuditoriaComponente } from '../../componentes/comunes/auditoria/auditoria.componente';
 import { ModelosStore } from '../../stores/modelos.store';
 import { cantidad, contarExclusiones, erroresCentroTrabajo, erroresDepartamento, erroresSubdepartamento, normalizarDepartamento } from '../../utilidades/departamento.utilidades';
 import { CentrosTrabajoDepartamentoComponente } from '../../componentes/departamentos/centros-trabajo-departamento/centros-trabajo-departamento.componente';
@@ -49,6 +52,7 @@ type PestanaDepartamento = 'datos' | 'subdepartamentos' | 'exclusiones' | 'centr
     TabsModule,
     Tag,
     EncabezadoPaginaComponente,
+    AuditoriaComponente,
     DatosDepartamentoComponente,
     SubdepartamentosDepartamentoComponente,
     ExclusionesDepartamentoComponente,
@@ -70,6 +74,7 @@ export class FichaDepartamentoPagina implements OnInit {
   protected readonly cargando = signal(false);
   protected readonly guardando = signal(false);
   protected readonly errorCarga = signal<string | null>(null);
+  protected readonly auditoria = signal<IAuditoria | null>(null);
   protected readonly errorUnidades = signal<string | null>(null);
   protected readonly intentoGuardar = signal(false);
 
@@ -155,7 +160,8 @@ export class FichaDepartamentoPagina implements OnInit {
     this.errorCarga.set(null);
     try {
       const departamento = await this.catalogos.obtenerDepartamento(this.idDepartamento);
-      const { id, subdepartamentos, exclusiones, centrosTrabajo, ...datos } = departamento;
+      const { id, subdepartamentos, exclusiones, centrosTrabajo, ...datos } = sinAuditoria(departamento);
+      this.auditoria.set(auditoriaDe(departamento));
       this.datos.set({ ...DATOS_DEPARTAMENTO_VACIOS, ...datos });
       this.subdepartamentos.set(subdepartamentos.map((item) => ({ ...item })));
       this.exclusiones.set(exclusiones.map((item) => ({ ...item })));
