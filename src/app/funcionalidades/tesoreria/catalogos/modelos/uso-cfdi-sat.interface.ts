@@ -8,6 +8,13 @@ export interface IUsoCfdiSat {
     activo: boolean;
 }
 
+export interface IUsoCfdiSatSelector {
+    codigo: string;
+    descripcion: string;
+    aplicaPersonaFisica: boolean;
+    aplicaPersonaMoral: boolean;
+}
+
 export const USO_CFDI_SAT_VACIO: IUsoCfdiSat = {
     codigo: '',
     descripcion: '',

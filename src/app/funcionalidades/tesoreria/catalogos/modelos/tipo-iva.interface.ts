@@ -6,6 +6,11 @@
     activo: boolean;
 }
 
+export interface ITipoIvaSelector {
+    id: number;
+    nombre: string;
+}
+
 export interface ITipoIvaRegistro {
     codigo: string;
     nombre: string;

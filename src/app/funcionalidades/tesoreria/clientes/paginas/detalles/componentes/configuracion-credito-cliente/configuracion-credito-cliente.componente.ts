@@ -1,4 +1,4 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { FieldTree, FormField, form, min } from "@angular/forms/signals";
 import { ButtonDirective } from "primeng/button";
 import { InputNumber } from "primeng/inputnumber";
@@ -6,6 +6,8 @@ import { Select } from "primeng/select";
 import { Textarea } from "primeng/textarea";
 import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
 import { IOpcionSelector } from "@compartido/interfaces/selector.interface";
+import { FormaPagoSatStore } from "@funcionalidades/tesoreria/catalogos/stores/forma-pago-sat.store";
+import { MetodoPagoSatStore } from "@funcionalidades/tesoreria/catalogos/stores/metodo-pago-sat.store";
 
 interface IConfiguracionCreditoClienteForm {
     idFormaPagoPredeterminada: string;
@@ -29,15 +31,8 @@ const CONFIGURACION_CREDITO_VACIO: IConfiguracionCreditoClienteForm = {
     imports: [ButtonDirective, EtiquetaFormularioComponente, FormField, InputNumber, MensajeAyudaErrorComponente, Select, Textarea]
 })
 export class ConfiguracionCreditoClienteComponente {
-    readonly opcionesFormaPago: IOpcionSelector[] = [
-        { etiqueta: '01 · Efectivo', valor: '01 · Efectivo' },
-        { etiqueta: '03 · Transferencia electrónica', valor: '03 · Transferencia' },
-        { etiqueta: '04 · Tarjeta de crédito', valor: '04 · Tarjeta' }
-    ];
-    readonly opcionesMetodoPago: IOpcionSelector[] = [
-        { etiqueta: 'PUE · Pago en una sola exhibición', valor: 'PUE' },
-        { etiqueta: 'PPD · Pago en parcialidades o diferido', valor: 'PPD' }
-    ];
+    protected readonly formaPagoStore = inject(FormaPagoSatStore);
+    protected readonly metodoPagoStore = inject(MetodoPagoSatStore);
 
     protected readonly formulario: FieldTree<IConfiguracionCreditoClienteForm> = this.crearFormulario();
     readonly tieneInformacionPendiente = computed(() => {

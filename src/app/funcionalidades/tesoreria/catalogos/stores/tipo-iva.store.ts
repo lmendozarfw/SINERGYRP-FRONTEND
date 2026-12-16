@@ -1,12 +1,13 @@
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
 import { inject } from "@angular/core";
-import { IActualizarTipoIva, ICrearTipoIva, ITipoIva } from "../modelos/tipo-iva.interface";
+import { IActualizarTipoIva, ICrearTipoIva, ITipoIva, ITipoIvaSelector } from "../modelos/tipo-iva.interface";
 import { TipoIvaServicio } from "../servicios/tipo-iva.servicio";
 import { CONTEXTO_SIN_CARGA } from "@nucleo/interceptores/cargando.contexto";
 import { IDatosPaginacion } from "@nucleo/interfaces";
 
 type TipoIvaState = {
     tiposIva: ITipoIva[];
+    tiposIvaSelector: ITipoIvaSelector[];
     cargando: boolean;
     paginacion: IDatosPaginacion | null;
     pagina: number;
@@ -15,6 +16,7 @@ type TipoIvaState = {
 
 const estadoInicial = (): TipoIvaState => ({
     tiposIva: [],
+    tiposIvaSelector: [],
     cargando: false,
     paginacion: null,
     pagina: 1,
@@ -24,11 +26,11 @@ const estadoInicial = (): TipoIvaState => ({
 export const TipoIvaStore = signalStore(
     { providedIn: 'root' },
     withState(estadoInicial()),
-    withMethods((store, tipoIvaServicio = inject(TipoIvaServicio)) => ({
+    withMethods((store, servicio = inject(TipoIvaServicio)) => ({
         async crear(datos: ICrearTipoIva): Promise<boolean> {
             patchState(store, { cargando: true });
             try {
-                await tipoIvaServicio.crear(datos);
+                await servicio.crear(datos);
                 await this.listar();
                 return true;
             } catch {
@@ -40,7 +42,7 @@ export const TipoIvaStore = signalStore(
         async actualizar(idTipoIva: number, datos: IActualizarTipoIva): Promise<boolean> {
             patchState(store, { cargando: true });
             try {
-                await tipoIvaServicio.actualizar(idTipoIva, datos);
+                await servicio.actualizar(idTipoIva, datos);
                 await this.listar();
                 return true;
             } catch {
@@ -56,7 +58,7 @@ export const TipoIvaStore = signalStore(
                     elementos, numeroRegistros, paginaActual,
                     tienePaginaAnterior, tienePaginaSiguiente,
                     totalPaginas, totalRegistros
-                } = await tipoIvaServicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
+                } = await servicio.obtenerTodo(pagina, registros, CONTEXTO_SIN_CARGA);
                 patchState(store, {
                     paginacion: {
                         numeroRegistros,
@@ -73,10 +75,20 @@ export const TipoIvaStore = signalStore(
                 patchState(store, { cargando: false });
             }
         },
+        async obtenerParaSelector(): Promise<void> {
+            try {
+                const elementos = await servicio.obtenerParaSelector(CONTEXTO_SIN_CARGA);
+                patchState(store, {
+                    tiposIvaSelector: elementos ?? [],
+                });
+            } catch {
+                patchState(store, { cargando: false });
+            }
+        },
         async eliminar(idTipoIva: number): Promise<boolean> {
             patchState(store, { cargando: true });
             try {
-                await tipoIvaServicio.eliminar(idTipoIva);
+                await servicio.eliminar(idTipoIva);
                 await this.listar();
                 return true;
             } catch {

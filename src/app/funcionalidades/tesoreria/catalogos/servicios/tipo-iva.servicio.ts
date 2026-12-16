@@ -3,7 +3,7 @@ import { HttpContext } from "@angular/common/http";
 import { ApiServicio } from "@nucleo/servicios/api.servicio";
 import { firstValueFrom } from "rxjs";
 import { IPaginacion } from "@nucleo/interfaces";
-import { IActualizarTipoIva, ICrearTipoIva, ITipoIva } from "../modelos/tipo-iva.interface";
+import { IActualizarTipoIva, ICrearTipoIva, ITipoIva, ITipoIvaSelector } from "../modelos/tipo-iva.interface";
 
 @Injectable({ providedIn: 'root' })
 export class TipoIvaServicio {
@@ -24,5 +24,9 @@ export class TipoIvaServicio {
 
     async eliminar(idTipoIva: number): Promise<number> {
         return await firstValueFrom(this.api.delete<number>(`${this.urlBase}/${idTipoIva}`));
+    }
+
+    async obtenerParaSelector(contexto?: HttpContext): Promise<ITipoIvaSelector[]> {
+        return await firstValueFrom(this.api.get<ITipoIvaSelector[]>(`${this.urlBase}/selector`, undefined, contexto));
     }
 }

@@ -13,4 +13,8 @@ export class MetodoPagoSatServicio {
     async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<IMetodoPagoSat>> {
         return await firstValueFrom(this.api.get<IPaginacion<IMetodoPagoSat>>(`${this.urlBase}`, { pagina, registros }, contexto));
     }
+
+    async obtenerParaSelector(contexto?: HttpContext): Promise<any[]> {
+        return await firstValueFrom(this.api.get<any[]>(`${this.urlBase}/selector`, undefined, contexto));
+    }
 }

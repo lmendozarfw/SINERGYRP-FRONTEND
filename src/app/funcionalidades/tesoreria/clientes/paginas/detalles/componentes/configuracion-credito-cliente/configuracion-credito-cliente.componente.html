@@ -2,25 +2,46 @@
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
     <div class="ds-field">
       <app-etiqueta-formulario para="client-forma-pago">ID forma de pago predeterminada</app-etiqueta-formulario>
-      <p-select appendTo="body" inputId="client-forma-pago" [formField]="formulario.idFormaPagoPredeterminada" [options]="opcionesFormaPago" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una opción" />
+      <p-select appendTo="body" inputId="client-forma-pago" [formField]="formulario.idFormaPagoPredeterminada"
+        [options]="formaPagoStore.itemsSelector()" optionLabel="codigo" optionValue="id"
+        placeholder="Selecciona una opción">
+        <ng-template #item let-formaPago>
+          <div class="flex w-full flex-col gap-0.5 py-0.5">
+            <span class="text-sm font-medium text-ds-ink">{{ formaPago.codigo }}</span>
+            <span class="text-xs text-ds-muted">{{ formaPago.descripcion }}</span>
+          </div>
+        </ng-template>
+      </p-select>
     </div>
     <div class="ds-field">
       <app-etiqueta-formulario para="client-metodo-pago">ID método de pago predeterminado</app-etiqueta-formulario>
-      <p-select appendTo="body" inputId="client-metodo-pago" [formField]="formulario.idMetodoPagoPredeterminado" [options]="opcionesMetodoPago" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una opción" />
+      <p-select appendTo="body" inputId="client-metodo-pago" [formField]="formulario.idMetodoPagoPredeterminado"
+        [options]="metodoPagoStore.itemsSelector()" optionLabel="codigo" optionValue="id"
+        placeholder="Selecciona una opción">
+        <ng-template #item let-metodoPago>
+          <div class="flex w-full flex-col gap-0.5 py-0.5">
+            <span class="text-sm font-medium text-ds-ink">{{ metodoPago.codigo }}</span>
+            <span class="text-xs text-ds-muted">{{ metodoPago.descripcion }}</span>
+          </div>
+        </ng-template>
+      </p-select>
     </div>
     <div class="ds-field">
       <app-etiqueta-formulario para="client-limite-credito">Límite de crédito</app-etiqueta-formulario>
-      <p-inputnumber inputId="client-limite-credito" [formField]="formulario.limiteCredito" fluid mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2" placeholder="0.00" />
+      <p-inputnumber inputId="client-limite-credito" [formField]="formulario.limiteCredito" fluid mode="decimal"
+        [minFractionDigits]="2" [maxFractionDigits]="2" placeholder="0.00" />
       <app-mensaje-ayuda-error [campo]="formulario.limiteCredito"></app-mensaje-ayuda-error>
     </div>
     <div class="ds-field">
       <app-etiqueta-formulario para="client-dias-credito">Días de crédito</app-etiqueta-formulario>
-      <p-inputnumber inputId="client-dias-credito" [formField]="formulario.diasCredito" fluid [min]="0" [useGrouping]="false" placeholder="0" />
+      <p-inputnumber inputId="client-dias-credito" [formField]="formulario.diasCredito" fluid [min]="0"
+        [useGrouping]="false" placeholder="0" />
       <app-mensaje-ayuda-error [campo]="formulario.diasCredito"></app-mensaje-ayuda-error>
     </div>
     <div class="ds-field col-span-full">
       <app-etiqueta-formulario para="client-observaciones">Observaciones</app-etiqueta-formulario>
-      <textarea id="client-observaciones" pTextarea [formField]="formulario.observaciones" rows="4" class="w-full" placeholder="Notas internas sobre el cliente…"></textarea>
+      <textarea id="client-observaciones" pTextarea [formField]="formulario.observaciones" rows="4" class="w-full"
+        placeholder="Notas internas sobre el cliente…"></textarea>
     </div>
   </div>
   <div class="flex justify-end">

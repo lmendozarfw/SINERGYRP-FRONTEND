@@ -6,6 +6,8 @@ import { Select } from "primeng/select";
 import { EtiquetaFormularioComponente } from "@compartido/componentes";
 import { IOpcionSelector } from "@compartido/interfaces/selector.interface";
 import { RegimenFiscalSatStore } from "@funcionalidades/tesoreria/catalogos/stores/regimen-fiscal-sat.store";
+import { TipoIvaStore } from "@funcionalidades/tesoreria/catalogos/stores/tipo-iva.store";
+import { UsoCfdiSatStore } from "@funcionalidades/tesoreria/catalogos/stores/uso-cfdi-sat.store";
 
 interface IInformacionFiscalClienteForm {
     idRegimenFiscal: string;
@@ -28,27 +30,16 @@ const INFORMACION_FISCAL_VACIO: IInformacionFiscalClienteForm = {
 })
 export class InformacionFiscalClienteComponente implements OnInit {
     protected readonly regimenfiscalStore = inject(RegimenFiscalSatStore);
-    readonly opcionesRegimen: IOpcionSelector[] = [
-        { etiqueta: '601 · General de Ley Personas Morales', valor: '601 · General' },
-        { etiqueta: '612 · Personas Físicas con Actividades Empresariales', valor: '612 · PFAE' },
-        { etiqueta: '616 · Sin obligaciones fiscales', valor: '616 · Sin obligaciones' }
-    ];
-    readonly opcionesIva: IOpcionSelector[] = [
-        { etiqueta: 'IVA 16%', valor: 'IVA 16%' },
-        { etiqueta: 'IVA 8%', valor: 'IVA 8%' },
-        { etiqueta: 'Exento', valor: 'Exento' }
-    ];
-    readonly opcionesUsoCfdi: IOpcionSelector[] = [
-        { etiqueta: 'G01 · Adquisición de mercancías', valor: 'G01' },
-        { etiqueta: 'G03 · Gastos generales', valor: 'G03' },
-        { etiqueta: 'I01 · Ingresos por ventas', valor: 'I01' }
-    ];
+    protected readonly tiposIvaStore = inject(TipoIvaStore);
+    protected readonly usoCfdiStore = inject(UsoCfdiSatStore);
 
     protected readonly formulario: FieldTree<IInformacionFiscalClienteForm> = this.crearFormulario();
     readonly tieneInformacionPendiente = computed(() => this.formulario().dirty());
 
     ngOnInit(): void {
         this.regimenfiscalStore.obtenerParaSelector();
+        this.tiposIvaStore.obtenerParaSelector();
+        this.usoCfdiStore.obtenerParaSelector();
     }
 
     guardar(): void {

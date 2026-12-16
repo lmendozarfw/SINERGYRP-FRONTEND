@@ -6,6 +6,12 @@ export interface IMetodoPagoSat {
     activo: boolean;
 }
 
+export interface IMetodoPagoSatSelector {
+    id: number;
+    codigo: string;
+    descripcion: string;
+}
+
 export const Metodo_PAGO_SAT_VACIO: IMetodoPagoSat = {
     codigo: '',
     descripcion: '',
