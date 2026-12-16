@@ -1,10 +1,6 @@
 <div class="flex flex-col gap-2">
   @if (accesorios().length > 8) {
-    <p-iconfield iconPosition="left">
-      <p-inputicon><svg pIcon="search" [size]="14"></svg></p-inputicon>
-      <input pInputText type="text" class="w-full" placeholder="Buscar accesorio" aria-label="Buscar accesorio"
-        [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" [ngModelOptions]="{ standalone: true }" />
-    </p-iconfield>
+    <app-buscador placeholder="Buscar accesorio" (buscar)="busqueda.set($event)" />
   }
 
   <div class="max-h-[280px] overflow-auto rounded-lg border border-ds-line bg-ds-surface">

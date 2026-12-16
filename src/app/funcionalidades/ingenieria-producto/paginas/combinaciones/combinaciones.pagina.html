@@ -16,13 +16,7 @@
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
-    <p-iconfield iconPosition="left" class="w-auto min-w-[220px] grow basis-[280px]">
-      <p-inputicon>
-        <svg pIcon="search" [size]="16"></svg>
-      </p-inputicon>
-      <input pInputText type="text" class="ds-input" placeholder="Buscar por código de combinación o modelo" aria-label="Buscar combinaciones"
-        [ngModel]="store.busqueda()" (ngModelChange)="store.buscar($event)" />
-    </p-iconfield>
+    <div class="min-w-[220px] grow basis-[280px]"><app-buscador #buscador placeholder="Buscar por código de combinación o modelo" (buscar)="store.buscar($event)" /></div>
     <p-select appendTo="body" class="w-[280px]! shrink-0" [options]="store.opcionesModelo()" optionLabel="etiqueta" optionValue="valor"
       placeholder="Todos los modelos" aria-label="Filtrar por modelo" [showClear]="true" [filter]="true" filterBy="etiqueta"
       [ngModel]="store.filtroModelo()" (ngModelChange)="store.filtrarPorModelo($event ?? null)" />
@@ -30,7 +24,7 @@
       placeholder="Todos los estados" aria-label="Filtrar por estado" [showClear]="true"
       [ngModel]="store.filtroEstado()" (ngModelChange)="store.filtrarPorEstado($event ?? null)" />
     @if (store.hayFiltros()) {
-      <button type="button" pButton variant="text" (click)="store.limpiarFiltros()">
+      <button type="button" pButton variant="text" (click)="limpiarFiltros()">
         <svg pIcon="filter-slash" [size]="14"></svg>
         Limpiar filtros
       </button>

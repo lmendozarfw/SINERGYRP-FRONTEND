@@ -1,9 +1,6 @@
 <div class="flex flex-col gap-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <p-iconfield iconPosition="left" class="w-auto min-w-[220px] max-w-md grow">
-      <p-inputicon><svg pIcon="search" [size]="16"></svg></p-inputicon>
-      <input pInputText type="text" placeholder="Buscar por código, nombre o nombre corto" aria-label="Buscar departamentos" [value]="busqueda()" (input)="buscar($any($event.target).value)" />
-    </p-iconfield>
+    <div class="min-w-[220px] max-w-md grow"><app-buscador placeholder="Buscar por código, nombre o nombre corto" (buscar)="buscar($event)" /></div>
     <button pButton type="button" (click)="nuevo()">
       <svg pIcon="plus" [size]="16"></svg>
       Nuevo departamento

@@ -5,8 +5,6 @@ import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Drawer } from 'primeng/drawer';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
 import { InputNumber } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
@@ -14,6 +12,7 @@ import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, EtiquetaFormularioComponente, IslaNotificacionesServicio, MensajeAyudaErrorComponente } from '@compartido/componentes';
+import { SearchInputComponent } from '@compartido/componentes/buscador/buscador.componente';
 import { LARGO_MAXIMO_NUMERO_PIEZA } from '../../../constantes/ingenieria-producto.constantes';
 import { ClaveCatalogoSimple } from '../../../modelos/catalogo.interface';
 import { IPieza, PIEZA_VACIA } from '../../../modelos/pieza.interface';
@@ -22,7 +21,7 @@ import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.s
 @Component({
   selector: 'app-catalogo-piezas',
   templateUrl: './catalogo-piezas.componente.html',
-  imports: [DecimalPipe, FormField, PIcon, ButtonDirective, Checkbox, Drawer, IconField, InputIcon, InputNumber, InputText, Paginator, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
+  imports: [SearchInputComponent, DecimalPipe, FormField, PIcon, ButtonDirective, Checkbox, Drawer, InputNumber, InputText, Paginator, Select, Table, Tag, EtiquetaFormularioComponente, MensajeAyudaErrorComponente],
 })
 export class CatalogoPiezasComponente implements OnInit {
   private readonly injector = inject(Injector);

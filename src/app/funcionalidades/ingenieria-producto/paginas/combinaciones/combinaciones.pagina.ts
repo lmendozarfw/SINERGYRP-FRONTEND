@@ -1,15 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { afterNextRender, Component, inject, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
-import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Skeleton } from 'primeng/skeleton';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, EncabezadoPaginaComponente, IslaNotificacionesServicio } from '@compartido/componentes';
+import { SearchInputComponent } from '@compartido/componentes/buscador/buscador.componente';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { ConsumoTallaCombinacionComponente } from '../../componentes/combinaciones/consumo-talla-combinacion/consumo-talla-combinacion.componente';
 import { ListaMaterialesCombinacionComponente } from '../../componentes/combinaciones/lista-materiales-combinacion/lista-materiales-combinacion.componente';
@@ -28,13 +26,10 @@ const PASO_DETALLE = 5;
 
 @Component({
   selector: 'app-combinaciones-pagina',
-  imports: [
+  imports: [SearchInputComponent, 
     FormsModule,
     PIcon,
     ButtonDirective,
-    IconField,
-    InputIcon,
-    InputText,
     Select,
     Skeleton,
     Tag,
@@ -60,12 +55,20 @@ export class CombinacionesPagina {
   protected readonly opcionesEstado = this.estados.map((estado) => ({ etiqueta: ETIQUETAS_ESTADO_COMBINACION[estado], valor: estado }));
   protected readonly filasSkeleton = [1, 2, 3, 4, 5];
 
+  private readonly buscador = viewChild(SearchInputComponent);
+
   constructor() {
+    afterNextRender(() => this.buscador()?.control.setValue(this.store.busqueda(), { emitEvent: false }));
     this.breadcrumb.configurar([
       { llave: 'ingenieria-producto', etiqueta: 'Ingeniería de producto', deshabilitado: true },
       { llave: 'combinaciones', etiqueta: 'Combinaciones', deshabilitado: true },
     ]);
     void this.store.listar();
+  }
+
+  protected limpiarFiltros(): void {
+    this.buscador()?.clear();
+    this.store.limpiarFiltros();
   }
 
   protected abrirEnFicha(fila: IFilaCombinacion): void {

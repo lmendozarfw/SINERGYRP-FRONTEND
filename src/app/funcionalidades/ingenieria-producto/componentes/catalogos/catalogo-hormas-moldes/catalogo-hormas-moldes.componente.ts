@@ -2,13 +2,11 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { Router } from '@angular/router';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
-import { InputText } from 'primeng/inputtext';
 import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, IslaNotificacionesServicio } from '@compartido/componentes';
+import { SearchInputComponent } from '@compartido/componentes/buscador/buscador.componente';
 import { ETIQUETAS_GENERO, ETIQUETAS_HORMA_MOLDE } from '../../../constantes/ingenieria-producto.constantes';
 import { IHorma, IMolde, TipoHormaMolde } from '../../../modelos/horma-molde.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
@@ -17,7 +15,7 @@ import { totalExistencia } from '../../../utilidades/horma-molde.utilidades';
 @Component({
   selector: 'app-catalogo-hormas-moldes',
   templateUrl: './catalogo-hormas-moldes.componente.html',
-  imports: [PIcon, ButtonDirective, IconField, InputIcon, InputText, Paginator, Table, Tag],
+  imports: [SearchInputComponent, PIcon, ButtonDirective, Paginator, Table, Tag],
 })
 export class CatalogoHormasMoldesComponente implements OnInit {
   private readonly router = inject(Router);

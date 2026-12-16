@@ -1,18 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PIcon } from '@primeicons/angular';
 import { Checkbox } from 'primeng/checkbox';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
-import { InputText } from 'primeng/inputtext';
 import { MAXIMO_CARACTERES_ACCESORIOS } from '../../../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
 import { ordenarAccesorios } from '../../../utilidades/combinacion.utilidades';
+import { SearchInputComponent } from '@compartido/componentes/buscador/buscador.componente';
 
 @Component({
   selector: 'app-tabla-accesorios',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PIcon, Checkbox, IconField, InputIcon, InputText],
+  imports: [SearchInputComponent, FormsModule, Checkbox],
   templateUrl: './tabla-accesorios.componente.html',
 })
 export class TablaAccesoriosComponente {

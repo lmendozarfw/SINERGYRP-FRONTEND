@@ -2,13 +2,11 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
-import { InputText } from 'primeng/inputtext';
 import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { DialogoConfirmacionServicio, IslaNotificacionesServicio } from '@compartido/componentes';
+import { SearchInputComponent } from '@compartido/componentes/buscador/buscador.componente';
 import { UnidadNegocioStore } from '@funcionalidades/configuracion/stores/unidad-negocio.store';
 import { ETIQUETAS_TIPO_UTILIDAD } from '../../../constantes/ingenieria-producto.constantes';
 import { IDepartamento } from '../../../modelos/departamento.interface';
@@ -20,7 +18,7 @@ const RUTA_DEPARTAMENTOS = '/app/ingenieria-producto/departamentos';
 @Component({
   selector: 'app-catalogo-departamentos',
   templateUrl: './catalogo-departamentos.componente.html',
-  imports: [PIcon, ButtonDirective, IconField, InputIcon, InputText, Paginator, Table, Tag],
+  imports: [SearchInputComponent, PIcon, ButtonDirective, Paginator, Table, Tag],
 })
 export class CatalogoDepartamentosComponente implements OnInit {
   private readonly router = inject(Router);
