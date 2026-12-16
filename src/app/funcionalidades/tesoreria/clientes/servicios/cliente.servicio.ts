@@ -39,6 +39,18 @@ export interface ICrearContactoClientePayload {
 
 export type IActualizarContactoClientePayload = ICrearContactoClientePayload;
 
+export interface ICrearCuentaBancariaClientePayload {
+  banco: string;
+  nombreCuenta?: string;
+  numeroCuenta: string;
+  titularCuenta: string;
+  clabe?: string;
+  monedaId?: number | null;
+  observaciones?: string;
+}
+
+export type IActualizarCuentaBancariaClientePayload = ICrearCuentaBancariaClientePayload;
+
 @Injectable({ providedIn: 'root' })
 export class ClienteServicio {
   private readonly api = inject(ApiServicio);
@@ -82,5 +94,17 @@ export class ClienteServicio {
 
   async eliminarContacto(clienteId: number, contactoId: number): Promise<IClienteRegistro> {
     return await firstValueFrom(this.api.delete<IClienteRegistro>(`${this.urlBase}/${clienteId}/contactos/${contactoId}`));
+  }
+
+  async crearCuentaBancaria(clienteId: number, datos: ICrearCuentaBancariaClientePayload): Promise<IClienteRegistro> {
+    return await firstValueFrom(this.api.post<IClienteRegistro>(`${this.urlBase}/${clienteId}/cuentas-bancarias`, datos));
+  }
+
+  async actualizarCuentaBancaria(clienteId: number, cuentaBancariaId: number, datos: IActualizarCuentaBancariaClientePayload): Promise<IClienteRegistro> {
+    return await firstValueFrom(this.api.put<IClienteRegistro>(`${this.urlBase}/${clienteId}/cuentas-bancarias/${cuentaBancariaId}`, datos));
+  }
+
+  async eliminarCuentaBancaria(clienteId: number, cuentaBancariaId: number): Promise<IClienteRegistro> {
+    return await firstValueFrom(this.api.delete<IClienteRegistro>(`${this.urlBase}/${clienteId}/cuentas-bancarias/${cuentaBancariaId}`));
   }
 }

@@ -1,6 +1,7 @@
 import { IDatosPaginacion } from '@nucleo/interfaces';
 import {
   IClienteContacto,
+  IClienteCuentaBancaria,
   IClienteDomicilio,
   IClienteRegistro,
   IClienteSeccionGeneral,
@@ -12,8 +13,10 @@ import { inject } from '@angular/core';
 import {
   ClienteServicio,
   IActualizarContactoClientePayload,
+  IActualizarCuentaBancariaClientePayload,
   IActualizarDomicilioClientePayload,
   ICrearContactoClientePayload,
+  ICrearCuentaBancariaClientePayload,
   ICrearDomicilioClientePayload,
 } from '../servicios';
 
@@ -223,6 +226,67 @@ export const ClienteStore = signalStore(
                     });
                 }
                 return respuesta.contactos ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async crearCuentaBancaria(clienteId: number, datos: ICrearCuentaBancariaClientePayload): Promise<IClienteCuentaBancaria[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.crearCuentaBancaria(clienteId, datos);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            cuentasBancarias: respuesta.cuentasBancarias ?? [],
+                        },
+                    });
+                }
+                return respuesta.cuentasBancarias ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async actualizarCuentaBancaria(clienteId: number, cuentaBancariaId: number, datos: IActualizarCuentaBancariaClientePayload): Promise<IClienteCuentaBancaria[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.actualizarCuentaBancaria(clienteId, cuentaBancariaId, datos);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            cuentasBancarias: respuesta.cuentasBancarias ?? [],
+                        },
+                    });
+                }
+                return respuesta.cuentasBancarias ?? [];
+            } catch {
+                return null;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async eliminarCuentaBancaria(clienteId: number, cuentaBancariaId: number): Promise<IClienteCuentaBancaria[] | null> {
+            patchState(store, { cargando: true });
+            try {
+                const respuesta = await clienteServicio.eliminarCuentaBancaria(clienteId, cuentaBancariaId);
+                const actual = store.clienteSeleccionado();
+                if (actual && actual.id === clienteId) {
+                    const cuentasBancarias = actual.cuentasBancarias.filter(d => d.id !== cuentaBancariaId);
+                    patchState(store, {
+                        clienteSeleccionado: {
+                            ...actual,
+                            cuentasBancarias: cuentasBancarias ?? [],
+                        },
+                    });
+                }
+                return respuesta.cuentasBancarias ?? [];
             } catch {
                 return null;
             } finally {
