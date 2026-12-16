@@ -20,6 +20,12 @@ import { ParametrosCombinacionServicio } from '../servicios/parametros-combinaci
 import { PiezasServicio } from '../servicios/piezas.servicio';
 import { TiposCambioServicio } from '../servicios/tipos-cambio.servicio';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
+import { definicionCatalogo, errorCodigoCatalogo, errorValorExtraCatalogo, erroresRegistroCatalogo, normalizarCodigoCatalogo } from '../utilidades/catalogo.utilidades';
+import { aplicarDiferencia, erroresCorrida, erroresRangoCorrida, generarTallas } from '../utilidades/corrida.utilidades';
+import { erroresPieza, piezaRequiereUnidad } from '../utilidades/pieza.utilidades';
+import { ErrorReglaIngenieria } from '../modelos/error-regla';
+import { IDefinicionCatalogo } from '../modelos/catalogo.interface';
+import { TipoPieza } from '../modelos/pieza.interface';
 
 type EstadoCatalogosIngenieria = {
   registros: Partial<Record<ClaveCatalogoSimple, IRegistroCatalogo[]>>;
@@ -69,6 +75,22 @@ export const CatalogosIngenieriaStore = signalStore(
     tiposCambioServicio = inject(TiposCambioServicio),
     manejadorErrores = inject(ManejadorErroresServicio),
   ) => {
+    function validar(errores: string[], mensaje: string): void {
+      if (errores.length) {
+        throw new ErrorReglaIngenieria(mensaje + ' ' + errores.join(' '), errores);
+      }
+    }
+
+    function validarRegistro(clave: ClaveCatalogoSimple, registro: IRegistroCatalogo): IRegistroCatalogo {
+      const definicion = definicionCatalogo(clave);
+      if (!definicion) {
+        return registro;
+      }
+      const normalizado = { ...registro, codigo: normalizarCodigoCatalogo(definicion, registro.codigo) };
+      validar(erroresRegistroCatalogo(definicion, normalizado), 'El registro no se puede guardar.');
+      return normalizado;
+    }
+
     async function ejecutar<T>(operacion: () => Promise<T>, relanzar = true): Promise<T | undefined> {
       patchState(store, { cargando: true, error: null });
       try {
@@ -101,12 +123,22 @@ export const CatalogosIngenieriaStore = signalStore(
         }
       },
 
+      errorCodigoRegistro(definicion: IDefinicionCatalogo, valor: string): string | null {
+        return errorCodigoCatalogo(definicion, valor);
+      },
+
+      errorValorExtraRegistro(definicion: IDefinicionCatalogo, valor: string): string | null {
+        return errorValorExtraCatalogo(definicion, valor);
+      },
+
       async crearRegistro(clave: ClaveCatalogoSimple, registro: IRegistroCatalogo): Promise<void> {
+        registro = validarRegistro(clave, registro);
         await ejecutar(() => catalogosServicio.crear(clave, registro));
         fijarRegistros(clave, await catalogosServicio.listar(clave));
       },
 
       async actualizarRegistro(clave: ClaveCatalogoSimple, registro: IRegistroCatalogo): Promise<void> {
+        registro = validarRegistro(clave, registro);
         await ejecutar(() => catalogosServicio.actualizar(clave, registro));
         fijarRegistros(clave, await catalogosServicio.listar(clave));
       },
@@ -123,7 +155,24 @@ export const CatalogosIngenieriaStore = signalStore(
         }
       },
 
+      erroresCorrida(corrida: ICorrida): string[] {
+        return erroresCorrida(corrida);
+      },
+
+      erroresRangoCorrida(rango: Pick<ICorrida, 'tallaInicial' | 'tallaFinal' | 'intervalo'>): string[] {
+        return erroresRangoCorrida(rango);
+      },
+
+      tallasDeRango(rango: Pick<ICorrida, 'tallaInicial' | 'tallaFinal' | 'intervalo'>): string[] {
+        return generarTallas(rango);
+      },
+
+      valoresConDiferencia(tallas: string[], diferencia: number): Record<string, string> {
+        return aplicarDiferencia(tallas, diferencia);
+      },
+
       async guardarCorrida(corrida: ICorrida): Promise<void> {
+        validar(erroresCorrida(corrida), 'La corrida no se puede guardar.');
         await ejecutar(() => (corrida.id ? corridasServicio.actualizar(corrida) : corridasServicio.crear(corrida)));
         patchState(store, { corridas: await corridasServicio.listar() });
       },
@@ -214,7 +263,12 @@ export const CatalogosIngenieriaStore = signalStore(
         }
       },
 
+      piezaRequiereUnidad(tipo: TipoPieza): boolean {
+        return piezaRequiereUnidad(tipo);
+      },
+
       async guardarPieza(pieza: IPieza): Promise<void> {
+        validar(erroresPieza(pieza), 'La pieza no se puede guardar.');
         await ejecutar(() => (pieza.id ? piezasServicio.actualizar(pieza) : piezasServicio.crear(pieza)));
         patchState(store, { piezas: await piezasServicio.listar() });
       },

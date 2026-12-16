@@ -122,54 +122,27 @@ export class CatalogoSimpleComponente extends CatalogoCrudComponente<IRegistroCa
   protected construirFormulario(registro?: IRegistroCatalogo): FieldTree<IRegistroCatalogo> {
     const modelo = signal<IRegistroCatalogo>({ ...REGISTRO_CATALOGO_VACIO, ...registro });
     return form(modelo, (campo) => {
-      required(campo.codigo, { message: 'El código es obligatorio.' });
-      maxLength(campo.codigo, () => this.definicion().largoCodigo, { message: 'El código es demasiado largo para este catálogo.' });
       validate(campo.codigo, ({ value }) => {
-        const texto = String(value() ?? '').trim();
-        if (this.definicion().codigoNumerico && texto && !/^\d+$/.test(texto)) {
-          return { kind: 'numero', message: 'El código solo lleva números.' };
-        }
-        return undefined;
+        const error = this.store.errorCodigoRegistro(this.definicion(), String(value() ?? ''));
+        return error ? { kind: 'codigo', message: error } : undefined;
       });
       required(campo.descripcion, { message: 'La descripción es obligatoria.' });
       maxLength(campo.descripcion, () => this.definicion().largoDescripcion, { message: 'La descripción es demasiado larga.' });
       validate(campo.valorExtra, ({ value }) => {
-        const extra = this.definicion().extra;
-        const texto = String(value() ?? '').trim();
-        if (extra?.obligatorio && !texto) {
-          return { kind: 'requerido', message: extra.opciones ? 'Elige ' + extra.etiqueta.toLowerCase() + '.' : 'Captura ' + extra.etiqueta.toLowerCase() + '.' };
-        }
-        if (extra?.numerico && texto && !/^\d+$/.test(texto)) {
-          return { kind: 'numero', message: 'Escribe un número entero.' };
-        }
-        if (extra?.rango && texto && (Number(texto) < extra.rango[0] || Number(texto) > extra.rango[1])) {
-          return { kind: 'rango', message: 'Escribe un valor de ' + extra.rango[0] + ' a ' + extra.rango[1] + '.' };
-        }
-        if (extra?.opciones && texto && !extra.opciones.some((opcion) => opcion.valor === texto)) {
-          return { kind: 'opcion', message: 'Elige una opción de la lista.' };
-        }
-        if (extra && texto.length > extra.largo) {
-          return { kind: 'largo', message: 'Usa máximo ' + extra.largo + ' caracteres.' };
-        }
-        return undefined;
+        const error = this.store.errorValorExtraRegistro(this.definicion(), String(value() ?? ''));
+        return error ? { kind: 'extra', message: error } : undefined;
       });
     }, { injector: this.injector });
   }
 
   protected obtenerValores(formulario: FieldTree<IRegistroCatalogo>): IRegistroCatalogo {
     return {
-      codigo: this.normalizarCodigo(String(formulario.codigo().value() ?? '')),
+      codigo: String(formulario.codigo().value() ?? '').trim(),
       descripcion: String(formulario.descripcion().value() ?? '').trim(),
       valorExtra: String(formulario.valorExtra().value() ?? '').trim(),
       idRelacion: formulario.idRelacion().value() ?? null,
       activo: formulario.activo().value() !== false,
     };
-  }
-
-  private normalizarCodigo(valor: string): string {
-    const codigo = valor.trim().toUpperCase();
-    const definicion = this.definicion();
-    return definicion.codigoNumerico && /^\d+$/.test(codigo) ? codigo.padStart(definicion.largoCodigo, '0') : codigo;
   }
 
   protected valoresCrear(valores: IRegistroCatalogo): IRegistroCatalogo {

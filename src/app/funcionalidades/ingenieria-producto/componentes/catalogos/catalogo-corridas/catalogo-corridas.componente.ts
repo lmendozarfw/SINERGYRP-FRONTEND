@@ -13,7 +13,7 @@ import { DialogoConfirmacionServicio, EtiquetaFormularioComponente, IslaNotifica
 import { LARGO_MAXIMO_TALLA, PUNTOS_MAXIMOS_CORRIDA } from '../../../constantes/ingenieria-producto.constantes';
 import { CORRIDA_VACIA, ICorrida, IEquivalenciaCorrida } from '../../../modelos/corrida.interface';
 import { CatalogosIngenieriaStore } from '../../../stores/catalogos-ingenieria.store';
-import { aplicarDiferencia, erroresCorrida, erroresRangoCorrida, generarTallas, rangoCorrida } from '../../../utilidades/corrida.utilidades';
+import { rangoCorrida } from '../../../utilidades/corrida.utilidades';
 
 type DatosCorrida = Omit<ICorrida, 'equivalencias' | 'tallas' | 'tallaBase'>;
 
@@ -60,7 +60,7 @@ export class CatalogoCorridasComponente implements OnInit {
     min(campo.tallaInicial, 0, { message: 'No puede ser negativa.' });
   }, { injector: this.injector });
 
-  protected readonly errores = computed(() => erroresCorrida({ ...this.datos(), tallas: this.tallas().map((talla) => talla.trim()), tallaBase: this.tallas()[this.indiceBase()]?.trim() ?? '', equivalencias: [] }));
+  protected readonly errores = computed(() => this.store.erroresCorrida({ ...this.datos(), tallas: this.tallas().map((talla) => talla.trim()), tallaBase: this.tallas()[this.indiceBase()]?.trim() ?? '', equivalencias: [] }));
   protected readonly opcionesBase = computed(() => this.tallas().map((talla, indice) => ({ etiqueta: talla.trim() || 'Punto ' + (indice + 1) + ' sin talla', valor: indice })));
   protected readonly datosId = computed(() => this.datos().id);
   protected readonly codigoEquivalencia = (equivalencia: IEquivalenciaCorrida) => equivalencia.codigo;
@@ -112,12 +112,12 @@ export class CatalogoCorridasComponente implements OnInit {
   }
 
   protected solicitarGenerar(): void {
-    const errores = erroresRangoCorrida(this.datos());
+    const errores = this.store.erroresRangoCorrida(this.datos());
     this.erroresRango.set(errores);
     if (errores.length) {
       return;
     }
-    const nuevas = generarTallas(this.datos());
+    const nuevas = this.store.tallasDeRango(this.datos());
     if (!this.tallas().length || this.tallas().join('|') === nuevas.join('|')) {
       this.generar(nuevas);
       return;
@@ -164,7 +164,7 @@ export class CatalogoCorridasComponente implements OnInit {
   }
 
   private valoresPorDiferencia(diferencia: number | null): string[] {
-    const valores = diferencia === null ? {} : aplicarDiferencia(this.tallas(), diferencia);
+    const valores = diferencia === null ? {} : this.store.valoresConDiferencia(this.tallas(), diferencia);
     return this.tallas().map((talla) => valores[talla] ?? '');
   }
 

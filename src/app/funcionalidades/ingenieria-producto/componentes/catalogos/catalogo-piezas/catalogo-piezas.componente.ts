@@ -39,7 +39,7 @@ export class CatalogoPiezasComponente implements OnInit {
     pattern(campo.codigo, new RegExp('^\\d{1,' + LARGO_MAXIMO_NUMERO_PIEZA + '}$'), { message: 'Solo números, máximo ' + LARGO_MAXIMO_NUMERO_PIEZA + ' dígitos.' });
     required(campo.descripcion, { message: 'La descripción es obligatoria.' });
     maxLength(campo.descripcion, 60, { message: 'Usa máximo 60 caracteres.' });
-    required(campo.idUnidadMedida, { when: ({ valueOf }) => valueOf(campo.tipo) === 'pieza', message: 'Elige la unidad.' });
+    required(campo.idUnidadMedida, { when: ({ valueOf }) => this.store.piezaRequiereUnidad(valueOf(campo.tipo)), message: 'Elige la unidad.' });
     min(campo.consumo, 0, { message: 'No puede ser negativo.' });
     min(campo.rendimiento, 0, { message: 'No puede ser negativo.' });
   }, { injector: this.injector });
