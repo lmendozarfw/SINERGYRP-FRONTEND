@@ -1,4 +1,6 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, effect, inject, signal, untracked } from "@angular/core";
+import { AvisosServicio } from "@nucleo/servicios";
+import { ProveedorStore } from "../../../../stores/proveedor.store";
 import { FieldTree, FormField, form, maxLength, minLength, pattern, required } from "@angular/forms/signals";
 import { ButtonDirective } from "primeng/button";
 import { DatePicker } from "primeng/datepicker";
@@ -36,8 +38,9 @@ const DATOS_GENERALES_VACIO: IDatosGeneralesProveedorForm = {
 })
 export class DatosGeneralesProveedorComponente {
     readonly opcionesTipoPersona: IOpcionSelector[] = [
-        { etiqueta: 'Física', valor: 'Física' },
-        { etiqueta: 'Moral', valor: 'Moral' }
+        { etiqueta: 'Física', valor: 'Fisica' },
+        { etiqueta: 'Moral', valor: 'Moral' },
+        { etiqueta: 'Extranjero', valor: 'Extranjero' }
     ];
     readonly opcionesEstado: IOpcionSelector[] = [
         { etiqueta: 'Activo', valor: 'Activo' },
@@ -45,17 +48,47 @@ export class DatosGeneralesProveedorComponente {
         { etiqueta: 'Inactivo', valor: 'Inactivo' }
     ];
 
+    private readonly store = inject(ProveedorStore);
+    private readonly avisos = inject(AvisosServicio);
     protected readonly formulario: FieldTree<IDatosGeneralesProveedorForm> = this.crearFormulario();
+
+    constructor() {
+        effect(() => {
+            const proveedor = this.store.detalle();
+            if (!proveedor || untracked(() => this.formulario().dirty())) return;
+            untracked(() => this.formulario().reset({
+                codigo: proveedor.codigo,
+                estadoProveedor: proveedor.activo ? 'Activo' : 'Inactivo',
+                nombreRazonSocial: proveedor.razonSocial,
+                nombreComercial: proveedor.nombreComercial ?? '',
+                tipoPersona: proveedor.tipoPersona ?? '',
+                rfc: proveedor.rfc ?? '',
+                identificadorFiscalExtranjero: proveedor.identificadorFiscalExtranjero ?? '',
+                fechaAlta: proveedor.fechaAlta ? new Date(`${proveedor.fechaAlta}T00:00:00`) : null
+            }));
+        });
+    }
 
     readonly tieneInformacionPendiente = computed(() => {
         const estado = this.formulario();
         return estado.invalid() || estado.dirty();
     });
 
-    guardar(): void {
+    async guardar(): Promise<void> {
         this.formulario().markAsTouched();
         if (this.formulario().invalid()) return;
-        this.formulario().reset(this.obtenerValores());
+        const valores = this.obtenerValores();
+        const guardado = await this.store.guardarCabecera({
+            codigo: valores.codigo.toUpperCase(),
+            razonSocial: valores.nombreRazonSocial,
+            nombreComercial: valores.nombreComercial || null,
+            tipoPersona: valores.tipoPersona || null,
+            rfc: valores.rfc || null,
+            identificadorFiscalExtranjero: valores.identificadorFiscalExtranjero || null
+        });
+        if (!guardado) return;
+        this.formulario().reset(valores);
+        this.avisos.exito('Datos generales guardados');
     }
 
     private crearFormulario(): FieldTree<IDatosGeneralesProveedorForm> {

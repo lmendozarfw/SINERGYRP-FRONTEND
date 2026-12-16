@@ -1,4 +1,6 @@
-import { Component, input } from "@angular/core";
+import { Component, inject, input, signal } from "@angular/core";
+import { ApiServicio } from "@nucleo/servicios";
+import { firstValueFrom } from "rxjs";
 import { FieldTree, FormField } from "@angular/forms/signals";
 import { DatePicker } from "primeng/datepicker";
 import { Select } from "primeng/select";
@@ -11,7 +13,7 @@ import { IUnidadNegocioProveedor } from "../../../../modelos/unidad-negocio-prov
     <form class="ds-client-form flex flex-col gap-4 p-6" (submit)="$event.preventDefault();">
       <div class="ds-field">
         <app-etiqueta-formulario para="un-id" [obligatorio]="true">Unidad de negocio</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="un-id" [formField]="formulario().idUnidadNegocio" fluid [options]="opcionesUnidadNegocio" optionLabel="label" optionValue="value" placeholder="Selecciona una unidad" />
+        <p-select appendTo="body" inputId="un-id" [formField]="formulario().idUnidadNegocio" fluid [options]="opcionesUnidadNegocio()" optionLabel="label" optionValue="value" placeholder="Selecciona una unidad" />
         <app-mensaje-ayuda-error [campo]="formulario().idUnidadNegocio"></app-mensaje-ayuda-error>
       </div>
       <div class="ds-field">
@@ -34,10 +36,12 @@ import { IUnidadNegocioProveedor } from "../../../../modelos/unidad-negocio-prov
 export class FormularioUnidadNegocioProveedorComponente {
     readonly formulario = input.required<FieldTree<IUnidadNegocioProveedor>>();
 
-    readonly opcionesUnidadNegocio = [
-        { label: 'Manufactura', value: 1 },
-        { label: 'Comercialización', value: 2 },
-        { label: 'Servicios', value: 3 }
-    ];
+    readonly opcionesUnidadNegocio = signal<{ label: string; value: number }[]>([]);
+
+    constructor() {
+        void firstValueFrom(inject(ApiServicio).get<{ id: number; nombre: string }[]>('unidades-negocio/selector'))
+            .then(opciones => this.opcionesUnidadNegocio.set(opciones.map(opcion => ({ value: opcion.id, label: opcion.nombre }))))
+            .catch(() => undefined);
+    }
     readonly opcionesPrincipal = [{ label: 'Sí', value: true }, { label: 'No', value: false }];
 }

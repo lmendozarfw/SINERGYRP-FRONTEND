@@ -1,39 +1,59 @@
+export type TipoConceptoCxc = 'FacturaVenta' | 'NotaCargoCliente' | 'NotaCargoProveedor' | 'NotaCredito' | 'Cobro';
+export type NaturalezaConceptoCxc = 'Cargo' | 'Abono';
+
 export interface IConceptoMovimientoCxc {
-    id?: number | null;
-    idOrganizacion: number | null;
+    id: number;
     codigo: string;
-    descripcion: string;
-    tipoDocumento: string;
-    naturaleza: string;
-    requiereTimbrado: boolean;
+    nombre: string;
+    descripcion: string | null;
+    tipo: TipoConceptoCxc;
+    naturaleza: NaturalezaConceptoCxc;
+    afectaSaldoCliente: boolean;
+    afectaSaldoProveedor: boolean;
+    generaComplementoPago: boolean;
+    requiereDocumentoOrigen: boolean;
+    cuentaContable: string | null;
     activo: boolean;
-    esFiscal: boolean;
 }
 
-export const CONCEPTO_MOVIMIENTO_CXC_VACIO: IConceptoMovimientoCxc = {
-    idOrganizacion: null,
-    codigo: '',
-    descripcion: '',
-    tipoDocumento: '',
-    naturaleza: '',
-    requiereTimbrado: false,
-    activo: true,
-    esFiscal: false
-};
-
-export interface IConceptoMovimientoCxcFormulario extends IConceptoMovimientoCxc {
-    cuentaContableCodigo: string;
-    polizaSeleccionada: string;
-    cuentaContableReemplazo: string;
+export interface IConceptoMovimientoCxcFormulario {
+    codigo: string;
+    nombre: string;
+    descripcion: string;
+    tipo: TipoConceptoCxc | '';
+    naturaleza: NaturalezaConceptoCxc | '';
+    afectaSaldoCliente: boolean;
+    afectaSaldoProveedor: boolean;
+    generaComplementoPago: boolean;
+    requiereDocumentoOrigen: boolean;
+    cuentaContable: string;
+    activo: boolean;
 }
 
 export const CONCEPTO_MOVIMIENTO_CXC_FORMULARIO_VACIO: IConceptoMovimientoCxcFormulario = {
-    ...CONCEPTO_MOVIMIENTO_CXC_VACIO,
-    cuentaContableCodigo: '',
-    polizaSeleccionada: '',
-    cuentaContableReemplazo: ''
+    codigo: '',
+    nombre: '',
+    descripcion: '',
+    tipo: '',
+    naturaleza: '',
+    afectaSaldoCliente: true,
+    afectaSaldoProveedor: false,
+    generaComplementoPago: false,
+    requiereDocumentoOrigen: false,
+    cuentaContable: '',
+    activo: true
 };
 
-export interface IConceptoMovimientoCxcItem extends IConceptoMovimientoCxcFormulario {
-    id: number;
+export interface IGuardarConceptoMovimientoCxc {
+    codigo: string;
+    nombre: string;
+    descripcion: string | null;
+    tipo: TipoConceptoCxc;
+    naturaleza: NaturalezaConceptoCxc;
+    afectaSaldoCliente: boolean;
+    afectaSaldoProveedor: boolean;
+    generaComplementoPago: boolean;
+    requiereDocumentoOrigen: boolean;
+    cuentaContable: string | null;
+    activo: boolean;
 }

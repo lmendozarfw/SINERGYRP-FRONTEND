@@ -1,86 +1,80 @@
 <div class="flex flex-col gap-5">
-  @if (cuentas().length) {
+  <div class="flex justify-end">
+    <button type="button" pButton (click)="abrirNuevo()"><svg pIcon="plus" [size]="14"></svg> Nueva cuenta</button>
+  </div>
+  @if (store.cuentas().length) {
   <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
-    @for (cuenta of cuentas(); track cuenta.id) {
+    @for (cuenta of store.cuentas(); track cuenta.id) {
     <div class="flex flex-col gap-3">
       <app-tarjeta-credito [banco]="cuenta.banco" [titular]="cuenta.titularCuenta" [esSoloLectura]="true"
-        [activo]="cuenta.activa" [moneda]="obtenerNombreMoneda(cuenta.idMoneda)" [numeroCuenta]="cuenta.clabe" />
-
+        [activo]="cuenta.activo" [moneda]="nombreMoneda(cuenta.monedaId)" [numeroCuenta]="cuenta.clabe || cuenta.numeroCuenta || cuenta.codigo" />
       <div class="flex items-center justify-between gap-3 px-1">
         <div class="min-w-0 text-xs text-ds-muted">
-          <span class="truncate">{{ cuenta.nombreCuenta || 'Sin nombre de cuenta' }}</span>
-          @if (cuenta.clabe) { <span class="ml-2 font-mono text-[11px]">CLABE · {{ cuenta.clabe }}</span> }
+          <span>{{ cuenta.codigo }} · {{ cuenta.nombreCuenta || cuenta.banco }}</span>
+          @if (cuenta.esPrincipal) { <span class="ml-2">Principal</span> }
         </div>
-        <div class="flex shrink-0 items-center gap-1">
-          <button type="button"
-            class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-ds-muted transition-colors hover:bg-ds-primary-soft hover:text-ds-primary"
-            (click)="editar(cuenta)"><svg pIcon="pencil" [size]="13"></svg>Editar</button>
-          <button type="button"
-            class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-ds-muted transition-colors hover:bg-ds-danger-soft hover:text-ds-danger"
-            (click)="eliminar(cuenta)"><svg pIcon="trash" [size]="13"></svg>Eliminar</button>
+        <div class="flex shrink-0 gap-1">
+          <button type="button" class="rounded-md px-2.5 py-1.5 text-xs text-ds-muted hover:bg-ds-primary-soft hover:text-ds-primary" (click)="editar(cuenta)">Editar</button>
+          <button type="button" class="rounded-md px-2.5 py-1.5 text-xs text-ds-muted hover:bg-ds-danger-soft hover:text-ds-danger" (click)="eliminar(cuenta)">Eliminar</button>
         </div>
       </div>
     </div>
     }
   </div>
   } @else {
-  <div class="rounded-lg border border-dashed border-ds-line bg-ds-canvas px-6 py-10 text-center">
-    <div class="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-ds-canvas-strong text-ds-muted">
-      <svg pIcon="credit-card" [size]="18"></svg>
-    </div>
-    <p class="text-sm font-medium text-ds-ink">No hay cuentas bancarias registradas</p>
-    <p class="text-xs text-ds-muted">Agrega una cuenta bancaria para la organización.</p>
+  <div class="rounded-lg border border-dashed border-ds-line px-6 py-10 text-center">
+    <p class="text-sm font-medium text-ds-ink">No hay cuentas bancarias de la organización</p>
+    <p class="text-xs text-ds-muted">Estas cuentas son el origen del pago y de la dispersión.</p>
   </div>
   }
 </div>
 
-<p-drawer [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)" position="right"
-  [header]="tituloDrawer()" styleClass="!w-full md:!w-[560px]">
-  <div class="flex flex-col gap-5 pt-2">
-
-    <app-tarjeta-credito [banco]="texto(formulario.banco().value())"
-      [titular]="texto(formulario.titularCuenta().value())" [esSoloLectura]="false"
-      [activo]="formulario.activa().value() === true" [moneda]="obtenerNombreMoneda(formulario.idMoneda().value())"
-      [numeroCuenta]="texto(formulario.clabe().value())" />
-
-    <form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault(); guardar()">
-      <div class="ds-field md:col-span-2">
-        <app-etiqueta-formulario para="banco" [obligatorio]="true">Banco</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="banco" [formField]="formulario.banco" fluid [options]="opcionesBanco"
-          optionLabel="label" optionValue="value" placeholder="Selecciona banco" />
-        <app-mensaje-ayuda-error [campo]="formulario.banco"></app-mensaje-ayuda-error>
-      </div>
-
-      <div class="ds-field">
-        <app-etiqueta-formulario para="nombre">Nombre cuenta</app-etiqueta-formulario>
-        <input id="nombre" pInputText [formField]="formulario.nombreCuenta" fluid />
-      </div>
-
-      <div class="ds-field">
-        <app-etiqueta-formulario para="titular">Titular</app-etiqueta-formulario>
-        <input id="titular" pInputText [formField]="formulario.titularCuenta" fluid />
-      </div>
-
-      <div class="ds-field md:col-span-2">
-        <app-etiqueta-formulario para="clabe">CLABE</app-etiqueta-formulario>
-        <input id="clabe" pInputText [formField]="formulario.clabe" fluid />
-        <app-mensaje-ayuda-error [campo]="formulario.clabe"></app-mensaje-ayuda-error>
-      </div>
-
-      <div class="ds-field">
-        <app-etiqueta-formulario para="moneda" [obligatorio]="true">Moneda</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="moneda" [formField]="formulario.idMoneda" fluid [options]="opcionesMoneda"
-          optionLabel="label" optionValue="value" placeholder="Selecciona" />
-        <app-mensaje-ayuda-error [campo]="formulario.idMoneda"></app-mensaje-ayuda-error>
-      </div>
-
-      <div class="ds-field">
-        <app-etiqueta-formulario para="activa">Activa</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="activa" [formField]="formulario.activa" fluid [options]="opcionesSiNo"
-          optionLabel="label" optionValue="value" />
-      </div>
-    </form>
-  </div>
+<p-drawer [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)" position="right" [header]="tituloDrawer()" styleClass="!w-full md:!w-[560px]">
+  <form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault(); guardar()">
+    <div class="ds-field">
+      <app-etiqueta-formulario para="org-codigo" [obligatorio]="true">Código</app-etiqueta-formulario>
+      <input id="org-codigo" pInputText [formField]="formulario.codigo" fluid />
+      <app-mensaje-ayuda-error [campo]="formulario.codigo" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="org-banco" [obligatorio]="true">Banco</app-etiqueta-formulario>
+      <input id="org-banco" pInputText [formField]="formulario.banco" fluid />
+      <app-mensaje-ayuda-error [campo]="formulario.banco" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="org-nombre">Nombre</app-etiqueta-formulario>
+      <input id="org-nombre" pInputText [formField]="formulario.nombreCuenta" fluid />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="org-titular" [obligatorio]="true">Titular</app-etiqueta-formulario>
+      <input id="org-titular" pInputText [formField]="formulario.titularCuenta" fluid />
+      <app-mensaje-ayuda-error [campo]="formulario.titularCuenta" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="org-numero">Número de cuenta</app-etiqueta-formulario>
+      <input id="org-numero" pInputText [formField]="formulario.numeroCuenta" fluid />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="org-clabe">CLABE</app-etiqueta-formulario>
+      <input id="org-clabe" pInputText [formField]="formulario.clabe" fluid />
+      <app-mensaje-ayuda-error [campo]="formulario.clabe" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="org-moneda" [obligatorio]="true">Moneda</app-etiqueta-formulario>
+      <p-select appendTo="body" inputId="org-moneda" [formField]="formulario.monedaId" fluid [options]="monedas()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona" />
+      <app-mensaje-ayuda-error [campo]="formulario.monedaId" />
+    </div>
+    <div class="ds-field">
+      <app-etiqueta-formulario para="org-contable" [obligatorio]="true">Cuenta contable</app-etiqueta-formulario>
+      <input id="org-contable" pInputText [formField]="formulario.cuentaContable" fluid />
+      <app-mensaje-ayuda-error [campo]="formulario.cuentaContable" />
+    </div>
+    <label class="flex items-center gap-2 md:col-span-2" for="org-principal">
+      <p-checkbox [formField]="formulario.esPrincipal" [binary]="true" inputId="org-principal" />
+      <span class="text-sm text-ds-ink">Cuenta principal de la organización</span>
+    </label>
+    <p class="m-0 text-xs text-ds-muted md:col-span-2">Captura CLABE o número de cuenta. La principal se usa como origen del layout.</p>
+  </form>
   <ng-template #footer>
     <div class="flex justify-end gap-2">
       <button pButton type="button" variant="outlined" (click)="cerrarDrawer()">Cancelar</button>

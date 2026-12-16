@@ -11,6 +11,7 @@ import { DatosGeneralesProveedorComponente } from './componentes/datos-generales
 import { DomiciliosProveedorComponente } from './componentes/domicilios-proveedor/domicilios-proveedor.componente';
 import { InformacionFiscalProveedorComponente } from './componentes/informacion-fiscal-proveedor/informacion-fiscal-proveedor.componente';
 import { UnidadesNegocioProveedorComponente } from './componentes/unidades-negocio-proveedor/unidades-negocio-proveedor.componente';
+import { ProveedorStore } from '../../stores/proveedor.store';
 
 @Component({
   selector: 'app-detalle-proveedor-pagina',
@@ -34,6 +35,7 @@ import { UnidadesNegocioProveedorComponente } from './componentes/unidades-negoc
 export class DetalleProveedorPagina {
   private readonly breadcrumb = inject(BreadcrumbServicio);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly store = inject(ProveedorStore);
 
   readonly datosGenerales = viewChild(DatosGeneralesProveedorComponente);
   readonly informacionFiscal = viewChild(InformacionFiscalProveedorComponente);
@@ -63,6 +65,8 @@ export class DetalleProveedorPagina {
       { llave: 'proveedores', etiqueta: 'Proveedores', ruta: '/app/proveedores', deshabilitado: false },
       { llave: 'detalle-proveedor', etiqueta: this.titulo, ruta: `/app/proveedores/${this.idProveedor}`, deshabilitado: true },
     ]);
+    const id = Number(this.idProveedor);
+    if (id) void this.store.abrir(id);
   }
 
   cambiarPestana(valor: string | number | undefined): void {

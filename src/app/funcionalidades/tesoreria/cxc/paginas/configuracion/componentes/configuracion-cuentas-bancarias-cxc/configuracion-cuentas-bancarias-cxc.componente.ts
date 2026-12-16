@@ -1,138 +1,134 @@
-import { Component, computed, signal } from "@angular/core";
-import { FieldTree, form, FormField, pattern, required } from "@angular/forms/signals";
-import { PIcon } from "@primeicons/angular";
-import { ButtonDirective } from "primeng/button";
-import { Drawer } from "primeng/drawer";
-import { InputText } from "primeng/inputtext";
-import { Select } from "primeng/select";
-import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, TarjetaCreditoComponente } from "@compartido/componentes";
-import { CUENTA_BANCARIA_CXC_VACIA, ICuentaBancariaCxc, ICuentaBancariaCxcItem } from "../../../../modelos/cuenta-bancaria-cxc.interface";
+import { Component, computed, inject, signal } from '@angular/core';
+import { FieldTree, form, FormField, maxLength, pattern, required } from '@angular/forms/signals';
+import { PIcon } from '@primeicons/angular';
+import { ButtonDirective } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
+import { Drawer } from 'primeng/drawer';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { AvisosServicio } from '@nucleo/servicios';
+import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente, TarjetaCreditoComponente } from '@compartido/componentes';
+import { ConfiguracionCxcServicio } from '@funcionalidades/tesoreria/cxc/servicios/configuracion-cxc.servicio';
+import { ICuentaOrganizacion, IGuardarCuentaOrganizacion } from '@funcionalidades/tesoreria/cxc/servicios/cuenta-bancaria-organizacion.servicio';
+import { CuentaBancariaOrganizacionStore } from '@funcionalidades/tesoreria/cxc/stores/cuenta-bancaria-organizacion.store';
+
+interface IFormularioCuenta {
+    codigo: string;
+    banco: string;
+    nombreCuenta: string;
+    titularCuenta: string;
+    numeroCuenta: string;
+    clabe: string;
+    swift: string;
+    monedaId: number | null;
+    cuentaContable: string;
+    esPrincipal: boolean;
+}
+
+const VACIO: IFormularioCuenta = {
+    codigo: '', banco: '', nombreCuenta: '', titularCuenta: '', numeroCuenta: '', clabe: '', swift: '',
+    monedaId: null, cuentaContable: '', esPrincipal: false
+};
 
 @Component({
     selector: 'app-configuracion-cuentas-bancarias-cxc',
     templateUrl: './configuracion-cuentas-bancarias-cxc.componente.html',
-    imports: [ButtonDirective, Drawer, EtiquetaFormularioComponente, FormField, InputText, MensajeAyudaErrorComponente, PIcon, Select, TarjetaCreditoComponente]
+    imports: [ButtonDirective, Checkbox, Drawer, EtiquetaFormularioComponente, FormField, InputText, MensajeAyudaErrorComponente, PIcon, Select, TarjetaCreditoComponente]
 })
 export class ConfiguracionCuentasBancariasCxcComponente {
-    readonly opcionesSiNo = [{ label: 'Sí', value: true }, { label: 'No', value: false }];
-    readonly opcionesMoneda = [{ label: 'MXN', value: 1 }, { label: 'USD', value: 2 }];
-    readonly opcionesBanco = [
-        { label: 'BBVA', value: 'BBVA' },
-        { label: 'Citibanamex', value: 'Citibanamex' },
-        { label: 'BanBajío', value: 'BanBajío' },
-        { label: 'Otro banco', value: 'Otro' }
-    ];
-
-    protected readonly formulario: FieldTree<ICuentaBancariaCxc> = this.crearFormulario();
-    protected readonly cuentas = signal<ICuentaBancariaCxcItem[]>([
-        {
-            id: 1,
-            idOrganizacion: 1,
-            banco: 'BBVA',
-            nombreCuenta: 'Cuenta principal MXN',
-            titularCuenta: 'SinergyRP S.A. de C.V.',
-            clabe: '012180001234567890',
-            idMoneda: 1,
-            activa: true
-        },
-        {
-            id: 2,
-            idOrganizacion: 1,
-            banco: 'Citibanamex',
-            nombreCuenta: 'Cuenta dólares',
-            titularCuenta: 'SinergyRP S.A. de C.V.',
-            clabe: '044180001234567891',
-            idMoneda: 2,
-            activa: false
-        }
-    ]);
+    private readonly avisos = inject(AvisosServicio);
+    private readonly catalogos = inject(ConfiguracionCxcServicio);
+    protected readonly store = inject(CuentaBancariaOrganizacionStore);
+    protected readonly monedas = signal<{ etiqueta: string; valor: number }[]>([]);
+    protected readonly formulario = this.crearFormulario();
     protected readonly drawerVisible = signal(false);
     protected readonly editandoId = signal<number | null>(null);
     protected readonly tituloDrawer = computed(() => this.editandoId() ? 'Editar cuenta bancaria' : 'Nueva cuenta bancaria');
 
-    private siguienteId = 3;
+    constructor() {
+        void this.iniciar();
+    }
+
+    async guardar(): Promise<void> {
+        this.formulario().markAsTouched();
+        if (this.formulario().invalid()) return;
+        const id = this.editandoId();
+        const guardado = await this.store.guardar(id, this.valores());
+        if (!guardado) return;
+        this.avisos.exito(id ? 'Cuenta actualizada' : 'Cuenta creada');
+        this.cerrarDrawer();
+    }
+
+    async eliminar(cuenta: ICuentaOrganizacion): Promise<void> {
+        if (await this.store.eliminar(cuenta.id)) this.avisos.exito('Cuenta eliminada');
+    }
 
     abrirNuevo(): void {
         this.editandoId.set(null);
-        this.reiniciarFormulario(this.formulario);
+        this.formulario().reset({ ...VACIO });
         this.drawerVisible.set(true);
     }
 
-    editar(item: ICuentaBancariaCxcItem): void {
-        this.editandoId.set(item.id);
-        this.formulario().reset(this.aForm(item));
+    editar(cuenta: ICuentaOrganizacion): void {
+        this.editandoId.set(cuenta.id);
+        this.formulario().reset({
+            codigo: cuenta.codigo, banco: cuenta.banco, nombreCuenta: cuenta.nombreCuenta ?? '', titularCuenta: cuenta.titularCuenta,
+            numeroCuenta: cuenta.numeroCuenta ?? '', clabe: cuenta.clabe ?? '', swift: cuenta.swift ?? '',
+            monedaId: cuenta.monedaId, cuentaContable: cuenta.cuentaContable, esPrincipal: cuenta.esPrincipal
+        });
         this.drawerVisible.set(true);
     }
 
     cerrarDrawer(): void {
         this.drawerVisible.set(false);
         this.editandoId.set(null);
-        this.reiniciarFormulario(this.formulario);
+        this.formulario().reset({ ...VACIO });
     }
 
-    guardar(): void {
-        this.formulario().markAsTouched();
-        if (this.formulario().invalid()) {
-            return;
-        }
-        const valores = this.obtenerValores(this.formulario);
-        const id = this.editandoId();
-        if (id) {
-            this.cuentas.update(items => items.map(item => item.id === id ? { ...item, ...valores } : item));
-        }
-        else {
-            this.cuentas.update(items => [{ id: this.siguienteId++, ...valores }, ...items]);
-        }
-        this.cerrarDrawer();
-    }
-
-    eliminar(item: ICuentaBancariaCxcItem): void {
-        this.cuentas.update(items => items.filter(i => i.id !== item.id));
-    }
-
-    obtenerNombreMoneda(idMoneda: unknown): string {
-        return this.opcionesMoneda.find(opcion => opcion.value === idMoneda)?.label ?? '—';
+    nombreMoneda(id: number | null): string {
+        return this.monedas().find(opcion => opcion.valor === id)?.etiqueta ?? '—';
     }
 
     texto(valor: unknown): string {
         return String(valor ?? '');
     }
 
-    private crearFormulario(cuenta?: ICuentaBancariaCxc): FieldTree<ICuentaBancariaCxc> {
-        const modelo = signal<ICuentaBancariaCxc>({ ...CUENTA_BANCARIA_CXC_VACIA, ...cuenta });
+    private async iniciar(): Promise<void> {
+        const monedas = await this.catalogos.monedas().catch(() => []);
+        this.monedas.set(monedas.filter(moneda => moneda.id != null).map(moneda => ({ valor: moneda.id!, etiqueta: moneda.codigo })));
+        await this.store.listar();
+    }
+
+    private valores(): IGuardarCuentaOrganizacion {
+        const valor = this.formulario().value();
+        const limpio = (texto: string) => texto.trim() || null;
+        return {
+            codigo: valor.codigo.trim().toUpperCase(),
+            banco: valor.banco.trim(),
+            titularCuenta: valor.titularCuenta.trim(),
+            monedaId: Number(valor.monedaId),
+            cuentaContable: valor.cuentaContable.trim(),
+            unidadNegocioId: null,
+            nombreCuenta: limpio(valor.nombreCuenta),
+            numeroCuenta: limpio(valor.numeroCuenta),
+            clabe: limpio(valor.clabe),
+            swift: limpio(valor.swift),
+            esPrincipal: valor.esPrincipal,
+            observaciones: null
+        };
+    }
+
+    private crearFormulario(): FieldTree<IFormularioCuenta> {
+        const modelo = signal<IFormularioCuenta>({ ...VACIO });
         return form(modelo, (campo) => {
+            required(campo.codigo, { message: 'El código es obligatorio.' });
+            maxLength(campo.codigo, 20, { message: 'Usa máximo 20 caracteres.' });
             required(campo.banco, { message: 'El banco es obligatorio.' });
-            required(campo.idMoneda, { message: 'La moneda es obligatoria.' });
-            pattern(campo.clabe, /^\d{18}$/, { message: 'La CLABE debe tener 18 dígitos.' });
+            required(campo.titularCuenta, { message: 'El titular es obligatorio.' });
+            required(campo.monedaId, { message: 'La moneda es obligatoria.' });
+            required(campo.cuentaContable, { message: 'La cuenta contable es obligatoria.' });
+            maxLength(campo.cuentaContable, 20, { message: 'Usa máximo 20 caracteres.' });
+            pattern(campo.clabe, /^\d{18}$/, { when: ({ value }) => !!String(value() ?? '').trim(), message: 'La CLABE debe tener 18 dígitos.' });
         });
-    }
-
-    private aForm(item: ICuentaBancariaCxc): ICuentaBancariaCxc {
-        return {
-            idOrganizacion: item.idOrganizacion,
-            banco: item.banco,
-            nombreCuenta: item.nombreCuenta,
-            titularCuenta: item.titularCuenta,
-            clabe: item.clabe,
-            idMoneda: item.idMoneda,
-            activa: item.activa
-        };
-    }
-
-    private obtenerValores(formulario: FieldTree<ICuentaBancariaCxc>): ICuentaBancariaCxc {
-        const idMoneda = formulario.idMoneda().value();
-        return {
-            idOrganizacion: 1,
-            banco: String(formulario.banco().value() ?? '').trim(),
-            nombreCuenta: String(formulario.nombreCuenta().value() ?? '').trim(),
-            titularCuenta: String(formulario.titularCuenta().value() ?? '').trim(),
-            clabe: String(formulario.clabe().value() ?? '').trim(),
-            idMoneda: typeof idMoneda === 'number' ? idMoneda : null,
-            activa: formulario.activa().value() === true
-        };
-    }
-
-    private reiniciarFormulario(formulario: FieldTree<ICuentaBancariaCxc>): void {
-        formulario().reset({ ...CUENTA_BANCARIA_CXC_VACIA });
     }
 }
