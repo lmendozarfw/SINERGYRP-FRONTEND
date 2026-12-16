@@ -73,10 +73,22 @@ export const SesionUsuarioStore = signalStore(
                 patchState(store, { cargando: false });
             }
         },
-        async revocarTodas(idUsuario?: number): Promise<boolean> {
+        async revocarTodasPorUsuario(idUsuario?: number): Promise<boolean> {
             patchState(store, { cargando: true });
             try {
-                await servicio.revocarTodas(idUsuario);
+                await servicio.revocarTodasPorUsuario(idUsuario);
+                await this.listar();
+                return true;
+            } catch {
+                return false;
+            } finally {
+                patchState(store, { cargando: false });
+            }
+        },
+        async revocarTodas(excluyeUsuarioejecutor: boolean = false): Promise<boolean> {
+            patchState(store, { cargando: true });
+            try {
+                await servicio.revocarTodas(excluyeUsuarioejecutor);
                 await this.listar();
                 return true;
             } catch {

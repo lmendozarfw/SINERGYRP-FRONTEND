@@ -1,0 +1,171 @@
+﻿<div class="flex max-w-[1600px] flex-col gap-6">
+  <app-encabezado-pagina
+    eyebrow="Cuentas por cobrar"
+    titulo="Antigüedad de saldos"
+    descripcion="Consulta los saldos pendientes del cliente agrupados por días de vencimiento."
+    nivel="h1"
+  >
+    <button type="button" pButton variant="outlined" (click)="imprimir()">
+      <svg pIcon="print" [size]="14"></svg>
+      Imprimir
+    </button>
+  </app-encabezado-pagina>
+
+  <section class="ds-card overflow-hidden p-0!">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-ds-line bg-ds-canvas-strong/40 p-6">
+      <div>
+        <p class="ds-meta uppercase tracking-widest">Cliente</p>
+        <h2 class="mt-1 font-[var(--ds-font-display)] text-[18px] font-semibold leading-[26px] text-ds-ink">
+          Selecciona un cliente
+        </h2>
+        <p class="mt-0.5 max-w-[640px] text-[13px] leading-5 text-ds-muted">
+          Revisa su saldo por antigüedad y accede directo a aplicar un cobro sobre sus facturas pendientes.
+        </p>
+      </div>
+      @if (clienteSeleccionado()) {
+        <button type="button" pButton (click)="irAAplicarCobro()">
+          <svg pIcon="money-bill" [size]="14"></svg>
+          Aplicar cobro
+        </button>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 p-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
+      <div class="ds-field">
+        <p-select
+          appendTo="body"
+          inputId="ant-cliente"
+          class="w-full"
+          [options]="clientes"
+          optionLabel="etiqueta"
+          optionValue="valor"
+          placeholder="Selecciona un cliente"
+          [filter]="true"
+          filterPlaceholder="Buscar cliente..."
+          [ngModel]="clienteId()"
+          (ngModelChange)="cambiarCliente($event)"
+          [ngModelOptions]="{ standalone: true }"
+        >
+          <ng-template #item let-cliente>
+            <div class="flex w-full flex-col gap-0.5 py-0.5">
+              <span class="text-sm font-medium text-ds-ink">{{ cliente.etiqueta }}</span>
+              <span class="text-xs text-ds-muted">RFC {{ cliente.rfc }}</span>
+            </div>
+          </ng-template>
+        </p-select>
+        <span class="ds-field-help">Saldos expresados en moneda base (MXN).</span>
+      </div>
+
+      @if (reporte(); as r) {
+        <div class="rounded-ds-input border border-ds-line bg-ds-surface p-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-ds-primary-soft text-ds-primary-strong">
+                <svg pIcon="user" [size]="18"></svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold leading-5 text-ds-ink">{{ r.cliente }}</p>
+                <p class="mt-0.5 text-xs text-ds-muted">RFC {{ r.rfc }}</p>
+              </div>
+            </div>
+          </div>
+
+          <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-[13px] sm:grid-cols-4">
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-xs text-ds-muted">Saldo total</dt>
+              <dd class="font-semibold tabular-nums text-ds-ink">{{ r.resumen.total | number: '1.2-2' }} MXN</dd>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-xs text-ds-muted">Método de pago</dt>
+              <dd class="font-semibold text-ds-ink">{{ r.metodoPago === 'PPD' ? 'PPD · Parcialidades' : 'PUE · Una exhibición' }}</dd>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-xs text-ds-muted">Forma de pago</dt>
+              <dd class="font-semibold text-ds-ink">{{ r.formaPago }}</dd>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-xs text-ds-muted">Uso CFDI</dt>
+              <dd class="font-semibold text-ds-ink">{{ r.usoCfdi }}</dd>
+            </div>
+          </dl>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (reporte(); as r) {
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-6">
+      @for (b of buckets(); track b.etiqueta) {
+        <div class="ds-card flex flex-col gap-1 p-4">
+          <span class="ds-meta uppercase tracking-widest">{{ b.etiqueta }}</span>
+          <span class="text-xl font-semibold tabular-nums {{ b.clase }}">{{ b.valor | number: '1.2-2' }}</span>
+          <span class="text-[11px] text-ds-muted">MXN</span>
+        </div>
+      }
+      <div class="ds-card flex flex-col gap-1 border-ds-primary/30 bg-ds-primary-soft p-4">
+        <span class="ds-meta uppercase tracking-widest text-ds-primary-strong">Saldo total</span>
+        <span class="text-xl font-semibold tabular-nums text-ds-primary-strong">{{ r.resumen.total | number: '1.2-2' }}</span>
+        <span class="text-[11px] text-ds-primary-strong/80">MXN</span>
+      </div>
+    </section>
+
+    <section class="ds-card overflow-hidden p-0!">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ds-line p-6 pb-4">
+        <div>
+          <p class="ds-meta uppercase tracking-widest">Detalle</p>
+          <h2 class="mt-1 font-[var(--ds-font-display)] text-[18px] font-semibold leading-[26px] text-ds-ink">Documentos pendientes</h2>
+        </div>
+        <p-tag [value]="r.documentos.length + ' documentos'" severity="info" />
+      </div>
+
+      <p-table
+        styleClass="ds-table"
+        [value]="r.documentos"
+        dataKey="id"
+        [scrollable]="true"
+        [tableStyle]="{ 'min-width': '980px' }"
+      >
+        <ng-template #header>
+          <tr>
+            <th class="w-[160px] min-w-[160px]">Documento</th>
+            <th class="w-[130px] min-w-[130px]">Emisión</th>
+            <th class="w-[130px] min-w-[130px]">Vencimiento</th>
+            <th class="w-[130px] min-w-[130px]">Antigüedad</th>
+            <th class="w-[90px] min-w-[90px]">Moneda</th>
+            <th class="w-[150px] min-w-[150px] text-right!">Saldo</th>
+            <th class="w-[160px] min-w-[160px] text-right!">Saldo (MXN)</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-doc>
+          <tr>
+            <td><span class="text-sm font-semibold text-ds-ink">{{ doc.serieFolio }}</span></td>
+            <td>{{ doc.fechaEmision | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ doc.fechaVencimiento ? (doc.fechaVencimiento | date: 'dd/MM/yyyy') : '—' }}</td>
+            <td>
+              <p-tag [value]="etiquetaVencimiento(doc.diasVencidos)" [severity]="severidadVencimiento(doc.diasVencidos)" />
+            </td>
+            <td><span class="text-xs font-semibold text-ds-muted">{{ doc.moneda }}</span></td>
+            <td class="text-right! tabular-nums">{{ doc.saldo | number: '1.2-2' }}</td>
+            <td class="text-right! font-semibold tabular-nums text-ds-ink">{{ doc.saldoBase | number: '1.2-2' }}</td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="7" class="p-8 text-center text-sm text-ds-muted">
+              Este cliente no tiene documentos pendientes.
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template #footer>
+          <tr>
+            <td colspan="6" class="text-right! font-semibold text-ds-ink">Total</td>
+            <td class="text-right! font-bold tabular-nums text-ds-ink">{{ r.resumen.total | number: '1.2-2' }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </section>
+  }
+</div>

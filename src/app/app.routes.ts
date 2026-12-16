@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
@@ -61,6 +61,10 @@ export const routes: Routes = [
               {
                 path: 'aplicaciones-cobro',
                 loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/aplicar-cobro/aplicar-cobro-cxc.pagina').then(p => p.AplicarCobroCxcPagina)
+              },
+              {
+                path: 'antiguedad-saldos',
+                loadComponent: () => import('./funcionalidades/tesoreria/cxc/paginas/antiguedad-saldos/antiguedad-saldos-cxc.pagina').then(p => p.AntiguedadSaldosCxcPagina)
               }
             ]
           }

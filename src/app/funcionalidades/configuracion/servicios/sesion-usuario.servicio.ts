@@ -8,7 +8,7 @@ import { ISesionUsuario } from '../modelos/sesion-usuario.interface';
 @Injectable({ providedIn: 'root' })
 export class SesionUsuarioServicio {
     private readonly api = inject(ApiServicio);
-    private readonly urlBase = 'sesiones';
+    private readonly urlBase = 'autenticacion';
 
     async obtenerTodo(pagina = 1, registros = 10, contexto?: HttpContext): Promise<IPaginacion<ISesionUsuario>> {
         return await firstValueFrom(
@@ -24,8 +24,11 @@ export class SesionUsuarioServicio {
         await Promise.all(ids.map((id) => this.revocar(id)));
     }
 
-    async revocarTodas(idUsuario?: number): Promise<void> {
-        const cuerpo = idUsuario ? { idUsuario } : {};
-        await firstValueFrom(this.api.put<void>(`${this.urlBase}/revocar-todas`, cuerpo));
+    async revocarTodasPorUsuario(idUsuario?: number): Promise<void> {
+        await firstValueFrom(this.api.put<void>(`${this.urlBase}/cerrar-todas-las-sesiones/${idUsuario}`, void 0));
+    }
+
+    async revocarTodas(excluyeUsuarioEjecutor: boolean = false): Promise<void> {
+        await firstValueFrom(this.api.put<void>(`${this.urlBase}/cerrar-todas-las-sesiones`, {excluyeUsuarioEjecutor}));
     }
 }

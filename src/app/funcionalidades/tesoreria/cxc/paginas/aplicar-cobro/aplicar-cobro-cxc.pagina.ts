@@ -1,6 +1,7 @@
-﻿import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import {
   DialogoConfirmacionServicio,
   EncabezadoPaginaComponente,
@@ -70,6 +71,7 @@ export class AplicarCobroCxcPagina {
   private readonly mensajes = inject(MessageService);
   private readonly servicio = inject(AplicacionCobroServicio);
   private readonly tipoCambioStore = inject(TipoCambioStore);
+  private readonly route = inject(ActivatedRoute);
 
   readonly clienteId = signal('1');
   readonly fechaCobro = signal(new Date());
@@ -156,7 +158,9 @@ export class AplicarCobroCxcPagina {
     });
 
     void this.tipoCambioStore.obtenerParaSelector();
-    this.reiniciar();
+    const clienteId = this.route.snapshot.queryParamMap.get('clienteId');
+    const inicial = clienteId && this.clientes.some((c) => c.valor === clienteId) ? clienteId : '1';
+    this.reiniciar(inicial);
   }
 
   seleccionarCliente(valor: string): void {
@@ -282,8 +286,8 @@ export class AplicarCobroCxcPagina {
     });
   }
 
-  private reiniciar(): void {
-    this.clienteId.set('1');
+  private reiniciar(clienteId = '1'): void {
+    this.clienteId.set(clienteId);
     this.fechaCobro.set(new Date());
     this.monedaPago.set('MXN');
     this.idTipoCambioPago.set(0);
@@ -291,6 +295,6 @@ export class AplicarCobroCxcPagina {
     this.referencia.set('TRF-2026-001284');
     this.cuentaBancaria.set('BBVA-MXN');
     this.observaciones.set('Transferencia recibida del cliente.');
-    this.lineas.set(this.servicio.crearLineas('1'));
+    this.lineas.set(this.servicio.crearLineas(clienteId));
   }
 }

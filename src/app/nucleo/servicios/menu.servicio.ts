@@ -40,7 +40,7 @@ const SECCIONES_MENU: SeccionMenu[] = [
         ],
       },
       {
-        etiqueta: 'Ingeniería de producto',
+        etiqueta: 'Ingenierí­a de producto',
         icono: 'wrench',
         hijos: [
           { etiqueta: 'Nuevo producto', icono: 'file-plus', ruta: '/app/ingenieria-producto/nuevo-producto' },
@@ -59,11 +59,10 @@ const SECCIONES_MENU: SeccionMenu[] = [
           { etiqueta: 'Movimientos', icono: 'sync', ruta: '/app/configuration' },
           { etiqueta: 'Recepciones', icono: 'truck', ruta: '/app/configuration' },
           { etiqueta: 'Transferencias', icono: 'truck', ruta: '/app/configuration' },
-          { etiqueta: 'Conteos físicos', icono: 'clipboard', ruta: '/app/configuration' },
         ],
       },
       {
-        etiqueta: 'Tesorería',
+        etiqueta: 'Tesorerí­a',
         icono: 'wallet',
         hijos: [
           { etiqueta: 'Catálogos', icono: 'list', ruta: '/app/tesoreria/catalogos' },
@@ -81,6 +80,7 @@ const SECCIONES_MENU: SeccionMenu[] = [
           { etiqueta: 'Nueva nota de cargo', icono: 'plus', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-nota-cargo' },
           { etiqueta: 'Nueva nota de crédito', icono: 'minus', ruta: '/app/tesoreria/cuentas-por-cobrar/documentos/nueva-nota-credito' },
           { etiqueta: 'Aplicaciones de cobros', icono: 'credit-card', ruta: '/app/tesoreria/cuentas-por-cobrar/aplicaciones-cobro' },
+          { etiqueta: 'Antigüedad de saldos', icono: 'clock', ruta: '/app/tesoreria/cuentas-por-cobrar/antiguedad-saldos' },
         ],
       },
       {
@@ -118,7 +118,6 @@ const SECCIONES_MENU: SeccionMenu[] = [
           { etiqueta: 'Asistencias', icono: 'calendar', ruta: '/app/configuration' },
           { etiqueta: 'Nóminas', icono: 'money-bill', ruta: '/app/configuration' },
           { etiqueta: 'Vacaciones', icono: 'calendar', ruta: '/app/configuration' },
-          { etiqueta: 'Capacitación', icono: 'book', ruta: '/app/configuration' },
         ],
       },
       {
@@ -260,3 +259,4 @@ export class MenuServicio {
     await this.rutas.navigate(['/', 'auth', 'inicio-sesion']);
   }
 }
+
