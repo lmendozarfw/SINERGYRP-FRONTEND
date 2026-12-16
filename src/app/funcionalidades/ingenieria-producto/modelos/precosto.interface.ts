@@ -35,6 +35,11 @@ export interface IRenglonImportePrecosto {
   importe: number;
 }
 
+export interface IContextoPrecostoDetalle extends IContextoPrecosto {
+  departamentos: Pick<IRegistroBasico, 'id' | 'descripcion'>[];
+  centrosCostos: Pick<IRegistroBasico, 'id' | 'codigo' | 'descripcion'>[];
+}
+
 export interface IPrecostoCombinacion {
   renglones: IRenglonPrecosto[];
   totalMateriales: number | null;
@@ -56,3 +61,18 @@ export interface IContextoPrecosto {
   corridas: Pick<ICorrida, 'id' | 'tallas'>[];
   tiposCambio: ITipoCambioPrecosto[];
 }
+
+export const PRECOSTO_VACIO: IPrecostoCombinacion = {
+  renglones: [],
+  totalMateriales: null,
+  importes: [],
+  totalImportes: 0,
+  total: null,
+  moneda: 'MXN',
+  tiposCambio: [],
+  sinMaterial: 0,
+  sinPrecio: 0,
+  sinFactor: 0,
+  otraMoneda: 0,
+  costoGeneral: 0,
+};

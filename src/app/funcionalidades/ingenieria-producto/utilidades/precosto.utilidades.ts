@@ -1,8 +1,9 @@
 import { MONEDA_PRECOSTO } from '../constantes/ingenieria-producto.constantes';
+import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
 import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
 import { IRegistroBasico } from '../modelos/catalogo.interface';
 import { IDetalleCombinacion, IImporteCombinacion } from '../modelos/combinacion.interface';
-import { IPiezaPrecosto, IPrecostoCombinacion, IRenglonImportePrecosto, IRenglonPrecosto, IContextoPrecosto } from '../modelos/precosto.interface';
+import { IPiezaPrecosto, IPrecostoCombinacion, IRenglonImportePrecosto, IRenglonPrecosto, IContextoPrecosto, IContextoPrecostoDetalle } from '../modelos/precosto.interface';
 import { proveedorVigente } from './proveedores.utilidades';
 
 const DECIMALES_PRECIO = { minimumFractionDigits: 2, maximumFractionDigits: 4 };
@@ -127,6 +128,27 @@ export function precostoPiezas(piezas: IPiezaPrecosto[], contexto: IContextoPrec
     otraMoneda: contar('otra-moneda'),
     costoGeneral: calculados.filter((renglon) => renglon.costoGeneral).length,
   };
+}
+
+export function precostoDetalle(
+  detalle: IDetalleCombinacion,
+  piezasModelo: Pick<IPiezaModelo, 'id' | 'consumo'>[],
+  tallasModelo: string[],
+  tallaBase: string,
+  contexto: IContextoPrecostoDetalle,
+): IPrecostoCombinacion {
+  const consumos = new Map(piezasModelo.map((pieza) => [pieza.id, pieza.consumo]));
+  const tallas = tallasMaterialBase(detalle, tallasModelo, tallaBase);
+  return precostoPiezas(
+    detalle.piezas.map((pieza) => ({
+      idPiezaModelo: pieza.idPiezaModelo,
+      codigoMaterial: pieza.codigoMaterial,
+      consumo: consumos.get(pieza.idPiezaModelo) ?? 0,
+      tallaMaterial: tallas.get(pieza.idPiezaModelo) ?? null,
+    })),
+    contexto,
+    renglonesImporte(detalle.importes, contexto.departamentos, contexto.centrosCostos),
+  );
 }
 
 export function textoPrecioProveedor(precio: number, moneda: string, unidadCompra: string | null): string {

@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PIcon } from '@primeicons/angular';
 import { ButtonDirective } from 'primeng/button';
@@ -38,8 +38,6 @@ import {
 import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
 import {
   avisosPrecosto,
-  precostoPiezas,
-  tallasMaterialBase,
   textoTiposCambio,
   renglonesImporte,
   textoCosto,
@@ -48,7 +46,7 @@ import {
   textoPrecio,
   textoTotalPrecosto,
 } from '../../../utilidades/precosto.utilidades';
-import { IRenglonPrecosto } from '../../../modelos/precosto.interface';
+import { IPrecostoCombinacion, IRenglonPrecosto, PRECOSTO_VACIO } from '../../../modelos/precosto.interface';
 import { AlternarPrecostoComponente } from '../../comunes/alternar-precosto/alternar-precosto.componente';
 import { IOpcionesDetalleCombinacion } from '../../../modelos/opciones-ficha.interface';
 
@@ -75,9 +73,11 @@ export class DetalleCombinacionComponente {
   readonly modeloEditable = input(false);
   readonly procesando = input(false);
   readonly mostrarPrecosto = input(true);
+  readonly precosto = input<IPrecostoCombinacion | null>(null);
 
   readonly seleccionar = output<number>();
   readonly alternarPrecosto = output<void>();
+  readonly cambiarBorrador = output<IDetalleCombinacion>();
   readonly guardar = output<IGuardarDetalle>();
 
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO_COMBINACION;
@@ -161,18 +161,13 @@ export class DetalleCombinacionComponente {
     return [...grupos.values()];
   });
 
-  protected readonly precosto = computed(() => {
-    const consumos = new Map(this.piezasModelo().map((pieza) => [pieza.id, pieza.consumo]));
-    const opciones = this.opciones();
-    const tallas = tallasMaterialBase(this.detalle(), this.tallas(), this.tallaBase());
-    return precostoPiezas(
-      this.detalle().piezas.map((pieza) => ({ idPiezaModelo: pieza.idPiezaModelo, codigoMaterial: pieza.codigoMaterial, consumo: consumos.get(pieza.idPiezaModelo) ?? 0, tallaMaterial: tallas.get(pieza.idPiezaModelo) ?? null })),
-      opciones,
-      renglonesImporte(this.detalle().importes, opciones.departamentos, opciones.centrosCostos),
-    );
-  });
-  protected readonly materialesPrecosto = computed(() => textoMaterialesPrecosto(this.precosto()));
-  protected readonly importesPrecosto = computed(() => textoImportesPrecosto(this.precosto()));
+  private readonly precostoVigente = computed(() => this.precosto() ?? PRECOSTO_VACIO);
+
+  constructor() {
+    effect(() => this.cambiarBorrador.emit(this.detalle()));
+  }
+  protected readonly materialesPrecosto = computed(() => textoMaterialesPrecosto(this.precostoVigente()));
+  protected readonly importesPrecosto = computed(() => textoImportesPrecosto(this.precostoVigente()));
 
   protected readonly opcionesDepartamento = computed(() => this.opciones().departamentos
     .filter((departamento) => departamento.activo && departamento.id !== undefined)
@@ -185,10 +180,10 @@ export class DetalleCombinacionComponente {
     return renglones.map((renglon, indice) => ({ ...renglon, indice, clave: claveImporte(renglon) }));
   });
   protected readonly erroresImporte = computed(() => erroresImportes(this.detalle().importes));
-  protected readonly preciosPieza = computed(() => new Map<number, IRenglonPrecosto>(this.precosto().renglones.map((renglon) => [renglon.idPiezaModelo, renglon])));
-  protected readonly totalPrecosto = computed(() => textoTotalPrecosto(this.precosto()));
-  protected readonly avisosPrecosto = computed(() => avisosPrecosto(this.precosto()));
-  protected readonly tiposCambioPrecosto = computed(() => textoTiposCambio(this.precosto()));
+  protected readonly preciosPieza = computed(() => new Map<number, IRenglonPrecosto>(this.precostoVigente().renglones.map((renglon) => [renglon.idPiezaModelo, renglon])));
+  protected readonly totalPrecosto = computed(() => textoTotalPrecosto(this.precostoVigente()));
+  protected readonly avisosPrecosto = computed(() => avisosPrecosto(this.precostoVigente()));
+  protected readonly tiposCambioPrecosto = computed(() => textoTiposCambio(this.precostoVigente()));
 
   protected textoPrecioPieza(idPiezaModelo: number): string {
     const renglon = this.preciosPieza().get(idPiezaModelo);

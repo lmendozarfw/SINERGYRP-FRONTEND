@@ -35,6 +35,8 @@ import {
 } from '../utilidades/combinacion.utilidades';
 import { puntosCorrida, tallasCorrida, tallasDePuntos } from '../utilidades/corrida.utilidades';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
+import { precostoDetalle } from '../utilidades/precosto.utilidades';
+import { IPrecostoCombinacion } from '../modelos/precosto.interface';
 import { contextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
 import { IPrevisualizacionAutorizacion, IPrevisualizacionLiberacion } from '../modelos/casos-uso.interface';
@@ -46,6 +48,7 @@ type EstadoFichaModelo = {
   error: string | null;
   idCombinacionDetalle: number | null;
   idCombinacionSku: number | null;
+  borradorDetalle: IDetalleCombinacion | null;
 };
 
 const estadoInicial: EstadoFichaModelo = {
@@ -55,6 +58,7 @@ const estadoInicial: EstadoFichaModelo = {
   error: null,
   idCombinacionDetalle: null,
   idCombinacionSku: null,
+  borradorDetalle: null,
 };
 
 export const FichaModeloStore = signalStore(
@@ -70,6 +74,21 @@ export const FichaModeloStore = signalStore(
       tallaBase: computed(() => (corrida() ? corrida()!.tallaBase : '')),
       puntosProcesados: computed(() => store.modelo()?.puntosProcesados ?? []),
       tallasProcesadas: computed(() => tallasDePuntos(corrida(), store.modelo()?.puntosProcesados ?? [])),
+      precostoDetalle: computed<IPrecostoCombinacion | null>(() => {
+        const detalle = store.borradorDetalle();
+        const modelo = store.modelo();
+        if (!detalle || !modelo) {
+          return null;
+        }
+        return precostoDetalle(detalle, modelo.piezas, tallasCorrida(corrida()), corrida()?.tallaBase ?? '', {
+          materiales: catalogos.materiales(),
+          unidades: catalogos.registrosDe('unidades-medida'),
+          corridas: catalogos.corridas(),
+          tiposCambio: catalogos.tiposCambio(),
+          departamentos: catalogos.departamentos(),
+          centrosCostos: catalogos.registrosDe('centros-costos'),
+        });
+      }),
       puedeAutorizar: computed(() => permisos().has(PERMISOS_INGENIERIA.autorizarModelo)),
       puedeLiberar: computed(() => permisos().has(PERMISOS_INGENIERIA.liberarCombinacion)),
       usuario: computed(() => autenticacion.usuario()?.codigo ?? 'usuario'),
@@ -434,6 +453,10 @@ export const FichaModeloStore = signalStore(
 
       seleccionarCombinacionDetalle(idCombinacionDetalle: number | null): void {
         patchState(store, { idCombinacionDetalle });
+      },
+
+      cambiarBorradorDetalle(borradorDetalle: IDetalleCombinacion): void {
+        patchState(store, { borradorDetalle });
       },
 
       seleccionarCombinacionSku(idCombinacionSku: number | null): void {

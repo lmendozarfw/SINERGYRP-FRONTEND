@@ -5,7 +5,6 @@ import { IMolde } from './horma-molde.interface';
 import { ICorrida } from './corrida.interface';
 import { IDepartamento } from './departamento.interface';
 import { IMaterial } from './material.interface';
-import { ITipoCambioPrecosto } from './tipo-cambio.interface';
 
 export type OpcionesConceptos = Record<ConceptoCombinacion, IRegistroCatalogo[]>;
 
@@ -27,7 +26,6 @@ export interface IOpcionesDetalleCombinacion {
   unidades: IRegistroCatalogo[];
   corridas: ICorrida[];
   centrosCostos: IRegistroCatalogo[];
-  tiposCambio: ITipoCambioPrecosto[];
 }
 
 export interface IOpcionesPiezasModelo {
