@@ -20,28 +20,16 @@ import {
   SEVERIDAD_REVISION_MODELO,
 } from '../../../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
-import { ICorrida } from '../../../modelos/corrida.interface';
 import { IFotoArchivo } from '../../../modelos/foto-archivo.interface';
 import { IMolde } from '../../../modelos/horma-molde.interface';
 import { DATOS_GENERALES_VACIOS, IAltaModelo, IDatosGeneralesModelo, IModelo } from '../../../modelos/modelo.interface';
-import { IPieza } from '../../../modelos/pieza.interface';
 import { piezasConMaterial } from '../../../utilidades/combinacion.utilidades';
 import { etiquetaColeccion } from '../../../utilidades/filtros-modelo.utilidades';
 import { agregarFotos, marcarFotoPrincipal, quitarFoto } from '../../../utilidades/fotos.utilidades';
 import { GaleriaFotosComponente } from '../../comunes/galeria-fotos/galeria-fotos.componente';
+import { IOpcionesDatosGenerales } from '../../../modelos/opciones-ficha.interface';
 
 type IOpcionRegistro = Pick<IRegistroCatalogo, 'id' | 'codigo' | 'descripcion' | 'activo'>;
-
-export interface IOpcionesDatosGenerales {
-  categorias: IRegistroCatalogo[];
-  marcas: IRegistroCatalogo[];
-  lineas: IRegistroCatalogo[];
-  hormas: IMolde[];
-  moldes: IMolde[];
-  colecciones: IRegistroCatalogo[];
-  corridas: ICorrida[];
-  piezas: IPieza[];
-}
 
 @Component({
   selector: 'app-datos-generales-modelo',

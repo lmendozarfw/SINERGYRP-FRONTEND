@@ -61,3 +61,8 @@ export const DEPARTAMENTO_VACIO: IDepartamento = {
   exclusiones: [],
   centrosTrabajo: [],
 };
+
+export interface IOpcionUnidadNegocio {
+  etiqueta: string;
+  valor: number;
+}

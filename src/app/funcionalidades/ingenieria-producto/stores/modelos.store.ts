@@ -2,14 +2,12 @@ import { computed, inject } from '@angular/core';
 import { ManejadorErroresServicio } from '@nucleo/servicios';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { CAMPOS_FILTRO_MODELO, MAXIMO_FILTROS_MODELO } from '../constantes/ingenieria-producto.constantes';
-import { CampoFiltroModelo, ICampoFiltroDisponible, IFiltroModelo } from '../modelos/filtro-modelo.interface';
+import { CampoFiltroModelo, ICampoFiltroDisponible, IFiltroModelo, FiltroEstatusModelo } from '../modelos/filtro-modelo.interface';
 import { EstadoRevisionModelo, IModelo } from '../modelos/modelo.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
 import { cumpleFiltros, valoresDisponibles, valoresFiltroModelo } from '../utilidades/filtros-modelo.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
-
-export type FiltroEstatusModelo = 'todos' | 'activos' | 'inactivos';
 
 type EstadoModelos = {
   modelos: IModelo[];

@@ -1,18 +1,9 @@
-import { IRegistroBasico, IRegistroCatalogo } from '../modelos/catalogo.interface';
-import { ICorrida } from '../modelos/corrida.interface';
+import { IRegistroBasico } from '../modelos/catalogo.interface';
 import { IFotoModelo, IModelo } from '../modelos/modelo.interface';
 import { IPiezaModelo } from '../modelos/pieza-modelo.interface';
-import { IPieza } from '../modelos/pieza.interface';
 import { tallaDePunto } from './corrida.utilidades';
-
-export const MAXIMO_CAMBIOS_RESUMEN = 8;
-
-export interface IFuenteCatalogosCambios {
-  piezas(): IPieza[];
-  corridas(): ICorrida[];
-  departamentos(): IRegistroBasico[];
-  registrosDe(clave: 'unidades-medida' | 'suajes'): IRegistroCatalogo[];
-}
+import { IFuenteCatalogosCambios, IContextoCambiosModelo } from '../modelos/version.interface';
+import { MAXIMO_CAMBIOS_RESUMEN } from '../constantes/ingenieria-producto.constantes';
 
 export function contextoCambiosModelo(catalogos: IFuenteCatalogosCambios): IContextoCambiosModelo {
   return {
@@ -22,14 +13,6 @@ export function contextoCambiosModelo(catalogos: IFuenteCatalogosCambios): ICont
     departamentos: catalogos.departamentos(),
     suajes: catalogos.registrosDe('suajes'),
   };
-}
-
-export interface IContextoCambiosModelo {
-  piezas: IPieza[];
-  corridas: ICorrida[];
-  unidades: IRegistroCatalogo[];
-  departamentos: IRegistroBasico[];
-  suajes: IRegistroCatalogo[];
 }
 
 type CampoPieza = Exclude<keyof IPiezaModelo, 'id'>;

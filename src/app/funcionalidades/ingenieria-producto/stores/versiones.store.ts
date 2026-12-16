@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 import { ManejadorErroresServicio } from '@nucleo/servicios';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { HacerVigenteVersionCasoUso, IPeticionHacerVigente, IPrevisualizacionVigencia } from '../casos-uso/hacer-vigente-version.caso-uso';
+import { HacerVigenteVersionCasoUso } from '../casos-uso/hacer-vigente-version.caso-uso';
 import { PERMISOS_INGENIERIA } from '../constantes/ingenieria-producto.constantes';
 import { PERMISOS_PRUEBA_INGENIERIA } from '../datos-prueba/catalogos.datos-prueba';
 import { IModelo } from '../modelos/modelo.interface';
@@ -13,6 +13,7 @@ import { mensajeDeError } from '../utilidades/errores.utilidades';
 import { cambiosModelo, contextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
 import { cambiosPendientesCombinacion, filasVersiones, partirCambio } from '../utilidades/versiones.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
+import { IPeticionHacerVigente, IPrevisualizacionVigencia } from '../modelos/casos-uso.interface';
 
 type EstadoVersiones = {
   modelos: IModelo[];

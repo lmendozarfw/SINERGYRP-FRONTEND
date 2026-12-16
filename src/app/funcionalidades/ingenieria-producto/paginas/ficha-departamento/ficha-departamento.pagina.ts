@@ -25,12 +25,13 @@ import {
   IDepartamento,
   IExclusionAvance,
   ISubdepartamento,
+  IOpcionUnidadNegocio,
 } from '../../modelos/departamento.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
 import { ModelosStore } from '../../stores/modelos.store';
 import { cantidad, contarExclusiones, erroresCentroTrabajo, erroresDepartamento, erroresSubdepartamento, normalizarDepartamento } from '../../utilidades/departamento.utilidades';
 import { CentrosTrabajoDepartamentoComponente } from '../../componentes/departamentos/centros-trabajo-departamento/centros-trabajo-departamento.componente';
-import { DatosDepartamentoComponente, IOpcionUnidadNegocio } from '../../componentes/departamentos/datos-departamento/datos-departamento.componente';
+import { DatosDepartamentoComponente } from '../../componentes/departamentos/datos-departamento/datos-departamento.componente';
 import { ExclusionesDepartamentoComponente } from '../../componentes/departamentos/exclusiones-departamento/exclusiones-departamento.componente';
 import { SubdepartamentosDepartamentoComponente } from '../../componentes/departamentos/subdepartamentos-departamento/subdepartamentos-departamento.componente';
 

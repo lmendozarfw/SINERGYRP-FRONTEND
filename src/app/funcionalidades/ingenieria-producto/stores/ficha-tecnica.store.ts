@@ -7,8 +7,8 @@ import { FichaTecnicaServicio } from '../servicios/ficha-tecnica.servicio';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
 import { fichaTecnica, nombreArchivoFichaTecnica } from '../utilidades/ficha-tecnica.utilidades';
-import { IContextoListaCombinaciones } from '../utilidades/lista-combinaciones.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
+import { IContextoListaCombinaciones } from '../modelos/lista-combinaciones.interface';
 
 type EstadoFichaTecnica = {
   modelo: IModelo | null;

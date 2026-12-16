@@ -1,28 +1,14 @@
-import { IRegistroBasico, IRegistroCatalogo } from '../modelos/catalogo.interface';
 import { ICombinacion } from '../modelos/combinacion.interface';
 import { ICorrida } from '../modelos/corrida.interface';
-import { IConsumoPorTalla, IRenglonListaMateriales, IResumenCaptura } from '../modelos/lista-combinaciones.interface';
+import { IConsumoPorTalla, IRenglonListaMateriales, IResumenCaptura, IContextoListaCombinaciones } from '../modelos/lista-combinaciones.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
 import { IPrecostoCombinacion } from '../modelos/precosto.interface';
 import { IPieza } from '../modelos/pieza.interface';
-import { ITipoCambioPrecosto } from '../modelos/tipo-cambio.interface';
 import { consumoTalla, piezasConMaterial, piezasSinMaterial, valoresEfectivos } from './combinacion.utilidades';
 import { tallasCorrida, tallasDePuntos } from './corrida.utilidades';
 import { precostoPiezas, renglonesImporte, tallasMaterialBase } from './precosto.utilidades';
-
-export interface IContextoListaCombinaciones {
-  piezas: IPieza[];
-  materiales: IMaterial[];
-  corridas: ICorrida[];
-  departamentos: IRegistroBasico[];
-  unidades: IRegistroCatalogo[];
-  parametros: IParametroCombinacion[];
-  centrosCostos: IRegistroCatalogo[];
-  fracciones: IRegistroCatalogo[];
-  tiposCambio: ITipoCambioPrecosto[];
-}
 
 export function resumenMateriales(combinacion: ICombinacion, modelo: IModelo, catalogoPiezas: IPieza[]): IResumenCaptura {
   const total = piezasConMaterial(modelo.piezas, catalogoPiezas).length;

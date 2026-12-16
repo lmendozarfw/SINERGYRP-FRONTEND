@@ -6,16 +6,10 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { EtiquetaFormularioComponente } from '@compartido/componentes';
 import { ETIQUETAS_ESTADO_COMBINACION, LARGO_MAXIMO_EQUIVALENCIA, LARGO_MAXIMO_SKU } from '../../../constantes/ingenieria-producto.constantes';
-import { ICombinacion, IEquivalenciaCombinacion } from '../../../modelos/combinacion.interface';
+import { ICombinacion, IEquivalenciaCombinacion, IGuardarSku } from '../../../modelos/combinacion.interface';
 import { ICorrida } from '../../../modelos/corrida.interface';
 import { equivalenciaCombinacion, limpiarSku, skuDuplicados, valoresEquivalencia } from '../../../utilidades/combinacion.utilidades';
 import { tallasCorrida } from '../../../utilidades/corrida.utilidades';
-
-export interface IGuardarSku {
-  idCombinacion: number;
-  sku: Record<number, string>;
-  equivalencia: IEquivalenciaCombinacion | null;
-}
 
 @Component({
   selector: 'app-sku-combinacion',

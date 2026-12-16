@@ -10,3 +10,5 @@ export interface IArchivoFotoNueva {
   archivo: File;
   principal: boolean;
 }
+
+export type CarpetaArchivo = 'fotos-modelos' | 'fotos-combinaciones' | 'videos-modelos';

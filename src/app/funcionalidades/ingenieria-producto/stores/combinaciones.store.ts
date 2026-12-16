@@ -3,14 +3,13 @@ import { ManejadorErroresServicio } from '@nucleo/servicios';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { EliminarCombinacionCasoUso } from '../casos-uso/eliminar-combinacion.caso-uso';
 import { EstadoCombinacion } from '../modelos/combinacion.interface';
-import { IFilaCombinacion } from '../modelos/lista-combinaciones.interface';
+import { IFilaCombinacion, IContextoListaCombinaciones } from '../modelos/lista-combinaciones.interface';
 import { IModelo } from '../modelos/modelo.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import { codigoConGuiones, segmentosCodigo } from '../utilidades/combinacion.utilidades';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
 import {
   consumoPorTalla,
-  IContextoListaCombinaciones,
   listaMateriales,
   materialBase,
   precostoListaMateriales,

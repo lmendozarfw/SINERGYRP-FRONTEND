@@ -20,13 +20,9 @@ import {
   PORCENTAJE_PUNTO_MINIMO,
   SEVERIDAD_ESTADO_COMBINACION,
 } from '../../../constantes/ingenieria-producto.constantes';
-import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
-import { ICombinacion, IDetalleCombinacion, IDetallePiezaCombinacion, IEquivalenciaCombinacion } from '../../../modelos/combinacion.interface';
-import { ICorrida } from '../../../modelos/corrida.interface';
+import { ICombinacion, IDetalleCombinacion, IDetallePiezaCombinacion, IEquivalenciaCombinacion, IGuardarDetalle } from '../../../modelos/combinacion.interface';
 import { IDepartamento } from '../../../modelos/departamento.interface';
-import { IMaterial } from '../../../modelos/material.interface';
 import { IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
-import { IPieza } from '../../../modelos/pieza.interface';
 import {
   aplicarPorcentajeCentral,
   claveImporte,
@@ -53,23 +49,8 @@ import {
   textoTotalPrecosto,
 } from '../../../utilidades/precosto.utilidades';
 import { IRenglonPrecosto } from '../../../modelos/precosto.interface';
-import { ITipoCambioPrecosto } from '../../../modelos/tipo-cambio.interface';
 import { AlternarPrecostoComponente } from '../../comunes/alternar-precosto/alternar-precosto.componente';
-
-export interface IOpcionesDetalleCombinacion {
-  piezas: IPieza[];
-  materiales: IMaterial[];
-  departamentos: IDepartamento[];
-  unidades: IRegistroCatalogo[];
-  corridas: ICorrida[];
-  centrosCostos: IRegistroCatalogo[];
-  tiposCambio: ITipoCambioPrecosto[];
-}
-
-export interface IGuardarDetalle {
-  idCombinacion: number;
-  detalle: IDetalleCombinacion;
-}
+import { IOpcionesDetalleCombinacion } from '../../../modelos/opciones-ficha.interface';
 
 interface IOpcionMaterial {
   etiqueta: string;

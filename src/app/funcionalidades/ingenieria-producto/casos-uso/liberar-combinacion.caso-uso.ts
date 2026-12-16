@@ -1,28 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { Comando } from '@nucleo/interfaces/comando.interface';
 import { ErrorReglaIngenieria } from '../modelos/error-regla';
-import { ICombinacion } from '../modelos/combinacion.interface';
 import { IModelo } from '../modelos/modelo.interface';
-import { IPieza } from '../modelos/pieza.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import { cambiosDetalle, materialesCompletos, piezasSinMaterial } from '../utilidades/combinacion.utilidades';
 import { nombrePiezaModelo } from '../utilidades/versiones.utilidades';
-
-export interface IPeticionLiberarCombinacion {
-  modelo: IModelo;
-  idCombinacion: number;
-  catalogoPiezas: IPieza[];
-  tienePermiso: boolean;
-  usuario: string;
-  motivo?: string | null;
-}
-
-export interface IPrevisualizacionLiberacion {
-  combinacion: ICombinacion;
-  version: number;
-  cambios: string[];
-  sinCambios: boolean;
-}
+import { IPeticionLiberarCombinacion, IPrevisualizacionLiberacion } from '../modelos/casos-uso.interface';
 
 @Injectable({ providedIn: 'root' })
 export class LiberarCombinacionCasoUso implements Comando<IPeticionLiberarCombinacion, IModelo> {

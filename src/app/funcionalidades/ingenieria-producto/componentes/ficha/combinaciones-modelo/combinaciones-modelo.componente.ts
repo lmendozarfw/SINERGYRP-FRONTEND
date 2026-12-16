@@ -15,35 +15,11 @@ import {
   ORDEN_CONCEPTOS_COMBINACION,
   SEVERIDAD_ESTADO_COMBINACION,
 } from '../../../constantes/ingenieria-producto.constantes';
-import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
-import { ICombinacion, IValoresCombinacion, VALORES_COMBINACION_VACIOS } from '../../../modelos/combinacion.interface';
-import { IMaterial } from '../../../modelos/material.interface';
+import { ICombinacion, IValoresCombinacion, VALORES_COMBINACION_VACIOS, IPrevisualizacionCodigo, ICopiaCombinacion, IAgregarFotosCombinacion, IFotoCombinacion } from '../../../modelos/combinacion.interface';
 import { ConceptoCombinacion, IParametroCombinacion } from '../../../modelos/parametro-combinacion.interface';
 import { GaleriaFotosComponente } from '../../comunes/galeria-fotos/galeria-fotos.componente';
 import { TablaAccesoriosComponente } from '../tabla-accesorios/tabla-accesorios.componente';
-
-export type OpcionesConceptos = Record<ConceptoCombinacion, IRegistroCatalogo[]>;
-
-export interface IPrevisualizacionCodigo {
-  codigo: string;
-  conGuiones: string;
-  errores: string[];
-}
-
-export interface ICopiaCombinacion {
-  idOrigen: number;
-  valores: IValoresCombinacion;
-}
-
-export interface IAgregarFotosCombinacion {
-  idCombinacion: number;
-  archivos: File[];
-}
-
-export interface IFotoCombinacion {
-  idCombinacion: number;
-  idFoto: number;
-}
+import { OpcionesConceptos } from '../../../modelos/opciones-ficha.interface';
 
 @Component({
   selector: 'app-combinaciones-modelo',

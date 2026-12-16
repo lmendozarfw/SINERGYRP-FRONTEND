@@ -2,30 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { Comando } from '@nucleo/interfaces/comando.interface';
 import { ErrorReglaIngenieria } from '../modelos/error-regla';
 import { IModelo } from '../modelos/modelo.interface';
-import { TipoVersion } from '../modelos/version.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
 import { cambiosDetalle, materialesCompletos } from '../utilidades/combinacion.utilidades';
-import { cambiosModelo, fotoModelo, IContextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
+import { cambiosModelo, fotoModelo } from '../utilidades/version-modelo.utilidades';
 import { nombrePiezaModelo } from '../utilidades/versiones.utilidades';
-
-export interface IPeticionHacerVigente {
-  modelo: IModelo;
-  tipo: TipoVersion;
-  idCombinacion: number | null;
-  numero: number;
-  puedeAutorizar: boolean;
-  puedeLiberar: boolean;
-  contexto: IContextoCambiosModelo;
-  motivo?: string;
-}
-
-export interface IPrevisualizacionVigencia {
-  nombre: string;
-  numero: number;
-  vigenteActual: number | null;
-  cambios: string[];
-  avisos: string[];
-}
+import { IPeticionHacerVigente, IPrevisualizacionVigencia } from '../modelos/casos-uso.interface';
 
 @Injectable({ providedIn: 'root' })
 export class HacerVigenteVersionCasoUso implements Comando<IPeticionHacerVigente, IModelo> {

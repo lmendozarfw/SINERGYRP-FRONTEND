@@ -2,21 +2,12 @@ import { MONEDA_PRECOSTO } from '../constantes/ingenieria-producto.constantes';
 import { IMaterial, IProveedorMaterial } from '../modelos/material.interface';
 import { IRegistroBasico } from '../modelos/catalogo.interface';
 import { IDetalleCombinacion, IImporteCombinacion } from '../modelos/combinacion.interface';
-import { ICorrida } from '../modelos/corrida.interface';
-import { IPiezaPrecosto, IPrecostoCombinacion, IRenglonImportePrecosto, IRenglonPrecosto } from '../modelos/precosto.interface';
-import { ITipoCambioPrecosto } from '../modelos/tipo-cambio.interface';
+import { IPiezaPrecosto, IPrecostoCombinacion, IRenglonImportePrecosto, IRenglonPrecosto, IContextoPrecosto } from '../modelos/precosto.interface';
 import { proveedorVigente } from './proveedores.utilidades';
 
 const DECIMALES_PRECIO = { minimumFractionDigits: 2, maximumFractionDigits: 4 };
 const DECIMALES_COSTO = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 const DECIMALES_FACTOR = { minimumFractionDigits: 0, maximumFractionDigits: 4 };
-
-export interface IContextoPrecosto {
-  materiales: IMaterial[];
-  unidades: Pick<IRegistroBasico, 'id' | 'codigo'>[];
-  corridas: Pick<ICorrida, 'id' | 'tallas'>[];
-  tiposCambio: ITipoCambioPrecosto[];
-}
 
 export function factorMaterial(material: Pick<IMaterial, 'idUnidadCompra' | 'idUnidadConsumo' | 'factorEquivalencia'>): number | null {
   if (material.idUnidadCompra === material.idUnidadConsumo) {

@@ -18,11 +18,11 @@ import {
   MAXIMO_MINUTOS_VUELTA_HORMA,
   MAXIMO_PARES_DIA_HORMA,
 } from '../../constantes/ingenieria-producto.constantes';
-import { DATOS_HORMA_MOLDE_VACIOS, IDatosHormaMolde, IHorma, IModeloUso, TipoHormaMolde } from '../../modelos/horma-molde.interface';
+import { DATOS_HORMA_MOLDE_VACIOS, IDatosHormaMolde, IHorma, IModeloUso, TipoHormaMolde, IOpcionCorridaHormaMolde } from '../../modelos/horma-molde.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
 import { tallasCorrida } from '../../utilidades/corrida.utilidades';
 import { ajustarExistencias, construirRegistro, datosDeRegistro, tallasConError, totalExistencia } from '../../utilidades/horma-molde.utilidades';
-import { DatosHormaMoldeComponente, IOpcionCorridaHormaMolde } from '../../componentes/hormas-moldes/datos-horma-molde/datos-horma-molde.componente';
+import { DatosHormaMoldeComponente } from '../../componentes/hormas-moldes/datos-horma-molde/datos-horma-molde.componente';
 import { ExistenciasHormaMoldeComponente } from '../../componentes/hormas-moldes/existencias-horma-molde/existencias-horma-molde.componente';
 import { ModelosUsoHormaMoldeComponente } from '../../componentes/hormas-moldes/modelos-uso-horma-molde/modelos-uso-horma-molde.componente';
 

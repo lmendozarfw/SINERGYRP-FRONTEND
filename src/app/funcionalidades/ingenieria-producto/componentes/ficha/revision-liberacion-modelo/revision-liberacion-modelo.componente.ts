@@ -14,12 +14,12 @@ import {
   SEVERIDAD_ESTADO_COMBINACION,
   SEVERIDAD_REVISION_MODELO,
 } from '../../../constantes/ingenieria-producto.constantes';
-import { IPrevisualizacionAutorizacion } from '../../../casos-uso/autorizar-modelo.caso-uso';
 import { IRegistroCatalogo } from '../../../modelos/catalogo.interface';
 import { ICombinacion } from '../../../modelos/combinacion.interface';
 import { EstadoRevisionModelo, IModelo } from '../../../modelos/modelo.interface';
 import { TipoVersion } from '../../../modelos/version.interface';
 import { resumenCambios } from '../../../utilidades/version-modelo.utilidades';
+import { IPrevisualizacionAutorizacion } from '../../../modelos/casos-uso.interface';
 
 @Component({
   selector: 'app-revision-liberacion-modelo',

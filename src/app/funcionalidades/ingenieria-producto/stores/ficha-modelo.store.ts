@@ -2,11 +2,11 @@ import { computed, inject } from '@angular/core';
 import { AutenticacionStore } from '@funcionalidades/autenticacion/stores/autenticacion.store';
 import { ManejadorErroresServicio } from '@nucleo/servicios';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { AutorizarModeloCasoUso, IPrevisualizacionAutorizacion } from '../casos-uso/autorizar-modelo.caso-uso';
+import { AutorizarModeloCasoUso } from '../casos-uso/autorizar-modelo.caso-uso';
 import { EliminarCombinacionCasoUso } from '../casos-uso/eliminar-combinacion.caso-uso';
 import { EnviarModeloRevisionCasoUso } from '../casos-uso/enviar-modelo-revision.caso-uso';
 import { MarcarObsoletaCasoUso } from '../casos-uso/marcar-obsoleta.caso-uso';
-import { IPrevisualizacionLiberacion, LiberarCombinacionCasoUso } from '../casos-uso/liberar-combinacion.caso-uso';
+import { LiberarCombinacionCasoUso } from '../casos-uso/liberar-combinacion.caso-uso';
 import { PERMISOS_INGENIERIA } from '../constantes/ingenieria-producto.constantes';
 import { PERMISOS_PRUEBA_INGENIERIA } from '../datos-prueba/catalogos.datos-prueba';
 import { ErrorReglaIngenieria } from '../modelos/error-regla';
@@ -37,6 +37,7 @@ import { puntosCorrida, tallasCorrida, tallasDePuntos } from '../utilidades/corr
 import { mensajeDeError } from '../utilidades/errores.utilidades';
 import { contextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
 import { CatalogosIngenieriaStore } from './catalogos-ingenieria.store';
+import { IPrevisualizacionAutorizacion, IPrevisualizacionLiberacion } from '../modelos/casos-uso.interface';
 
 type EstadoFichaModelo = {
   modelo: IModelo | null;

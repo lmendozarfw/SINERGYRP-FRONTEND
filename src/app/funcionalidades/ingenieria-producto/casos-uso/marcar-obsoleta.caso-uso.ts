@@ -3,13 +3,7 @@ import { Comando } from '@nucleo/interfaces/comando.interface';
 import { ErrorReglaIngenieria } from '../modelos/error-regla';
 import { IModelo } from '../modelos/modelo.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
-
-export interface IPeticionMarcarObsoleta {
-  modelo: IModelo;
-  idCombinacion: number;
-  tienePermiso: boolean;
-  motivo?: string | null;
-}
+import { IPeticionMarcarObsoleta } from '../modelos/casos-uso.interface';
 
 @Injectable({ providedIn: 'root' })
 export class MarcarObsoletaCasoUso implements Comando<IPeticionMarcarObsoleta, IModelo> {

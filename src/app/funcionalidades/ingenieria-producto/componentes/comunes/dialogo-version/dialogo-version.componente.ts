@@ -5,16 +5,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { Textarea } from 'primeng/textarea';
 import { EtiquetaFormularioComponente } from '@compartido/componentes';
-
-export interface IDialogoVersion {
-  titulo: string;
-  mensaje: string;
-  cambios: string[];
-  conMotivo: boolean;
-  textoAceptar: string;
-  motivoObligatorio?: boolean;
-  avisos?: string[];
-}
+import { IDialogoVersion } from '../../../modelos/version.interface';
 
 @Component({
   selector: 'app-dialogo-version',

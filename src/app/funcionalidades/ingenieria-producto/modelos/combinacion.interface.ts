@@ -102,3 +102,40 @@ export const VALORES_COMBINACION_VACIOS: IValoresCombinacion = {
   clasificacion: null,
   material: null,
 };
+
+export interface IPrevisualizacionCodigo {
+  codigo: string;
+  conGuiones: string;
+  errores: string[];
+}
+
+export interface ICopiaCombinacion {
+  idOrigen: number;
+  valores: IValoresCombinacion;
+}
+
+export interface IAgregarFotosCombinacion {
+  idCombinacion: number;
+  archivos: File[];
+}
+
+export interface IFotoCombinacion {
+  idCombinacion: number;
+  idFoto: number;
+}
+
+export interface IGuardarDetalle {
+  idCombinacion: number;
+  detalle: IDetalleCombinacion;
+}
+
+export interface IGuardarSku {
+  idCombinacion: number;
+  sku: Record<number, string>;
+  equivalencia: IEquivalenciaCombinacion | null;
+}
+
+export interface ICopiaDetalle {
+  detalle: IDetalleCombinacion;
+  omitidas: number;
+}

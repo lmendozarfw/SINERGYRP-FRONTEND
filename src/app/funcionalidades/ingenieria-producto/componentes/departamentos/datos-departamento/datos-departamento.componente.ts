@@ -7,12 +7,7 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
 import { ETIQUETAS_TIPO_UTILIDAD, MAXIMO_DIAS_PROCESO, MAXIMO_UTILIDAD_DEPARTAMENTO } from '../../../constantes/ingenieria-producto.constantes';
-import { IDatosDepartamento, TipoUtilidadDepartamento } from '../../../modelos/departamento.interface';
-
-export interface IOpcionUnidadNegocio {
-  etiqueta: string;
-  valor: number;
-}
+import { IDatosDepartamento, TipoUtilidadDepartamento, IOpcionUnidadNegocio } from '../../../modelos/departamento.interface';
 
 @Component({
   selector: 'app-datos-departamento',

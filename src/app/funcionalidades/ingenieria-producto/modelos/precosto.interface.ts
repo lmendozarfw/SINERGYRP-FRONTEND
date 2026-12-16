@@ -1,4 +1,7 @@
 import { ITipoCambioPrecosto } from './tipo-cambio.interface';
+import { IRegistroBasico } from './catalogo.interface';
+import { ICorrida } from './corrida.interface';
+import { IMaterial } from './material.interface';
 
 export type EstadoPrecioPieza = 'calculado' | 'sin-material' | 'sin-precio' | 'sin-factor' | 'otra-moneda';
 
@@ -45,4 +48,11 @@ export interface IPrecostoCombinacion {
   sinFactor: number;
   otraMoneda: number;
   costoGeneral: number;
+}
+
+export interface IContextoPrecosto {
+  materiales: IMaterial[];
+  unidades: Pick<IRegistroBasico, 'id' | 'codigo'>[];
+  corridas: Pick<ICorrida, 'id' | 'tallas'>[];
+  tiposCambio: ITipoCambioPrecosto[];
 }

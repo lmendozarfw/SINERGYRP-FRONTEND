@@ -190,3 +190,9 @@ export const ETIQUETAS_TIPO_EXCLUSION: Record<TipoExclusionAvance, string> = {
   linea: 'Línea',
   modelo: 'Modelo',
 };
+
+export const CAMBIO_PRIMERA_AUTORIZACION = 'Primera autorización';
+
+export const CAMBIO_SIN_FOTO = 'Sin foto de la versión anterior para comparar';
+
+export const MAXIMO_CAMBIOS_RESUMEN = 8;

@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ArchivosServicioPrueba } from './prueba/archivos-prueba.servicio';
-
-export type CarpetaArchivo = 'fotos-modelos' | 'fotos-combinaciones' | 'videos-modelos';
+import { CarpetaArchivo } from '../modelos/foto-archivo.interface';
 
 @Injectable({ providedIn: 'root', useClass: ArchivosServicioPrueba })
 export abstract class ArchivosServicio {

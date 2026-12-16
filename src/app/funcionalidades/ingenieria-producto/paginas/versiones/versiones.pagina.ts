@@ -8,10 +8,10 @@ import { Select } from 'primeng/select';
 import { Skeleton } from 'primeng/skeleton';
 import { EncabezadoPaginaComponente, IslaNotificacionesServicio } from '@compartido/componentes';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
-import { DialogoVersionComponente, IDialogoVersion } from '../../componentes/comunes/dialogo-version/dialogo-version.componente';
+import { DialogoVersionComponente } from '../../componentes/comunes/dialogo-version/dialogo-version.componente';
 import { CambiosVersionComponente } from '../../componentes/versiones/cambios-version/cambios-version.componente';
 import { TablaVersionesComponente } from '../../componentes/versiones/tabla-versiones/tabla-versiones.componente';
-import { IFilaVersion, TipoVersion } from '../../modelos/version.interface';
+import { IFilaVersion, TipoVersion, IDialogoVersion } from '../../modelos/version.interface';
 import { VersionesStore } from '../../stores/versiones.store';
 import { resumenCambios } from '../../utilidades/version-modelo.utilidades';
 

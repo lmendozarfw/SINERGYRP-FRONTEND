@@ -1,5 +1,10 @@
 import { ICombinacion } from './combinacion.interface';
-import { TipoPieza } from './pieza.interface';
+import { TipoPieza, IPieza } from './pieza.interface';
+import { ICorrida } from './corrida.interface';
+import { IRegistroCatalogo, IRegistroBasico } from './catalogo.interface';
+import { IMaterial } from './material.interface';
+import { IParametroCombinacion } from './parametro-combinacion.interface';
+import { ITipoCambioPrecosto } from './tipo-cambio.interface';
 
 export type EstadoCaptura = 'completo' | 'parcial' | 'sin-capturar';
 
@@ -61,4 +66,16 @@ export interface IConsumoPorTalla {
   tallaBase: string;
   columnas: IColumnaConsumoTalla[];
   filas: IFilaConsumoTalla[];
+}
+
+export interface IContextoListaCombinaciones {
+  piezas: IPieza[];
+  materiales: IMaterial[];
+  corridas: ICorrida[];
+  departamentos: IRegistroBasico[];
+  unidades: IRegistroCatalogo[];
+  parametros: IParametroCombinacion[];
+  centrosCostos: IRegistroCatalogo[];
+  fracciones: IRegistroCatalogo[];
+  tiposCambio: ITipoCambioPrecosto[];
 }

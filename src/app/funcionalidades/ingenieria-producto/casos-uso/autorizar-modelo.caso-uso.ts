@@ -3,26 +3,10 @@ import { Comando } from '@nucleo/interfaces/comando.interface';
 import { ErrorReglaIngenieria } from '../modelos/error-regla';
 import { IModelo } from '../modelos/modelo.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
-import { cambiosModelo, IContextoCambiosModelo } from '../utilidades/version-modelo.utilidades';
-
-export const CAMBIO_PRIMERA_AUTORIZACION = 'Primera autorización';
-export const CAMBIO_SIN_FOTO = 'Sin foto de la versión anterior para comparar';
-
-export interface IPeticionAutorizarModelo {
-  modelo: IModelo;
-  tienePermiso: boolean;
-  usuario: string;
-  contexto: IContextoCambiosModelo;
-  motivo?: string | null;
-}
-
-export interface IPrevisualizacionAutorizacion {
-  version: number;
-  versionAnterior: number | null;
-  cambios: string[];
-  primera: boolean;
-  sinCambios: boolean;
-}
+import { cambiosModelo } from '../utilidades/version-modelo.utilidades';
+import { IPeticionAutorizarModelo, IPrevisualizacionAutorizacion } from '../modelos/casos-uso.interface';
+import { CAMBIO_PRIMERA_AUTORIZACION, CAMBIO_SIN_FOTO } from '../constantes/ingenieria-producto.constantes';
+import { IContextoCambiosModelo } from '../modelos/version.interface';
 
 @Injectable({ providedIn: 'root' })
 export class AutorizarModeloCasoUso implements Comando<IPeticionAutorizarModelo, IModelo> {

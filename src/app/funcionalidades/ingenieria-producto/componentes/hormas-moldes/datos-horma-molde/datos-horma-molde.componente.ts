@@ -11,12 +11,7 @@ import {
   MAXIMO_MINUTOS_VUELTA_HORMA,
   MAXIMO_PARES_DIA_HORMA,
 } from '../../../constantes/ingenieria-producto.constantes';
-import { IDatosHormaMolde, TipoHormaMolde } from '../../../modelos/horma-molde.interface';
-
-export interface IOpcionCorridaHormaMolde {
-  etiqueta: string;
-  valor: number;
-}
+import { IDatosHormaMolde, TipoHormaMolde, IOpcionCorridaHormaMolde } from '../../../modelos/horma-molde.interface';
 
 @Component({
   selector: 'app-datos-horma-molde',

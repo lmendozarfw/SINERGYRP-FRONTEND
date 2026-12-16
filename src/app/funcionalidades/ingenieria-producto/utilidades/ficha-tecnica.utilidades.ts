@@ -6,12 +6,12 @@ import { codigoConGuiones, equivalenciaCombinacion, segmentosCodigo } from './co
 import { rangoCorrida, tallasCorrida } from './corrida.utilidades';
 import {
   consumoPorTalla,
-  IContextoListaCombinaciones,
   listaMateriales,
   materialBase,
   precostoListaMateriales,
   tallasProcesadasModelo,
 } from './lista-combinaciones.utilidades';
+import { IContextoListaCombinaciones } from '../modelos/lista-combinaciones.interface';
 
 export function cabeceraFichaTecnica(
   modelo: IModelo,

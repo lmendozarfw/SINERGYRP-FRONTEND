@@ -11,18 +11,10 @@ import { Select } from 'primeng/select';
 import { Table } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
-import { IRegistroBasico, IRegistroCatalogo } from '../../../modelos/catalogo.interface';
-import { ICorrida } from '../../../modelos/corrida.interface';
+import { IRegistroBasico } from '../../../modelos/catalogo.interface';
 import { IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
 import { IPieza } from '../../../modelos/pieza.interface';
-
-export interface IOpcionesPiezasModelo {
-  piezas: IPieza[];
-  unidades: IRegistroCatalogo[];
-  departamentos: IRegistroBasico[];
-  suajes: IRegistroCatalogo[];
-  corridas: ICorrida[];
-}
+import { IOpcionesPiezasModelo } from '../../../modelos/opciones-ficha.interface';
 
 interface IFilaPieza {
   piezaModelo: IPiezaModelo;

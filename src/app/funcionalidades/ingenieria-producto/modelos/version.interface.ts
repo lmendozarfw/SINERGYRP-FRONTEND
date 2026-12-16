@@ -1,3 +1,7 @@
+import { IRegistroCatalogo, IRegistroBasico } from './catalogo.interface';
+import { ICorrida } from './corrida.interface';
+import { IPieza } from './pieza.interface';
+
 export type TipoVersion = 'modelo' | 'combinacion';
 
 export type SeveridadVersion = 'secondary' | 'warn' | 'success' | 'contrast';
@@ -41,4 +45,29 @@ export interface IComparacionVersion {
   referencia: string;
   registro: string;
   cambios: ICambioVersion[];
+}
+
+export interface IDialogoVersion {
+  titulo: string;
+  mensaje: string;
+  cambios: string[];
+  conMotivo: boolean;
+  textoAceptar: string;
+  motivoObligatorio?: boolean;
+  avisos?: string[];
+}
+
+export interface IFuenteCatalogosCambios {
+  piezas(): IPieza[];
+  corridas(): ICorrida[];
+  departamentos(): IRegistroBasico[];
+  registrosDe(clave: 'unidades-medida' | 'suajes'): IRegistroCatalogo[];
+}
+
+export interface IContextoCambiosModelo {
+  piezas: IPieza[];
+  corridas: ICorrida[];
+  unidades: IRegistroCatalogo[];
+  departamentos: IRegistroBasico[];
+  suajes: IRegistroCatalogo[];
 }

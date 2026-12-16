@@ -4,11 +4,7 @@ import { ETIQUETAS_ESTADO_COMBINACION } from '../constantes/ingenieria-producto.
 import { ErrorReglaIngenieria } from '../modelos/error-regla';
 import { IModelo } from '../modelos/modelo.interface';
 import { ModelosServicio } from '../servicios/modelos.servicio';
-
-export interface IPeticionEliminarCombinacion {
-  modelo: IModelo;
-  idCombinacion: number;
-}
+import { IPeticionEliminarCombinacion } from '../modelos/casos-uso.interface';
 
 @Injectable({ providedIn: 'root' })
 export class EliminarCombinacionCasoUso implements Comando<IPeticionEliminarCombinacion, IModelo> {

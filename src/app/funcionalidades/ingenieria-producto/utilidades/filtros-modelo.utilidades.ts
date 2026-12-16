@@ -1,20 +1,7 @@
 import { ETIQUETAS_CONSTRUCCION, ETIQUETAS_GENERO } from '../constantes/ingenieria-producto.constantes';
-import { ClaveCatalogoSimple, IRegistroBasico, IRegistroCatalogo } from '../modelos/catalogo.interface';
-import { ICorrida } from '../modelos/corrida.interface';
-import { CampoFiltroModelo, IFiltroModelo } from '../modelos/filtro-modelo.interface';
-import { IMaterial } from '../modelos/material.interface';
+import { ClaveCatalogoSimple, IRegistroCatalogo } from '../modelos/catalogo.interface';
+import { CampoFiltroModelo, IFiltroModelo, IContextoFiltroModelo, ValoresFiltroModelo } from '../modelos/filtro-modelo.interface';
 import { IModelo } from '../modelos/modelo.interface';
-import { IPieza } from '../modelos/pieza.interface';
-
-export interface IContextoFiltroModelo {
-  registros: Partial<Record<ClaveCatalogoSimple, IRegistroCatalogo[]>>;
-  hormas: IRegistroBasico[];
-  corridas: ICorrida[];
-  piezas: IPieza[];
-  materiales: IMaterial[];
-}
-
-export type ValoresFiltroModelo = Record<CampoFiltroModelo, string[]>;
 
 function conCodigo(codigo: string, descripcion: string | undefined): string {
   return descripcion ? codigo + ' · ' + descripcion : codigo;

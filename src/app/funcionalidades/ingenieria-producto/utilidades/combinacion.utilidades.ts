@@ -9,7 +9,7 @@ import {
   PORCENTAJE_PUNTO_MINIMO,
 } from '../constantes/ingenieria-producto.constantes';
 import { IRegistroCatalogo } from '../modelos/catalogo.interface';
-import { ICombinacion, IDetalleCombinacion, IEquivalenciaCombinacion, IImporteCombinacion, IValoresCombinacion, TipoEquivalenciaCombinacion } from '../modelos/combinacion.interface';
+import { ICombinacion, IDetalleCombinacion, IEquivalenciaCombinacion, IImporteCombinacion, IValoresCombinacion, TipoEquivalenciaCombinacion, ICopiaDetalle } from '../modelos/combinacion.interface';
 import { IDepartamento } from '../modelos/departamento.interface';
 import { IMaterial } from '../modelos/material.interface';
 import { IParametroCombinacion } from '../modelos/parametro-combinacion.interface';
@@ -184,11 +184,6 @@ function texto(valor: unknown): string {
     return valor ? 'sí' : 'no';
   }
   return String(valor);
-}
-
-export interface ICopiaDetalle {
-  detalle: IDetalleCombinacion;
-  omitidas: number;
 }
 
 export function copiarDetalle(origen: IDetalleCombinacion, piezasModelo: IPiezaModelo[]): ICopiaDetalle {

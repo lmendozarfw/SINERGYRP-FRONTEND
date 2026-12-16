@@ -50,3 +50,8 @@ export const DATOS_HORMA_MOLDE_VACIOS: IDatosHormaMolde = {
   paresDia: 0,
   minutosVuelta: 0,
 };
+
+export interface IOpcionCorridaHormaMolde {
+  etiqueta: string;
+  valor: number;
+}

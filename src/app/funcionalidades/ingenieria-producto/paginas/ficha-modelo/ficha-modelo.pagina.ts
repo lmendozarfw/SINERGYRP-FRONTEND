@@ -14,28 +14,25 @@ import {
 } from '@compartido/componentes';
 import { BreadcrumbServicio } from '@compartido/componentes/breadcrumb/breadcrumb.servicio';
 import { ETIQUETAS_REVISION_MODELO, SEVERIDAD_REVISION_MODELO } from '../../constantes/ingenieria-producto.constantes';
-import { ICombinacion, IValoresCombinacion } from '../../modelos/combinacion.interface';
+import { ICombinacion, IValoresCombinacion, ICopiaCombinacion, IAgregarFotosCombinacion, IFotoCombinacion, IGuardarDetalle, IGuardarSku } from '../../modelos/combinacion.interface';
 import { IAltaModelo } from '../../modelos/modelo.interface';
 import { IPiezaModelo } from '../../modelos/pieza-modelo.interface';
-import { TipoVersion } from '../../modelos/version.interface';
+import { TipoVersion, IDialogoVersion } from '../../modelos/version.interface';
 import { CatalogosIngenieriaStore } from '../../stores/catalogos-ingenieria.store';
 import { FichaModeloStore } from '../../stores/ficha-modelo.store';
 import { PreferenciasIngenieriaStore } from '../../stores/preferencias-ingenieria.store';
 import {
   CombinacionesModeloComponente,
-  IAgregarFotosCombinacion,
-  ICopiaCombinacion,
-  IFotoCombinacion,
-  OpcionesConceptos,
 } from '../../componentes/ficha/combinaciones-modelo/combinaciones-modelo.componente';
 import { CorridaModeloComponente } from '../../componentes/ficha/corrida-modelo/corrida-modelo.componente';
-import { DatosGeneralesModeloComponente, IOpcionesDatosGenerales } from '../../componentes/ficha/datos-generales-modelo/datos-generales-modelo.componente';
-import { DetalleCombinacionComponente, IGuardarDetalle, IOpcionesDetalleCombinacion } from '../../componentes/ficha/detalle-combinacion/detalle-combinacion.componente';
-import { IOpcionesPiezasModelo, PiezasModeloComponente } from '../../componentes/ficha/piezas-modelo/piezas-modelo.componente';
-import { DialogoVersionComponente, IDialogoVersion } from '../../componentes/comunes/dialogo-version/dialogo-version.componente';
+import { DatosGeneralesModeloComponente } from '../../componentes/ficha/datos-generales-modelo/datos-generales-modelo.componente';
+import { DetalleCombinacionComponente } from '../../componentes/ficha/detalle-combinacion/detalle-combinacion.componente';
+import { PiezasModeloComponente } from '../../componentes/ficha/piezas-modelo/piezas-modelo.componente';
+import { DialogoVersionComponente } from '../../componentes/comunes/dialogo-version/dialogo-version.componente';
 import { resumenCambios } from '../../utilidades/version-modelo.utilidades';
 import { RevisionLiberacionModeloComponente } from '../../componentes/ficha/revision-liberacion-modelo/revision-liberacion-modelo.componente';
-import { IGuardarSku, SkuCombinacionComponente } from '../../componentes/ficha/sku-combinacion/sku-combinacion.componente';
+import { SkuCombinacionComponente } from '../../componentes/ficha/sku-combinacion/sku-combinacion.componente';
+import { OpcionesConceptos, IOpcionesDatosGenerales, IOpcionesDetalleCombinacion, IOpcionesPiezasModelo } from '../../modelos/opciones-ficha.interface';
 
 const RUTA_LISTADO = '/app/ingenieria-producto/modelos';
 const RUTA_COMBINACIONES = '/app/ingenieria-producto/combinaciones';
