@@ -169,9 +169,9 @@ const SECCIONES_MENU: SeccionMenu[] = [
             ruta: '/app/configuracion/restricciones-acceso'
           },
           {
-            etiqueta: 'Sesiones activas',
+            etiqueta: 'Sesiones de usuarios',
             icono: 'sign-in',
-            ruta: '/app/configuracion/sesiones-activas'
+            ruta: '/app/configuracion/sesiones-usuarios'
           }
         ],
       },

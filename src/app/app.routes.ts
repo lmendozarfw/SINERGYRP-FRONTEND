@@ -94,6 +94,13 @@ export const routes: Routes = [
               import('./funcionalidades/configuracion/paginas/restricciones-acceso/restricciones-acceso.pagina').then(
                 (p) => p.RestriccionesAccesoPagina,
               ),
+          },
+          {
+            path: 'sesiones-usuarios',
+            loadComponent: () =>
+              import('./funcionalidades/configuracion/paginas/sesiones-usuarios/sesiones-usuarios.pagina').then(
+                (p) => p.SesionesUsuariosPagina,
+              ),
           }
         ],
       },
