@@ -132,7 +132,6 @@ export interface IGuardarDetalle {
 export interface IGuardarSku {
   idCombinacion: number;
   sku: Record<number, string>;
-  equivalencia: IEquivalenciaCombinacion | null;
 }
 
 export interface ICopiaDetalle {
@@ -178,6 +177,9 @@ export type AccionDetalle =
   | { tipo: 'pieza'; idPiezaModelo: number; cambios: Partial<IDetallePiezaCombinacion> }
   | { tipo: 'concepto'; idPieza: number; texto: string }
   | { tipo: 'tamano'; idPiezaModelo: number; punto: number; valor: string | null }
+  | { tipo: 'equivalencia-sistema'; idSistema: number | null }
+  | { tipo: 'equivalencia-manual' }
+  | { tipo: 'equivalencia-valor'; punto: number; valor: string }
   | { tipo: 'agregar-importe'; idDepartamento: number | null; idCentroCosto: number | null; importe: number | null }
   | { tipo: 'importe'; indice: number; valor: number | null }
   | { tipo: 'quitar-importe'; indice: number }

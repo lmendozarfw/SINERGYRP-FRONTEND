@@ -15,7 +15,6 @@ import {
   DETALLE_COMBINACION_VACIO,
   ICombinacion,
   IDetalleCombinacion,
-  IEquivalenciaCombinacion,
   IValoresCombinacion,
   AccionDetalle,
 } from '../modelos/combinacion.interface';
@@ -36,12 +35,14 @@ import {
   codigoCombinacion,
   codigoConGuiones,
   conEquivalencia,
+  equivalenciaCombinacion,
   erroresImportes,
   erroresValoresCombinacion,
   limpiarSku,
   materialesCompletos,
   segmentosCodigo,
   skuDuplicados,
+  valoresEquivalencia,
 } from '../utilidades/combinacion.utilidades';
 import { puntosCorrida, tallasCorrida, tallasDePuntos } from '../utilidades/corrida.utilidades';
 import { mensajeDeError } from '../utilidades/errores.utilidades';
@@ -394,7 +395,7 @@ export const FichaModeloStore = signalStore(
         return guardado;
       },
 
-      guardarSku(idCombinacion: number, sku: Record<number, string>, equivalencia: IEquivalenciaCombinacion | null): Promise<boolean> {
+      guardarSku(idCombinacion: number, sku: Record<number, string>): Promise<boolean> {
         return procesar(async () => {
           const combinacion = combinacionEditable(idCombinacion);
           const limpio = limpiarSku(sku);
@@ -402,7 +403,7 @@ export const FichaModeloStore = signalStore(
           if (repetidos.length) {
             throw new ErrorReglaIngenieria('El SKU ' + repetidos.join(', ') + ' ya se usa en este modelo.');
           }
-          return modelosServicio.guardarCombinacion(modeloActual().id, { ...combinacion, sku: limpio, detalle: conEquivalencia(combinacion.detalle, equivalencia) });
+          return modelosServicio.guardarCombinacion(modeloActual().id, { ...combinacion, sku: limpio });
         });
       },
 
@@ -529,6 +530,23 @@ export const FichaModeloStore = signalStore(
                 : item)),
             });
             return;
+          case 'equivalencia-sistema': {
+            const sistema = store.corrida()?.equivalencias.find((item) => item.id === accion.idSistema);
+            fijar(conEquivalencia(actual, sistema
+              ? { tipo: 'equivalencia', idPiezaModelo: null, idSistemaCorrida: sistema.id, valores: valoresEquivalencia(store.tallas(), sistema.valores) }
+              : null));
+            return;
+          }
+          case 'equivalencia-manual':
+            fijar(conEquivalencia(actual, { tipo: 'equivalencia', idPiezaModelo: null, idSistemaCorrida: null, valores: valoresEquivalencia(store.tallas(), {}) }));
+            return;
+          case 'equivalencia-valor': {
+            const equivalencia = equivalenciaCombinacion(actual);
+            if (equivalencia) {
+              fijar(conEquivalencia(actual, { ...equivalencia, valores: { ...equivalencia.valores, [accion.punto]: accion.valor.trim() || null } }));
+            }
+            return;
+          }
           case 'agregar-importe': {
             const error = errorNuevoImporte(actual.importes, accion.idDepartamento, accion.idCentroCosto, accion.importe);
             patchState(store, { errorImporteDetalle: error });

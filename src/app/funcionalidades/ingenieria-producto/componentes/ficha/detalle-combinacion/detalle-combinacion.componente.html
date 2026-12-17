@@ -55,6 +55,7 @@
         <p-tab value="tamanos">3 · Tamaños de material</p-tab>
         <p-tab value="consumos">4 · Consumos por punto</p-tab>
         <p-tab value="importes">5 · Importes por departamento</p-tab>
+        <p-tab value="equivalencia">6 · Equivalencia por talla</p-tab>
       </p-tablist>
       <p-tabpanels>
         <p-tabpanel value="materiales">
@@ -304,6 +305,41 @@
                   <li class="flex items-center gap-2"><svg pIcon="exclamation-circle" [size]="14"></svg>{{ error }}</li>
                 }
               </ul>
+            }
+          </div>
+        </p-tabpanel>
+
+        <p-tabpanel value="equivalencia">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <p class="ds-body m-0 max-w-2xl text-ds-muted">Cómo se dice cada talla de esta combinación en otro sistema (por ejemplo, USA) para etiqueta y caja. Elige un sistema de la corrida para proponer los valores y ajústalos talla por talla. Opcional, una por combinación, máximo {{ largoEquivalencia }} caracteres. Se guarda y se versiona con el detalle.</p>
+              <div class="flex flex-wrap items-end gap-2">
+                <div class="ds-field min-w-64">
+                  <app-etiqueta-formulario para="sistema-equivalencia">Proponer desde</app-etiqueta-formulario>
+                  <p-select inputId="sistema-equivalencia" appendTo="body" [options]="opcionesSistema()" optionLabel="etiqueta" optionValue="valor"
+                    [ngModel]="equivalencia()?.idSistemaCorrida ?? null" (ngModelChange)="elegirSistema($event)" [disabled]="!editable() || !opcionesSistema().length"
+                    [placeholder]="opcionesSistema().length ? 'Sistema de la corrida' : 'La corrida no tiene equivalencias'" [showClear]="true" fluid />
+                </div>
+                @if (editable() && !equivalencia()) {
+                  <button pButton type="button" variant="outlined" (click)="capturarEquivalenciaManual()" [disabled]="!tallas().length">
+                    <svg pIcon="pencil" [size]="16"></svg>
+                    Capturar a mano
+                  </button>
+                }
+              </div>
+            </div>
+            @if (equivalencia(); as actual) {
+              <div class="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-3">
+                @for (talla of tallas(); track talla; let indice = $index) {
+                  <div class="flex flex-col gap-1 rounded-lg border p-3" [class.border-ds-primary]="talla === tallaBase()" [class.bg-ds-primary-soft]="talla === tallaBase()" [class.border-ds-line]="talla !== tallaBase()">
+                    <label [for]="'equivalencia-' + (indice + 1)" class="text-xs font-semibold text-ds-muted">Talla <span class="font-mono text-ds-ink">{{ talla }}</span>{{ talla === tallaBase() ? ' · base' : '' }}</label>
+                    <input pInputText [id]="'equivalencia-' + (indice + 1)" [ngModel]="actual.valores[indice + 1] ?? ''" (ngModelChange)="fijarEquivalencia(indice + 1, $event)"
+                      [maxlength]="largoEquivalencia" [disabled]="!editable()" class="font-mono" placeholder="—" fluid />
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="m-0 rounded-lg border border-dashed border-ds-line px-4 py-5 text-center text-sm text-ds-muted">Sin equivalencia capturada.</p>
             }
           </div>
         </p-tabpanel>

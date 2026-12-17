@@ -38,7 +38,7 @@ const PASOS: (IPasoAsistente & { descripcion: string })[] = [
   { id: 3, titulo: 'Piezas', descripcion: 'Piezas del modelo con unidad, departamento, corrida, suaje, consumo y rendimiento.' },
   { id: 4, titulo: 'Combinaciones', descripcion: 'Combinaciones del modelo y su código. Copia, elimina o pasa a borrador.' },
   { id: 5, titulo: 'Detalle de combinación', descripcion: 'Materiales, datos técnicos, tamaños de material, consumos por punto e importes por departamento.' },
-  { id: 6, titulo: 'SKU y equivalencias', descripcion: 'SKU y equivalencia por talla de cada combinación. Captura manual y opcional.' },
+  { id: 6, titulo: 'SKU', descripcion: 'SKU por talla de cada combinación. Captura manual y opcional.' },
   { id: 7, titulo: 'Revisión y liberación', descripcion: 'Enviar a revisión, autorizar o rechazar, versiones y liberación por combinación.' },
 ];
 
@@ -278,8 +278,8 @@ export class FichaModeloPagina {
     void this.notificar(this.store.guardarDetalle(idCombinacion, detalle), 'Detalle guardado');
   }
 
-  protected guardarSku({ idCombinacion, sku, equivalencia }: IGuardarSku): void {
-    void this.notificar(this.store.guardarSku(idCombinacion, sku, equivalencia), 'SKU y equivalencia guardados');
+  protected guardarSku({ idCombinacion, sku }: IGuardarSku): void {
+    void this.notificar(this.store.guardarSku(idCombinacion, sku), 'SKU guardados');
   }
 
   protected agregarFotosCombinacion({ idCombinacion, archivos }: IAgregarFotosCombinacion): void {

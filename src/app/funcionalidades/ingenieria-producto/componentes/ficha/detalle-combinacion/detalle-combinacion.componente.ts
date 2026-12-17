@@ -14,11 +14,13 @@ import { EtiquetaFormularioComponente, AvisoInformativoComponente } from '@compa
 import {
   ETIQUETAS_ESTADO_COMBINACION,
   IMPORTE_MAXIMO_COMBINACION,
+  LARGO_MAXIMO_EQUIVALENCIA,
   SEVERIDAD_ESTADO_COMBINACION,
 } from '../../../constantes/ingenieria-producto.constantes';
+import { ICorrida } from '../../../modelos/corrida.interface';
 import { AccionDetalle, ICombinacion, IConsumoPiezaDetalle, IDetalleCombinacion, IDetallePiezaCombinacion, IGrupoDetalle, IGuardarDetalle, ITamanoPiezaDetalle } from '../../../modelos/combinacion.interface';
 import { IPiezaModelo } from '../../../modelos/pieza-modelo.interface';
-import { claveImporte } from '../../../utilidades/combinacion.utilidades';
+import { claveImporte, equivalenciaCombinacion } from '../../../utilidades/combinacion.utilidades';
 import {
   avisosPrecosto,
   textoTiposCambio,
@@ -58,6 +60,7 @@ export class DetalleCombinacionComponente {
   readonly erroresImporte = input<string[]>([]);
   readonly consumos = input<IConsumoPiezaDetalle[]>([]);
   readonly tamanos = input<ITamanoPiezaDetalle[]>([]);
+  readonly corrida = input<ICorrida | null>(null);
   readonly avisoCopia = input<string | null>(null);
   readonly errorImporte = input<string | null>(null);
 
@@ -69,6 +72,7 @@ export class DetalleCombinacionComponente {
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO_COMBINACION;
   protected readonly severidadEstado = SEVERIDAD_ESTADO_COMBINACION;
   protected readonly importeMaximo = IMPORTE_MAXIMO_COMBINACION;
+  protected readonly largoEquivalencia = LARGO_MAXIMO_EQUIVALENCIA;
 
   protected readonly nuevoDepartamento = signal<number | null>(null);
   protected readonly nuevoCentro = signal<number | null>(null);
@@ -125,6 +129,12 @@ export class DetalleCombinacionComponente {
     const renglones = renglonesImporte(this.detalle().importes, this.opciones().departamentos, this.opciones().centrosCostos);
     return renglones.map((renglon, indice) => ({ ...renglon, indice, clave: claveImporte(renglon) }));
   });
+
+  protected readonly equivalencia = computed(() => equivalenciaCombinacion(this.detalle()));
+  protected readonly opcionesSistema = computed(() => (this.corrida()?.equivalencias ?? []).map((sistema) => ({
+    etiqueta: sistema.codigo + ' · ' + sistema.descripcion,
+    valor: sistema.id,
+  })));
 
   protected readonly pendientes = computed(() => this.detalle().piezas.filter((pieza) => !pieza.codigoMaterial).length);
 
@@ -199,6 +209,18 @@ export class DetalleCombinacionComponente {
 
   protected actualizarTamano(idPiezaModelo: number, punto: number, valor: string | null): void {
     this.editar.emit({ tipo: 'tamano', idPiezaModelo, punto, valor });
+  }
+
+  protected elegirSistema(idSistema: number | null): void {
+    this.editar.emit({ tipo: 'equivalencia-sistema', idSistema });
+  }
+
+  protected capturarEquivalenciaManual(): void {
+    this.editar.emit({ tipo: 'equivalencia-manual' });
+  }
+
+  protected fijarEquivalencia(punto: number, valor: string): void {
+    this.editar.emit({ tipo: 'equivalencia-valor', punto, valor });
   }
 
   protected agregarImporte(): void {
