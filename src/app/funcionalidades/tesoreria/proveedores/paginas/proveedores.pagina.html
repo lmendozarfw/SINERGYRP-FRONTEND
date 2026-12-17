@@ -20,6 +20,8 @@
         class="ds-input"
         placeholder="Buscar por nombre, código o RFC"
         aria-label="Buscar proveedores"
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
       />
     </p-iconfield>
 
@@ -35,7 +37,7 @@
     <p-select
       appendTo="body"
       class="w-[184px]! shrink-0"
-      [options]="opcionesRegimen"
+      [options]="opcionesRegimen()"
       optionLabel="etiqueta"
       optionValue="valor"
       placeholder="Régimen fiscal"
@@ -52,8 +54,8 @@
   <section class="ds-card overflow-hidden p-0!">
     <p-table
       styleClass="ds-table"
-      [value]="proveedores"
-      dataKey="rfc"
+      [value]="filas()"
+      dataKey="id"
       selectionMode="multiple"
       [selection]="seleccion()"
       (selectionChange)="seleccion.set($event)"
@@ -213,6 +215,7 @@
             type="text"
             class="ds-input"
             placeholder="Ej. PROV-001"
+            name="codigo" [(ngModel)]="alta.codigo"
           />
         </div>
         <div class="ds-field">
@@ -237,6 +240,7 @@
             type="text"
             class="ds-input"
             placeholder="Ej. Grupo Industrial Raudal, S.A. de C.V."
+            name="razon" [(ngModel)]="alta.razonSocial"
           />
         </div>
         <div class="ds-field">
@@ -247,6 +251,7 @@
             type="text"
             class="ds-input"
             placeholder="Ej. Raudal"
+            name="comercial" [(ngModel)]="alta.nombreComercial"
           />
         </div>
         <div class="ds-field">
@@ -256,6 +261,7 @@
           <p-select
             appendTo="body"
             inputId="provider-tipo-persona"
+            name="tipo" [(ngModel)]="alta.tipoPersona"
             [options]="opcionesTipoPersona"
             optionLabel="etiqueta"
             optionValue="valor"
@@ -271,6 +277,7 @@
             class="ds-input uppercase"
             placeholder="Ej. RIR240315AB1"
             maxlength="13"
+            name="rfc" [(ngModel)]="alta.rfc"
           />
           <app-mensaje-ayuda-error mensajeAyuda="Registro Federal de Contribuyentes."></app-mensaje-ayuda-error>
         </div>
@@ -284,6 +291,7 @@
             type="text"
             class="ds-input"
             placeholder="Ej. IDF-88231"
+            name="identificador" [(ngModel)]="alta.identificadorFiscalExtranjero"
           />
         </div>
         <div class="ds-field">
@@ -309,7 +317,8 @@
             appendTo="body"
             inputId="provider-regimen-fiscal"
             class="w-full"
-            [options]="opcionesRegimen"
+            name="regimen" [(ngModel)]="alta.regimenFiscalId"
+            [options]="opcionesRegimen()"
             optionLabel="etiqueta"
             optionValue="valor"
             placeholder="Selecciona una opción"
@@ -322,7 +331,8 @@
             pInputText
             type="text"
             class="ds-input"
-            placeholder="Ej. 2010 · Proveedores nacionales"
+            placeholder="Ej. 2010"
+            name="cuenta" [(ngModel)]="alta.cuentaContable"
           />
         </div>
         <div class="ds-field">
@@ -330,7 +340,8 @@
           <p-select
             appendTo="body"
             inputId="provider-moneda"
-            [options]="opcionesMoneda"
+            name="moneda" [(ngModel)]="alta.monedaPredeterminadaId"
+            [options]="opcionesMoneda()"
             optionLabel="etiqueta"
             optionValue="valor"
             placeholder="Selecciona una opción"
@@ -343,7 +354,8 @@
           <p-select
             appendTo="body"
             inputId="provider-forma-pago"
-            [options]="opcionesFormaPago"
+            name="forma" [(ngModel)]="alta.formaPagoPredeterminadaId"
+            [options]="opcionesFormaPago()"
             optionLabel="etiqueta"
             optionValue="valor"
             placeholder="Selecciona una opción"
@@ -356,7 +368,8 @@
           <p-select
             appendTo="body"
             inputId="provider-metodo-pago"
-            [options]="opcionesMetodoPago"
+            name="metodo" [(ngModel)]="alta.metodoPagoPredeterminadoId"
+            [options]="opcionesMetodoPago()"
             optionLabel="etiqueta"
             optionValue="valor"
             placeholder="Selecciona una opción"
@@ -371,6 +384,7 @@
               id="provider-contrarecibo"
               type="checkbox"
               class="size-4 cursor-pointer accent-ds-primary"
+              name="contrarrecibo" [(ngModel)]="alta.esPagoContrarrecibo"
             />
             <span>El proveedor requiere pago con contrarecibo</span>
           </label>
@@ -391,6 +405,7 @@
             class="ds-input"
             inputmode="decimal"
             placeholder="0.00"
+            name="limite" [(ngModel)]="alta.limiteCredito"
           />
         </div>
         <div class="ds-field">
@@ -402,6 +417,7 @@
             class="ds-input"
             placeholder="0"
             min="0"
+            name="dias" [(ngModel)]="alta.diasCredito"
           />
         </div>
         <div class="ds-field col-span-full">
@@ -412,6 +428,7 @@
             rows="4"
             class="ds-input h-auto! min-h-24! resize-y! px-3! py-2.5!"
             placeholder="Notas internas sobre el proveedor…"
+            name="observaciones" [(ngModel)]="alta.observaciones"
           ></textarea>
         </div>
       </div>
@@ -428,7 +445,7 @@
       >
         Cancelar
       </button>
-      <button type="button" pButton>Guardar proveedor</button>
+      <button type="button" pButton (click)="guardar()">Guardar proveedor</button>
     </div>
   </ng-template>
 </p-drawer>
@@ -438,6 +455,6 @@
     [cantidad]="seleccion().length"
     sustantivo="proveedor"
     (limpiar)="limpiarSeleccion()"
-    (eliminar)="limpiarSeleccion()"
+    (eliminar)="eliminar()"
   />
 }

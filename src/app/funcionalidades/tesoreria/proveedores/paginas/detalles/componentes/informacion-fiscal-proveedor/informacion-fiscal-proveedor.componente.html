@@ -3,7 +3,7 @@
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <div class="ds-field">
         <app-etiqueta-formulario para="prov-regimen-fiscal">ID régimen fiscal</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="prov-regimen-fiscal" [formField]="formulario.idRegimenFiscal" class="w-full" [options]="opcionesRegimen" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una opción" />
+        <p-select appendTo="body" inputId="prov-regimen-fiscal" [formField]="formulario.idRegimenFiscal" class="w-full" [options]="opcionesRegimen()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona una opción" />
       </div>
       <div class="ds-field">
         <app-etiqueta-formulario para="prov-tipo-iva">ID tipo de IVA</app-etiqueta-formulario>

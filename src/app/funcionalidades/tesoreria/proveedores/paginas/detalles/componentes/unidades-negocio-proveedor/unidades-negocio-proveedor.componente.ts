@@ -1,4 +1,8 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
+import { ApiServicio, AvisosServicio } from "@nucleo/servicios";
+import { firstValueFrom } from "rxjs";
+import { ProveedorServicio } from "../../../../servicios/proveedor.servicio";
+import { ProveedorStore } from "../../../../stores/proveedor.store";
 import { DatePipe } from '@angular/common';
 import { FieldTree, form, required } from "@angular/forms/signals";
 import { ButtonDirective } from "primeng/button";
@@ -15,14 +19,23 @@ interface IUnidadNegocioProveedorItem extends IUnidadNegocioProveedor { id: numb
     imports: [DatePipe, ButtonDirective, Drawer, FormularioUnidadNegocioProveedorComponente, PIcon]
 })
 export class UnidadesNegocioProveedorComponente {
-    readonly opcionesUnidadNegocio = [
-        { label: 'Manufactura', value: 1 },
-        { label: 'Comercialización', value: 2 },
-        { label: 'Servicios', value: 3 }
-    ];
+    private readonly store = inject(ProveedorStore);
+    private readonly servicio = inject(ProveedorServicio);
+    private readonly avisos = inject(AvisosServicio);
+    readonly opcionesUnidadNegocio = signal<{ label: string; value: number }[]>([]);
 
     protected readonly formulario: FieldTree<IUnidadNegocioProveedor> = this.crearFormulario();
-    protected readonly unidades = signal<IUnidadNegocioProveedorItem[]>([]);
+    protected readonly unidades = computed<IUnidadNegocioProveedorItem[]>(() => (this.store.detalle()?.unidadesNegocio ?? []).map(vinculo => ({
+        id: vinculo.id, idProveedor: this.store.detalle()?.id ?? null, idUnidadNegocio: vinculo.unidadNegocioId, esPrincipal: vinculo.esPrincipal,
+        fechaInicio: vinculo.fechaInicio ? new Date(`${vinculo.fechaInicio}T00:00:00`) : null,
+        fechaFin: vinculo.fechaFin ? new Date(`${vinculo.fechaFin}T00:00:00`) : null
+    })));
+
+    constructor() {
+        void firstValueFrom(inject(ApiServicio).get<{ id: number; nombre: string }[]>('unidades-negocio/selector'))
+            .then(opciones => this.opcionesUnidadNegocio.set(opciones.map(opcion => ({ value: opcion.id, label: opcion.nombre }))))
+            .catch(() => undefined);
+    }
     protected readonly drawerVisible = signal(false);
     protected readonly editandoId = signal<number | null>(null);
     protected readonly tituloDrawer = computed(() => this.editandoId() ? 'Editar unidad de negocio' : 'Nueva unidad de negocio');
@@ -31,8 +44,6 @@ export class UnidadesNegocioProveedorComponente {
         const f = this.formulario();
         return f.dirty() || (f.touched() && f.invalid());
     });
-
-    private siguienteId = 1;
 
     abrirNuevo(): void {
         this.editandoId.set(null);
@@ -52,25 +63,30 @@ export class UnidadesNegocioProveedorComponente {
         this.reiniciarFormulario(this.formulario);
     }
 
-    guardar(): void {
+    async guardar(): Promise<void> {
         this.formulario().markAsTouched();
         if (this.formulario().invalid()) return;
+        const proveedorId = this.store.detalle()?.id;
         const valores = this.obtenerValores(this.formulario);
+        if (!proveedorId || !valores.idUnidadNegocio) return;
+        const fecha = (valor: Date | null) => valor ? valor.toISOString().slice(0, 10) : null;
         const id = this.editandoId();
-        if (id) {
-            this.unidades.update(items => items.map(i => i.id === id ? { ...i, ...valores } : i));
-        } else {
-            this.unidades.update(items => [{ id: this.siguienteId++, ...valores }, ...items]);
-        }
+        const guardado = id
+            ? await this.store.relacion(this.servicio.actualizarUnidad(proveedorId, id, { esPrincipal: valores.esPrincipal, fechaInicio: fecha(valores.fechaInicio), fechaFin: fecha(valores.fechaFin) }))
+            : await this.store.relacion(this.servicio.crearUnidad(proveedorId, { unidadNegocioId: valores.idUnidadNegocio, esPrincipal: valores.esPrincipal, fechaInicio: fecha(valores.fechaInicio), fechaFin: fecha(valores.fechaFin) }));
+        if (!guardado) return;
+        this.avisos.exito('Unidad guardada');
         this.cerrarDrawer();
     }
 
-    eliminar(unidad: IUnidadNegocioProveedorItem): void {
-        this.unidades.update(items => items.filter(i => i.id !== unidad.id));
+    async eliminar(unidad: IUnidadNegocioProveedorItem): Promise<void> {
+        const proveedorId = this.store.detalle()?.id;
+        if (!proveedorId) return;
+        if (await this.store.relacion(this.servicio.eliminarUnidad(proveedorId, unidad.id))) this.avisos.exito('Unidad eliminada');
     }
 
     obtenerNombreUnidad(idUnidadNegocio: number | null): string {
-        return this.opcionesUnidadNegocio.find(o => o.value === idUnidadNegocio)?.label ?? 'Sin unidad';
+        return this.opcionesUnidadNegocio().find(o => o.value === idUnidadNegocio)?.label ?? 'Sin unidad';
     }
 
     private crearFormulario(): FieldTree<IUnidadNegocioProveedor> {

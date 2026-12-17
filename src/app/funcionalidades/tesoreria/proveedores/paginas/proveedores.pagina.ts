@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BarraAccionesMasivasComponente, CopiarTextoComponente, DialogoConfirmacionServicio, EncabezadoPaginaComponente, EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
 import { IOpcionSelector } from '@compartido/interfaces/selector.interface';
@@ -13,275 +14,146 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
-import { IProveedor } from '../modelos/proveedor';
 import { DatePicker } from 'primeng/datepicker';
+import { ApiServicio, AvisosServicio } from '@nucleo/servicios';
+import { firstValueFrom } from 'rxjs';
+import { IPaginacion } from '@nucleo/interfaces';
+import { IMoneda } from '@funcionalidades/tesoreria/catalogos/modelos/moneda.interface';
+import { IGuardarProveedor } from '../servicios/proveedor.servicio';
+import { ProveedorStore } from '../stores/proveedor.store';
+
+interface IFilaProveedor {
+  id: number;
+  codigo: string;
+  nombreRazonSocial: string;
+  nombreComercial: string;
+  rfc: string;
+  tipoPersona: string;
+  idRegimenFiscal: string;
+  estadoProveedor: string;
+  limiteCredito: number;
+  diasCredito: number;
+}
+
+interface IOpcionCatalogo { id: number; codigo: string; descripcion: string; }
 
 @Component({
   selector: 'app-proveedores-pagina',
   imports: [
-    DecimalPipe,
-    ButtonDirective,
-    Drawer,
-    IconField,
-    InputIcon,
-    InputText,
-    Select,
-    TableModule,
-    PIcon,
-    Tag,
-    EncabezadoPaginaComponente,
-    CopiarTextoComponente,
-    EtiquetaFormularioComponente,
-    MensajeAyudaErrorComponente,
-    BarraAccionesMasivasComponente,
-    DatePicker
-],
+    DecimalPipe, FormsModule, ButtonDirective, Drawer, IconField, InputIcon, InputText, Select, TableModule, PIcon, Tag,
+    EncabezadoPaginaComponente, CopiarTextoComponente, EtiquetaFormularioComponente, MensajeAyudaErrorComponente,
+    BarraAccionesMasivasComponente, DatePicker
+  ],
   templateUrl: './proveedores.pagina.html',
 })
 export class ProveedoresPagina {
   private readonly dialogoConfirmacion = inject(DialogoConfirmacionServicio);
   private readonly breadcrumb = inject(BreadcrumbServicio);
   private readonly router = inject(Router);
+  private readonly api = inject(ApiServicio);
+  private readonly avisos = inject(AvisosServicio);
+  protected readonly store = inject(ProveedorStore);
 
   readonly drawerVisible = signal(false);
-  readonly seleccion = signal<IProveedor[]>([]);
+  readonly seleccion = signal<IFilaProveedor[]>([]);
+  readonly busqueda = signal('');
+  readonly alta: IGuardarProveedor = {
+    codigo: '', rfc: '', razonSocial: '', nombreComercial: '', tipoPersona: 'Moral', identificadorFiscalExtranjero: '',
+    regimenFiscalId: 0, cuentaContable: '', diasCredito: 0, limiteCredito: null, monedaPredeterminadaId: null,
+    formaPagoPredeterminadaId: null, metodoPagoPredeterminadoId: null, esPagoContrarrecibo: false, observaciones: ''
+  };
 
-  readonly opcionesTipoPersona: IOpcionSelector[] = [
-    { etiqueta: 'Física', valor: 'Física' },
-    { etiqueta: 'Moral', valor: 'Moral' },
-  ];
-  readonly opcionesRegimen: IOpcionSelector[] = [
-    { etiqueta: '601 · General de Ley Personas Morales', valor: '601 · General' },
-    { etiqueta: '612 · Personas Físicas con Actividades Empresariales', valor: '612 · PFAE' },
-    { etiqueta: '616 · Sin obligaciones fiscales', valor: '616 · Sin obligaciones' },
-  ];
   readonly opcionesEstado: IOpcionSelector[] = [
     { etiqueta: 'Activo', valor: 'Activo' },
-    { etiqueta: 'En revisión', valor: 'En revisión' },
     { etiqueta: 'Inactivo', valor: 'Inactivo' },
   ];
-  readonly opcionesMoneda: IOpcionSelector[] = [
-    { etiqueta: 'MXN · Peso mexicano', valor: '1' },
-    { etiqueta: 'USD · Dólar estadounidense', valor: '2' },
+  readonly opcionesTipoPersona: IOpcionSelector[] = [
+    { etiqueta: 'Física', valor: 'Fisica' },
+    { etiqueta: 'Moral', valor: 'Moral' },
+    { etiqueta: 'Extranjero', valor: 'Extranjero' },
   ];
-  readonly opcionesFormaPago: IOpcionSelector[] = [
-    { etiqueta: '01 · Efectivo', valor: '1' },
-    { etiqueta: '03 · Transferencia electrónica', valor: '3' },
-    { etiqueta: '04 · Tarjeta de crédito', valor: '4' },
-  ];
-  readonly opcionesMetodoPago: IOpcionSelector[] = [
-    { etiqueta: 'PUE · Pago en una sola exhibición', valor: '1' },
-    { etiqueta: 'PPD · Pago en parcialidades o diferido', valor: '2' },
-  ];
+  readonly opcionesRegimen = signal<{ etiqueta: string; valor: number }[]>([]);
+  readonly opcionesMoneda = signal<{ etiqueta: string; valor: number }[]>([]);
+  readonly opcionesFormaPago = signal<{ etiqueta: string; valor: number }[]>([]);
+  readonly opcionesMetodoPago = signal<{ etiqueta: string; valor: number }[]>([]);
 
-  readonly proveedores: IProveedor[] = [
-    {
-      id: 1,
-      idOrganizacion: 1,
-      codigo: 'PROV-001',
-      estadoProveedor: 'Activo',
-      fechaAlta: new Date('2023-02-15T00:00:00'),
-      nombreRazonSocial: 'Grupo Industrial Raudal, S.A. de C.V.',
-      nombreComercial: 'Raudal',
-      tipoPersona: 'Moral',
-      rfc: 'RIR240315AB1',
-      identificadorFiscalExtranjero: '',
-      idRegimenFiscal: '601 · General',
-      cuentaContable: '2010 · Proveedores nacionales',
-      diasCredito: 30,
-      limiteCredito: 150000,
-      idMonedaPredeterminada: 1,
-      idFormaPagoPredeterminada: 3,
-      idMetodoPagoPredeterminado: 2,
-      esPagoContrarecibo: true,
-      observaciones: 'Proveedor preferente con facturación mensual.',
-      creadoEn: new Date('2023-02-15T00:00:00'),
-      actualizadoEn: new Date('2026-01-20T00:00:00'),
-    },
-    {
-      id: 2,
-      idOrganizacion: 1,
-      codigo: 'PROV-002',
-      estadoProveedor: 'Activo',
-      fechaAlta: new Date('2022-08-03T00:00:00'),
-      nombreRazonSocial: 'Comercializadora Nova, S. de R.L. de C.V.',
-      nombreComercial: 'Nova',
-      tipoPersona: 'Moral',
-      rfc: 'CNO890412H23',
-      identificadorFiscalExtranjero: '',
-      idRegimenFiscal: '601 · General',
-      cuentaContable: '2010 · Proveedores nacionales',
-      diasCredito: 15,
-      limiteCredito: 85000,
-      idMonedaPredeterminada: 1,
-      idFormaPagoPredeterminada: 3,
-      idMetodoPagoPredeterminado: 1,
-      esPagoContrarecibo: false,
-      observaciones: 'Solicita factura por cada pedido.',
-      creadoEn: new Date('2022-08-03T00:00:00'),
-      actualizadoEn: new Date('2025-11-04T00:00:00'),
-    },
-    {
-      id: 3,
-      idOrganizacion: 1,
-      codigo: 'PROV-003',
-      estadoProveedor: 'Activo',
-      fechaAlta: new Date('2024-01-10T00:00:00'),
-      nombreRazonSocial: 'Laura Gutiérrez Méndez',
-      nombreComercial: 'Estudio Gutiérrez',
-      tipoPersona: 'Física',
-      rfc: 'GUML850921E45',
-      identificadorFiscalExtranjero: '',
-      idRegimenFiscal: '612 · PFAE',
-      cuentaContable: '2011 · Proveedores de servicios',
-      diasCredito: 0,
-      limiteCredito: 25000,
-      idMonedaPredeterminada: 1,
-      idFormaPagoPredeterminada: 4,
-      idMetodoPagoPredeterminado: 1,
-      esPagoContrarecibo: false,
-      observaciones: 'Pago de contado por defecto.',
-      creadoEn: new Date('2024-01-10T00:00:00'),
-      actualizadoEn: new Date('2025-09-18T00:00:00'),
-    },
-    {
-      id: 4,
-      idOrganizacion: 1,
-      codigo: 'PROV-004',
-      estadoProveedor: 'Activo',
-      fechaAlta: new Date('2021-05-22T00:00:00'),
-      nombreRazonSocial: 'Manufacturas del Norte, S.A. de C.V.',
-      nombreComercial: 'Man Norte',
-      tipoPersona: 'Moral',
-      rfc: 'MNO750618K12',
-      identificadorFiscalExtranjero: '',
-      idRegimenFiscal: '601 · General',
-      cuentaContable: '2010 · Proveedores nacionales',
-      diasCredito: 45,
-      limiteCredito: 220000,
-      idMonedaPredeterminada: 1,
-      idFormaPagoPredeterminada: 3,
-      idMetodoPagoPredeterminado: 2,
-      esPagoContrarecibo: true,
-      observaciones: 'Requiere orden de compra para cada entrega.',
-      creadoEn: new Date('2021-05-22T00:00:00'),
-      actualizadoEn: new Date('2026-02-11T00:00:00'),
-    },
-    {
-      id: 5,
-      idOrganizacion: 1,
-      codigo: 'PROV-005',
-      estadoProveedor: 'Inactivo',
-      fechaAlta: new Date('2020-11-02T00:00:00'),
-      nombreRazonSocial: 'Servicios Profesionales Ámbar, S.C.',
-      nombreComercial: 'Ámbar',
-      tipoPersona: 'Moral',
-      rfc: 'SPA910203R77',
-      identificadorFiscalExtranjero: '',
-      idRegimenFiscal: '601 · General',
-      cuentaContable: '2011 · Proveedores de servicios',
-      diasCredito: 0,
-      limiteCredito: 0,
-      idMonedaPredeterminada: 1,
-      idFormaPagoPredeterminada: 3,
-      idMetodoPagoPredeterminado: 1,
-      esPagoContrarecibo: false,
-      observaciones: 'Sin línea de crédito autorizada.',
-      creadoEn: new Date('2020-11-02T00:00:00'),
-      actualizadoEn: new Date('2025-03-29T00:00:00'),
-    },
-    {
-      id: 6,
-      idOrganizacion: 1,
-      codigo: 'PROV-006',
-      estadoProveedor: 'Activo',
-      fechaAlta: new Date('2025-04-17T00:00:00'),
-      nombreRazonSocial: 'Fernando Ríos Castro',
-      nombreComercial: 'Ríos y Asociados',
-      tipoPersona: 'Física',
-      rfc: 'RICF790114M31',
-      identificadorFiscalExtranjero: '',
-      idRegimenFiscal: '612 · PFAE',
-      cuentaContable: '2011 · Proveedores de servicios',
-      diasCredito: 8,
-      limiteCredito: 12000,
-      idMonedaPredeterminada: 1,
-      idFormaPagoPredeterminada: 1,
-      idMetodoPagoPredeterminado: 1,
-      esPagoContrarecibo: false,
-      observaciones: 'Contacto principal: fernando.rios@example.com.',
-      creadoEn: new Date('2025-04-17T00:00:00'),
-      actualizadoEn: new Date('2025-12-06T00:00:00'),
-    },
-    {
-      id: 7,
-      idOrganizacion: 1,
-      codigo: 'PROV-007',
-      estadoProveedor: 'En revisión',
-      fechaAlta: new Date('2026-03-08T00:00:00'),
-      nombreRazonSocial: 'Distribuidora Solstice, S.A. de C.V.',
-      nombreComercial: 'Solstice',
-      tipoPersona: 'Moral',
-      rfc: 'DSO160902TQ8',
-      identificadorFiscalExtranjero: 'IDF-88231',
-      idRegimenFiscal: '616 · Sin obligaciones',
-      cuentaContable: '2010 · Proveedores nacionales',
-      diasCredito: 20,
-      limiteCredito: 60000,
-      idMonedaPredeterminada: 2,
-      idFormaPagoPredeterminada: 3,
-      idMetodoPagoPredeterminado: 1,
-      esPagoContrarecibo: true,
-      observaciones: 'Documentación fiscal pendiente de validación.',
-      creadoEn: new Date('2026-03-08T00:00:00'),
-      actualizadoEn: new Date('2026-03-15T00:00:00'),
-    },
-  ];
+  readonly filas = computed(() => {
+    const texto = this.busqueda().trim().toLowerCase();
+    return this.store.lista()
+      .map(proveedor => ({
+        id: proveedor.id,
+        codigo: proveedor.codigo,
+        nombreRazonSocial: proveedor.razonSocial,
+        nombreComercial: proveedor.nombreComercial ?? '',
+        rfc: proveedor.rfc ?? '',
+        tipoPersona: '',
+        idRegimenFiscal: this.opcionesRegimen().find(opcion => opcion.valor === proveedor.regimenFiscalId)?.etiqueta ?? String(proveedor.regimenFiscalId),
+        estadoProveedor: proveedor.activo ? 'Activo' : 'Inactivo',
+        limiteCredito: 0,
+        diasCredito: proveedor.diasCredito
+      }))
+      .filter(fila => !texto || `${fila.codigo} ${fila.nombreRazonSocial} ${fila.rfc}`.toLowerCase().includes(texto));
+  });
 
   constructor() {
-    this.breadcrumb.configurar([
-      {
-        llave: 'proveedores',
-        etiqueta: 'Proveedores',
-        ruta: '/app/proveedores',
-        deshabilitado: true,
-      },
-    ]);
+    this.breadcrumb.configurar([{ llave: 'proveedores', etiqueta: 'Proveedores', ruta: '/app/proveedores', deshabilitado: true }]);
+    void this.iniciar();
   }
 
   severidadEstado(estado: string): 'success' | 'warn' | 'danger' {
-    if (estado === 'Activo') {
-      return 'success';
-    }
-    return estado === 'Inactivo' ? 'danger' : 'warn';
+    return estado === 'Activo' ? 'success' : estado === 'Inactivo' ? 'danger' : 'warn';
   }
 
-  abrirDrawer(): void {
-    this.drawerVisible.set(true);
+  abrirDrawer(): void { this.drawerVisible.set(true); }
+  verProveedor(proveedor: IFilaProveedor): void { this.router.navigate(['/app/proveedores', proveedor.id]); }
+  editarProveedor(proveedor: IFilaProveedor): void { this.router.navigate(['/app/proveedores', proveedor.id]); }
+  limpiarSeleccion(): void { this.seleccion.set([]); }
+
+  async guardar(): Promise<void> {
+    if (!this.alta.codigo.trim() || !this.alta.razonSocial.trim() || !this.alta.regimenFiscalId) return;
+    const id = await this.store.crear({
+      ...this.alta,
+      codigo: this.alta.codigo.trim().toUpperCase(),
+      razonSocial: this.alta.razonSocial.trim(),
+      rfc: this.alta.rfc?.trim().toUpperCase() || null,
+      nombreComercial: this.alta.nombreComercial?.trim() || null,
+      cuentaContable: this.alta.cuentaContable?.trim() || null,
+      observaciones: this.alta.observaciones?.trim() || null,
+      identificadorFiscalExtranjero: this.alta.identificadorFiscalExtranjero?.trim() || null
+    });
+    if (id === null) return;
+    this.avisos.exito('Proveedor creado');
+    this.drawerVisible.set(false);
+    this.router.navigate(['/app/proveedores', id]);
   }
 
-  verProveedor(proveedor: IProveedor): void {
-    this.router.navigate(['/app/proveedores', proveedor.id]);
-  }
-
-  editarProveedor(proveedor: IProveedor): void {
-    this.router.navigate(['/app/proveedores', proveedor.id]);
-  }
-
-  limpiarSeleccion(): void {
-    this.seleccion.set([]);
-  }
-
-  eliminar(proveedor?: IProveedor): void {
+  eliminar(proveedor?: IFilaProveedor): void {
+    const ids = proveedor ? [proveedor.id] : this.seleccion().map(fila => fila.id);
+    if (!ids.length) return;
     this.dialogoConfirmacion.mostrar({
       titulo: '¿Eliminar proveedor?',
-      mensaje: 'Esta acción eliminará el proveedor seleccionado. ¿Deseas continuar?',
+      mensaje: 'El proveedor quedará inactivo.',
       tipo: 'peligro',
       textoAceptar: 'Eliminar',
       textoCancelar: 'Cancelar',
       alConfirmar: () => {
-        console.log('Eliminado', proveedor?.codigo);
+        void Promise.all(ids.map(id => this.store.eliminar(id))).then(() => this.limpiarSeleccion());
       },
     });
+  }
+
+  private async iniciar(): Promise<void> {
+    const [regimenes, formas, metodos, monedas] = await Promise.all([
+      firstValueFrom(this.api.get<IOpcionCatalogo[]>('catalogos-sat/regimenes-fiscales/selector')).catch(() => []),
+      firstValueFrom(this.api.get<IOpcionCatalogo[]>('catalogos-sat/formas-pago/selector')).catch(() => []),
+      firstValueFrom(this.api.get<IOpcionCatalogo[]>('catalogos-sat/metodos-pago/selector')).catch(() => []),
+      firstValueFrom(this.api.get<IPaginacion<IMoneda>>('monedas', { pagina: 1, registros: 100 })).catch(() => null)
+    ]);
+    const opcion = (item: IOpcionCatalogo) => ({ valor: item.id, etiqueta: `${item.codigo} · ${item.descripcion}` });
+    this.opcionesRegimen.set(regimenes.map(opcion));
+    this.opcionesFormaPago.set(formas.map(opcion));
+    this.opcionesMetodoPago.set(metodos.map(opcion));
+    this.opcionesMoneda.set((monedas?.elementos ?? []).filter(moneda => moneda.activo && moneda.id != null).map(moneda => ({ valor: moneda.id!, etiqueta: moneda.codigo })));
+    await this.store.listar();
   }
 }

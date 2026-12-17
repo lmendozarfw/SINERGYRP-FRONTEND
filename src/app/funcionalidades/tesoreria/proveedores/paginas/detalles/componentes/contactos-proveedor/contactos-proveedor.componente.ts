@@ -1,4 +1,7 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
+import { AvisosServicio } from "@nucleo/servicios";
+import { ProveedorServicio } from "../../../../servicios/proveedor.servicio";
+import { ProveedorStore } from "../../../../stores/proveedor.store";
 import { FieldTree, form, pattern, required } from "@angular/forms/signals";
 import { ButtonDirective } from "primeng/button";
 import { Drawer } from "primeng/drawer";
@@ -14,30 +17,43 @@ interface IContactoProveedorItem extends IContactoProveedor { id: number; }
     imports: [ButtonDirective, Drawer, FormularioContactoProveedorComponente, PIcon]
 })
 export class ContactosProveedorComponente {
+    private readonly store = inject(ProveedorStore);
+    private readonly servicio = inject(ProveedorServicio);
+    private readonly avisos = inject(AvisosServicio);
     protected readonly formulario: FieldTree<IContactoProveedorForm> = this.crearFormulario();
-    protected readonly contactos = signal<IContactoProveedorItem[]>([]);
+    protected readonly contactos = computed(() => (this.store.detalle()?.contactos ?? []).map(contacto => ({
+        id: contacto.id, idProveedor: this.store.detalle()?.id ?? null, nombre: contacto.nombre, puesto: contacto.puesto,
+        tipoContacto: contacto.tipoContacto, telefono: contacto.telefono, email: contacto.email, esPrincipal: contacto.esPrincipal, activo: contacto.activo
+    })));
     protected readonly drawerVisible = signal(false);
     protected readonly editandoId = signal<number | null>(null);
     protected readonly tituloDrawer = computed(() => this.editandoId() ? 'Editar contacto' : 'Nuevo contacto');
 
     readonly tieneInformacionPendiente = computed(() => { const f = this.formulario(); return f.dirty() || (f.touched() && f.invalid()); });
-    private siguienteId = 1;
 
     abrirNuevo(): void { this.editandoId.set(null); this.reiniciarFormulario(this.formulario); this.drawerVisible.set(true); }
     editar(item: IContactoProveedorItem): void { this.editandoId.set(item.id); this.formulario().reset(this.aForm(item)); this.drawerVisible.set(true); }
     cerrarDrawer(): void { this.drawerVisible.set(false); this.editandoId.set(null); this.reiniciarFormulario(this.formulario); }
 
-    guardar(): void {
+    async guardar(): Promise<void> {
         this.formulario().markAsTouched();
         if (this.formulario().invalid()) return;
+        const proveedorId = this.store.detalle()?.id;
+        if (!proveedorId) return;
         const valores = this.obtenerValores(this.formulario);
+        const cuerpo = { nombre: valores.nombre, puesto: valores.puesto, tipoContacto: valores.tipoContacto, telefono: valores.telefono, email: valores.email, esPrincipal: valores.esPrincipal };
         const id = this.editandoId();
-        if (id) this.contactos.update(items => items.map(i => i.id === id ? { ...i, ...valores } : i));
-        else this.contactos.update(items => [{ id: this.siguienteId++, ...valores }, ...items]);
+        const guardado = await this.store.relacion(id ? this.servicio.actualizarContacto(proveedorId, id, cuerpo) : this.servicio.crearContacto(proveedorId, cuerpo));
+        if (!guardado) return;
+        this.avisos.exito('Contacto guardado');
         this.cerrarDrawer();
     }
 
-    eliminar(item: IContactoProveedorItem): void { this.contactos.update(items => items.filter(i => i.id !== item.id)); }
+    async eliminar(item: IContactoProveedorItem): Promise<void> {
+        const proveedorId = this.store.detalle()?.id;
+        if (!proveedorId) return;
+        if (await this.store.relacion(this.servicio.eliminarContacto(proveedorId, item.id))) this.avisos.exito('Contacto eliminado');
+    }
 
     private crearFormulario(): FieldTree<IContactoProveedorForm> {
         const modelo = signal<IContactoProveedorForm>({ ...CONTACTO_FORM_VACIO });

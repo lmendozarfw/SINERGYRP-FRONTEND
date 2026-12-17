@@ -1,167 +1,148 @@
-import { Component, computed, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { FieldTree, FormField, form, maxLength, required } from "@angular/forms/signals";
-import { PIcon } from "@primeicons/angular";
-import { BarraAccionesMasivasComponente, CopiarTextoComponente, DialogoConfirmacionServicio, EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from "@compartido/componentes";
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { FieldTree, FormField, form, maxLength, required } from '@angular/forms/signals';
+import { PIcon } from '@primeicons/angular';
+import { BarraAccionesMasivasComponente, CopiarTextoComponente, DialogoConfirmacionServicio, EtiquetaFormularioComponente, MensajeAyudaErrorComponente } from '@compartido/componentes';
+import { AvisosServicio } from '@nucleo/servicios';
 import {
     CONCEPTO_MOVIMIENTO_CXC_FORMULARIO_VACIO,
+    IConceptoMovimientoCxc,
     IConceptoMovimientoCxcFormulario,
-    IConceptoMovimientoCxcItem
-} from "@funcionalidades/tesoreria/cxc/modelos/concepto-movimiento-cxc.interface";
-import { ButtonDirective } from "primeng/button";
-import { Checkbox } from "primeng/checkbox";
-import { Drawer } from "primeng/drawer";
-import { IconField } from "primeng/iconfield";
-import { InputIcon } from "primeng/inputicon";
-import { InputText } from "primeng/inputtext";
-import { Select } from "primeng/select";
-import { TableModule } from "primeng/table";
-import { Tag } from "primeng/tag";
+    IGuardarConceptoMovimientoCxc,
+    NaturalezaConceptoCxc,
+    TipoConceptoCxc
+} from '@funcionalidades/tesoreria/cxc/modelos/concepto-movimiento-cxc.interface';
+import { ConceptoMovimientoCxcStore } from '@funcionalidades/tesoreria/cxc/stores/concepto-movimiento-cxc.store';
+import { ButtonDirective } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
+import { Drawer } from 'primeng/drawer';
+import { IconField } from 'primeng/iconfield';
+import { InputIcon } from 'primeng/inputicon';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { Tag } from 'primeng/tag';
 
 @Component({
     selector: 'app-configuracion-conceptos-cxc',
     templateUrl: './configuracion-conceptos-cxc.componente.html',
     imports: [
-        BarraAccionesMasivasComponente,
-        ButtonDirective,
-        Checkbox,
-        CopiarTextoComponente,
-        Drawer,
-        EtiquetaFormularioComponente,
-        FormField,
-        FormsModule,
-        IconField,
-        InputIcon,
-        InputText,
-        MensajeAyudaErrorComponente,
-        PIcon,
-        Select,
-        TableModule,
-        Tag
+        BarraAccionesMasivasComponente, ButtonDirective, Checkbox, CopiarTextoComponente, Drawer,
+        EtiquetaFormularioComponente, FormField, FormsModule, IconField, InputIcon, InputText,
+        MensajeAyudaErrorComponente, PIcon, Select, TableModule, Tag
     ]
 })
 export class ConfiguracionConceptosCxcComponente {
-    private readonly dialogoConfirmacion = inject(DialogoConfirmacionServicio);
-    private readonly idOrganizacionActual = 1;
+    private readonly dialogo = inject(DialogoConfirmacionServicio);
+    private readonly avisos = inject(AvisosServicio);
+    protected readonly store = inject(ConceptoMovimientoCxcStore);
 
-    readonly tiposDocumento = [
-        { etiqueta: 'Factura', valor: 'factura' },
-        { etiqueta: 'Nota de crédito', valor: 'nota_credito' },
-        { etiqueta: 'Nota de cargo', valor: 'nota_cargo' },
-        { etiqueta: 'Pago', valor: 'pago' },
-        { etiqueta: 'Anticipo', valor: 'anticipo' }
+    readonly tipos = [
+        { etiqueta: 'Factura de venta', valor: 'FacturaVenta' },
+        { etiqueta: 'Nota de cargo a cliente', valor: 'NotaCargoCliente' },
+        { etiqueta: 'Nota de cargo a proveedor', valor: 'NotaCargoProveedor' },
+        { etiqueta: 'Nota de crédito', valor: 'NotaCredito' },
+        { etiqueta: 'Cobro', valor: 'Cobro' }
     ];
     readonly naturalezas = [
-        { etiqueta: 'Cargo', valor: 'cargo' },
-        { etiqueta: 'Abono', valor: 'abono' }
+        { etiqueta: 'Cargo', valor: 'Cargo' },
+        { etiqueta: 'Abono', valor: 'Abono' }
     ];
     readonly estatus = [
         { etiqueta: 'Activo', valor: true },
         { etiqueta: 'Inactivo', valor: false }
     ];
 
-    protected readonly formulario: FieldTree<IConceptoMovimientoCxcFormulario> = this.crearFormulario();
-    protected readonly conceptos = signal<IConceptoMovimientoCxcItem[]>([
-        this.crearItem(1, { codigo: 'FAC-CAR', descripcion: 'Cargo por factura emitida', tipoDocumento: 'factura', naturaleza: 'cargo', requiereTimbrado: true, cuentaContableCodigo: '4010', polizaSeleccionada: 'POL-FAC', cuentaContableReemplazo: '', activo: true, esFiscal: true }),
-        this.crearItem(2, { codigo: 'PAG-ABO', descripcion: 'Abono por pago recibido', tipoDocumento: 'pago', naturaleza: 'abono', requiereTimbrado: false, cuentaContableCodigo: '1010', polizaSeleccionada: '', cuentaContableReemplazo: '', activo: true, esFiscal: false }),
-        this.crearItem(3, { codigo: 'NCR-CAR', descripcion: 'Nota de crédito por devolución', tipoDocumento: 'nota_credito', naturaleza: 'cargo', requiereTimbrado: true, cuentaContableCodigo: '4011', polizaSeleccionada: 'POL-NCR', cuentaContableReemplazo: '4010', activo: true, esFiscal: true }),
-        this.crearItem(4, { codigo: 'ANT-ABO', descripcion: 'Anticipo de clientes', tipoDocumento: 'anticipo', naturaleza: 'abono', requiereTimbrado: false, cuentaContableCodigo: '4030', polizaSeleccionada: '', cuentaContableReemplazo: '', activo: true, esFiscal: false }),
-        this.crearItem(5, { codigo: 'NCA-CAR', descripcion: 'Nota de cargo por intereses', tipoDocumento: 'nota_cargo', naturaleza: 'cargo', requiereTimbrado: false, cuentaContableCodigo: '4020', polizaSeleccionada: '', cuentaContableReemplazo: '', activo: false, esFiscal: true }),
-        this.crearItem(6, { codigo: 'FAC-INT', descripcion: 'Cargo por factura internacional', tipoDocumento: 'factura', naturaleza: 'cargo', requiereTimbrado: true, cuentaContableCodigo: '4015', polizaSeleccionada: 'POL-INT', cuentaContableReemplazo: '', activo: false, esFiscal: false })
-    ]);
+    protected readonly formulario = this.crearFormulario();
     protected readonly busqueda = signal('');
-    protected readonly filtroTipoDocumento = signal<string | null>(null);
-    protected readonly filtroNaturaleza = signal<string | null>(null);
+    protected readonly filtroTipo = signal<TipoConceptoCxc | null>(null);
+    protected readonly filtroNaturaleza = signal<NaturalezaConceptoCxc | null>(null);
     protected readonly filtroActivo = signal<boolean | null>(null);
-    protected readonly seleccion = signal<IConceptoMovimientoCxcItem[]>([]);
+    protected readonly seleccion = signal<IConceptoMovimientoCxc[]>([]);
     protected readonly drawerVisible = signal(false);
     protected readonly editandoId = signal<number | null>(null);
-    protected readonly tituloDrawer = computed(() =>
-        this.editandoId() ? 'Editar concepto de movimiento' : 'Nuevo concepto de movimiento'
-    );
+    protected readonly tituloDrawer = computed(() => this.editandoId() ? 'Editar concepto de movimiento' : 'Nuevo concepto de movimiento');
 
     protected readonly conceptosFiltrados = computed(() => {
         const texto = this.busqueda().trim().toLowerCase();
-        const tipo = this.filtroTipoDocumento();
+        const tipo = this.filtroTipo();
         const naturaleza = this.filtroNaturaleza();
         const activo = this.filtroActivo();
-
-        return this.conceptos().filter(concepto => {
-            const coincideTexto = !texto ||
-                concepto.codigo.toLowerCase().includes(texto) ||
-                concepto.descripcion.toLowerCase().includes(texto) ||
-                (concepto.cuentaContableCodigo ?? '').toLowerCase().includes(texto);
-            return coincideTexto &&
-                (!tipo || concepto.tipoDocumento === tipo) &&
-                (!naturaleza || concepto.naturaleza === naturaleza) &&
-                (activo === null || concepto.activo === activo);
+        return this.store.conceptos().filter(concepto => {
+            const coincide = !texto || [concepto.codigo, concepto.nombre, concepto.descripcion, concepto.cuentaContable]
+                .some(valor => (valor ?? '').toLowerCase().includes(texto));
+            return coincide && (!tipo || concepto.tipo === tipo) && (!naturaleza || concepto.naturaleza === naturaleza) && (activo === null || concepto.activo === activo);
         });
     });
 
     protected readonly codigoDuplicado = computed(() => {
         const codigo = String(this.formulario.codigo().value() ?? '').trim().toUpperCase();
-        if (!codigo) return false;
-        return this.conceptos().some(concepto =>
-            concepto.codigo.toUpperCase() === codigo && concepto.id !== this.editandoId()
-        );
+        return !!codigo && this.store.conceptos().some(concepto => concepto.codigo.toUpperCase() === codigo && concepto.id !== this.editandoId());
     });
 
-    private siguienteId = 7;
+    constructor() {
+        void this.store.listar();
+    }
 
     abrirNuevo(): void {
         this.editandoId.set(null);
-        this.reiniciarFormulario(this.formulario);
+        this.formulario().reset({ ...CONCEPTO_MOVIMIENTO_CXC_FORMULARIO_VACIO });
         this.drawerVisible.set(true);
     }
 
-    editar(concepto?: IConceptoMovimientoCxcItem): void {
+    editar(concepto?: IConceptoMovimientoCxc): void {
         if (!concepto) return;
         this.editandoId.set(concepto.id);
-        this.formulario().reset({ ...concepto });
+        this.formulario().reset({
+            codigo: concepto.codigo,
+            nombre: concepto.nombre,
+            descripcion: concepto.descripcion ?? '',
+            tipo: concepto.tipo,
+            naturaleza: concepto.naturaleza,
+            afectaSaldoCliente: concepto.afectaSaldoCliente,
+            afectaSaldoProveedor: concepto.afectaSaldoProveedor,
+            generaComplementoPago: concepto.generaComplementoPago,
+            requiereDocumentoOrigen: concepto.requiereDocumentoOrigen,
+            cuentaContable: concepto.cuentaContable ?? '',
+            activo: concepto.activo
+        });
         this.drawerVisible.set(true);
     }
 
     cerrarDrawer(): void {
         this.drawerVisible.set(false);
         this.editandoId.set(null);
-        this.reiniciarFormulario(this.formulario);
+        this.formulario().reset({ ...CONCEPTO_MOVIMIENTO_CXC_FORMULARIO_VACIO });
     }
 
-    guardar(): void {
+    async guardar(): Promise<void> {
         this.formulario().markAsTouched();
         if (this.formulario().invalid() || this.codigoDuplicado()) return;
-
-        const valores = this.obtenerValores(this.formulario);
         const id = this.editandoId();
-        if (id !== null) {
-            this.conceptos.update(items => items.map(item => item.id === id ? { ...item, ...valores, id } : item));
-        } else {
-            this.conceptos.update(items => [{ ...valores, id: this.siguienteId++ }, ...items]);
-        }
+        const guardado = await this.store.guardar(id, this.valores());
+        if (!guardado) return;
+        this.avisos.exito(id === null ? 'Concepto creado' : 'Concepto actualizado');
         this.cerrarDrawer();
     }
 
-    eliminar(concepto: IConceptoMovimientoCxcItem): void {
-        this.dialogoConfirmacion.mostrar({
+    eliminar(concepto: IConceptoMovimientoCxc): void {
+        this.dialogo.mostrar({
             titulo: 'Eliminar concepto',
-            mensaje: `¿Eliminar el concepto ${concepto.codigo}? Esta acción no se puede deshacer.`,
+            mensaje: `¿Eliminar el concepto ${concepto.codigo}?`,
             tipo: 'peligro',
             textoAceptar: 'Eliminar',
-            alConfirmar: () => this.conceptos.update(items => items.filter(item => item.id !== concepto.id))
+            alConfirmar: () => { void this.confirmarEliminar([concepto.id]); }
         });
     }
 
     eliminarSeleccion(): void {
-        const ids = new Set(this.seleccion().map(item => item.id));
-        this.dialogoConfirmacion.mostrar({
+        const ids = this.seleccion().map(item => item.id);
+        this.dialogo.mostrar({
             titulo: 'Eliminar conceptos',
-            mensaje: `¿Eliminar los ${ids.size} conceptos seleccionados?`,
+            mensaje: `¿Eliminar los ${ids.length} conceptos seleccionados?`,
             tipo: 'peligro',
             textoAceptar: 'Eliminar',
-            alConfirmar: () => {
-                this.conceptos.update(items => items.filter(item => !ids.has(item.id)));
-                this.limpiarSeleccion();
-            }
+            alConfirmar: () => { void this.confirmarEliminar(ids); }
         });
     }
 
@@ -171,64 +152,53 @@ export class ConfiguracionConceptosCxcComponente {
 
     limpiarFiltros(): void {
         this.busqueda.set('');
-        this.filtroTipoDocumento.set(null);
+        this.filtroTipo.set(null);
         this.filtroNaturaleza.set(null);
         this.filtroActivo.set(null);
     }
 
-    obtenerEtiquetaTipoDocumento(valor: string): string {
-        return this.tiposDocumento.find(opcion => opcion.valor === valor)?.etiqueta ?? valor;
+    etiquetaTipo(valor: string): string {
+        return this.tipos.find(opcion => opcion.valor === valor)?.etiqueta ?? valor;
     }
 
-    obtenerEtiquetaNaturaleza(valor: string): string {
-        return this.naturalezas.find(opcion => opcion.valor === valor)?.etiqueta ?? valor;
+    private async confirmarEliminar(ids: number[]): Promise<void> {
+        const eliminado = await this.store.eliminar(ids);
+        this.limpiarSeleccion();
+        if (eliminado) this.avisos.exito(ids.length === 1 ? 'Concepto eliminado' : 'Conceptos eliminados');
     }
 
-    severidadNaturaleza(valor: string): 'info' | 'success' {
-        return valor === 'cargo' ? 'info' : 'success';
+    private valores(): IGuardarConceptoMovimientoCxc {
+        const valor = this.formulario().value();
+        const tipo = valor.tipo as TipoConceptoCxc;
+        const cargo = tipo === 'FacturaVenta' || tipo === 'NotaCargoCliente' || tipo === 'NotaCargoProveedor';
+        const proveedor = tipo === 'NotaCargoProveedor';
+        const cobro = tipo === 'Cobro';
+        return {
+            codigo: valor.codigo.trim().toUpperCase(),
+            nombre: valor.nombre.trim(),
+            descripcion: valor.descripcion.trim() || null,
+            tipo,
+            naturaleza: cargo ? 'Cargo' : 'Abono',
+            afectaSaldoCliente: proveedor ? valor.afectaSaldoCliente : true,
+            afectaSaldoProveedor: proveedor ? true : valor.afectaSaldoProveedor,
+            generaComplementoPago: cobro ? true : valor.generaComplementoPago,
+            requiereDocumentoOrigen: cobro ? true : valor.requiereDocumentoOrigen,
+            cuentaContable: valor.cuentaContable.trim() || null,
+            activo: valor.activo
+        };
     }
 
     private crearFormulario(): FieldTree<IConceptoMovimientoCxcFormulario> {
         const modelo = signal<IConceptoMovimientoCxcFormulario>({ ...CONCEPTO_MOVIMIENTO_CXC_FORMULARIO_VACIO });
         return form(modelo, (campo) => {
             required(campo.codigo, { message: 'El código es obligatorio.' });
-            maxLength(campo.codigo, 30, { message: 'Usa máximo 30 caracteres.' });
-            required(campo.descripcion, { message: 'La descripción es obligatoria.' });
-            maxLength(campo.descripcion, 200, { message: 'Usa máximo 200 caracteres.' });
-            required(campo.tipoDocumento, { message: 'El tipo de documento es obligatorio.' });
+            maxLength(campo.codigo, 20, { message: 'Usa máximo 20 caracteres.' });
+            required(campo.nombre, { message: 'El nombre es obligatorio.' });
+            maxLength(campo.nombre, 120, { message: 'Usa máximo 120 caracteres.' });
+            maxLength(campo.descripcion, 300, { message: 'Usa máximo 300 caracteres.' });
+            required(campo.tipo, { message: 'El tipo es obligatorio.' });
             required(campo.naturaleza, { message: 'La naturaleza es obligatoria.' });
-            maxLength(campo.cuentaContableCodigo, 20, { message: 'Usa máximo 20 caracteres.' });
-            maxLength(campo.polizaSeleccionada, 9, { message: 'Usa máximo 9 caracteres.' });
-            maxLength(campo.cuentaContableReemplazo, 20, { message: 'Usa máximo 20 caracteres.' });
+            maxLength(campo.cuentaContable, 20, { message: 'Usa máximo 20 caracteres.' });
         });
-    }
-
-    private crearItem(id: number, valores: Omit<IConceptoMovimientoCxcFormulario, 'id' | 'idOrganizacion'>): IConceptoMovimientoCxcItem {
-        return { ...valores, id, idOrganizacion: this.idOrganizacionActual };
-    }
-
-    private obtenerValores(formulario: FieldTree<IConceptoMovimientoCxcFormulario>): IConceptoMovimientoCxcFormulario {
-        return {
-            idOrganizacion: this.idOrganizacionActual,
-            codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
-            descripcion: String(formulario.descripcion().value() ?? '').trim(),
-            tipoDocumento: String(formulario.tipoDocumento().value() ?? ''),
-            naturaleza: String(formulario.naturaleza().value() ?? ''),
-            requiereTimbrado: formulario.requiereTimbrado().value() === true,
-            cuentaContableCodigo: this.normalizarTexto(formulario.cuentaContableCodigo().value()),
-            polizaSeleccionada: this.normalizarTexto(formulario.polizaSeleccionada().value()),
-            cuentaContableReemplazo: this.normalizarTexto(formulario.cuentaContableReemplazo().value()),
-            activo: formulario.activo().value() === true,
-            esFiscal: formulario.esFiscal().value() === true
-        };
-    }
-
-    private normalizarTexto(valor: unknown): string {
-        if (valor === null || valor === undefined) return '';
-        return String(valor).trim();
-    }
-
-    private reiniciarFormulario(formulario: FieldTree<IConceptoMovimientoCxcFormulario>): void {
-        formulario().reset({ ...CONCEPTO_MOVIMIENTO_CXC_FORMULARIO_VACIO });
     }
 }

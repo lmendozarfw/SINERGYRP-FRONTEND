@@ -1,57 +1,74 @@
 <form class="flex flex-col gap-5" (submit)="$event.preventDefault(); guardar()">
   @if (store.configuracion(); as configuracion) {
-    @if (!configuracion.configurada) {
-      <p class="m-0 text-sm text-ds-muted">Esta organización todavía no guarda su configuración. Los valores mostrados son los predeterminados de cobranza.</p>
-    }
+  @if (!configuracion.configurada) {
+  <p class="m-0 text-sm text-ds-muted">Esta organización todavía no guarda su configuración. Los valores mostrados son
+    los predeterminados de cobranza.</p>
+  }
   }
 
-  <app-tarjeta titulo="Crédito y cortes" descripcion="Días y límite que se proponen al cliente, y los dos cortes mensuales de cobranza." icono="calendar-clock">
+  <app-tarjeta titulo="Crédito y cortes"
+    descripcion="Días y límite que se proponen al cliente, y los dos cortes mensuales de cobranza."
+    icono="calendar-clock">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-dias-credito">Días de crédito</app-etiqueta-formulario>
-        <p-inputnumber inputId="cxc-dias-credito" [formField]="formulario.diasCreditoPredeterminado" fluid [min]="0" [useGrouping]="false" placeholder="0" />
+        <p-inputnumber inputId="cxc-dias-credito" [formField]="formulario.diasCreditoPredeterminado" fluid [min]="0"
+          [useGrouping]="false" placeholder="0" />
         <app-mensaje-ayuda-error [campo]="formulario.diasCreditoPredeterminado"></app-mensaje-ayuda-error>
       </div>
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-limite-credito">Límite de crédito</app-etiqueta-formulario>
-        <p-inputnumber inputId="cxc-limite-credito" [formField]="formulario.limiteCreditoPredeterminado" fluid mode="decimal" [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" placeholder="0.00" />
+        <p-inputnumber inputId="cxc-limite-credito" [formField]="formulario.limiteCreditoPredeterminado" fluid
+          mode="decimal" [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" placeholder="0.00" />
         <app-mensaje-ayuda-error [campo]="formulario.limiteCreditoPredeterminado"></app-mensaje-ayuda-error>
       </div>
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-primer-corte" [obligatorio]="true">Primer corte</app-etiqueta-formulario>
-        <p-inputnumber inputId="cxc-primer-corte" [formField]="formulario.diaPrimerCorte" fluid [min]="1" [max]="31" [useGrouping]="false" />
+        <p-inputnumber inputId="cxc-primer-corte" [formField]="formulario.diaPrimerCorte" fluid [min]="1" [max]="31"
+          [useGrouping]="false" />
         <app-mensaje-ayuda-error [campo]="formulario.diaPrimerCorte"></app-mensaje-ayuda-error>
       </div>
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-segundo-corte" [obligatorio]="true">Segundo corte</app-etiqueta-formulario>
-        <p-inputnumber inputId="cxc-segundo-corte" [formField]="formulario.diaSegundoCorte" fluid [min]="1" [max]="31" [useGrouping]="false" />
+        <p-inputnumber inputId="cxc-segundo-corte" [formField]="formulario.diaSegundoCorte" fluid [min]="1" [max]="31"
+          [useGrouping]="false" />
         <app-mensaje-ayuda-error [campo]="formulario.diaSegundoCorte"></app-mensaje-ayuda-error>
       </div>
     </div>
   </app-tarjeta>
 
-  <app-tarjeta titulo="Valores predeterminados" descripcion="Moneda y datos fiscales que se proponen en los documentos de cobro." icono="landmark">
+  <app-tarjeta titulo="Valores predeterminados"
+    descripcion="Moneda y datos fiscales que se proponen en los documentos de cobro." icono="star">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-moneda">Moneda</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="cxc-moneda" [formField]="formulario.monedaId" fluid [options]="opcionesMoneda()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona la moneda" [showClear]="true" />
+        <p-select appendTo="body" inputId="cxc-moneda" [formField]="formulario.monedaId" fluid
+          [options]="opcionesMoneda()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona la moneda"
+          [showClear]="true" />
       </div>
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-forma-pago">Forma de pago</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="cxc-forma-pago" [formField]="formulario.formaPagoSatId" fluid [options]="opcionesFormaPago()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona la forma de pago" [showClear]="true" />
+        <p-select appendTo="body" inputId="cxc-forma-pago" [formField]="formulario.formaPagoSatId" fluid
+          [options]="opcionesFormaPago()" optionLabel="etiqueta" optionValue="valor"
+          placeholder="Selecciona la forma de pago" [showClear]="true" />
       </div>
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-metodo-pago">Método de pago</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="cxc-metodo-pago" [formField]="formulario.metodoPagoSatId" fluid [options]="opcionesMetodoPago()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona el método de pago" [showClear]="true" />
+        <p-select appendTo="body" inputId="cxc-metodo-pago" [formField]="formulario.metodoPagoSatId" fluid
+          [options]="opcionesMetodoPago()" optionLabel="etiqueta" optionValue="valor"
+          placeholder="Selecciona el método de pago" [showClear]="true" />
       </div>
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-uso-cfdi">Uso de CFDI</app-etiqueta-formulario>
-        <p-select appendTo="body" inputId="cxc-uso-cfdi" [formField]="formulario.usoCfdiSatId" fluid [options]="opcionesUsoCfdi()" optionLabel="etiqueta" optionValue="valor" placeholder="Selecciona el uso de CFDI" [showClear]="true" />
+        <p-select appendTo="body" inputId="cxc-uso-cfdi" [formField]="formulario.usoCfdiSatId" fluid
+          [options]="opcionesUsoCfdi()" optionLabel="etiqueta" optionValue="valor"
+          placeholder="Selecciona el uso de CFDI" [showClear]="true" />
       </div>
     </div>
   </app-tarjeta>
 
-  <app-tarjeta titulo="Cuentas contables" descripcion="Cuentas de clientes, ingresos y bancos. Máximo 20 caracteres." icono="book-open">
+  <app-tarjeta titulo="Cuentas contables" descripcion="Cuentas de clientes, ingresos y bancos. Máximo 20 caracteres."
+    icono="file">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
       <div class="ds-field">
         <app-etiqueta-formulario para="cxc-cuenta-clientes">Clientes</app-etiqueta-formulario>
@@ -71,7 +88,8 @@
     </div>
   </app-tarjeta>
 
-  <app-tarjeta titulo="Reglas de cobranza" descripcion="Estas reglas aplican a la facturación, las notas y el cobro de la organización." icono="shield">
+  <app-tarjeta titulo="Reglas de cobranza"
+    descripcion="Estas reglas aplican a la facturación, las notas y el cobro de la organización." icono="shield">
     <div class="flex flex-col gap-4">
       <label class="flex cursor-pointer items-start gap-3" for="cxc-genera-cxc">
         <p-checkbox [formField]="formulario.generaCuentaPorCobrarAlFacturar" [binary]="true" inputId="cxc-genera-cxc" />
@@ -84,14 +102,16 @@
         <p-checkbox [formField]="formulario.notaCreditoDisminuyeSaldo" [binary]="true" inputId="cxc-nota-credito" />
         <span class="flex flex-col gap-1">
           <span class="text-sm font-medium text-ds-ink">La nota de crédito disminuye el saldo</span>
-          <span class="text-xs leading-5 text-ds-muted">Devoluciones, bonificaciones y correcciones restan al saldo del cliente.</span>
+          <span class="text-xs leading-5 text-ds-muted">Devoluciones, bonificaciones y correcciones restan al saldo del
+            cliente.</span>
         </span>
       </label>
       <label class="flex cursor-pointer items-start gap-3" for="cxc-nota-cargo">
         <p-checkbox [formField]="formulario.notaCargoIncrementaSaldo" [binary]="true" inputId="cxc-nota-cargo" />
         <span class="flex flex-col gap-1">
           <span class="text-sm font-medium text-ds-ink">La nota de cargo incrementa el saldo</span>
-          <span class="text-xs leading-5 text-ds-muted">Cargos al cliente o al proveedor aumentan el saldo que corresponde.</span>
+          <span class="text-xs leading-5 text-ds-muted">Cargos al cliente o al proveedor aumentan el saldo que
+            corresponde.</span>
         </span>
       </label>
       <label class="flex cursor-pointer items-start gap-3" for="cxc-cobro-documento">

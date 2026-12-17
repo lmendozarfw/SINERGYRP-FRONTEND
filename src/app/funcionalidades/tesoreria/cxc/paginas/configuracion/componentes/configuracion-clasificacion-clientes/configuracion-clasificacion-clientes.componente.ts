@@ -1,4 +1,4 @@
-import { Component, computed, signal } from "@angular/core";
+import { Component, computed, inject, Injector, signal } from "@angular/core";
 import { FieldTree, form, FormField, maxLength, minLength, pattern, required } from "@angular/forms/signals";
 import { PIcon } from "@primeicons/angular";
 import { ButtonDirective } from "primeng/button";
@@ -14,6 +14,8 @@ import {
 } from "@funcionalidades/tesoreria/clientes/modelos/clasificacion-cliente.interface";
 import { CatalogoVacioComponente } from "@funcionalidades/tesoreria/catalogos/componentes/catalogo-vacio/catalogo-vacio.componente";
 import { MensajeAyudaErrorComponente } from "@compartido/componentes";
+import { AvisosServicio } from "@nucleo/servicios";
+import { ClasificacionClienteServicio } from "@funcionalidades/tesoreria/cxc/servicios/clasificacion-cliente.servicio";
 
 @Component({
     selector: 'app-configuracion-clasificacion-clientes',
@@ -39,48 +41,58 @@ export class ConfiguracionClasificacionClientesComponente {
         { label: 'Inactivo', value: false }
     ];
 
-    private readonly idOrganizacionActual = 1;
+    private readonly injector = inject(Injector);
+    private readonly avisos = inject(AvisosServicio);
+    private readonly servicio = inject(ClasificacionClienteServicio);
 
     protected readonly formulario: FieldTree<IClasificacionCliente> = this.crearFormulario();
-    protected readonly clasificaciones = signal<IFilaClasificacionCliente[]>([
-        this.crearFila(1, { idOrganizacion: 1, codigo: 'VIP', descripcion: 'Cliente preferente', activo: true }),
-        this.crearFila(2, { idOrganizacion: 1, codigo: 'REG', descripcion: 'Cliente regular', activo: true }),
-        this.crearFila(3, { idOrganizacion: 1, codigo: 'NUE', descripcion: 'Cliente nuevo', activo: false })
-    ]);
+    protected readonly clasificaciones = signal<IFilaClasificacionCliente[]>([]);
+
+    constructor() { void this.cargar(); }
     protected readonly filas = computed<IFilaVistaClasificacionCliente[]>(() => [
         {
             ...CLASIFICACION_CLIENTE_VACIO,
             id: 0,
-            idOrganizacion: this.idOrganizacionActual,
             formulario: this.formulario,
             esNueva: true
         },
         ...this.clasificaciones().map(clasificacion => ({ ...clasificacion, esNueva: false }))
     ]);
 
-    private siguienteId = 4;
-
-    guardarClasificacion(): void {
+    async guardarClasificacion(): Promise<void> {
         this.formulario().markAsTouched();
         if (this.formulario().invalid()) return;
-
         const valores = this.obtenerValores(this.formulario);
-        this.clasificaciones.update(clasificaciones => [this.crearFila(this.siguienteId++, valores), ...clasificaciones]);
-        this.reiniciarFormulario(this.formulario);
+        try {
+            const creada = await this.servicio.crear({ codigo: valores.codigo, descripcion: valores.descripcion });
+            if (!valores.activo) await this.servicio.actualizar(creada.id, valores);
+            this.reiniciarFormulario(this.formulario);
+            await this.cargar();
+            this.avisos.exito('Clasificación guardada');
+        } catch { /* el interceptor muestra el error */ }
     }
 
-    guardarCambios(clasificacion: IFilaClasificacionCliente): void {
+    async guardarCambios(clasificacion: IFilaClasificacionCliente): Promise<void> {
         clasificacion.formulario().markAsTouched();
         if (clasificacion.formulario().invalid()) return;
-
-        this.clasificaciones.update(clasificaciones => clasificaciones.map(item =>
-            item.id === clasificacion.id ? { ...item, ...this.obtenerValores(clasificacion.formulario), id: item.id } : item
-        ));
-        clasificacion.formulario().reset();
+        try {
+            await this.servicio.actualizar(clasificacion.id, this.obtenerValores(clasificacion.formulario));
+            await this.cargar();
+            this.avisos.exito('Clasificación actualizada');
+        } catch { /* el interceptor muestra el error */ }
     }
 
-    eliminarClasificacion(clasificacion: IFilaClasificacionCliente): void {
-        this.clasificaciones.update(clasificaciones => clasificaciones.filter(item => item.id !== clasificacion.id));
+    async eliminarClasificacion(clasificacion: IFilaClasificacionCliente): Promise<void> {
+        try {
+            await this.servicio.eliminar(clasificacion.id);
+            await this.cargar();
+            this.avisos.exito('Clasificación eliminada');
+        } catch { /* el interceptor muestra el error */ }
+    }
+
+    private async cargar(): Promise<void> {
+        const lista = await this.servicio.listar().catch(() => []);
+        this.clasificaciones.set(lista.map(item => this.crearFila(item.id, item)));
     }
 
     private crearFormulario(clasificacion?: IClasificacionCliente): FieldTree<IClasificacionCliente> {
@@ -88,26 +100,24 @@ export class ConfiguracionClasificacionClientesComponente {
         return form(modelo, (campo) => {
             required(campo.codigo, { message: 'El código es obligatorio.' });
             minLength(campo.codigo, 2, { message: 'Usa al menos 2 caracteres.' });
-            maxLength(campo.codigo, 10, { message: 'Usa máximo 10 caracteres.' });
+            maxLength(campo.codigo, 30, { message: 'Usa máximo 30 caracteres.' });
             pattern(campo.codigo, /^[A-Za-z0-9_-]+$/, { message: 'Solo letras, números, guiones o guiones bajos.' });
             required(campo.descripcion, { message: 'La descripción es obligatoria.' });
             minLength(campo.descripcion, 2, { message: 'Escribe al menos 2 caracteres.' });
-            maxLength(campo.descripcion, 100, { message: 'Usa máximo 100 caracteres.' });
-        });
+            maxLength(campo.descripcion, 150, { message: 'Usa máximo 150 caracteres.' });
+        }, { injector: this.injector });
     }
 
     private crearFila(id: number, clasificacion: IClasificacionCliente): IFilaClasificacionCliente {
         return {
             ...clasificacion,
             id,
-            idOrganizacion: this.idOrganizacionActual,
             formulario: this.crearFormulario(clasificacion)
         };
     }
 
     private obtenerValores(formulario: FieldTree<IClasificacionCliente>): IClasificacionCliente {
         return {
-            idOrganizacion: this.idOrganizacionActual,
             codigo: String(formulario.codigo().value() ?? '').trim().toUpperCase(),
             descripcion: String(formulario.descripcion().value() ?? '').trim(),
             activo: formulario.activo().value() === true
