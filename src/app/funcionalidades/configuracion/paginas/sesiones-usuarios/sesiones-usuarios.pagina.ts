@@ -193,7 +193,7 @@ export class SesionesUsuariosPagina implements OnInit, OnDestroy {
     }
 
     async ngOnInit(): Promise<void> {
-        await this.store.listar();
+        // await this.store.listar();
     }
 
     ngOnDestroy(): void {
