@@ -1,0 +1,395 @@
+<p-drawer
+  [visible]="visible()"
+  (visibleChange)="onVisibleChange($event)"
+  position="right"
+  [header]="tituloDetalle()"
+  styleClass="documento-detalle-drawer w-[min(960px,100vw)]!"
+  [modal]="true"
+  [dismissible]="true"
+  [closeOnEscape]="true"
+  [blockScroll]="true"
+>
+  @if (documento(); as documento) {
+    <div class="flex flex-col gap-6 p-6">
+      <section class="rounded-xl border border-ds-line bg-ds-canvas-strong/10 p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p class="ds-meta uppercase tracking-widest">Documento</p>
+            <h2 class="font-[var(--ds-font-display)] text-xl font-semibold text-ds-ink">
+              {{ documento.serie }} — {{ documento.folio }}
+            </h2>
+            <p class="text-sm text-ds-muted">
+              {{ documento.cliente }} · {{ etiquetaTipoDocumento(documento.tipoDocumento) }}
+            </p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <p-tag [value]="etiquetaEstado(documento.estado)" [severity]="severidadEstado(documento.estado)" />
+            <div class="text-right">
+              <span class="block text-[11px] font-semibold uppercase tracking-widest text-ds-muted">Total {{ documento.moneda }}</span>
+              <strong class="text-2xl font-bold tabular-nums text-ds-ink">{{ documento.total | number: '1.2-2' }}</strong>
+            </div>
+          </div>
+        </div>
+        @if (puedeTimbrar()) {
+          <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-ds-line pt-4">
+            <button type="button" pButton [disabled]="timbrando() || !!timbradoActual()?.uuid" (click)="iniciarTimbrado()">
+              <svg pIcon="check" [size]="14"></svg>
+              {{ timbradoActual()?.uuid ? 'Documento timbrado' : (timbrando() ? 'Timbrando...' : 'Timbrar CFDI') }}
+            </button>
+            @if (timbradoActual()?.uuid) {
+              <span class="text-xs text-ds-muted">UUID: <span class="font-semibold text-ds-ink">{{ timbradoActual()!.uuid }}</span></span>
+            } @else {
+              <span class="text-xs text-ds-muted">Las relaciones fiscales se validan y registran al timbrar.</span>
+            }
+          </div>
+        }
+      </section>
+
+      <section>
+        <div class="flex items-center gap-3">
+          <p class="ds-meta uppercase tracking-widest">Identificación</p>
+          <span class="h-px flex-1 bg-ds-line"></span>
+        </div>
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <dl class="detalle-campo">
+            <dt>Cliente</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.cliente)" [texto]="documento.cliente" etiqueta="Cliente" variante="nombre" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>ID cliente</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.idCliente)" etiqueta="ID cliente" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Tipo</dt>
+            <dd><app-copiar-texto [valor]="etiquetaTipoDocumento(documento.tipoDocumento)" etiqueta="Tipo" variante="nombre" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Serie y folio</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.serie + ' ' + documento.folio)" [texto]="documento.serie + ' — ' + documento.folio" etiqueta="Serie y folio" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Origen</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.origen || '—')" etiqueta="Origen" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Creado</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.creadoEn | date: 'dd/MM/yyyy HH:mm')" etiqueta="Creado" /></dd>
+          </dl>
+        </div>
+      </section>
+
+      <section>
+        <div class="flex items-center gap-3">
+          <p class="ds-meta uppercase tracking-widest">Fechas y datos fiscales</p>
+          <span class="h-px flex-1 bg-ds-line"></span>
+        </div>
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <dl class="detalle-campo">
+            <dt>Fecha de emisión</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.fechaDocumento | date: 'dd/MM/yyyy')" etiqueta="Fecha de emisión" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Vencimiento</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.fechaVencimiento ? (documento.fechaVencimiento | date: 'dd/MM/yyyy') : '—')" etiqueta="Vencimiento" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Moneda</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.moneda)" etiqueta="Moneda" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Tipo de cambio</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.tipoCambio | number: '1.4-4')" etiqueta="Tipo de cambio" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Forma de pago SAT</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.idFormaPagoSat || '—')" etiqueta="Forma de pago SAT" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Método de pago SAT</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.idMetodoPagoSat || '—')" etiqueta="Método de pago SAT" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Uso de CFDI</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.idUsoCfdiSat || '—')" etiqueta="Uso de CFDI" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Exportación</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.exportacion || '—')" etiqueta="Exportación" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Lugar de expedición</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.lugarExpedicion || '—')" etiqueta="Lugar de expedición" /></dd>
+          </dl>
+        </div>
+      </section>
+
+      <section>
+        <div class="flex items-center gap-3">
+          <p class="ds-meta uppercase tracking-widest">Resumen de importes</p>
+          <span class="h-px flex-1 bg-ds-line"></span>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <dl class="detalle-campo">
+            <dt>Subtotal</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.subtotal | number: '1.2-2')" etiqueta="Subtotal" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Descuento</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(-documento.descuento)" [texto]="'− ' + (documento.descuento | number: '1.2-2')" etiqueta="Descuento" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Trasladados</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.impuestosTrasladados | number: '1.2-2')" [texto]="'＋ ' + (documento.impuestosTrasladados | number: '1.2-2')" etiqueta="Trasladados" /></dd>
+          </dl>
+          <dl class="detalle-campo">
+            <dt>Retenidos</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(-documento.impuestosRetenidos)" [texto]="'− ' + (documento.impuestosRetenidos | number: '1.2-2')" etiqueta="Retenidos" /></dd>
+          </dl>
+          <dl class="detalle-campo detalle-campo--destacado">
+            <dt>Total {{ documento.moneda }}</dt>
+            <dd><app-copiar-texto [valor]="valorCopiable(documento.total | number: '1.2-2')" etiqueta="Total" /></dd>
+          </dl>
+        </div>
+        @if (documento.totalMonedaBase != null && documento.moneda !== 'MXN') {
+          <p class="ds-field-help mt-3">
+            Total en moneda base:
+            <app-copiar-texto [valor]="valorCopiable(documento.totalMonedaBase | number: '1.2-2')" [texto]="(documento.totalMonedaBase | number: '1.2-2') + ' MXN'" etiqueta="Total en moneda base" />
+          </p>
+        }
+      </section>
+
+      <section>
+        <div class="flex items-center gap-3">
+          <p class="ds-meta uppercase tracking-widest">Partidas</p>
+          <span class="h-px flex-1 bg-ds-line"></span>
+          <span class="text-xs text-ds-muted">{{ documento.partidas?.length ?? 0 }} partidas</span>
+        </div>
+
+        @if (documento.partidas?.length) {
+          <p-table
+            class="mt-3 block"
+            styleClass="ds-table"
+            [value]="documento.partidas ?? []"
+            dataKey="id"
+            [showGridlines]="true"
+            [scrollable]="true"
+            [tableStyle]="{ 'min-width': '980px' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th class="w-[52px] min-w-[52px]">#</th>
+                <th class="min-w-[260px]">Concepto</th>
+                <th class="w-[100px] min-w-[100px] text-right!">Cantidad</th>
+                <th class="w-[130px] min-w-[130px] text-right!">P. unitario</th>
+                <th class="w-[140px] min-w-[140px] text-right!">Descuento</th>
+                <th class="w-[170px] min-w-[170px] text-right!">Impuestos</th>
+                <th class="w-[130px] min-w-[130px] text-right!">Subtotal</th>
+                <th class="w-[130px] min-w-[130px] text-right!">Total</th>
+                <th class="w-[130px] min-w-[130px] text-right!">Total base</th>
+              </tr>
+            </ng-template>
+
+            <ng-template #body let-partida>
+              <tr>
+                <td class="tabular-nums">{{ partida.numeroPartida }}</td>
+                <td>
+                  <span class="block text-sm leading-5 text-ds-ink">{{ partida.concepto }}</span>
+                  <span class="block text-xs leading-[18px] text-ds-muted">Producto SAT {{ partida.idProductoServicioSat }}</span>
+                  <span class="block text-xs leading-[18px] text-ds-muted">Unidad SAT {{ partida.idUnidadMedidaSat }}</span>
+                  <span class="block text-xs leading-[18px] text-ds-muted">{{ etiquetaObjetoImp(partida.objetoImp) }}</span>
+                </td>
+                <td class="text-right! tabular-nums">{{ partida.cantidad | number: '1.0-4' }}</td>
+                <td class="text-right! tabular-nums">{{ partida.precioUnitario | number: '1.2-2' }}</td>
+                <td class="text-right! tabular-nums">
+                  <span>{{ partida.descuento | number: '1.2-2' }}</span>
+                  @if (partida.porcentajeDescuento) {
+                    <span class="block text-xs leading-[18px] text-ds-muted">{{ partida.tipoDescuento === '%' ? 'Porcentaje' : 'Importe' }} · {{ partida.porcentajeDescuento | number: '1.0-4' }}%</span>
+                  } @else if (partida.tipoDescuento === 'I') {
+                    <span class="block text-xs leading-[18px] text-ds-muted">Importe fijo</span>
+                  }
+                </td>
+                <td class="text-right! tabular-nums">
+                  <span>+ {{ partida.impuestosTrasladados | number: '1.2-2' }}</span>
+                  @if (partida.impuestosRetenidos) {
+                    <span class="block text-xs leading-[18px] text-ds-muted">− {{ partida.impuestosRetenidos | number: '1.2-2' }} retenidos</span>
+                  }
+                  @for (impuesto of partida.impuestos ?? []; track impuesto.id) {
+                    <span class="block text-[11px] leading-[16px] text-ds-muted">
+                      {{ impuesto.impuestoSat }} · {{ impuesto.tipoFactor }}{{ impuesto.tasaOCuota ? ' · ' + (impuesto.tasaOCuota | number: '1.2-6') + '%' : '' }} · base {{ impuesto.base | number: '1.2-2' }} · {{ impuesto.importe ?? 0 | number: '1.2-2' }}
+                    </span>
+                  }
+                </td>
+                <td class="text-right! tabular-nums">{{ partida.subtotal | number: '1.2-2' }}</td>
+                <td class="text-right! font-semibold tabular-nums text-ds-ink">{{ partida.total | number: '1.2-2' }}</td>
+                <td class="text-right! tabular-nums">{{ partida.totalMonedaBase | number: '1.2-2' }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        } @else {
+          <p class="mt-3 rounded-lg border border-dashed border-ds-line px-4 py-6 text-center text-sm text-ds-muted">
+            Este documento no tiene partidas registradas.
+          </p>
+        }
+      </section>
+
+      <section>
+        <div class="flex items-center gap-3">
+          <p class="ds-meta uppercase tracking-widest">Documentos relacionados (ERP)</p>
+          <span class="h-px flex-1 bg-ds-line"></span>
+          <span class="text-xs text-ds-muted">{{ relacionesErp().length }}</span>
+          <button type="button" pButton variant="outlined" size="small" (click)="abrirFormularioRelacion()" [disabled]="mostrandoFormularioRelacion()">
+            <svg pIcon="plus" [size]="12"></svg>
+            Agregar relación
+          </button>
+        </div>
+        <p class="mt-2 text-xs text-ds-muted">Relaciones comerciales internas. No afectan timbrado ni saldos de cobro.</p>
+
+        @if (mostrandoFormularioRelacion()) {
+          <div class="mt-3 rounded-xl border border-ds-line bg-ds-surface p-4">
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div class="md:col-span-2">
+                <label class="mb-1 block text-xs font-semibold text-ds-muted">Documento relacionado</label>
+                <p-select
+                  appendTo="body"
+                  class="w-full"
+                  [options]="opcionesDocumentosRelacionables()"
+                  optionLabel="etiqueta"
+                  optionValue="valor"
+                  placeholder="Selecciona un documento"
+                  [ngModel]="relacionForm().idDocumentoRelacionado"
+                  (ngModelChange)="actualizarFormRelacion('idDocumentoRelacionado', $event)"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-ds-muted">Tipo de relación</label>
+                <p-select
+                  appendTo="body"
+                  class="w-full"
+                  [options]="opcionesTipoRelacionErp"
+                  optionLabel="etiqueta"
+                  optionValue="valor"
+                  placeholder="Selecciona tipo"
+                  [ngModel]="relacionForm().tipoRelacion"
+                  (ngModelChange)="actualizarFormRelacion('tipoRelacion', $event)"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-ds-muted">Importe relacionado (opcional)</label>
+                <input pInputText type="number" class="ds-input w-full" [ngModel]="relacionForm().importeRelacionado" (ngModelChange)="actualizarFormRelacion('importeRelacionado', $event)" placeholder="0.00" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="mb-1 block text-xs font-semibold text-ds-muted">Observaciones</label>
+                <input pInputText type="text" class="ds-input w-full" [ngModel]="relacionForm().observaciones" (ngModelChange)="actualizarFormRelacion('observaciones', $event)" placeholder="Motivo o nota interna" />
+              </div>
+            </div>
+            <div class="mt-3 flex justify-end gap-2">
+              <button type="button" pButton variant="outlined" (click)="cancelarFormularioRelacion()">Cancelar</button>
+              <button type="button" pButton (click)="guardarRelacion()" [disabled]="guardandoRelacion()">
+                {{ guardandoRelacion() ? 'Guardando...' : 'Guardar relación' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (cargandoRelaciones()) {
+          <p class="mt-3 text-sm text-ds-muted">Cargando relaciones...</p>
+        } @else if (relacionesErp().length) {
+          <p-table class="mt-3 block" styleClass="ds-table" [value]="relacionesErp()" dataKey="id" [tableStyle]="{ 'min-width': '860px' }">
+            <ng-template #header>
+              <tr>
+                <th>Documento relacionado</th>
+                <th>Tipo doc.</th>
+                <th>Tipo relación</th>
+                <th>Fecha</th>
+                <th class="text-right!">Importe</th>
+                <th>Estado</th>
+                <th>Observaciones</th>
+                <th class="w-[90px] text-right!">Acción</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-rel>
+              <tr>
+                <td class="font-semibold text-ds-ink">{{ rel.serieRelacionado }} {{ rel.folioRelacionado }}</td>
+                <td>{{ etiquetaTipoDocumento($any(rel.tipoDocumentoRelacionado)) || rel.tipoDocumentoRelacionado }}</td>
+                <td>{{ etiquetaTipoRelacionErp(rel.tipoRelacion) }}</td>
+                <td>{{ rel.fechaDocumentoRelacionado ? (rel.fechaDocumentoRelacionado | date: 'dd/MM/yyyy') : '—' }}</td>
+                <td class="text-right! tabular-nums">{{ rel.importeRelacionado != null ? (rel.importeRelacionado | number: '1.2-2') : (rel.importeDocumentoRelacionado != null ? (rel.importeDocumentoRelacionado | number: '1.2-2') : '—') }}</td>
+                <td>{{ rel.estadoDocumentoRelacionado || '—' }}</td>
+                <td class="text-ds-muted">{{ rel.observaciones || '—' }}</td>
+                <td class="text-right!">
+                  <button type="button" pButton variant="text" severity="danger" pTooltip="Quitar relación" (click)="confirmarQuitarRelacion(rel)">
+                    <svg pIcon="trash" [size]="14"></svg>
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        } @else {
+          <p class="mt-3 rounded-lg border border-dashed border-ds-line px-4 py-5 text-center text-sm text-ds-muted">
+            No hay documentos relacionados internamente.
+          </p>
+        }
+      </section>
+
+      <section>
+        <div class="flex items-center gap-3">
+          <p class="ds-meta uppercase tracking-widest">Relaciones fiscales CFDI</p>
+          <span class="h-px flex-1 bg-ds-line"></span>
+          <span class="text-xs text-ds-muted">{{ relacionesCfdi().length }}</span>
+        </div>
+        <p class="mt-2 text-xs text-ds-muted">Se registran solo después de un timbrado exitoso. Son independientes de las relaciones ERP.</p>
+
+        @if (timbradoActual()?.uuid) {
+          <div class="mt-3 rounded-lg border border-ds-line bg-ds-surface px-3 py-2 text-sm">
+            <span class="text-ds-muted">CFDI del documento:</span>
+            <app-copiar-texto [valor]="valorCopiable(timbradoActual()!.uuid)" etiqueta="UUID CFDI" />
+            <span class="ml-2 text-xs text-ds-muted">({{ timbradoActual()!.estatusSat }})</span>
+          </div>
+        }
+
+        @if (cargandoRelaciones()) {
+          <p class="mt-3 text-sm text-ds-muted">Cargando relaciones CFDI...</p>
+        } @else if (relacionesCfdi().length) {
+          <p-table class="mt-3 block" styleClass="ds-table" [value]="relacionesCfdi()" dataKey="id" [tableStyle]="{ 'min-width': '760px' }">
+            <ng-template #header>
+              <tr>
+                <th>Documento relacionado</th>
+                <th>UUID relacionado</th>
+                <th>Tipo relación SAT</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-rel>
+              <tr>
+                <td class="font-semibold text-ds-ink">{{ rel.serieRelacionado }} {{ rel.folioRelacionado }}</td>
+                <td class="text-xs tabular-nums text-ds-ink">
+                  <app-copiar-texto [valor]="valorCopiable(rel.uuidRelacionado)" [texto]="rel.uuidRelacionado || '—'" etiqueta="UUID relacionado" />
+                </td>
+                <td>{{ rel.tipoRelacionCfdiSat }}{{ rel.descripcionTipoRelacionSat ? ' - ' + rel.descripcionTipoRelacionSat : '' }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        } @else {
+          <p class="mt-3 rounded-lg border border-dashed border-ds-line px-4 py-5 text-center text-sm text-ds-muted">
+            No hay relaciones fiscales CFDI registradas.
+          </p>
+        }
+      </section>
+
+      @if (documento.observaciones) {
+        <section>
+          <div class="flex items-center gap-3">
+            <p class="ds-meta uppercase tracking-widest">Observaciones</p>
+            <span class="h-px flex-1 bg-ds-line"></span>
+          </div>
+          <p class="mt-3 rounded-xl border border-ds-line bg-ds-surface p-4 text-[13px] leading-5 text-ds-ink">
+            {{ documento.observaciones }}
+          </p>
+        </section>
+      }
+
+      <div class="flex justify-end">
+        <button type="button" pButton (click)="cerrar()">Listo</button>
+      </div>
+    </div>
+  }
+</p-drawer>
